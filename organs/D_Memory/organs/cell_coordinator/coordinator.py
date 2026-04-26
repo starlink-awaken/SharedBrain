@@ -563,7 +563,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         # 当前保留占位输出，避免 D-Memory 直接依赖 D-Governance 实现。
         return {
             "decisions": [
-                {"role": role, "vote": "approve", "comment": f"TODO: {role} deliberation"}
+                {"role": role, "vote": "approve", "comment": f"stub deliberation for {role}; wire BOS-URI governance for real consensus"}
                 for role in roles
             ],
             "consensus": "unanimous",

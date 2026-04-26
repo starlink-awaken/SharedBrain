@@ -178,9 +178,9 @@ class AgentFileSystem(BaseMembrane):
         """
         Begin an ACID transaction.
 
-        TODO: DAL does not support explicit transactions yet.
-        Use a dedicated provider connection per transaction to avoid cross-thread
-        transaction reuse on the shared metadata handle.
+        DAL does not expose explicit transaction handles; a dedicated provider
+        connection is used per transaction to avoid cross-thread reuse on the
+        shared metadata handle.
 
         Yields:
             Database connection for use in transaction
