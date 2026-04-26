@@ -1,9 +1,9 @@
 # Implementation Plan: Deep System Health Check & Robustness Hardening
 
-## Phase 1: Robust Orchestration & Pre-flight Checks
+## Phase 1: Robust Orchestration & Pre-flight Checks [checkpoint: fb76407]
 - [x] Task: Implement EU resource pre-allocation gates in `WorkerDispatcher` before task claim. dafc26a
 - [x] Task: Refactor `SymphonyProtocolRunner` to enforce strict verification gates for all phase transitions (e.g., verifying physical output). 15b9926
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: Robust Orchestration & Pre-flight Checks' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: Robust Orchestration & Pre-flight Checks' (Protocol in workflow.md) fb76407
 
 ## Phase 2: Dynamic Execution Resilience
 - [ ] Task: Implement dynamic synthesis strategy for `D-Memory` integration in `ClaudeWorker` (handle `IKnowledgeQueryService` unavailability gracefully).
