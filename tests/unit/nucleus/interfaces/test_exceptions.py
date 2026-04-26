@@ -18,7 +18,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestExceptions)}
 # 功能 ⊢ {Test_Exceptions, Init_Test, Validate_Exceptions}
 # =============================================================================
-from nucleus.interfaces.exceptions import (
+from nucleus.Z_Spore.interfaces.exceptions import (
     BosError,
     EntityNotFoundError,
     TransactionFailedError,

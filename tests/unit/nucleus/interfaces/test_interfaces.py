@@ -38,11 +38,11 @@ import inspect
 
 import pytest
 
-from nucleus.interfaces.exceptions import (
+from nucleus.Z_Spore.interfaces.exceptions import (
     ContractViolationError,
     PermissionDeniedError,
 )
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 # ---------------------------------------------------------------------------
 # Helpers — minimal concrete implementation of ISynapseWorker
@@ -179,7 +179,7 @@ class TestISecurityInterfaceExists:
             "nucleus.interfaces.role must define ActionType enum"
         )
         # Verify ActionType has canonical permission verbs
-        from nucleus.interfaces.role import ActionType
+        from nucleus.Z_Spore.interfaces.role import ActionType
 
         assert ActionType.READ == "read"
         assert ActionType.WRITE == "write"
@@ -250,7 +250,7 @@ class TestBosUriFormatValidation:
 
     def test_bos_uri_format_validation(self):
         """BOSUri parses a valid bos://domain/resource/action URI correctly."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         uri = BOSUri.parse("bos://economy/token/transfer")
         assert uri.scheme == "bos"
@@ -260,7 +260,7 @@ class TestBosUriFormatValidation:
 
     def test_bos_uri_str_round_trip(self):
         """BOSUri.__str__ produces a canonical bos:// URI string."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         uri = BOSUri.parse("bos://execution/task/run")
         uri_str = str(uri)
@@ -269,7 +269,7 @@ class TestBosUriFormatValidation:
 
     def test_bos_uri_invalid_scheme_raises(self):
         """BOSUri rejects URIs with a non-bos scheme."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         with pytest.raises((ValueError, TypeError)):
             BOSUri.parse("http://economy/token/transfer")
@@ -285,7 +285,7 @@ class TestRoleInterfaceAttributes:
 
     def test_role_interface_attributes(self):
         """Role constructed from a minimal soul dict exposes expected attributes."""
-        from nucleus.interfaces.role import Role
+        from nucleus.Z_Spore.interfaces.role import Role
 
         soul = {
             "identity": {"role_id": "test-role"},
@@ -304,7 +304,7 @@ class TestRoleInterfaceAttributes:
 
     def test_role_invalidate_permissions_cache(self):
         """Role.invalidate_permissions_cache() resets cached permissions."""
-        from nucleus.interfaces.role import Role
+        from nucleus.Z_Spore.interfaces.role import Role
 
         role = Role({"identity": {"role_id": "r1"}, "characteristics": {"constraints": []}})
         role.get_permissions()  # populate cache
