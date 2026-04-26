@@ -183,30 +183,30 @@ class SystemDoctor:
 
     def _check_plugin_interface(self) -> CheckResult:
         return self._try_import(
-            "nucleus.interfaces.plugin_interface",
+            "nucleus.Z_Spore.interfaces.plugin_interface",
             "plugin_interface",
-            "Check nucleus/interfaces/plugin_interface.py exists",
+            "Check nucleus/Z-Spore/interfaces/plugin_interface.py exists",
         )
 
     def _check_tenant_interface(self) -> CheckResult:
         return self._try_import(
-            "nucleus.interfaces.tenant",
+            "nucleus.Z_Spore.interfaces.tenant",
             "tenant_interface",
-            "Check nucleus/interfaces/tenant.py exists",
+            "Check nucleus/Z-Spore/interfaces/tenant.py exists",
         )
 
     def _check_rbac_interface(self) -> CheckResult:
         return self._try_import(
-            "nucleus.interfaces.rbac",
+            "nucleus.Z_Spore.interfaces.rbac",
             "rbac_interface",
-            "Check nucleus/interfaces/rbac.py exists",
+            "Check nucleus/Z-Spore/interfaces/rbac.py exists",
         )
 
     def _check_trace_context(self) -> CheckResult:
         return self._try_import(
-            "nucleus.interfaces.trace_context",
+            "nucleus.Z_Spore.interfaces.trace_context",
             "trace_context",
-            "Check nucleus/interfaces/trace_context.py exists",
+            "Check nucleus/Z-Spore/interfaces/trace_context.py exists",
         )
 
     def _check_slo_dashboard(self) -> CheckResult:
