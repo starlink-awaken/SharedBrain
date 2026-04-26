@@ -18,5 +18,5 @@
 
 ## Phase 4: Integration & Synthesis
 - [x] Task: Integrate new dynamic decisions (fallbacks, DLQ routings) into the TUI dashboard (`bin/bos_cli/tui/app.py`). d7f1fa0
-- [ ] Task: Run full system regression test with simulated hard crashes of primary LLM and central knowledge services.
+- [x] Task: Run full system regression test with simulated hard crashes of primary LLM and central knowledge services. 18d2ac7
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Integration & Synthesis' (Protocol in workflow.md)
