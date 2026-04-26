@@ -122,6 +122,8 @@ class LeviathanApp(App):
                 yield Static(id="generation-list")
                 yield Label("⚖️ Market Dynamics", classes="title")
                 yield Static(id="market-weights")
+                yield Label("🛡️ Fault Tolerance & Scaling", classes="title")
+                yield Static(id="swarm-stats")
                 yield Label("📡 Swarm Gene Flow", classes="title")
                 yield Static(id="gene-flow-list")
                 yield Label("📈 System Load", classes="title")
@@ -138,6 +140,7 @@ class LeviathanApp(App):
         loop = asyncio.get_event_loop()
         try:
             # 获取数据
+            from ..api_client import make_request
             res_gather = await asyncio.gather(
                 loop.run_in_executor(None, bos_call, "bos://execution/task/list", {"limit": 10}),
                 loop.run_in_executor(None, bos_call, "bos://sys/reload-status"),
@@ -145,7 +148,8 @@ class LeviathanApp(App):
                 loop.run_in_executor(None, self._get_gene_flow),
                 loop.run_in_executor(None, self._get_market_config),
                 loop.run_in_executor(None, self._get_swarm_wisdom),
-                loop.run_in_executor(None, bos_call, "bos://immunity/audit/status"), # [TRK-042]
+                loop.run_in_executor(None, bos_call, "bos://immunity/audit/status"),
+                loop.run_in_executor(None, make_request, "/bos/sys/swarm-stats"), # [RFC-042]
                 return_exceptions=True
             )
             
@@ -157,6 +161,7 @@ class LeviathanApp(App):
             market_data = res_gather[4] if not isinstance(res_gather[4], Exception) else {}
             wisdom_data = res_gather[5] if not isinstance(res_gather[5], Exception) else []
             audit_data = res_gather[6] if not isinstance(res_gather[6], Exception) else {}
+            swarm_stats = res_gather[7] if not isinstance(res_gather[7], Exception) else {}
 
             # 刷新任务列表
             if task_data.get("status") == "success":
@@ -194,6 +199,14 @@ class LeviathanApp(App):
             else:
                 alert_bar.update_alert("", False)
                 self.remove_class("red-alert")
+
+            # 刷新 Swarm 统计 [RFC-042]
+            if swarm_stats.get("status") == "success":
+                stats_rows = [
+                    f"• DLQ Backlog: [red]{swarm_stats.get('dlq_count', 0)}[/]",
+                    f"• Worker Pool: [cyan]{swarm_stats.get('worker_pool_size', 0)}[/]",
+                ]
+                self.query_one("#swarm-stats", Static).update("\n".join(stats_rows))
 
             # 更新负载
             self._cpu_history = cpu_data

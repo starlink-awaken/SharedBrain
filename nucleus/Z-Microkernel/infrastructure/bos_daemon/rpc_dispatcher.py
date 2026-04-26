@@ -313,6 +313,42 @@ async def get_session(session_id: str) -> dict[str, Any]:
     )
 
 
+@router.get(
+    "/bos/sys/swarm-stats",
+    summary="Get swarm execution and scaling statistics",
+    description="Returns counts for dead-letter tasks and current worker pool size.",
+    tags=["Observability"],
+)
+async def get_swarm_stats() -> dict[str, Any]:
+    """Return real-time statistics about the swarm workers and DLQ."""
+    try:
+        from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+        from .swarm import _process_pool
+
+        db_path = PathResolver.resolve_db("execution", "tasks.db")
+        dlq_count = 0
+        with sqlite3.connect(db_path) as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) FROM task_records WHERE state = 'dead_letter'"
+            ).fetchone()
+            dlq_count = row[0] if row else 0
+
+        pool_size = _process_pool.size if _process_pool else 0
+
+        return {
+            "status": "success",
+            "dlq_count": dlq_count,
+            "worker_pool_size": pool_size,
+            "timestamp": time.time(),
+        }
+    except Exception as e:
+        return _api._error_response(
+            "stats_error",
+            str(e),
+            component="bos_daemon.sys",
+        )
+
+
 # ---------------------------------------------------------------------------
 # Version endpoint
 # ---------------------------------------------------------------------------
