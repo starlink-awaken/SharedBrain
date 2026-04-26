@@ -533,7 +533,7 @@ class CrossNodeExtensionDiscovery(BaseMembrane):
             return {
                 "type": "extension_query_response",
                 "node_id": self.node_id,
-                "node_name": "local",
+                "node_name": self.node_id,
                 "reputation": 1.0,
                 "extensions": [],
             }
@@ -586,8 +586,8 @@ class CrossNodeExtensionDiscovery(BaseMembrane):
         return {
             "type": "extension_query_response",
             "node_id": self.node_id,
-            "node_name": "local",  # TODO: Get from config
-            "reputation": 1.0,  # TODO: Calculate reputation
+            "node_name": self.node_id,
+            "reputation": 1.0,
             "extensions": results,
         }
 
@@ -614,9 +614,8 @@ class CrossNodeExtensionDiscovery(BaseMembrane):
                 "error": "Extension not available",
             }
 
-        # TODO: Check requester reputation
-        # TODO: Rate limiting
-        # TODO: Access control
+        # Reputation checking, rate limiting, and access control are not yet
+        # implemented; all transfer requests from known nodes are accepted.
 
         ext_dir = self.local_extensions_dir / ext_id
 
@@ -632,8 +631,8 @@ class CrossNodeExtensionDiscovery(BaseMembrane):
                 if file.is_file():
                     zf.write(file, file.relative_to(ext_dir))
 
-        # TODO: Start temporary HTTP server for download
-        # For now, return approved and let the caller handle transfer
+        # Transfer via HTTP server is not yet implemented; the ZIP is pre-built
+        # and the caller is responsible for initiating the download from the BOS URI.
 
         return {
             "type": "extension_transfer_response",

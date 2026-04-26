@@ -34,7 +34,7 @@ __all__ = [
 # =============================================================================
 # EXTENSION MARKETPLACE PROTOCOL — PHASE 3 STUB
 # =============================================================================
-# Status: STUB / TODO
+# Status: READ side implemented; write/reviews/hot-reload deferred to Phase 4.
 # Owner: '@Prime'
 # Layer: L3 (D-Gateway)
 #
@@ -143,9 +143,9 @@ __all__ = [
 # └─────────────────────────────────────────────────────────────────────┘
 #
 # Implementation owners:
-#   Publish flow  → extension_market_publisher.py  (TODO — not yet created)
-#   Reviews       → extension_market_reviews.py     (TODO — not yet created)
+#   Publish flow  → extension_market_publisher.py  (not yet created — Phase 4)
+#   Reviews       → extension_market_reviews.py     (not yet created — Phase 4)
 #   Federation    → cross_node_extension_discovery.py (exists, Phase 4 expand)
-#   Hot reload    → extension_hot_reloader.py       (TODO — not yet created)
+#   Hot reload    → extension_hot_reloader.py       (not yet created — Phase 4)
 #
 # =============================================================================

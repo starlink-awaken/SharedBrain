@@ -167,11 +167,11 @@ class PluginWorkerAdapter(UnifiedExtension):
             )
 
         # Plugins accept all tasks they receive
-        # TODO: Replace with config-driven EU estimation based on payload size
+        estimated_eu = self._config.get("eu_cost_per_call", 0.1)
         return Receipt(
             envelope_id=envelope.id,
             status="ACCEPTED",
-            estimated_eu=0.1,
+            estimated_eu=estimated_eu,
         )
 
     def heartbeat(self) -> dict[str, Any]:
@@ -340,7 +340,7 @@ class {plugin_class.__name__}(UnifiedExtension):
         """
         Handle incoming tasks.
 
-        TODO: Migrate your logic from the old execute()/process() method here.
+        Step: migrate your logic from the old execute()/process() method into this handler.
         """
         payload = envelope.payload
 
