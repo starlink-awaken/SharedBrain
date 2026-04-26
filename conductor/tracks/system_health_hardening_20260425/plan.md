@@ -17,6 +17,6 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Fault Tolerance & Scaling' (Protocol in workflow.md) ef82ecb
 
 ## Phase 4: Integration & Synthesis
-- [ ] Task: Integrate new dynamic decisions (fallbacks, DLQ routings) into the TUI dashboard (`bin/bos_cli/tui/app.py`).
+- [x] Task: Integrate new dynamic decisions (fallbacks, DLQ routings) into the TUI dashboard (`bin/bos_cli/tui/app.py`). d7f1fa0
 - [ ] Task: Run full system regression test with simulated hard crashes of primary LLM and central knowledge services.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Integration & Synthesis' (Protocol in workflow.md)
