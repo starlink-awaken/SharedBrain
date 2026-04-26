@@ -154,7 +154,7 @@ class KnowledgeEnhancementMixin:
                 else:
                     raise RuntimeError("get_harvest_context_injector returned None")
 
-            except (ImportError, AttributeError, RuntimeError, OSError) as exc:
+            except (ImportError, AttributeError, RuntimeError, OSError, ValueError) as exc:
                 _log.warning(
                     f"[{agent_id}] HarvestContextInjector failed, using basic prompt: {exc}"
                 )
