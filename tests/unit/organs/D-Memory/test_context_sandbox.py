@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 from organs.D_Memory.organs.services.context_sandbox import ContextSandbox
 
 

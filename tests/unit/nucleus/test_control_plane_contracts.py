@@ -5,7 +5,7 @@
 # ---
 from __future__ import annotations
 
-from nucleus.interfaces.contracts import (
+from nucleus.Z_Spore.interfaces.contracts import (
     CapabilityMatrixRecord,
     ControlPlaneEventContract,
     ControlPlaneMessagingContract,

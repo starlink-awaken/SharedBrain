@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from nucleus.interfaces.collective_orchestration import (
+from nucleus.Z_Spore.interfaces.collective_orchestration import (
     CollectiveOrchestrationEnvelope,
     orchestration_from_worker_context,
     orchestration_with_status,
 )
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerContext,
     read_worker_context,
     write_worker_context,

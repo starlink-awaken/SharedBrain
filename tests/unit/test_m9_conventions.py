@@ -105,19 +105,22 @@ class TestNucleusInterfacesImportable:
 
     def test_plugin_loader_importable(self) -> None:
         """nucleus.interfaces.plugin_loader is importable."""
-        from nucleus.interfaces.plugin_loader import PluginLoader  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader  # noqa: PLC0415
 
         assert PluginLoader is not None
 
     def test_role_registry_importable(self) -> None:
         """nucleus.interfaces.role_registry is importable."""
-        from nucleus.interfaces.role_registry import RoleRegistry  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.role_registry import RoleRegistry  # noqa: PLC0415
 
         assert RoleRegistry is not None
 
     def test_trace_context_importable(self) -> None:
         """nucleus.interfaces.trace_context exports start_trace and TraceContext."""
-        from nucleus.interfaces.trace_context import TraceContext, start_trace  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.trace_context import (  # noqa: PLC0415
+            TraceContext,
+            start_trace,
+        )
 
         ctx = start_trace("test")
         assert isinstance(ctx, TraceContext)

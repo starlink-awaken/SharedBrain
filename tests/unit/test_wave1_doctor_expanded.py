@@ -42,7 +42,7 @@ else:
 
 _project_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
-from nucleus.interfaces.diagnostics import (
+from nucleus.Z_Spore.interfaces.diagnostics import (
     CheckStatus,
     SystemDoctor,
     get_system_doctor,

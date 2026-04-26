@@ -18,7 +18,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRoleSoul)}
 # 功能 ⊢ {Test_Role, Role_Soul, Soul_Init}
 # =============================================================================
-from nucleus.interfaces.role import Role, SoulSchema
+from nucleus.Z_Spore.interfaces.role import Role, SoulSchema
 
 
 def test_soul_schema_validation():

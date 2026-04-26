@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from nucleus.interfaces.trace_context import TraceContext
+from nucleus.Z_Spore.interfaces.trace_context import TraceContext
 
 
 @pytest.fixture()

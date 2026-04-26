@@ -1,12 +1,12 @@
 from __future__ import annotations
 
-from nucleus.interfaces.lineage_governance import (
+from nucleus.Z_Spore.interfaces.lineage_governance import (
     GovernanceAction,
     GovernanceStatus,
     InvalidGovernanceTransition,
     LineageRecord,
 )
-from nucleus.interfaces.node_identity import NodeIdentity
+from nucleus.Z_Spore.interfaces.node_identity import NodeIdentity
 
 
 def test_lineage_record_projects_node_identity_into_governed_lineage():

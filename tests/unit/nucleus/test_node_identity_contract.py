@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from nucleus.interfaces.possession import PossessionSession
-from nucleus.interfaces.worker_context import WorkerContext, WorkerIdentity
+from nucleus.Z_Spore.interfaces.possession import PossessionSession
+from nucleus.Z_Spore.interfaces.worker_context import WorkerContext, WorkerIdentity
 
 
 def test_worker_context_to_node_identity_exposes_minimum_surface():

@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 from unittest.mock import patch
 
-from nucleus.interfaces.diagnostics import (
+from nucleus.Z_Spore.interfaces.diagnostics import (
     CheckResult,
     CheckStatus,
     DiagnosticsReport,

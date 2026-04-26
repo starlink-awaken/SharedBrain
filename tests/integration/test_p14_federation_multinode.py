@@ -27,7 +27,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from nucleus.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri
+from nucleus.Z_Spore.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri
 
 # ---------------------------------------------------------------------------
 # Imports — federation domain (underscore-alias paths)

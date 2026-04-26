@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker
 from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker
 
 
 class MockWorker(ISynapseWorker):

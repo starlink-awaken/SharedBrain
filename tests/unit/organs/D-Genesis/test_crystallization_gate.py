@@ -68,7 +68,7 @@ for _k in _IMMUNITY_MOCK_KEYS:
         sys.modules.pop(_k, None)
 del _saved_modules, _mock_guard_module, _IMMUNITY_MOCK_KEYS, _k
 
-from nucleus.interfaces.swarm import (  # noqa: E402
+from nucleus.Z_Spore.interfaces.swarm import (  # noqa: E402
     CrystalProposal,
     TaskResult,
     WorkerBundle,

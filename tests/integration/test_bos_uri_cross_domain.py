@@ -73,7 +73,7 @@ class TestBOSURIParsing:
 
     def test_parse_standard_three_segment_uri(self):
         """T-01: Parse bos://domain/resource/action into correct components."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         parsed = BOSUri.parse("bos://memory/gateway/read")
         assert parsed.domain == "memory"
@@ -82,7 +82,7 @@ class TestBOSURIParsing:
 
     def test_parse_two_segment_uri_has_none_action(self):
         """T-02: Two-segment URI (domain/resource) gets action=None."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         parsed = BOSUri.parse("bos://economy/ledger")
         assert parsed.domain == "economy"
@@ -91,7 +91,7 @@ class TestBOSURIParsing:
 
     def test_parse_all_known_domains(self):
         """T-03: All cross-domain BOS-URI schemes are parseable."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         uris = [
             ("bos://memory/gateway/read", "memory", "gateway", "read"),
@@ -111,7 +111,7 @@ class TestBOSURIParsing:
 
     def test_parse_uri_with_query_params(self):
         """T-04: BOS-URI with query string preserves extra params."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         parsed = BOSUri.parse("bos://memory/gateway/read?role_id=researcher")
         assert parsed.domain == "memory"
@@ -119,14 +119,14 @@ class TestBOSURIParsing:
 
     def test_invalid_scheme_raises_value_error(self):
         """T-05: Non-bos:// scheme raises ValueError."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         with pytest.raises(ValueError, match="bos://"):
             BOSUri.parse("http://memory/gateway/read")
 
     def test_to_canonical_strips_query(self):
         """T-06: to_canonical() returns clean path without query or trace IDs."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         bos = BOSUri.parse("bos://execution/coordinator/call")
         canonical = bos.to_canonical()
@@ -472,7 +472,7 @@ class TestBOSURITraceCorrelation:
 
     def test_bos_uri_carries_trace_id(self):
         """T-33: Parsed BOS-URI has a non-empty trace_id for correlation."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         bos = BOSUri.parse("bos://memory/gateway/read")
         assert bos.trace_id
@@ -480,7 +480,7 @@ class TestBOSURITraceCorrelation:
 
     def test_bos_uri_spawn_child_inherits_trace_id(self):
         """T-34: spawn_child() produces a URI that shares the parent trace_id."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         parent = BOSUri.parse("bos://execution/coordinator/call")
         child = parent.spawn_child("memory", "workspace", "write")
@@ -489,7 +489,7 @@ class TestBOSURITraceCorrelation:
 
     def test_bos_uri_spawn_child_correct_domain(self):
         """T-35: spawn_child() sets the new domain, resource, and action."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         parent = BOSUri.parse("bos://genesis/archetype/distill")
         child = parent.spawn_child("economy", "ledger", "deduct")
@@ -499,7 +499,7 @@ class TestBOSURITraceCorrelation:
 
     def test_bos_uri_str_includes_trace_span(self):
         """T-36: str(BOSUri) round-trip encodes trace_id and span_id in query."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         bos = BOSUri.parse("bos://economy/ledger/balance")
         uri_str = str(bos)
@@ -508,7 +508,7 @@ class TestBOSURITraceCorrelation:
 
     def test_multiple_cross_domain_calls_share_trace(self):
         """T-37: Cross-domain call chain spawned from one root shares trace_id."""
-        from nucleus.interfaces.bos_uri import BOSUri
+        from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
         root = BOSUri.parse("bos://execution/coordinator/call")
         step1 = root.spawn_child("memory", "workspace", "read")

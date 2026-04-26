@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from nucleus.interfaces.cockpit_mode import (
+from nucleus.Z_Spore.interfaces.cockpit_mode import (
     CockpitBinding,
     apply_cockpit_binding,
     cockpit_binding_from_session,
     cockpit_surface_contract,
 )
-from nucleus.interfaces.possession import PossessionSession
-from nucleus.interfaces.worker_context import WorkerContext
+from nucleus.Z_Spore.interfaces.possession import PossessionSession
+from nucleus.Z_Spore.interfaces.worker_context import WorkerContext
 
 
 def test_cockpit_binding_from_session_uses_possession_identity_surface():

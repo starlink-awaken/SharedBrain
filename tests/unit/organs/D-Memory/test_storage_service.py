@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import json
 
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 from organs.D_Memory.organs.services.storage_service import StorageService
 
 

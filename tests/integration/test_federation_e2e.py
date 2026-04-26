@@ -177,7 +177,7 @@ class TestFederationRouter:
 
     def _parse_uri(self, uri_str: str):
         """Helper: parse a BOS-URI string."""
-        from nucleus.interfaces.bos_uri import parse_bos_uri  # noqa: PLC0415
+        from nucleus.Z_Spore.interfaces.bos_uri import parse_bos_uri  # noqa: PLC0415
 
         return parse_bos_uri(uri_str)
 

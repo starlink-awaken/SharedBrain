@@ -27,4 +27,4 @@ def test_e2e_pipeline_avoids_root_path_injection() -> None:
 
     assert "sys.path.insert" not in source
     assert "from tests.integration.conftest_wave3 import inject_base_membrane_stub" in (source)
-    assert "from nucleus.interfaces.worker_context import read_worker_context" in source
+    assert "from nucleus.Z_Spore.interfaces.worker_context import read_worker_context" in source

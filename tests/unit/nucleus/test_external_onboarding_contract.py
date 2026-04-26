@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from nucleus.interfaces.external_onboarding import (
+from nucleus.Z_Spore.interfaces.external_onboarding import (
     ExternalAgentOnboarding,
     onboarding_from_worker_context,
 )
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerContext,
     read_worker_context,
     write_worker_context,

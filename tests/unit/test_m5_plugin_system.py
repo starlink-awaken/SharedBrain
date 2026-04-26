@@ -31,7 +31,7 @@ def _make_mock_plugin_class(
     description: str = "A mock plugin for testing",
 ):
     """Return a concrete SynapsePlugin subclass (never touches disk)."""
-    from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
+    from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
 
     class MockPlugin(SynapsePlugin):
         @property
@@ -67,7 +67,7 @@ def _make_mock_plugin_class(
 
 class TestPluginMetadata:
     def test_required_fields_set_correctly(self):
-        from nucleus.interfaces.plugin_interface import PluginMetadata
+        from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata
 
         meta = PluginMetadata(name="my-plugin", version="2.3.4", description="Does stuff")
         assert meta.name == "my-plugin"
@@ -75,7 +75,7 @@ class TestPluginMetadata:
         assert meta.description == "Does stuff"
 
     def test_optional_fields_default_values(self):
-        from nucleus.interfaces.plugin_interface import PluginMetadata
+        from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata
 
         meta = PluginMetadata(name="x", version="0.1.0", description="y")
         assert meta.author == ""
@@ -84,7 +84,7 @@ class TestPluginMetadata:
         assert meta.requires_network is False
 
     def test_explicit_optional_fields(self):
-        from nucleus.interfaces.plugin_interface import PluginMetadata
+        from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata
 
         meta = PluginMetadata(
             name="net-plugin",
@@ -108,7 +108,7 @@ class TestPluginMetadata:
 
 class TestSynapsePluginABC:
     def test_cannot_instantiate_abstract_class_directly(self):
-        from nucleus.interfaces.plugin_interface import SynapsePlugin
+        from nucleus.Z_Spore.interfaces.plugin_interface import SynapsePlugin
 
         with pytest.raises(TypeError):
             SynapsePlugin()  # type: ignore[abstract]
@@ -151,7 +151,7 @@ class TestSynapsePluginABC:
         asyncio.run(plugin.cleanup())
 
     def test_subclass_missing_execute_raises(self):
-        from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
+        from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
 
         class Incomplete(SynapsePlugin):
             @property
@@ -174,27 +174,27 @@ class TestSynapsePluginABC:
 
 class TestPluginLoader:
     def test_discover_returns_empty_when_dirs_dont_exist(self, tmp_path):
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         non_existent = [tmp_path / "does_not_exist", tmp_path / "also_missing"]
         loader = PluginLoader(plugin_dirs=non_existent)
         assert loader.discover() == []
 
     def test_list_loaded_empty_initially(self, tmp_path):
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         loader = PluginLoader(plugin_dirs=[tmp_path])
         assert loader.list_loaded() == []
 
     def test_get_returns_none_for_unknown_plugin(self, tmp_path):
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         loader = PluginLoader(plugin_dirs=[tmp_path])
         assert loader.get("nonexistent") is None
 
     def test_load_from_path_loads_valid_plugin(self, tmp_path):
         """Create a minimal plugin on disk and load it."""
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         # Build plugin directory
         plugin_dir = tmp_path / "hello-plugin"
@@ -214,7 +214,7 @@ class TestPluginLoader:
 
         (plugin_dir / "__init__.py").write_text(
             textwrap.dedent("""\
-                from nucleus.interfaces.plugin_interface import SynapsePlugin, PluginMetadata
+                from nucleus.Z_Spore.interfaces.plugin_interface import SynapsePlugin, PluginMetadata
 
                 class HelloPlugin(SynapsePlugin):
                     @property
@@ -241,7 +241,7 @@ class TestPluginLoader:
     def test_load_all_surfaces_failing_plugins(self, tmp_path, caplog):
         import logging
 
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         bad_dir = tmp_path / "bad-plugin"
         bad_dir.mkdir()
@@ -257,7 +257,7 @@ class TestPluginLoader:
         assert loader.get("bad-plugin") is None
 
     def test_load_all_reports_healthy_plugins_as_loaded(self, tmp_path):
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         plugin_dir = tmp_path / "good-plugin"
         plugin_dir.mkdir()
@@ -270,7 +270,7 @@ class TestPluginLoader:
         )
         (plugin_dir / "__init__.py").write_text(
             textwrap.dedent("""\
-                from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
+                from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
 
                 class GoodPlugin(SynapsePlugin):
                     @property
@@ -298,7 +298,7 @@ class TestPluginLoader:
         assert result["good-plugin"].error is None
 
     def test_discover_finds_valid_plugin_dirs(self, tmp_path):
-        from nucleus.interfaces.plugin_loader import PluginLoader
+        from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
         plugin_dir = tmp_path / "found-plugin"
         plugin_dir.mkdir()
@@ -319,25 +319,25 @@ class TestPluginLoader:
 
 class TestSandboxConfig:
     def test_default_timeout(self):
-        from nucleus.interfaces.plugin_sandbox import SandboxConfig
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import SandboxConfig
 
         cfg = SandboxConfig()
         assert cfg.timeout_seconds == pytest.approx(30.0)
 
     def test_default_max_eu_cost(self):
-        from nucleus.interfaces.plugin_sandbox import SandboxConfig
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import SandboxConfig
 
         cfg = SandboxConfig()
         assert cfg.max_eu_cost == pytest.approx(10.0)
 
     def test_default_allow_network(self):
-        from nucleus.interfaces.plugin_sandbox import SandboxConfig
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import SandboxConfig
 
         cfg = SandboxConfig()
         assert cfg.allow_network is True
 
     def test_default_memory_limit(self):
-        from nucleus.interfaces.plugin_sandbox import SandboxConfig
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import SandboxConfig
 
         cfg = SandboxConfig()
         assert cfg.memory_limit_mb == 256
@@ -346,7 +346,7 @@ class TestSandboxConfig:
 class TestPluginSandbox:
     def test_sandbox_timeout_handling(self):
         """PluginSandbox.run returns error result when subprocess times out."""
-        from nucleus.interfaces.plugin_sandbox import PluginSandbox, SandboxConfig
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import PluginSandbox, SandboxConfig
 
         sandbox = PluginSandbox(SandboxConfig(timeout_seconds=0.01))
 
@@ -370,7 +370,7 @@ class TestPluginSandbox:
         assert "timeout" in result["error"]
 
     def test_build_runner_command_structure(self):
-        from nucleus.interfaces.plugin_sandbox import PluginSandbox
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import PluginSandbox
 
         sandbox = PluginSandbox()
         cmd = sandbox._build_runner_command("my-plugin", "/tmp/task.json")

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from nucleus.interfaces.hive_node import HiveNode
+from nucleus.Z_Spore.interfaces.hive_node import HiveNode
 
 
 def test_hive_node_to_dict_exposes_canonical_schema():

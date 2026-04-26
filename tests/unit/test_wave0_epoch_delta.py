@@ -62,7 +62,7 @@ class TestRolesPathRegression:
 
     def test_role_registry_loads_from_config_roles(self) -> None:
         """RoleRegistry must load at least one role from config/roles/."""
-        from nucleus.interfaces.role_registry import RoleRegistry
+        from nucleus.Z_Spore.interfaces.role_registry import RoleRegistry
 
         built_in_dir = _project_root / "config" / "roles"
         registry = RoleRegistry(built_in_dir=built_in_dir)
@@ -100,7 +100,7 @@ class TestDoctorRolesCheck:
 
     def test_system_doctor_has_roles_check(self) -> None:
         """SystemDoctor must have a roles_path check registered."""
-        from nucleus.interfaces.diagnostics import get_system_doctor
+        from nucleus.Z_Spore.interfaces.diagnostics import get_system_doctor
 
         doctor = get_system_doctor()
         check_names = [name for name, _ in doctor._checks]
@@ -112,7 +112,7 @@ class TestDoctorRolesCheck:
 
     def test_check_roles_path_returns_pass(self) -> None:
         """_check_roles_path must return PASS when config/roles/ exists with roles."""
-        from nucleus.interfaces.diagnostics import CheckStatus, SystemDoctor
+        from nucleus.Z_Spore.interfaces.diagnostics import CheckStatus, SystemDoctor
 
         doctor = SystemDoctor()
         result = doctor._check_roles_path()
@@ -124,7 +124,7 @@ class TestDoctorRolesCheck:
 
     def test_doctor_run_no_fail_on_roles(self) -> None:
         """Full doctor run must not FAIL on roles_path in a normal environment."""
-        from nucleus.interfaces.diagnostics import CheckStatus, get_system_doctor
+        from nucleus.Z_Spore.interfaces.diagnostics import CheckStatus, get_system_doctor
 
         doctor = get_system_doctor()
         report = doctor.run()

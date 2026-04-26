@@ -7,8 +7,8 @@ import time
 
 import pytest
 
-from nucleus.interfaces.audit_log import AuditEvent, AuditLog, get_audit_log
-from nucleus.interfaces.rbac import (
+from nucleus.Z_Spore.interfaces.audit_log import AuditEvent, AuditLog, get_audit_log
+from nucleus.Z_Spore.interfaces.rbac import (
     ROLE_ADMIN,
     ROLE_OPERATOR,
     ROLE_PLUGIN_DEV,

@@ -23,7 +23,7 @@ import time
 
 import pytest
 
-from nucleus.interfaces.tenant import (
+from nucleus.Z_Spore.interfaces.tenant import (
     QuotaExceededError,
     Tenant,
     TenantManager,

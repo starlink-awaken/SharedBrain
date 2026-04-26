@@ -53,7 +53,7 @@ for _k in _IMMUNITY_MOCK_KEYS:
     sys.modules[_k] = MagicMock()
 
 # ── Imports ────────────────────────────────────────────────────────────────────
-from nucleus.interfaces.swarm import (  # noqa: E402
+from nucleus.Z_Spore.interfaces.swarm import (  # noqa: E402
     CrystalProposal,
     TaskResult,
     WorkerBundle,

@@ -2,12 +2,12 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from nucleus.interfaces.memory_mount import MemoryMount
-from nucleus.interfaces.node_assembly import (
+from nucleus.Z_Spore.interfaces.memory_mount import MemoryMount
+from nucleus.Z_Spore.interfaces.node_assembly import (
     assemble_node_from_agent_role,
     assemble_node_from_profile,
 )
-from nucleus.interfaces.role_registry import AgentRole
+from nucleus.Z_Spore.interfaces.role_registry import AgentRole
 from organs.D_Memory.organs.role_profile import (
     Permissions,
     Personality,
