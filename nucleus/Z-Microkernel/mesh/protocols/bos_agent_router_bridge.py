@@ -51,53 +51,78 @@ def _connect() -> sqlite3.Connection:
     return managed_connection(sqlite3.connect(DB_PATH))
 
 
-def _ensure_db():
-    """Ensure the DB and required tables exist"""
+def _create_schema(conn: sqlite3.Connection) -> None:
+    """Create required tables on an open connection."""
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    cursor = conn.cursor()
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS messages (
+            id TEXT PRIMARY KEY,
+            source TEXT,
+            target TEXT,
+            phase INTEGER,
+            summary TEXT,
+            content TEXT,
+            constraints TEXT,
+            status TEXT,
+            created_at REAL,
+            type TEXT DEFAULT 'COMMAND',
+            payload TEXT,
+            context_hash TEXT,
+            eu_budget REAL DEFAULT 0.0,
+            ttl INTEGER DEFAULT 0
+        )
+    """
+    )
+    try:
+        cursor.execute("ALTER TABLE messages ADD COLUMN type TEXT DEFAULT 'COMMAND'")
+        cursor.execute("ALTER TABLE messages ADD COLUMN payload TEXT")
+        cursor.execute("ALTER TABLE messages ADD COLUMN context_hash TEXT")
+        cursor.execute("ALTER TABLE messages ADD COLUMN eu_budget REAL DEFAULT 0.0")
+        cursor.execute("ALTER TABLE messages ADD COLUMN ttl INTEGER DEFAULT 0")
+    except sqlite3.OperationalError:
+        pass
+    cursor.execute(
+        """
+        CREATE TABLE IF NOT EXISTS nodes (
+            id TEXT PRIMARY KEY,
+            role TEXT,
+            node_type TEXT,
+            status TEXT,
+            last_heartbeat REAL
+        )
+    """
+    )
+
+
+def _ensure_db() -> None:
+    """Ensure the DB and required tables exist, auto-recovering from corruption."""
+    import shutil  # noqa: PLC0415
+    import time  # noqa: PLC0415
+
     try:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
         with _connect() as conn:
-            conn.execute("PRAGMA journal_mode=WAL")
-            conn.execute("PRAGMA synchronous=NORMAL")
-            cursor = conn.cursor()
-            cursor.execute(
-                """
-                CREATE TABLE IF NOT EXISTS messages (
-                    id TEXT PRIMARY KEY,
-                    source TEXT,
-                    target TEXT,
-                    phase INTEGER,
-                    summary TEXT,
-                    content TEXT,
-                    constraints TEXT,
-                    status TEXT,
-                    created_at REAL,
-                    type TEXT DEFAULT 'COMMAND',
-                    payload TEXT,
-                    context_hash TEXT,
-                    eu_budget REAL DEFAULT 0.0,
-                    ttl INTEGER DEFAULT 0
-                )
-            """
-            )
+            _create_schema(conn)
+    except sqlite3.DatabaseError:
+        # Corrupt DB: back it up and recreate from scratch.
+        if DB_PATH != ":memory:" and os.path.exists(DB_PATH):
+            backup = f"{DB_PATH}.corrupt.{int(time.time())}"
             try:
-                cursor.execute("ALTER TABLE messages ADD COLUMN type TEXT DEFAULT 'COMMAND'")
-                cursor.execute("ALTER TABLE messages ADD COLUMN payload TEXT")
-                cursor.execute("ALTER TABLE messages ADD COLUMN context_hash TEXT")
-                cursor.execute("ALTER TABLE messages ADD COLUMN eu_budget REAL DEFAULT 0.0")
-                cursor.execute("ALTER TABLE messages ADD COLUMN ttl INTEGER DEFAULT 0")
-            except sqlite3.OperationalError:
-                pass
-            cursor.execute(
-                """
-                CREATE TABLE IF NOT EXISTS nodes (
-                    id TEXT PRIMARY KEY,
-                    role TEXT,
-                    node_type TEXT,
-                    status TEXT,
-                    last_heartbeat REAL
-                )
-            """
-            )
+                shutil.move(DB_PATH, backup)
+                _log.warning("⚠️ [Bridge] Corrupt DB backed up to %s, recreating.", backup)
+            except OSError:
+                try:
+                    os.unlink(DB_PATH)
+                except OSError:
+                    pass
+        try:
+            with _connect() as conn:
+                _create_schema(conn)
+        except (sqlite3.Error, OSError) as retry_exc:
+            _log.warning("⚠️ [Bridge] Failed to recreate DB at %s: %s", DB_PATH, retry_exc)
     except (sqlite3.Error, OSError) as exc:
         _log.info("⚠️ [Bridge] Failed to initialize MCP DB at %s: %s", DB_PATH, exc)
 

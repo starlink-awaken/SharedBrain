@@ -174,13 +174,29 @@ class TestIntegration(unittest.TestCase):
     """Integration tests"""
 
     def setUp(self) -> None:
-        # Reset module-level registry to avoid state pollution between tests
+        import tempfile
+
+        import nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge as _bridge
         import nucleus.Z_Spore.interfaces.rate_limiter as _rl_mod
+
         _rl_mod._registry = None
+
+        # Isolate bridge DB to a temp file so tests are not affected by any
+        # corruption or state in the shared production data/db/core/messages.db.
+        self._bridge = _bridge
+        self._orig_db_path = _bridge.DB_PATH
+        self._tmp_db = tempfile.mktemp(suffix=".db")
+        _bridge.DB_PATH = self._tmp_db
+        _bridge._ensure_db()
 
     def tearDown(self) -> None:
         import nucleus.Z_Spore.interfaces.rate_limiter as _rl_mod
+
         _rl_mod._registry = None
+
+        self._bridge.DB_PATH = self._orig_db_path
+        if os.path.exists(self._tmp_db):
+            os.remove(self._tmp_db)
 
     def test_bridge_with_limiter(self):
         """Test bridge integration with rate limiter"""
