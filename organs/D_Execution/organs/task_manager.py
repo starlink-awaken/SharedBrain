@@ -16,6 +16,7 @@ import sqlite3
 import threading
 import time
 from contextlib import contextmanager
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -65,7 +66,7 @@ class TaskManager(BaseMembrane):
         return self._local.conn
 
     @contextmanager
-    def _transaction(self):
+    def _transaction(self) -> Any:
         conn = self._get_conn()
         try:
             yield conn
@@ -74,7 +75,7 @@ class TaskManager(BaseMembrane):
             conn.rollback()
             raise
 
-    def _init_registry(self):
+    def _init_registry(self) -> None:
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
         is_new = not os.path.exists(self.db_path)
         conn = self._get_conn()
@@ -117,7 +118,7 @@ class TaskManager(BaseMembrane):
         else:
             self._json_to_sqlite()
 
-    def _json_to_sqlite(self):
+    def _json_to_sqlite(self) -> None:
         """一次性迁移: 从遗留 JSON 文件读取并批量写入 SQLite, 然后删除 JSON."""
         json_path = self.db_path + ".json"
         try:
@@ -165,7 +166,7 @@ class TaskManager(BaseMembrane):
         except OSError:
             pass
 
-    def create_task(self, task_name, intent, assigned_to="@Prime"):
+    def create_task(self, task_name: str, intent: str, assigned_to: str = "@Prime") -> str:
         """[!] 物理生成一个新任务"""
         task_id = f"TASK_{int(time.time())}"
         with self._transaction() as conn:
@@ -178,7 +179,7 @@ class TaskManager(BaseMembrane):
         _log.info("📋 [Task Manager] 任务已创建: %s - %s", task_id, task_name)
         return task_id
 
-    def commit_task_change(self, task_id, causality_id, description):
+    def commit_task_change(self, task_id: str, causality_id: str, description: str) -> bool:
         """[!!] 记录任务的一次重大变更 (对应 Rule-E 的提交要求)"""
         conn = self._get_conn()
         row = conn.execute(
@@ -196,7 +197,7 @@ class TaskManager(BaseMembrane):
         _log.info("✅ [Task Manager] 任务 %s 追加 Commit: %s", task_id, description)
         return True
 
-    def finish_and_reflect(self, task_id, reflection_summary, next_iteration_proposal):
+    def finish_and_reflect(self, task_id: str, reflection_summary: str, next_iteration_proposal: str) -> bool:
         """[!!] 闭环任务并强制复盘 (Rule-E)"""
         conn = self._get_conn()
         row = conn.execute(

@@ -14,6 +14,7 @@ import logging
 import os
 import threading
 import time
+from typing import Any
 
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
     agent_ack,
@@ -69,7 +70,7 @@ except (ImportError, ModuleNotFoundError):
 logger = logging.getLogger("bos_daemon.cli_avatar_worker")
 
 
-def _get_harvest_context_injector_factory():
+def _get_harvest_context_injector_factory() -> Any | None:
     try:
         context_injector_mod = importlib.import_module(
             "organs.D_KnowledgeIntegration.services.context_injector"
@@ -103,8 +104,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
         self._current_load = 0
         self.synapse_id = None
 
-    def start(self):
-        """Register the worker and start the polling loop in a background thread."""
+    def start(self) -> None:
         logger.info(
             f"[{self.worker_id}] Starting CLI Avatar Worker for '{self.persona}' using cmd: {' '.join(self.cli_command)}"
         )
@@ -126,7 +126,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
         self._running = True
 
         # Run the async polling loop in a new thread to not block the main event loop
-        def run_async_loop():
+        def run_async_loop() -> None:
             import asyncio
 
             loop = asyncio.new_event_loop()
@@ -156,8 +156,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
             "remaining_eu": 100.0,
         }
 
-    def _register_with_synapse_registry(self):
-        """Register with SynapseRegistry for dynamic discovery"""
+    def _register_with_synapse_registry(self) -> None:
         if not HAS_SYNAPSE_REGISTRY:
             return
         try:
@@ -168,8 +167,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
             logger.warning(f"⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
-    def _unregister_from_synapse_registry(self):
-        """Unregister from SynapseRegistry"""
+    def _unregister_from_synapse_registry(self) -> None:
         if not HAS_SYNAPSE_REGISTRY or not self.synapse_id:
             return
         try:
@@ -179,13 +177,12 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
         except (TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
 
-    def stop(self):
-        self._running = False
+    def stop(self) -> None:
         if self._thread:
             self._thread.join(timeout=2)
         self._unregister_from_synapse_registry()
 
-    async def _polling_loop(self):
+    async def _polling_loop(self) -> None:
         while self._running:
             try:
                 # 2. Heartbeat to keep the worker active in the Swarm registry
@@ -213,7 +210,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
                 logger.error(f"[{self.worker_id}] Error in polling loop: {e}")
                 await asyncio.sleep(3)
 
-    async def _execute_cli_task(self, msg: dict):
+    async def _execute_cli_task(self, msg: dict[str, Any]) -> None:
         """Spawn the CLI tool and inject the Holo-Context.
         Also handles MessageEnvelope from SynapseRegistry."""
         logger.info(f"[{self.worker_id}] Preparing HCI Context for Phase {msg.get('phase', 1)}...")

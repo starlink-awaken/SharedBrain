@@ -8,19 +8,12 @@ Layer: L3
 
 from __future__ import annotations
 
-"""
----
-Type: Module
-Status: ACTIVE
-Layer: L3
----
-"""
-
 import json
 import logging
 import os
 import sqlite3
 import subprocess
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
@@ -72,7 +65,7 @@ class ComputeHarvester(BaseMembrane):
         if not self.antigravity_cfg:
             _log.warning("BOS_ANTIGRAVITY_CFG 环境变量未设置，antigravity 账号池抓取功能将不可用")
 
-    def harvest_all(self):
+    def harvest_all(self) -> None:
         """全量收割并同步"""
         _log.info("🚜 [Harvester] 启动全域算力资产抓取...")
         all_nodes = []
@@ -93,7 +86,7 @@ class ComputeHarvester(BaseMembrane):
         self._sync_to_gateway(all_nodes)
         _log.info("✅ [Harvester] 成功收割 {len(all_nodes)} 个算力节点。")
 
-    def _harvest_trae(self):
+    def _harvest_trae(self) -> list[dict[str, Any]]:
         nodes = []
         # 探测物理路径
         trae_intl = "/Applications/Trae.app/Contents/Resources/app/bin/trae"
@@ -136,7 +129,7 @@ class ComputeHarvester(BaseMembrane):
             )
         return nodes
 
-    def _harvest_ollama(self):
+    def _harvest_ollama(self) -> list[dict[str, Any]]:
         nodes = []
         try:
             res = subprocess.run(["ollama", "list"], capture_output=True, text=True)
@@ -158,7 +151,7 @@ class ComputeHarvester(BaseMembrane):
             _log.debug("Failed to harvest Ollama nodes", exc_info=True)
         return nodes
 
-    def _harvest_cc_switch(self):
+    def _harvest_cc_switch(self) -> list[dict[str, Any]]:
         nodes = []
         if not os.path.exists(self.cc_switch_db):
             return nodes
@@ -183,7 +176,7 @@ class ComputeHarvester(BaseMembrane):
             _log.debug("Failed to harvest CC-Switch nodes", exc_info=True)
         return nodes
 
-    def _harvest_antigravity(self):
+    def _harvest_antigravity(self) -> list[dict[str, Any]]:
         nodes = []
         if not os.path.exists(self.antigravity_cfg):
             return nodes
@@ -207,7 +200,7 @@ class ComputeHarvester(BaseMembrane):
             _log.debug("Failed to harvest Antigravity nodes", exc_info=True)
         return nodes
 
-    def _sync_to_gateway(self, nodes):
+    def _sync_to_gateway(self, nodes: list[dict[str, Any]]) -> None:
         conn = sqlite3.connect(self.cognitive_db)
         for n in nodes:
             conn.execute(

@@ -22,6 +22,7 @@ import logging
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -72,10 +73,10 @@ class PrimordialSoil(BaseMembrane):
         self._bus = None
         self.cognitive_queue = []  # 用于存放等待摘要生成的节点 [TSK-401]
 
-    def set_root(self, root_path):
+    def set_root(self, root_path: str | Path) -> None:
         self.root = Path(root_path)
 
-    def _get_bus(self):
+    def _get_bus(self) -> Any | None:
         """延迟加载语义总线以避免循环引用"""
         if self._bus is None:
             try:
@@ -86,7 +87,7 @@ class PrimordialSoil(BaseMembrane):
         return self._bus
 
     # --- 1. 元数据与 Frontmatter (SSOT) ---
-    def get_node_metadata(self, rel_path):
+    def get_node_metadata(self, rel_path: str | Path) -> dict[str, Any]:
         full_path = self.root / rel_path
         if not full_path.exists():
             return {}
@@ -98,7 +99,7 @@ class PrimordialSoil(BaseMembrane):
             _log.debug("Failed to parse frontmatter for %s", rel_path, exc_info=True)
         return {}
 
-    def _complete_metadata(self, rel_path, meta, content, defer_cognition=False):
+    def _complete_metadata(self, rel_path: str | Path, meta: dict[str, Any], content: str, defer_cognition: bool = False) -> dict[str, Any]:
         if "Class" not in meta:
             if "L0-Genome" in str(rel_path) or "dna" in str(rel_path):
                 meta["Class"] = "Gene"
@@ -143,7 +144,7 @@ class PrimordialSoil(BaseMembrane):
             meta["Tags"] = [meta["Class"].lower(), "differentiated"]
         return meta
 
-    def write_hifi_node(self, rel_path, body_content, metadata, defer_cognition=False):
+    def write_hifi_node(self, rel_path: str | Path, body_content: str, metadata: dict[str, Any], defer_cognition: bool = False) -> bool:
         full_path = self.root / rel_path
         full_path.parent.mkdir(parents=True, exist_ok=True)
         metadata = self._complete_metadata(rel_path, metadata, body_content, defer_cognition)
@@ -152,7 +153,7 @@ class PrimordialSoil(BaseMembrane):
         full_path.write_text(header + "\n" + clean_body, encoding="utf-8")
         return True
 
-    def flush_cognitive_queue(self):
+    def flush_cognitive_queue(self) -> None:
         """[TSK-401] 批量影子推理：一次性处理所有积压的认知请求"""
         if not self.cognitive_queue:
             return
@@ -181,7 +182,7 @@ class PrimordialSoil(BaseMembrane):
         _log.info("✅ [Toolkit] 批量影子推理完成，元数据已回写。")
         self.cognitive_queue.clear()
 
-    def _update_summary_in_file(self, rel_path, new_summary):
+    def _update_summary_in_file(self, rel_path: str | Path, new_summary: str) -> None:
         full_path = self.root / rel_path
         if not full_path.exists():
             return
@@ -190,7 +191,7 @@ class PrimordialSoil(BaseMembrane):
         full_path.write_text(content, encoding="utf-8")
 
     # --- 2. 免疫与自愈 ---
-    def validate_authority_chain(self, rel_path):
+    def validate_authority_chain(self, rel_path: str | Path) -> dict[str, Any]:
         meta = self.get_node_metadata(rel_path)
         auth = meta.get("Authority", "ORPHAN")
         if auth in ["SELF", "Absolute Root"] or not auth:
@@ -211,7 +212,7 @@ class PrimordialSoil(BaseMembrane):
                 issues.append(a_clean)
         return {"valid": len(issues) == 0, "broken_links": issues}
 
-    def heal_authority_chains(self, scope_dir="Z-Core", dry_run=True):
+    def heal_authority_chains(self, scope_dir: str = "Z-Core", dry_run: bool = True) -> list[tuple[str, str, str]]:
         report = []
         target = self.root / scope_dir
         if not target.exists():

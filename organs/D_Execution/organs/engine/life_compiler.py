@@ -13,6 +13,7 @@ import logging
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -40,7 +41,7 @@ Constraint: "[!!] ARCHETYPE_AWARE_COMPILER"
 _log = logging.getLogger(__name__)
 
 
-def _get_toolkit():
+def _get_toolkit() -> Any | None:
     try:
         return importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
     except (ImportError, AttributeError):
@@ -62,7 +63,7 @@ class LifeCompiler:
         if toolkit is not None:
             toolkit.set_root(workspace_root)
 
-    def transcribe_genome(self):
+    def transcribe_genome(self) -> None:
         _log.info("🧬 [Compiler] 正在执行全息基因转录 (异步认知)...")
         self.l0_rules.mkdir(parents=True, exist_ok=True)
         for dna_file in self.spore_dna.glob("*.md"):
@@ -71,7 +72,7 @@ class LifeCompiler:
                 f"Z-Core/L0-Genome/rules/{dna_file.name}", content, {}, defer_cognition=True
             )
 
-    def express_intent(self):
+    def express_intent(self) -> None:
         _log.info("🎯 [Compiler] 正在执行愿景表达...")
         _get_toolkit().write_hifi_node(
             "Z-Core/L1-Intent/rules/R1-ACT-SYS-VS01-bootstrap_vision.md",
@@ -80,7 +81,7 @@ class LifeCompiler:
             defer_cognition=True,
         )
 
-    def legislate_laws(self):
+    def legislate_laws(self) -> None:
         _log.info("⚖️ [Compiler] 正在执行原型分化 (Archetype Differentiation)...")
         self.l2_rules.mkdir(parents=True, exist_ok=True)
 
@@ -113,7 +114,7 @@ class LifeCompiler:
                     )
                     # _log.info("  └─ 已分化原型: {new_name}")
 
-    def generate_portals(self):
+    def generate_portals(self) -> None:
         _log.info("🚪 [Compiler] 正在生成各层级 README 门户...")
         for p in ["Z-Core", "Z-Core/L0-Genome", "Z-Core/L1-Intent", "Z-Core/L2-Law"]:
             _get_toolkit().write_hifi_node(
@@ -123,7 +124,7 @@ class LifeCompiler:
                 defer_cognition=True,
             )
 
-    def differentiate_domain(self, domain_name):
+    def differentiate_domain(self, domain_name: str) -> None:
         _log.info("🌱 [Compiler] 正在分化领域 D-{domain_name}...")
         rel_path = f"D-{domain_name}/organs/main_controller.py"
         code = f"""
@@ -148,5 +149,5 @@ if __name__ == "__main__":
         )
 
 
-def get_compiler(root):
+def get_compiler(root: str | Path) -> LifeCompiler:
     return LifeCompiler(root)
