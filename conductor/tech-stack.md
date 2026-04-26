@@ -38,6 +38,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 *   **Layer Isolation (v1.4.0+):** Enforces strict boundaries where Organs (L2) communicate with Nucleus (L0/L1) via dedicated Facades (e.g., PathResolverFacade, DNAFacade, NodeRegistryFacade). Foundational components (Paths, Membrane) reside in L0 Z-Spore to prevent upward and circular dependencies.
 *   **Concurrency Management:** Python asyncio & Two-level Resource Locking (asyncio.Lock + SQLite WAL)
     *   *Rationale:* Facilitates high-concurrency agent dispatching while maintaining atomic resource integrity and non-blocking I/O.
+*   **Dynamic Worker Scaling:** Backlog-aware Pool Controller (S-CPU)
+    *   *Rationale:* Automatically expands the worker process pool (up to 8) during task bursts and shrinks to idle baseline (4), optimizing resource utilization.
 *   **Performance Optimization**: Throttled Metabolic Reporting & Load Caching. Features **Micro-EU Precision** (10^-6) for granular resource accounting.
 
     *   *Rationale:* Minimizes overhead on the critical path by reducing OS syscall frequency and batching economy updates.
@@ -55,6 +57,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
     *   *Rationale:* Provides a standardized format for representing the system ontology and semantic annotations, facilitating future swarm gene exchange.
 
 ## Infrastructure & Tools
+*   **Resilient LLM Execution:** Multi-provider Synapse Hub (Ollama, LMStudio, Anthropic) with **Exponential Backoff & Jitter**.
+    *   *Rationale:* Ensures 99.9% uptime for cognitive tasks by automatically failing over across the provider priority list and handling transient API rate limits.
 *   **Version Control & Sandboxing:** Git (Worktree mechanism)
     *   *Rationale:* Utilized for creating lightweight, isolated physical workspaces for long-running agent tasks, allowing for state snapshotting and "time-travel" rollbacks.
 

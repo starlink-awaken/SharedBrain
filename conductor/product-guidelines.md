@@ -23,6 +23,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 - **Membrane Enforcement**: Every domain boundary must have a `BaseMembrane` to ensure data sanitization and access control.
 - **Asynchronous Coordination**: Swarm members must prioritize asynchronous coordination via the `FactGraph` (D-Memory) over synchronous point-to-point communication. Intermediate artifacts, experiences, and errors should be registered as persistent facts.
 - **Evolutionary Code**: Code is expected to be refined and extracted into `Z-Spore` archetypes over time. Temporary scripts must be clearly marked and scheduled for `D-Excretion`.
+- **Physical Integrity Verification**: Every phase of the Symphony Protocol MUST be verified through physical evidence (artifacts in `task_results`). Success is not just a logical state but a verifiable physical outcome.
 
 ## User Interaction (CLI/Daemon)
 - **Concise Reporting**: The CLI (`bos_cli`) should provide high-signal, low-noise output. Use structured formats (tables, JSON) for status reports.

@@ -15,6 +15,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 ## Core Value Proposition
 - **Hive Consciousness**: The system acts as a singular collective mind, capable of routing complex visions to the most suitable nodes in the swarm via an open bidding protocol.
 - **Self-Sustaining Architecture**: Unlike traditional software, B-OS is designed as a living entity with metabolic (D-Economy), immune (D-Immunity), and memory (D-Memory) systems.
+- **Resilient Execution Loop**: Features industrial-grade stability with dynamic LLM fallback (multi-provider), automatic exponential backoff, and Human-In-The-Loop (HITL) safety nets for critical failures.
 - **Unified Product Surface**: Users interact with a single `bos` command that manages the entire lifecycle—from initialization and daemon management to vision submission and holographic visualization.
 - **Omni-UX Hybrid Paradigm**: The CLI seamlessly supports both human-first 'Geek Aesthetic' TUIs and machine-first `--json` structures, strictly adhering to a standardized `BOS Error Schema` for intelligent fault recovery ("Did you mean?").
 - **Holographic Routing**: Employs a decentralized `bos://` URI protocol to decouple resources from their physical locations, featuring a **P2P Swarm Mind** for automatic node discovery and transparent load balancing.
@@ -22,11 +23,12 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 
 ## Key Features & Capabilities
 12. **Hive Intent Routing**: A decentralized task orchestration model where nodes submit Nectar Bids for sub-tasks. The system ensures optimal resource allocation based on reputation, price, and capability.
-13. **Distributed State Locking**: Utilizes the Kademlia DHT to enforce transactional integrity across multiple nodes, preventing race conditions during collective Nectar settlements.
+13. **Distributed State Locking & Resource Safety**: Utilizes the Kademlia DHT for transactional integrity and implements **Worker-level EU Pre-allocation gates** to prevent mid-execution starvation.
 1. **Unified Command Surface**: A single `bos` entrypoint for all lifecycle operations (`init`, `daemon`, `vision`, `dashboard`, `help`). Features interactive onboarding and contextual help.
 2. **Genomic Path Resolution**: Centralized authority (`PathResolver`) for all data and configuration layout, ensuring environment portability and resilient cold starts.
 3. **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, atomic state persistence (WAL), and holographic neural traceability.
-4. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level visions into trackable **VisionParticles**, enabling automated project decomposition.
+4. **Intent Metabolism System (IMS)**: The digestive engine that transforms high-level visions into trackable **VisionParticles**, enabling automated project decomposition. Featuring **Strict Physical Verification Gates** for phase transitions.
+14. **Dead-Letter Queue (DLQ)**: A robust fault-tolerance mechanism that isolates persistently failing tasks after exhausting retries, preventing system deadlocks and ensuring traceability.
 5. **D-Immunity**: Semantic auditing and physical boundary enforcement. Featuring **Sovereign Shield Intent Auditing**, **Immune Healer**, **Trace Isolation Shield**, and **Hive Immune Response**. Actively detects "Metabolic Storms" and "Recursion Bombs" via real-time trace analysis, enforcing physical quarantine of abnormal execution paths, and performing distributed RCA via swarm experts for autonomous self-correction.
 6. **TELOS Governance**: A directory-based goal management system (`.system/TELOS/`) that acts as the B-OS "North Star," ensuring all autonomous actions remain aligned with the mission, beliefs, and constraints.
 7. **Universal Ontology Registry**: A semantic meaning layer in `D-Memory` that maps technical components and URIs to human-understandable concepts using JSON-LD, enabling cross-domain reasoning.
