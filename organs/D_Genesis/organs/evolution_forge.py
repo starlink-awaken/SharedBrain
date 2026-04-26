@@ -203,12 +203,23 @@ class EvolutionForge(BaseMembrane):
             _log.warning("⚠️ [D-Genesis] LLM generation failed: %s", exc)
             return None
 
-        if inspect.isawaitable(response):
+        if inspect.isawaitable(response) or inspect.isasyncgen(response):
+            # [FIX] Bridge async LLM response to this sync path
+            _log.info("🌉 [D-Genesis] Bridging async LLM response to sync path...")
             try:
                 import asyncio
-                return asyncio.run(response)
+                
+                async def _consume_async(res):
+                    if inspect.isasyncgen(res):
+                        chunks = []
+                        async for chunk in res:
+                            chunks.append(chunk)
+                        return "".join(chunks)
+                    return await res
+                    
+                return asyncio.run(_consume_async(response))
             except Exception as e:
-                _log.warning("⚠️ [D-Genesis] Async LLM execution failed: %s", e)
+                _log.error(f"❌ [D-Genesis] Failed to bridge async response: {e}")
                 return None
 
         return response
