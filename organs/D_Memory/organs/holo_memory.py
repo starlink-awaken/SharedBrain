@@ -55,7 +55,7 @@ def _publish_memory_forgotten(key: str, reason: str) -> None:
         pass  # Best-effort
 
 
-from .fact_graph import Graph
+from .fact_graph import get_fact_graph
 from .storage_dal import SQLiteError, SQLiteOperationalError, SQLiteRelationalProvider
 
 # =============================================================================
@@ -717,7 +717,7 @@ class HoloMemory(BaseMembrane):
                 for item in data:
                     if "sub" in item and "pred" in item and "obj" in item:
                         metadata = {"source_uri": source_uri, **item.get("metadata", {})}
-                        Graph.add_fact(item["sub"], item["pred"], item["obj"], metadata)
+                        get_fact_graph().add_fact(item["sub"], item["pred"], item["obj"], metadata)
                         facts_added += 1
         except json.JSONDecodeError:
             # 如果不是 JSON，暂时回退（需要 LLM 抽取）
@@ -729,7 +729,7 @@ class HoloMemory(BaseMembrane):
         self, start_entity: str, max_depth: int = 2, direction: str = "forward"
     ) -> list[dict[str, Any]]:
         """执行图谱的递归查询"""
-        return Graph.recursive_query(start_entity, max_depth=max_depth, direction=direction)
+        return get_fact_graph().recursive_query(start_entity, max_depth=max_depth, direction=direction)
 
     def keyword_search(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """Full-text search using FTS5."""
