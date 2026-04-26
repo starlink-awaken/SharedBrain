@@ -68,6 +68,11 @@ WAVE7_TARGETS = (
     "demos/examples/demos/activation_demo.py",
 )
 
+# Round15 addition: /immunity/threat-scores endpoint graceful degradation boundary
+WAVE7_ALLOWED_BOUNDARIES: set[tuple[str, int]] = {
+    ("nucleus/Z-Microkernel/infrastructure/bos_daemon/health_controller.py", 688),
+}
+
 WAVE8_TARGETS = ("demos/examples/demos/committee_flow_demo.py",)
 
 WAVE9_TARGETS = ("nucleus/Z-Microkernel/organs/domain/di_container.py",)
@@ -228,7 +233,7 @@ def test_wave6_targets_avoid_broad_exception_handlers() -> None:
 
 
 def test_wave7_targets_avoid_broad_exception_handlers() -> None:
-    _assert_targets_avoid_broad_handlers(WAVE7_TARGETS)
+    _assert_targets_avoid_broad_handlers(WAVE7_TARGETS, WAVE7_ALLOWED_BOUNDARIES)
 
 
 def test_wave8_targets_avoid_broad_exception_handlers() -> None:
