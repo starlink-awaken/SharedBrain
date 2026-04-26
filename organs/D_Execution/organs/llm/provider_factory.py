@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # 默认优先级顺序（列表靠前优先级更高）
-_DEFAULT_PRIORITY: list[str] = ["anthropic", "openai", "gemini", "ollama", "mock"]
+_DEFAULT_PRIORITY: list[str] = ["anthropic", "lmstudio", "openai", "gemini", "mock"]
 
 
 class LLMProviderFactory(BaseMembrane):
@@ -58,7 +58,7 @@ class LLMProviderFactory(BaseMembrane):
         self._priority: list[str] = []
 
         # Register concrete providers in priority order:
-        # anthropic (0) → lmstudio (1) → openai (2) → gemini (3) → mock (fallback)
+        # anthropic (0) → openai (1) → gemini (2) → mock (fallback)
         self.register_provider("anthropic", AnthropicProvider(), priority=0)
         self.register_provider("lmstudio", LMStudioProvider(), priority=1)
         self.register_provider("openai", OpenAIProvider(), priority=2)
@@ -109,9 +109,10 @@ class LLMProviderFactory(BaseMembrane):
 
     def get_provider(self, name: str | None = None) -> LLMProvider:
         """获取指定的或最优的可用 LLM Provider。"""
-        if name and name in self._registry:
-            return self._registry[name]
-            
+        if name is not None:
+            if name in self._registry:
+                return self._registry[name]
+            raise KeyError(f"Provider '{name}' not registered")
         return self.get_best_available()
 
     def get_available_providers(self) -> list[str]:
@@ -143,6 +144,62 @@ class LLMProviderFactory(BaseMembrane):
     def get_all_providers(self) -> dict[str, LLMProvider]:
         """返回所有已注册 Provider 的字典（name → instance）。"""
         return dict(self._registry)
+
+    def generate_resilient(self, request: LLMRequest) -> LLMResponse:
+        """[RFC-040] Execute generation with automatic multi-provider fallback and retry.
+
+        Iterates through the priority list, trying each available provider.
+        For each provider, it performs up to 2 retries with exponential backoff
+        before moving to the next provider in the chain.
+
+        Args:
+            request: The generation parameters.
+
+        Returns:
+            The first successful LLMResponse.
+
+        Raises:
+            RuntimeError: If all attempts on all available providers fail.
+        """
+        import importlib
+
+        try:
+            with_llm_retry = importlib.import_module(
+                "organs.D_Immunity.organs.llm_retry"
+            ).with_llm_retry
+        except ImportError:
+            # Fallback to simple lambda if D-Immunity is unavailable
+            def with_llm_retry(fn, **_kw):
+                return fn()
+
+        last_exc: Exception | None = None
+        tried_names: list[str] = []
+
+        for name in self._priority:
+            provider = self._registry.get(name)
+            if provider is not None and provider.is_available():
+                tried_names.append(name)
+                try:
+                    logger.debug("[LLMProviderFactory] Attempting generation via %r", name)
+                    # Try current provider with 2 retries
+                    return with_llm_retry(lambda: provider.generate(request), max_retries=2)
+                except (RuntimeError, ValueError, OSError, TimeoutError, ConnectionError) as exc:
+                    logger.warning(
+                        "[LLMProviderFactory] Provider %r exhausted retries or failed: %s. Falling back...",
+                        name,
+                        exc,
+                    )
+                    last_exc = exc
+                    continue
+
+        if last_exc:
+            raise RuntimeError(
+                f"All LLM providers failed. Tried: {tried_names}. Last error: {last_exc}"
+            ) from last_exc
+
+        raise RuntimeError(
+            f"No available LLM providers to try. Registered: {list(self._registry.keys())}"
+        )
 
 
 # ---------------------------------------------------------------------------
