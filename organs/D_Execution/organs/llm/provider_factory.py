@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
+from organs.D_Execution.organs.llm.hitl_provider import HitlLLMProvider
 from organs.D_Execution.organs.llm.lmstudio_provider import LMStudioProvider
 from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
 from organs.D_Execution.organs.llm.provider import (
@@ -38,7 +39,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # 默认优先级顺序（列表靠前优先级更高）
-_DEFAULT_PRIORITY: list[str] = ["anthropic", "lmstudio", "openai", "gemini", "mock"]
+_DEFAULT_PRIORITY: list[str] = ["anthropic", "lmstudio", "openai", "gemini", "hitl", "mock"]
 
 
 class LLMProviderFactory(BaseMembrane):
@@ -63,7 +64,8 @@ class LLMProviderFactory(BaseMembrane):
         self.register_provider("lmstudio", LMStudioProvider(), priority=1)
         self.register_provider("openai", OpenAIProvider(), priority=2)
         self.register_provider("gemini", GeminiProvider(), priority=3)
-        self.register_provider("mock", MockLLMProvider(), priority=4)
+        self.register_provider("hitl", HitlLLMProvider(), priority=4)
+        self.register_provider("mock", MockLLMProvider(), priority=5)
 
     # ------------------------------------------------------------------
     # Registration

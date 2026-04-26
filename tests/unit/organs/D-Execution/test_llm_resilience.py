@@ -41,3 +41,25 @@ class TestLLMResilience:
         
         with pytest.raises(RuntimeError, match="All LLM providers failed"):
             factory.generate_resilient(LLMRequest(prompt="test"))
+
+    def test_resilient_generate_reaches_hitl_as_last_resort(self):
+        factory = LLMProviderFactory()
+        
+        # Provider 1: Fails
+        p1 = MagicMock()
+        p1.is_available.return_value = True
+        p1.generate.side_effect = RuntimeError("Total outage")
+        
+        # HITL Provider: Should be tried next if priority is set
+        p_hitl = MagicMock()
+        p_hitl.is_available.return_value = True
+        p_hitl.generate.return_value = LLMResponse(content="Human to the rescue", model="h1", provider="hitl")
+        
+        factory.register_provider("p1", p1, priority=0)
+        factory.register_provider("hitl", p_hitl, priority=1)
+        factory._priority = ["p1", "hitl"]
+        
+        response = factory.generate_resilient(LLMRequest(prompt="Help!"))
+        
+        assert response.provider == "hitl"
+        assert "Human" in response.content
