@@ -11,10 +11,10 @@
 - [x] Task: Introduce configurable Human-In-The-Loop (HITL) intervention for critical LLM failures (e.g., persistent 400/401 errors). 58e6e66
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Dynamic Execution Resilience' (Protocol in workflow.md) 793f55d
 
-## Phase 3: Fault Tolerance & Scaling
+## Phase 3: Fault Tolerance & Scaling [checkpoint: ef82ecb]
 - [x] Task: Implement Dead-Letter Queues (DLQ) in `TaskStore` for tasks exceeding `max_retries` to prevent bus deadlocks. 7b2192f
 - [x] Task: Enhance concurrent worker scaling logic in `bos_daemon` to dynamically adjust pool size based on high-concurrency task bursts. 23e64fc
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: Fault Tolerance & Scaling' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: Fault Tolerance & Scaling' (Protocol in workflow.md) ef82ecb
 
 ## Phase 4: Integration & Synthesis
 - [ ] Task: Integrate new dynamic decisions (fallbacks, DLQ routings) into the TUI dashboard (`bin/bos_cli/tui/app.py`).
