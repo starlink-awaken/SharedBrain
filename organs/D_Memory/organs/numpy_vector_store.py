@@ -128,7 +128,7 @@ class NumpyVectorStore:
             if not os.path.exists(self.db_path):
                 return
 
-            # TODO: DAL does not support fetchmany; access raw connection for streaming
+            # DAL does not expose fetchmany; use raw connection for streaming efficiency.
             assert self._provider is not None
             self._provider.connect()
             try:

@@ -52,9 +52,9 @@ class ArenaEngine:
 
     def _get_fact_graph(self):
         """延迟导入 FactGraph 以避免循环依赖"""
-        from organs.D_Memory.organs.fact_graph import Graph
+        from organs.D_Memory.organs.fact_graph import get_fact_graph
 
-        return Graph
+        return get_fact_graph()
 
     def perform_final_review(self, vision_id: str) -> dict[str, Any]:
         """

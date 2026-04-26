@@ -116,7 +116,7 @@ class LessonCache:
         Returns:
             提取的Lesson对象
         """
-        # TODO: 集成ErrorAtomizer (op5)
+        # ErrorAtomizer integration (op5) — currently produces minimal placeholders.
         lesson = Lesson(
             lesson_id=str(uuid.uuid4())[:8],
             query=query,
@@ -126,8 +126,8 @@ class LessonCache:
                 "context": context,
             },
             solution={
-                "avoidance_strategy": "TODO",  # 将由op5生成
-                "workaround": "TODO",
+                "avoidance_strategy": "",  # populated when ErrorAtomizer is wired (op5)
+                "workaround": "",
             },
         )
         await self.set(lesson)

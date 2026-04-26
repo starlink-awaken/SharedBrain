@@ -40,7 +40,7 @@ from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 from organs.D_Execution.organs.intent_particle import MetabolicStage, VisionParticle
 from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
 from organs.D_Execution.organs.vision_metabolizer import VisionMetabolizer
-from organs.D_Memory.organs.fact_graph import Graph
+from organs.D_Memory.organs.fact_graph import get_fact_graph
 
 
 async def run_swarm_demo():
@@ -94,15 +94,15 @@ async def run_swarm_demo():
 
     # We simulate a successful run through the 4 phases
     print("  ⚓ [Phase 1: Anchoring] 正在对齐项目目标与架构标准...")
-    Graph.add_fact(vision.id, "produces", "ART-PRD-001", {"description": "Product Requirements Document"})
+    get_fact_graph().add_fact(vision.id, "produces", "ART-PRD-001", {"description": "Product Requirements Document"})
 
     print("  🏗️ [Phase 2: Scaffolding] 正在构建基础设施与工作区沙盒...")
-    Graph.add_fact(vision.id, "produces", "ART-ENV-001", {"description": "Git Worktree Sandboxes Setup"})
+    get_fact_graph().add_fact(vision.id, "produces", "ART-ENV-001", {"description": "Git Worktree Sandboxes Setup"})
 
     print("  ⚙️ [Phase 3: Implementation] 蜂群节点异步协作编码中...")
-    Graph.add_fact(vision.id, "has_task", tasks[0].id, {})
-    Graph.add_fact(tasks[0].id, "produces", "ART-CODE-001", {"description": "P2P Net Module"})
-    Graph.add_fact(tasks[0].id, "learned", "EXP-001", {"experience": "gRPC streams are faster than HTTP long polling for large files"})
+    get_fact_graph().add_fact(vision.id, "has_task", tasks[0].id, {})
+    get_fact_graph().add_fact(tasks[0].id, "produces", "ART-CODE-001", {"description": "P2P Net Module"})
+    get_fact_graph().add_fact(tasks[0].id, "learned", "EXP-001", {"experience": "gRPC streams are faster than HTTP long polling for large files"})
 
     print("  ✨ [Phase 4: Polishing] Master 节点代码审查与安全审计...")
     print(f"  ⚖️ [{master_role.role_id}] 审核通过。")
