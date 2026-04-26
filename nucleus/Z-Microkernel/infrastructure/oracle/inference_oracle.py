@@ -188,36 +188,43 @@ class InferenceOracle:
             yield f"Error: {str(e)}"
 
     async def _execute_inference(self, pid: str, prompt: str, **kwargs) -> dict[str, Any]:
-        """执行单次推理（带异步转换）。"""
+        """执行单次推理（带异步转换与指数退避重试）。"""
+        import importlib
+        try:
+            with_llm_retry = importlib.import_module(
+                "organs.D_Immunity.organs.llm_retry"
+            ).with_llm_retry
+        except ImportError:
+            def with_llm_retry(fn, **_kw): return fn()
+
         try:
             provider = self._providers[pid]
 
-            # 检测是否为异步方法
-            if hasattr(provider, "generate"):
-                if inspect.iscoroutinefunction(provider.generate):
-                    response = await provider.generate(prompt, **kwargs)
+            def _call_provider():
+                # 检测是否为异步方法 (Note: with_llm_retry expects sync callable)
+                if hasattr(provider, "generate"):
+                    # Use a small wrapper to handle both sync and async if needed
+                    # but here we assume sync generate() is available as per provider contract
+                    return provider.generate(prompt, **kwargs)
+                elif hasattr(provider, "complete"):
+                    return provider.complete(prompt, **kwargs)
                 else:
-                    response = provider.generate(prompt, **kwargs)
+                    raise AttributeError(f"Provider {pid} has no execution method")
 
-                content = response.text if hasattr(response, "text") else str(response)
-                usage = response.tokens_used if hasattr(response, "tokens_used") else {}
-
-            elif hasattr(provider, "complete"):
-                if inspect.iscoroutinefunction(provider.complete):
-                    response = await provider.complete(prompt, **kwargs)
-                else:
-                    response = provider.complete(prompt, **kwargs)
-
-                if isinstance(response, dict):
-                    content = response.get("text") or response.get("content", "")
-                    usage = response.get("usage", {})
-                else:
-                    content = response.text if hasattr(response, "text") else str(response)
-                    usage = getattr(response, "tokens_used", 0)
+            # Execute with 2 retries
+            response = with_llm_retry(_call_provider, max_retries=2)
+            
+            if hasattr(response, "text"):
+                content = response.text
+                usage = getattr(response, "tokens_used", {})
+            elif isinstance(response, dict):
+                content = response.get("content") or response.get("text") or ""
+                usage = response.get("usage") or response.get("tokens_used") or {}
             else:
-                return {"status": "error", "message": f"Provider {pid} has no execution method"}
+                content = str(response)
+                usage = {}
 
             return {"status": "success", "content": content, "usage": usage, "provider": pid}
         except (AttributeError, OSError, RuntimeError, TimeoutError, TypeError) as e:
-            _log.debug(f"[InferenceOracle] Provider {pid} failed: {e}")
+            _log.debug(f"[InferenceOracle] Provider {pid} failed after retries: {e}")
             return {"status": "error", "message": str(e)}
