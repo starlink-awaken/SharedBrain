@@ -13,7 +13,7 @@
 
 ## Phase 3: Fault Tolerance & Scaling
 - [x] Task: Implement Dead-Letter Queues (DLQ) in `TaskStore` for tasks exceeding `max_retries` to prevent bus deadlocks. 7b2192f
-- [ ] Task: Enhance concurrent worker scaling logic in `bos_daemon` to dynamically adjust pool size based on high-concurrency task bursts.
+- [x] Task: Enhance concurrent worker scaling logic in `bos_daemon` to dynamically adjust pool size based on high-concurrency task bursts. 23e64fc
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Fault Tolerance & Scaling' (Protocol in workflow.md)
 
 ## Phase 4: Integration & Synthesis
