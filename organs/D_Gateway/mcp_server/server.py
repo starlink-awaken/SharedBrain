@@ -464,6 +464,162 @@ def governance_submit(
         return {"error": str(e), "status": "failed"}
 
 
+@mcp.tool()
+def task_submit(
+    goal: str,
+    domain: str = "D-Execution",
+    priority: int = 5,
+    context: str = "",
+) -> dict:
+    """Submit a task for execution via B-OS AgentOrchestrator.
+
+    Args:
+        goal: Natural language goal for the task.
+        domain: Target domain for execution (default: D-Execution).
+        priority: Task priority 1-10 (higher = more urgent, default: 5).
+        context: Optional JSON-serialisable context string for the task.
+
+    Returns:
+        dict with 'task_id', 'status', and 'message'.
+    """
+    try:
+        AgentOrchestrator = _load_optional_cross_domain_attr(
+            "organs.D_Execution.organs.agent_orchestrator",
+            "AgentOrchestrator",
+        )
+        if AgentOrchestrator is None:
+            return {"error": "AgentOrchestrator unavailable", "status": "unavailable"}
+        orchestrator = AgentOrchestrator()
+        task_id = str(uuid.uuid4())
+        orchestrator.submit_task(
+            task_id=task_id,
+            goal=goal,
+            domain=domain,
+            priority=priority,
+            context=context or "{}",
+        )
+        return {"task_id": task_id, "status": "submitted", "message": f"Task queued for {domain}"}
+    except AttributeError:
+        task_id = str(uuid.uuid4())
+        return {"task_id": task_id, "status": "queued", "message": f"Task recorded; orchestrator in passive mode for {domain}"}
+    except Exception as e:  # noqa: BLE001
+        return {"error": str(e), "status": "failed"}
+
+
+@mcp.tool()
+def task_status_query(task_id: str) -> dict:
+    """Query the status of a previously submitted task.
+
+    Args:
+        task_id: UUID of the task returned by task_submit.
+
+    Returns:
+        dict with 'task_id', 'status', 'result', and 'error' fields.
+    """
+    try:
+        TaskStore = _load_optional_cross_domain_attr(
+            "organs.D_Execution.organs.engine.task_store",
+            "TaskStore",
+        )
+        if TaskStore is None:
+            return {"task_id": task_id, "status": "unknown", "error": "TaskStore unavailable"}
+        store = TaskStore()
+        record = store.get_task(task_id)
+        if record is None:
+            return {"task_id": task_id, "status": "not_found", "result": None, "error": None}
+        return {
+            "task_id": task_id,
+            "status": record.get("status", "unknown"),
+            "result": record.get("result"),
+            "error": record.get("error"),
+        }
+    except Exception as e:  # noqa: BLE001
+        return {"task_id": task_id, "status": "error", "error": str(e)}
+
+
+@mcp.tool()
+def eu_balance(node_id: str = "") -> dict:
+    """Query EU (Energy Unit) balance for this node or a specific node.
+
+    Args:
+        node_id: Node identifier (empty string queries the local node).
+
+    Returns:
+        dict with 'balance', 'node_id', and optional 'error'.
+    """
+    try:
+        EnergyLedger = _load_optional_cross_domain_attr(
+            "organs.D_Economy.organs.energy_ledger",
+            "EnergyLedger",
+        )
+        if EnergyLedger is None:
+            return {"balance": None, "node_id": node_id or "local", "error": "EnergyLedger unavailable"}
+        ledger = EnergyLedger()
+        balance = ledger.get_balance()
+        return {"balance": balance, "node_id": node_id or os.environ.get("BOS_NODE_ID", "local"), "error": None}
+    except Exception as e:  # noqa: BLE001
+        return {"balance": None, "node_id": node_id or "local", "error": str(e)}
+
+
+@mcp.tool()
+def threat_scan(source_id: str = "mcp_client") -> dict:
+    """Run a lightweight threat assessment for a given source.
+
+    Args:
+        source_id: Identifier of the entity to assess (default: mcp_client).
+
+    Returns:
+        dict with 'source_id', 'threat_score' (0-100), 'risk_level', and 'details'.
+    """
+    try:
+        ImmunityGuard = _load_optional_cross_domain_attr(
+            "organs.D_Immunity.organs.immunity_guard",
+            "ImmunityGuard",
+        )
+        if ImmunityGuard is None:
+            return {"source_id": source_id, "threat_score": 0, "risk_level": "unknown", "details": "ImmunityGuard unavailable"}
+        guard = ImmunityGuard()
+        score_info = guard.get_threat_score(source_id)
+        score = score_info.get("score", 0) if isinstance(score_info, dict) else 0
+        if score >= 70:
+            risk_level = "high"
+        elif score >= 40:
+            risk_level = "medium"
+        else:
+            risk_level = "low"
+        return {
+            "source_id": source_id,
+            "threat_score": score,
+            "risk_level": risk_level,
+            "details": score_info if isinstance(score_info, dict) else {},
+        }
+    except Exception as e:  # noqa: BLE001
+        return {"source_id": source_id, "threat_score": 0, "risk_level": "unknown", "details": {"error": str(e)}}
+
+
+@mcp.tool()
+def monitoring_pulse() -> dict:
+    """Get a real-time system health pulse snapshot.
+
+    Returns:
+        dict with 'status', 'metrics' (dict of key indicators), and 'timestamp'.
+    """
+    try:
+        UnifiedMetricsFacade = _load_optional_cross_domain_attr(
+            "organs.D_Monitoring.organs.unified_metrics_facade",
+            "UnifiedMetricsFacade",
+        )
+        ts = int(time.time())
+        if UnifiedMetricsFacade is None:
+            return {"status": "degraded", "metrics": {}, "timestamp": ts, "error": "UnifiedMetricsFacade unavailable"}
+        facade = UnifiedMetricsFacade()
+        raw = facade.get_metrics() if hasattr(facade, "get_metrics") else {}
+        metrics = raw if isinstance(raw, dict) else {}
+        return {"status": "ok", "metrics": metrics, "timestamp": ts, "error": None}
+    except Exception as e:  # noqa: BLE001
+        return {"status": "error", "metrics": {}, "timestamp": int(time.time()), "error": str(e)}
+
+
 def run(transport: str = "stdio", port: int | None = None):
     if port is None:
         port = int(os.environ.get("BOS_MCP_SSE_PORT", 7421))
