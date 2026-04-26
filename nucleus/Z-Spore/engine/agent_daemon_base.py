@@ -479,7 +479,8 @@ class AgentDaemonBase(ISynapseWorker):
         7. **ACK** — message is acknowledged regardless of outcome.
         """
         # ── Step 1: Receive all pending envelopes in one batch ──────────────
-        envelopes = self._mcp_receive_envelopes(target=self.agent_id)
+        target = self.instance_id or self.agent_id
+        envelopes = self._mcp_receive_envelopes(target=target)
         for env in envelopes or []:
             self._process_envelope(env)
 
@@ -694,33 +695,73 @@ class AgentDaemonBase(ISynapseWorker):
                 return
 
             conn = sqlite3.connect(db_path)
+            conn.row_factory = sqlite3.Row
             status = "SUCCESS" if result.get("status") == "SUCCESS" else "FAILED"
-            # Mapping for new task_records state
-            new_state = "completed" if status == "SUCCESS" else "failed"
-
-            # Deduct EU only on task SUCCESS
-            if status == "SUCCESS" and eu_budget > 0:
-                self.current_eu -= eu_budget
-                _log.info(
-                    "🔋 [Metabolism] Deducted %.2f EU on SUCCESS. Remaining: %.2f",
-                    eu_budget,
-                    self.current_eu,
-                )
-
-            # 1. Update legacy tasks table
-            conn.execute(
-                "UPDATE tasks SET status=?, assigned_worker=?, feedback=?, updated_at=? WHERE id=?",
-                (status, self.instance_id, json.dumps(result), time.time(), real_task_id),
-            )
             
-            # 2. Update new task_records table (RFC-026 aligned)
-            try:
+            # [RFC-041] Dead-Letter Queue & Retry Logic
+            if status == "SUCCESS":
+                new_state = "completed"
+                # Deduct EU only on task SUCCESS
+                if eu_budget > 0:
+                    self.current_eu -= eu_budget
+                    _log.info(
+                        "🔋 [Metabolism] Deducted %.2f EU on SUCCESS. Remaining: %.2f",
+                        eu_budget,
+                        self.current_eu,
+                    )
+                # 1. Update legacy tasks table (Optional)
+                try:
+                    conn.execute(
+                        "UPDATE tasks SET status=?, assigned_worker=?, feedback=?, updated_at=? WHERE id=?",
+                        (status, self.instance_id, json.dumps(result), time.time(), real_task_id),
+                    )
+                except sqlite3.Error:
+                    pass
+                
+                # 2. Update new task_records table (RFC-026 aligned)
                 conn.execute(
                     "UPDATE task_records SET state=?, worker_id=?, result=?, updated_at=? WHERE task_id=?",
                     (new_state, self.instance_id, json.dumps(result), time.time(), real_task_id),
                 )
-                
-                # 3. Also insert into task_results for traceability (RFC-027)
+            else:
+                # FAILED path: Check if we should retry or move to dead_letter
+                try:
+                    row = conn.execute(
+                        "SELECT retry_count, max_retries, retry_delay, backoff_factor FROM task_records WHERE task_id=?",
+                        (real_task_id,)
+                    ).fetchone()
+                    if row:
+                        retry_count = row["retry_count"]
+                        max_retries = row["max_retries"]
+                        if retry_count < max_retries:
+                            new_state = "retrying"
+                            delay = row["retry_delay"] * (row["backoff_factor"] ** retry_count)
+                            next_retry_at = time.time() + delay
+                            conn.execute(
+                                "UPDATE task_records SET state=?, retry_count=?, next_retry_at=?, updated_at=?, result=? WHERE task_id=?",
+                                (new_state, retry_count + 1, next_retry_at, time.time(), json.dumps(result), real_task_id)
+                            )
+                            _log.info("🔄 [Arterial] 任务失败，已排期重试: %s (第 %d 次)", real_task_id, retry_count + 1)
+                        else:
+                            new_state = "dead_letter"
+                            conn.execute(
+                                "UPDATE task_records SET state=?, updated_at=?, result=? WHERE task_id=?",
+                                (new_state, time.time(), json.dumps(result), real_task_id)
+                            )
+                            _log.warning("💀 [Arterial] 任务重试耗尽，进入死信队列: %s", real_task_id)
+                    else:
+                        # Task record missing? Default to failed
+                        new_state = "failed"
+                        conn.execute(
+                            "UPDATE task_records SET state=?, updated_at=?, result=? WHERE task_id=?",
+                            (new_state, time.time(), json.dumps(result), real_task_id)
+                        )
+                except sqlite3.Error as e:
+                    _log.error("⚠️ [Arterial] Retry logic failed: %s", e)
+                    new_state = "failed"
+
+            # 3. Always insert into task_results for traceability (RFC-027)
+            try:
                 conn.execute(
                     """
                     INSERT INTO task_results (
@@ -733,15 +774,14 @@ class AgentDaemonBase(ISynapseWorker):
                         self.instance_id,
                         1 if status == "SUCCESS" else 0,
                         json.dumps(result),
-                        eu_budget,
+                        eu_budget if status == "SUCCESS" else 0,
                         duration,
                         1.0, # Default quality
-                        result.get("error", ""),
+                        result.get("error", "") or result.get("message", ""),
                         time.time()
                     )
                 )
             except sqlite3.Error:
-                # Tables might not exist yet
                 pass
                 
             conn.commit()
@@ -756,7 +796,7 @@ class AgentDaemonBase(ISynapseWorker):
 
     def _validate_task_id(self, task_id: str) -> str:
         """Validate a task ID candidate against known formats and return it if valid."""
-        if re.match(r"^[a-f0-9\-]{36}$|^VIS-[A-F0-9]+$|^TASK-[A-F0-9]+$", task_id):
+        if re.match(r"^[a-f0-9\-]{36}$|^VIS-[A-F0-9]+$|^TASK-[A-F0-9]+$|^T-[A-F0-9]+$", task_id):
             return task_id
         _log.warning("[AgentDaemon] Suspicious TaskID format in payload: %r", task_id)
         return ""
