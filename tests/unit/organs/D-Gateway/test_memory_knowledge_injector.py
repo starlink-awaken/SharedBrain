@@ -396,7 +396,7 @@ class TestWorkerContextWithNewFields:
     """Tests for WorkerContext serialization with memory_context and knowledge_context."""
 
     def test_worker_context_has_memory_context_field(self):
-        from nucleus.interfaces.worker_context import WorkerContext
+        from nucleus.Z_Spore.interfaces.worker_context import WorkerContext
 
         ctx = WorkerContext(
             worker_id="w1",
@@ -408,7 +408,7 @@ class TestWorkerContextWithNewFields:
         assert hasattr(ctx, "memory_context")
 
     def test_worker_context_has_knowledge_context_field(self):
-        from nucleus.interfaces.worker_context import WorkerContext
+        from nucleus.Z_Spore.interfaces.worker_context import WorkerContext
 
         ctx = WorkerContext(
             worker_id="w1",
@@ -420,7 +420,7 @@ class TestWorkerContextWithNewFields:
         assert hasattr(ctx, "knowledge_context")
 
     def test_worker_context_memory_context_default_empty(self):
-        from nucleus.interfaces.worker_context import WorkerContext
+        from nucleus.Z_Spore.interfaces.worker_context import WorkerContext
 
         ctx = WorkerContext(
             worker_id="w1",
@@ -432,7 +432,7 @@ class TestWorkerContextWithNewFields:
         assert ctx.memory_context == []
 
     def test_worker_context_knowledge_context_default_empty(self):
-        from nucleus.interfaces.worker_context import WorkerContext
+        from nucleus.Z_Spore.interfaces.worker_context import WorkerContext
 
         ctx = WorkerContext(
             worker_id="w1",
@@ -444,7 +444,7 @@ class TestWorkerContextWithNewFields:
         assert ctx.knowledge_context == []
 
     def test_worker_context_serializes_memory_context(self, tmp_path):
-        from nucleus.interfaces.worker_context import WorkerContext, write_worker_context
+        from nucleus.Z_Spore.interfaces.worker_context import WorkerContext, write_worker_context
 
         ctx = WorkerContext(
             worker_id="w1",
@@ -461,7 +461,7 @@ class TestWorkerContextWithNewFields:
         assert data["memory_context"][0]["key"] == "tip"
 
     def test_worker_context_serializes_knowledge_context(self, tmp_path):
-        from nucleus.interfaces.worker_context import WorkerContext, write_worker_context
+        from nucleus.Z_Spore.interfaces.worker_context import WorkerContext, write_worker_context
 
         ctx = WorkerContext(
             worker_id="w1",
@@ -478,7 +478,7 @@ class TestWorkerContextWithNewFields:
         assert data["knowledge_context"][0]["concept"] == "retry"
 
     def test_read_worker_context_populates_memory_context(self, tmp_path):
-        from nucleus.interfaces.worker_context import (
+        from nucleus.Z_Spore.interfaces.worker_context import (
             WorkerContext,
             read_worker_context,
             write_worker_context,
@@ -498,7 +498,7 @@ class TestWorkerContextWithNewFields:
         assert loaded.memory_context == [{"key": "m", "value": "v"}]
 
     def test_read_worker_context_populates_knowledge_context(self, tmp_path):
-        from nucleus.interfaces.worker_context import (
+        from nucleus.Z_Spore.interfaces.worker_context import (
             WorkerContext,
             read_worker_context,
             write_worker_context,

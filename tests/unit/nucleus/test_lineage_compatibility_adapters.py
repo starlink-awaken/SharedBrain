@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-from nucleus.interfaces.lineage_compat import (
+from nucleus.Z_Spore.interfaces.lineage_compat import (
     lineage_from_extension_manifest,
     lineage_from_possession_session,
     lineage_from_result_record,
     lineage_from_worker_context,
 )
-from nucleus.interfaces.possession import PossessionSession
-from nucleus.interfaces.worker_context import WorkerContext
+from nucleus.Z_Spore.interfaces.possession import PossessionSession
+from nucleus.Z_Spore.interfaces.worker_context import WorkerContext
 
 # D-Extension Phase 3: extension_interface depends on missing plugin_base
 # extension_interface was moved to D-Extension but its dependency chain is incomplete

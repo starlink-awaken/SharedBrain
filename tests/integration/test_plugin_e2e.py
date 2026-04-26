@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-from nucleus.interfaces.plugin_interface import SynapsePlugin
-from nucleus.interfaces.plugin_loader import PluginLoader
+from nucleus.Z_Spore.interfaces.plugin_interface import SynapsePlugin
+from nucleus.Z_Spore.interfaces.plugin_loader import PluginLoader
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -52,7 +52,7 @@ def create_test_plugin(plugin_dir: Path, name: str = "test-plugin") -> Path:
         textwrap.dedent("""\
             from __future__ import annotations
 
-            from nucleus.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
+            from nucleus.Z_Spore.interfaces.plugin_interface import PluginMetadata, SynapsePlugin
 
 
             class TestPlugin(SynapsePlugin):

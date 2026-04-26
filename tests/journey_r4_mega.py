@@ -52,7 +52,7 @@ def section(title):
 # ─── Imports ──────────────────────────────────────────────────────────────
 section("SETUP — 加载所有B-OS模块")
 
-from nucleus.interfaces.rbac import ROLE_ADMIN, ROLE_OPERATOR, ROLE_VIEWER, RBACManager
+from nucleus.Z_Spore.interfaces.rbac import ROLE_ADMIN, ROLE_OPERATOR, ROLE_VIEWER, RBACManager
 from organs.D_Governance.organs import CommitteeFactory, EvolutionMetrics
 from organs.D_Governance.organs.adr_storage import SQLiteADRStorage
 from organs.D_Governance.organs.audit_query import AuditQueryEngine

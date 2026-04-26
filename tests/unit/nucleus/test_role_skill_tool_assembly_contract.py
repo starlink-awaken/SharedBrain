@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from nucleus.interfaces.template_contracts import (
+from nucleus.Z_Spore.interfaces.template_contracts import (
     assemble_node_from_templates,
     get_default_template_library,
 )

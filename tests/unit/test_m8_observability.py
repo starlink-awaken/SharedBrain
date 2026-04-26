@@ -20,7 +20,7 @@ _REPO_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2]
 
 import pytest
 
-from nucleus.interfaces.trace_context import (
+from nucleus.Z_Spore.interfaces.trace_context import (
     TraceContext,
     TraceSpan,
     clear_trace,

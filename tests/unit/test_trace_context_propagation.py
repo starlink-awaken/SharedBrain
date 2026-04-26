@@ -32,17 +32,18 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from nucleus.Z_Microkernel.organs.traced_decorator import traced
+
 # ---------------------------------------------------------------------------
 # Fixtures & helpers
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.trace_context import (
+from nucleus.Z_Spore.interfaces.trace_context import (
     TraceContext,
     TraceSpan,
     clear_trace,
     get_current_trace,
     start_trace,
 )
-from nucleus.Z_Microkernel.organs.traced_decorator import traced
 
 
 def _fresh_trace(name: str = "test-root") -> TraceContext:

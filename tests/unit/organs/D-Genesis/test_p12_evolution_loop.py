@@ -49,7 +49,7 @@ _saved = {k: sys.modules[k] for k in _IMMUNITY_MOCK_KEYS if k in sys.modules}
 for _k in _IMMUNITY_MOCK_KEYS:
     sys.modules[_k] = MagicMock()
 
-from nucleus.interfaces.swarm import (  # noqa: E402
+from nucleus.Z_Spore.interfaces.swarm import (  # noqa: E402
     TaskResult,
     WorkerBundle,
     WorkerHandle,

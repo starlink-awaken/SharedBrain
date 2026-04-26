@@ -24,7 +24,7 @@ import json
 
 import pytest
 
-from nucleus.interfaces.structured_error import (
+from nucleus.Z_Spore.interfaces.structured_error import (
     BosError,
     ErrorCatalog,
     ErrorDomain,

@@ -9,9 +9,9 @@ try:
 except ImportError:
     pytest.skip("ExtensionManifest not available (D-Extension Phase 3 incomplete)", allow_module_level=True)
 
-from nucleus.interfaces.external_onboarding import ExternalAgentOnboarding
-from nucleus.interfaces.node_registration_view import NodeRegistrationView
-from nucleus.interfaces.worker_context import WorkerContext
+from nucleus.Z_Spore.interfaces.external_onboarding import ExternalAgentOnboarding
+from nucleus.Z_Spore.interfaces.node_registration_view import NodeRegistrationView
+from nucleus.Z_Spore.interfaces.worker_context import WorkerContext
 
 
 def test_node_registration_view_from_runtime_projection_normalizes_possession_surface():

@@ -24,7 +24,7 @@ class TestPluginSandboxTD010:
     """PluginSandbox memory-limit and timeout enforcement."""
 
     def _make(self, **kw):  # type: ignore[no-untyped-def]
-        from nucleus.interfaces.plugin_sandbox import PluginSandbox
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import PluginSandbox
 
         return PluginSandbox(**kw)
 
@@ -45,7 +45,7 @@ class TestPluginSandboxTD010:
 
     def test_sandbox_memory_limit_stored(self):
         """memory_limit_mb must be accessible through sandbox.config."""
-        from nucleus.interfaces.plugin_sandbox import SandboxConfig
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import SandboxConfig
 
         cfg = SandboxConfig(memory_limit_mb=512)
         sandbox = self._make(config=cfg)
@@ -75,7 +75,7 @@ class TestPluginSandboxTD010:
 
     def test_set_memory_limit_is_callable(self):
         """_set_memory_limit must exist and be callable."""
-        from nucleus.interfaces.plugin_sandbox import _set_memory_limit
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import _set_memory_limit
 
         assert callable(_set_memory_limit)
 
@@ -83,7 +83,7 @@ class TestPluginSandboxTD010:
         """_set_memory_limit must not raise on non-Linux platforms."""
         import platform
 
-        from nucleus.interfaces.plugin_sandbox import _set_memory_limit
+        from nucleus.Z_Spore.interfaces.plugin_sandbox import _set_memory_limit
 
         # On macOS CI this should silently return; on Linux it will try to set
         # the limit — but 512 MB is generous enough not to kill the test runner.

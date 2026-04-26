@@ -29,7 +29,7 @@ import pytest
 # ---------------------------------------------------------------------------
 # Subject imports
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri
+from nucleus.Z_Spore.interfaces.bos_uri import ParsedBOSURI, parse_bos_uri
 from organs.D_Economy.organs.federation_ledger import FederationLedger
 from organs.D_Gateway.organs.federation_router import (
     FederationRouter,

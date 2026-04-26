@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from nucleus.interfaces.memory_sovereignty import MemorySovereigntyContext
+from nucleus.Z_Spore.interfaces.memory_sovereignty import MemorySovereigntyContext
 
 
 def test_memory_sovereignty_context_to_dict_projects_stable_contract():

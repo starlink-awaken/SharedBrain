@@ -240,7 +240,7 @@ class TestBOSJsonFormatterSchema:
 
     @pytest.fixture
     def formatter(self):
-        from nucleus.interfaces.logging_config import BOSJsonFormatter
+        from nucleus.Z_Spore.interfaces.logging_config import BOSJsonFormatter
 
         return BOSJsonFormatter(component="test-health-contracts")
 

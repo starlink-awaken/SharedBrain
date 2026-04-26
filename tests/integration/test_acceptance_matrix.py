@@ -35,8 +35,8 @@ import urllib.request
 
 import pytest
 
-from nucleus.interfaces.swarm import TaskResult
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
+from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerContext,
     read_worker_context,
     write_worker_context,

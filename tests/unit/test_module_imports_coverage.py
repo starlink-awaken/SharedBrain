@@ -247,7 +247,7 @@ class TestDHarvestModules:
 
 class TestNucleusInterfaces:
     def test_plugin_runner_import(self):
-        from nucleus.interfaces._plugin_runner import _print_error
+        from nucleus.Z_Spore.interfaces._plugin_runner import _print_error
 
         assert callable(_print_error)
 

@@ -42,11 +42,11 @@ ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 # Imports under test
 # ---------------------------------------------------------------------------
 from bin.bos_cli.ask import NLRouter
-from nucleus.interfaces.intent_classifier import (
+from nucleus.Z_Spore.interfaces.intent_classifier import (
     ComplexityLevel,
     IntentClassifier,
 )
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.worker_context import (
     MaxIterationsExceeded,
     WorkerExecutionBounds,
     enforce_bounds,

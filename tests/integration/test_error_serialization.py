@@ -23,7 +23,7 @@ import json
 
 import pytest
 
-from nucleus.interfaces.structured_errors import (
+from nucleus.Z_Spore.interfaces.structured_errors import (
     BOSError,
     ErrorCode,
     FederationError,

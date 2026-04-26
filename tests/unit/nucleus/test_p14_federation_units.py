@@ -23,7 +23,7 @@ import uuid
 
 import pytest
 
-from nucleus.interfaces.bos_uri import parse_bos_uri
+from nucleus.Z_Spore.interfaces.bos_uri import parse_bos_uri
 from organs.D_Gateway.organs.federation_router import (
     NodeRecord,
     RemoteNode,

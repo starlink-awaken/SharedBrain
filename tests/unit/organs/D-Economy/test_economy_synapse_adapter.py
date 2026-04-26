@@ -26,7 +26,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nucleus.interfaces.synapse import (  # noqa: E402
+from nucleus.Z_Spore.interfaces.synapse import (  # noqa: E402
     AgentCard,
     ISynapseWorker,
     MessageEnvelope,

@@ -38,8 +38,8 @@ import uuid
 
 import pytest
 
-from nucleus.interfaces.swarm import TaskResult
-from nucleus.interfaces.worker_context import (
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
+from nucleus.Z_Spore.interfaces.worker_context import (
     WorkerContext,
     write_worker_context,
 )
@@ -247,7 +247,7 @@ def test_worker_context_bootstrap_roundtrip(tmp_path):
     # Subprocess reads the file and prints the JSON
     reader_script = f"""
 import sys, json
-from nucleus.interfaces.worker_context import read_worker_context
+from nucleus.Z_Spore.interfaces.worker_context import read_worker_context
 ctx = read_worker_context({ctx_file!r})
 import dataclasses
 print(json.dumps(dataclasses.asdict(ctx)))

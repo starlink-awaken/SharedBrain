@@ -103,7 +103,7 @@ class TestEnterPossession(unittest.TestCase):
 
     def test_session_state_is_possessed(self):
         """New session starts in POSSESSED state."""
-        from nucleus.interfaces.possession import PossessionState
+        from nucleus.Z_Spore.interfaces.possession import PossessionState
 
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
@@ -233,7 +233,7 @@ class TestEvictPossession(unittest.TestCase):
 
     def test_evict_sets_state_to_evicted(self):
         """After eviction, session state is EVICTED."""
-        from nucleus.interfaces.possession import PossessionState
+        from nucleus.Z_Spore.interfaces.possession import PossessionState
 
         pm = _make_manager()
         session = pm.enter_possession(_make_soul())
@@ -347,7 +347,7 @@ class TestTTLExpiry(unittest.TestCase):
 
     def test_expired_session_auto_transitions_on_next_call(self):
         """Session with 0.001 s TTL auto-expires when is_possessed() is called."""
-        from nucleus.interfaces.possession import PossessionState
+        from nucleus.Z_Spore.interfaces.possession import PossessionState
 
         pm = _make_manager()
         # Manually enter with extremely short TTL

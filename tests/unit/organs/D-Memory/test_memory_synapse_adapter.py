@@ -26,7 +26,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from nucleus.interfaces.synapse import (
+from nucleus.Z_Spore.interfaces.synapse import (
     AgentCard,
     ISynapseWorker,
     MessageEnvelope,

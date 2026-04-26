@@ -464,7 +464,7 @@ class TestWaitForSwarm:
 
     def test_wait_for_swarm_raises_timeout(self):
         """Raises BosError(E1001) when the worker never reaches a terminal state."""
-        from nucleus.interfaces.structured_error import BosError as StructuredBosError
+        from nucleus.Z_Spore.interfaces.structured_error import BosError as StructuredBosError
 
         orch = _make_orchestrator()
         handle = _make_worker_handle(WorkerState.ACTIVE)

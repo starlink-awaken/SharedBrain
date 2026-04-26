@@ -25,7 +25,7 @@ else:
 
 ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
-from nucleus.interfaces.logging_config import (
+from nucleus.Z_Spore.interfaces.logging_config import (
     BOSContextFilter,
     BOSJsonFormatter,
     _configured_loggers,

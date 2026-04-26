@@ -386,7 +386,7 @@ class TestSLORecorderEdgeCases:
 # ---------------------------------------------------------------------------
 # TraceIntegrator lifecycle
 # ---------------------------------------------------------------------------
-from nucleus.interfaces.trace_context import TraceContext
+from nucleus.Z_Spore.interfaces.trace_context import TraceContext
 
 
 class TestTraceIntegratorLifecycle:
