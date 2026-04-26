@@ -42,9 +42,13 @@ class ThreatResponseHandler(BaseMembrane):
         "critical": "isolate_and_block",
     }
 
+    # 威胁等级排序（用于 highest_level 计算）
+    _LEVEL_RANK: dict[str, int] = {"low": 1, "medium": 2, "high": 3, "critical": 4}
+
     def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Immunity/organs/threat_response.py")
         self._response_count: dict[str, int] = {}
+        self._source_threat_history: dict[str, list[str]] = {}
         self._setup_subscriptions()
 
     @classmethod
@@ -67,8 +71,14 @@ class ThreatResponseHandler(BaseMembrane):
         threat_level = event.payload.get("severity", "low")
         strategy = self.RESPONSE_STRATEGIES.get(threat_level, "log_only")
 
-        # 记录响应次数
+        # 记录响应次数（按策略）
         self._response_count[strategy] = self._response_count.get(strategy, 0) + 1
+
+        # 记录每个来源的威胁历史（用于 get_threat_score）
+        source_id = event.payload.get("source_id", event.payload.get("source", "unknown"))
+        if source_id not in self._source_threat_history:
+            self._source_threat_history[source_id] = []
+        self._source_threat_history[source_id].append(threat_level)
 
         _log.warning(
             "[ThreatResponseHandler] Threat detected: level=%s, strategy=%s, payload=%s",
@@ -186,3 +196,41 @@ class ThreatResponseHandler(BaseMembrane):
     def get_response_summary(self) -> dict[str, int]:
         """获取响应统计"""
         return dict(self._response_count)
+
+    def get_threat_score(self, source_id: str) -> dict[str, Any]:
+        """返回指定来源的威胁评分摘要。
+
+        Args:
+            source_id: 威胁来源标识符（与 event.payload["source_id"] 对应）
+
+        Returns:
+            包含以下字段的字典：
+            - response_count: 该来源触发响应的总次数
+            - highest_level: 历史最高威胁等级（"low"/"medium"/"high"/"critical"）
+            - level_breakdown: 各等级出现次数 dict
+            - dominant_strategy: 最高等级对应的响应策略
+        """
+        history = self._source_threat_history.get(source_id, [])
+        if not history:
+            return {
+                "source_id": source_id,
+                "response_count": 0,
+                "highest_level": None,
+                "level_breakdown": {},
+                "dominant_strategy": None,
+            }
+
+        level_breakdown: dict[str, int] = {}
+        for level in history:
+            level_breakdown[level] = level_breakdown.get(level, 0) + 1
+
+        highest_level = max(history, key=lambda lvl: self._LEVEL_RANK.get(lvl, 0))
+        dominant_strategy = self.RESPONSE_STRATEGIES.get(highest_level, "log_only")
+
+        return {
+            "source_id": source_id,
+            "response_count": len(history),
+            "highest_level": highest_level,
+            "level_breakdown": level_breakdown,
+            "dominant_strategy": dominant_strategy,
+        }

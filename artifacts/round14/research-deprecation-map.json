@@ -1,0 +1,33 @@
+{
+  "scan_target": ["tests/", "organs/"],
+  "total_files_with_deprecated_import": 58,
+  "top_deprecated_symbols": {
+    "nucleus.interfaces.worker_context": 19,
+    "nucleus.interfaces.bos_uri": 18,
+    "nucleus.interfaces.swarm": 13,
+    "nucleus.interfaces.plugin_loader": 13,
+    "nucleus.interfaces.plugin_interface": 11,
+    "nucleus.interfaces.plugin_sandbox": 10,
+    "nucleus.interfaces.trace_context": 9,
+    "nucleus.interfaces.role": 9,
+    "nucleus.interfaces.role_registry": 8,
+    "nucleus.interfaces.possession": 7,
+    "nucleus.interfaces.diagnostics": 7,
+    "nucleus.interfaces.synapse": 6,
+    "nucleus.interfaces.memory_sovereignty": 5,
+    "nucleus.interfaces.structured_error": 3
+  },
+  "distribution_by_domain": {
+    "tests/unit/nucleus": 20,
+    "tests/unit/organs": 16,
+    "tests/unit root (test_m*.py etc)": 22,
+    "tests/unit/bin": 1,
+    "organs/ (production code)": 3
+  },
+  "migration_target": "nucleus.Z_Spore.interfaces.*",
+  "priority": {
+    "P0_production_code": ["organs/ (3 files)"],
+    "P1_high_signal_tests": ["worker_context(19)", "bos_uri(18)", "swarm(13)", "plugin_loader(13)"],
+    "P2_lower_frequency": ["remaining symbols"]
+  }
+}
