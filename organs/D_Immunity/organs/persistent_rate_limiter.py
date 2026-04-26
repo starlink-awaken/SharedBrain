@@ -114,7 +114,12 @@ class PersistentRateLimiter(BaseMembrane):
         if self._is_memory:
             # Keep one shared-memory connection alive so schema/data persist
             # across short-lived managed connections.
-            self._memory_keeper = sqlite3.connect(self.db_path, timeout=5, uri=True)
+            self._memory_keeper = sqlite3.connect(
+                self.db_path,
+                timeout=5,
+                uri=True,
+                check_same_thread=False,
+            )
 
         self._ensure_schema()
         logger.info(f"PersistentRateLimiter initialized: {db_path if db_path else default_path}")
@@ -131,6 +136,15 @@ class PersistentRateLimiter(BaseMembrane):
 
     def _ensure_schema(self) -> None:
         """确保数据库表结构存在"""
+        try:
+            self._create_schema()
+        except sqlite3.DatabaseError as exc:
+            if self._is_memory:
+                raise
+            self._recover_corrupt_database(exc)
+            self._create_schema()
+
+    def _create_schema(self) -> None:
         with self._get_connection() as conn:
             conn.execute("PRAGMA journal_mode=WAL")
             conn.execute("PRAGMA synchronous=NORMAL")
@@ -161,6 +175,19 @@ class PersistentRateLimiter(BaseMembrane):
                 ON rate_limits(target, timestamp)
             """
             )
+
+    def _recover_corrupt_database(self, exc: sqlite3.DatabaseError) -> None:
+        db_file = Path(self.db_path)
+        if not db_file.exists():
+            raise
+        backup = db_file.with_suffix(f"{db_file.suffix}.corrupt.{int(time.time())}")
+        logger.warning(
+            "PersistentRateLimiter DB corrupted at %s (%s). Backing up to %s and recreating.",
+            db_file,
+            exc,
+            backup,
+        )
+        db_file.replace(backup)
 
     def check_limit(
         self,
@@ -270,7 +297,7 @@ class PersistentRateLimiter(BaseMembrane):
         """计算建议的重试时间"""
         column = "target" if is_target else "source"
         oldest = conn.execute(
-            f"SELECT MIN(timestamp) FROM rate_limits WHERE {column} = ? AND timestamp > ?",
+            f"SELECT MIN(timestamp) FROM rate_limits WHERE {column} = ? AND timestamp > ?",  # noqa: S608 — column from internal controlled mapping, not user input
             (key, window_start),
         ).fetchone()[0]
 
@@ -341,7 +368,10 @@ class PersistentRateLimiter(BaseMembrane):
     def __del__(self) -> None:
         keeper = getattr(self, "_memory_keeper", None)
         if keeper is not None:
-            keeper.close()
+            try:
+                keeper.close()
+            except sqlite3.Error as exc:
+                logger.debug("Failed to close memory keeper during destruction: %s", exc)
 
 
 # 全局限流器实例

@@ -102,7 +102,7 @@ class AuditTrailPolicy:
         where = " AND ".join(clauses) if clauses else "1=1"
         with self._lock:
             rows = self._conn.execute(
-                f"SELECT id, timestamp, actor, action, resource, verdict, detail "
+                f"SELECT id, timestamp, actor, action, resource, verdict, detail "  # noqa: S608 — where clauses built from parameterized internal filters, not user input
                 f"FROM audit_trail WHERE {where} ORDER BY timestamp DESC LIMIT ?",
                 [*params, limit],
             ).fetchall()

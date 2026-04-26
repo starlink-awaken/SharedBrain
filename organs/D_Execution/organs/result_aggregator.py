@@ -74,7 +74,7 @@ class ResultAggregator(BaseMembrane):
     def __init__(self):
         super().__init__(metadata_path="organs/D-Execution/organs/result_aggregator.py")
 
-    """Converts a flat list of :class:`~nucleus.interfaces.swarm.TaskResult`
+    """Converts a flat list of :class:`~nucleus.Z_Spore.interfaces.swarm.TaskResult`
     objects into a rich :class:`AggregatedReport`.
 
     Designed to be stateless — create once and call :meth:`aggregate` as many
@@ -89,7 +89,7 @@ class ResultAggregator(BaseMembrane):
         """Aggregate *results* into a single :class:`AggregatedReport`.
 
         Args:
-            results:  List of :class:`~nucleus.interfaces.swarm.TaskResult`
+            results:  List of :class:`~nucleus.Z_Spore.interfaces.swarm.TaskResult`
                       objects (may be empty).
             task_id:  Optional override for the report's ``task_id`` field.
                       When empty, the ``task_id`` from the first result is used.
