@@ -115,7 +115,7 @@ Shield = SecretShield()
 if __name__ == "__main__":
     # 事前自审：是否遵守了工具优先准则？是的，使用了 cryptography 标准库。
     # 动作是否真实？是的，生成物理秘钥文件并进行加解密测试。
-    secret = "sk-antigravity-test-12345"
+    secret = "sk-antigravity-test-12345"  # noqa: S105 — demo-only placeholder, not a real key
     token = Shield.seal(secret)
     _log.info(f"🔒 [Shield] 已加密: {token[:20]}...")
     _log.info(f"🔓 [Shield] 已还原: {Shield.reveal(token)}")

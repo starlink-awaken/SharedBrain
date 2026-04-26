@@ -35,9 +35,9 @@ from pathlib import Path
 BOS_ROOT = str(Path(__file__).parent.parent.parent.parent.parent)
 os.environ["BOS_ROOT"] = BOS_ROOT
 
-from nucleus.interfaces.synapse import MessageEnvelope
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import agent_send_envelope
 from nucleus.Z_Spore.interfaces.rate_limiter import register_rate_limiter
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from organs.D_Execution.organs.distributed_message_janitor import DistributedMessageJanitor
 from organs.D_Immunity.organs.persistent_rate_limiter import (
     PersistentRateLimiter,
@@ -172,6 +172,15 @@ class TestDistributedMessageJanitor(unittest.TestCase):
 
 class TestIntegration(unittest.TestCase):
     """Integration tests"""
+
+    def setUp(self) -> None:
+        # Reset module-level registry to avoid state pollution between tests
+        import nucleus.Z_Spore.interfaces.rate_limiter as _rl_mod
+        _rl_mod._registry = None
+
+    def tearDown(self) -> None:
+        import nucleus.Z_Spore.interfaces.rate_limiter as _rl_mod
+        _rl_mod._registry = None
 
     def test_bridge_with_limiter(self):
         """Test bridge integration with rate limiter"""

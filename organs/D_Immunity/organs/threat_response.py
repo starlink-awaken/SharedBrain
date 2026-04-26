@@ -234,3 +234,23 @@ class ThreatResponseHandler(BaseMembrane):
             "level_breakdown": level_breakdown,
             "dominant_strategy": dominant_strategy,
         }
+
+    def top_threat_sources(self, n: int = 5) -> list[dict[str, Any]]:
+        """返回威胁评分最高的前 N 个来源，按 (highest_level_rank, response_count) 降序排列。
+
+        Args:
+            n: 返回的来源数量，默认 5。
+
+        Returns:
+            最多 n 个 get_threat_score() 结果的列表，已排序。
+        """
+        all_sources = list(self._source_threat_history.keys())
+        scored = [self.get_threat_score(src) for src in all_sources]
+        scored.sort(
+            key=lambda s: (
+                self._LEVEL_RANK.get(s["highest_level"] or "", 0),
+                s["response_count"],
+            ),
+            reverse=True,
+        )
+        return scored[:n]

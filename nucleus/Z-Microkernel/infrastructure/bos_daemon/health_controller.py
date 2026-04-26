@@ -12,6 +12,7 @@ Extracted from ``api.py`` to isolate health / observability concerns.
 
 import asyncio
 import json
+import logging
 import os
 import platform
 import socket
@@ -34,6 +35,7 @@ from . import api as _api  # module ref — bound once to avoid reimport drift
 from .metrics import get_metrics_collector
 
 router = APIRouter()
+_log = logging.getLogger(__name__)
 
 _SSE_HEARTBEAT_INTERVAL: float = 15.0
 _SSE_POLL_INTERVAL: float = 0.1
@@ -663,3 +665,26 @@ async def sse_status_endpoint() -> dict[str, Any]:
     if snapshot["status"] == "unavailable":
         return {"listeners": 0, "status": "unavailable"}
     return snapshot
+
+
+@router.get(
+    "/immunity/threat-scores",
+    summary="Top threat sources ranked by severity",
+    tags=["Immunity"],
+)
+async def immunity_threat_scores(top: int = 5) -> dict[str, Any]:
+    """Return top-N threat sources from ThreatResponseHandler, ranked by highest_level then count.
+
+    Query params:
+        top: Number of sources to return (default 5, max 50).
+    """
+    top = min(max(top, 1), 50)
+    try:
+        from organs.D_Immunity.organs.threat_response import ThreatResponseHandler  # noqa: PLC0415
+
+        handler = ThreatResponseHandler.get_instance()
+        sources = handler.top_threat_sources(n=top)
+        return {"status": "ok", "top": top, "sources": sources}
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("[immunity/threat-scores] unavailable: %s", exc)
+        return {"status": "unavailable", "top": top, "sources": [], "error": str(exc)}

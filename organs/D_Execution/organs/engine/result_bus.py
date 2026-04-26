@@ -33,7 +33,7 @@ _log = logging.getLogger(__name__)
 _RESULT_CALLBACK_RUNTIME_ERRORS = (OSError, RuntimeError, TimeoutError, ValueError)
 
 # TYPE_CHECKING guard keeps TaskResult out of the runtime namespace
-# (it is referenced only in docstrings via ~nucleus.interfaces.swarm.TaskResult).
+# (it is referenced only in docstrings via ~nucleus.Z_Spore.interfaces.swarm.TaskResult).
 if TYPE_CHECKING:
     from nucleus.Z_Spore.interfaces.swarm import TaskResult  # noqa: F401
 
@@ -115,7 +115,7 @@ class ResultBus(BaseMembrane):
         :meth:`subscribe` callbacks registered for the worker.
 
         Args:
-            result: A :class:`~nucleus.interfaces.swarm.TaskResult` (or any
+            result: A :class:`~nucleus.Z_Spore.interfaces.swarm.TaskResult` (or any
                     object with a ``worker_id`` attribute).
         """
         worker_id: str = getattr(result, "worker_id", "unknown")
@@ -263,7 +263,7 @@ class ResultBus(BaseMembrane):
             worker_id: Target worker identifier.
 
         Returns:
-            List of :class:`~nucleus.interfaces.swarm.TaskResult` objects
+            List of :class:`~nucleus.Z_Spore.interfaces.swarm.TaskResult` objects
             (may be empty).
         """
         with self._rlock:

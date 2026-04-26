@@ -240,7 +240,7 @@ class ConsensusMonitor(BaseMembrane):
         4. If yes: cancel remaining workers and mark ``consensus_reached``.
 
         Args:
-            result: A :class:`~nucleus.interfaces.swarm.TaskResult`-like object
+            result: A :class:`~nucleus.Z_Spore.interfaces.swarm.TaskResult`-like object
                     with ``worker_id`` and ``success`` attributes.
 
         Returns:
