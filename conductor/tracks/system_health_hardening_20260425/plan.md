@@ -8,7 +8,7 @@
 ## Phase 2: Dynamic Execution Resilience
 - [x] Task: Implement dynamic synthesis strategy for `D-Memory` integration in `ClaudeWorker` (handle `IKnowledgeQueryService` unavailability gracefully). 63c55ab
 - [x] Task: Refactor `LLMProviderFactory` and execution loop for dynamic LLM fallback (e.g., exponential backoff, failover to lightweight models). ddbb93c
-- [ ] Task: Introduce configurable Human-In-The-Loop (HITL) intervention for critical LLM failures (e.g., persistent 400/401 errors).
+- [x] Task: Introduce configurable Human-In-The-Loop (HITL) intervention for critical LLM failures (e.g., persistent 400/401 errors). 58e6e66
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Dynamic Execution Resilience' (Protocol in workflow.md)
 
 ## Phase 3: Fault Tolerance & Scaling
