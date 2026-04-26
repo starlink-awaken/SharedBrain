@@ -1,0 +1,20 @@
+# Implementation Plan: Remediation of Complex Execution Scenario Bugs
+
+## Phase 1: D-Genesis Async LLM Response Fix
+- [ ] Task: Write failing test in `tests/unit/organs/D-Execution/test_complex_scenario_fixes.py` for async bridging in EvolutionForge.
+- [ ] Task: Implement `asyncio.run()` bridging logic in `EvolutionForge._generate_response` within `organs/D_Genesis/organs/evolution_forge.py`.
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: D-Genesis Async LLM Response Fix' (Protocol in workflow.md)
+
+## Phase 2: AgentDaemonBase Polling Stability
+- [ ] Task: Write failing test in `test_complex_scenario_fixes.py` for `instance_id` assignment in AgentDaemonBase.
+- [ ] Task: Modify `AgentDaemonBase` initialization and registration to respect explicitly passed `instance_id` parameter.
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: AgentDaemonBase Polling Stability' (Protocol in workflow.md)
+
+## Phase 3: ClaudeWorker Capability Enhancement
+- [ ] Task: Write failing test to verify `ClaudeWorker` initializes with `infra.*` and `knowledge.*` capabilities.
+- [ ] Task: Update `ClaudeWorker` class in `organs/D_Execution/organs/engine/claude_worker.py` to include expanded default capabilities.
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: ClaudeWorker Capability Enhancement' (Protocol in workflow.md)
+
+## Phase 4: Full System Regression Verification
+- [ ] Task: Execute the full `longevity_sentinel` multi-phase scenario manually to confirm all deadlocks and failures are resolved.
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: Full System Regression Verification' (Protocol in workflow.md)

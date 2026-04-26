@@ -227,6 +227,16 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: 做一个全面的规划，然后进行扩展吧**
-*Link: [./tracks/comprehensive_extension_20260424/](./tracks/comprehensive_extension_20260424/)*
+- [ ] **Track: 数字孪生进化：长寿哨兵 (Longevity Sentinel) - 35步全栈压力测试**
+*Link: [./tracks/digital_twin_evolution_20260426/](./tracks/digital_twin_evolution_20260426/)*
 
+
+---
+
+- [ ] **Track: Longevity Sentinel (Real Evolution) - 35步物理压力测试**
+*Link: [./tracks/longevity_sentinel_real_20260426/](./tracks/longevity_sentinel_real_20260426/)*
+
+---
+
+- [ ] **Track: 深度分析并修复这几个场景中存在的问题和缺陷**
+*Link: [./tracks/complex_scenario_fixes_20260426/](./tracks/complex_scenario_fixes_20260426/)*
