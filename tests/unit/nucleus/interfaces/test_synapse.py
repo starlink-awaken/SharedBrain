@@ -22,7 +22,7 @@ import time
 
 import pytest
 
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
 # ---------------------------------------------------------------------------
 # _created_at — set on instantiation

@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from nucleus.interfaces.synapse import (
+from nucleus.Z_Spore.interfaces.synapse import (
     AgentCard,
     ISynapseWorker,
     MessageEnvelope,

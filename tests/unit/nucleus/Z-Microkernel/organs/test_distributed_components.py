@@ -114,6 +114,7 @@ class TestDistributedMessageJanitor(unittest.TestCase):
         # Clean up test DB
         if os.path.exists("/tmp/test_janitor_messages.db"):
             os.remove("/tmp/test_janitor_messages.db")
+        os.environ.pop("BOS_ROUTER_DB", None)
 
     def test_leader_election(self):
         """Test leader election mechanism"""

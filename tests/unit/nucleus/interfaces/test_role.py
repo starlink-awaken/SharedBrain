@@ -20,7 +20,7 @@ from __future__ import annotations
 # =============================================================================
 import pytest
 
-from nucleus.interfaces.role import ActionType, Permission, Role
+from nucleus.Z_Spore.interfaces.role import ActionType, Permission, Role
 
 # ---------------------------------------------------------------------------
 # ActionType — all 6 values
