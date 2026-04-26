@@ -1,8 +1,0 @@
-{
-  "component": "worker",
-  "quarantined_at": "2026-04-26T07:37:28.854440+00:00",
-  "release_at": "2026-04-26T07:39:28.854325+00:00",
-  "duration_s": 120,
-  "reason": "",
-  "status": "quarantined"
-}

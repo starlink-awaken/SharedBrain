@@ -259,7 +259,7 @@ class SynapseRouter:
         """Retrieve the envelope stored by :meth:`_set_pending_envelope` for this thread.
 
         Returns:
-            The pending :class:`~nucleus.interfaces.synapse.MessageEnvelope` for the
+            The pending :class:`~nucleus.Z_Spore.interfaces.synapse.MessageEnvelope` for the
             current thread, or ``None`` if none has been set.
         """
         return getattr(self._local, "pending_envelope", None)
@@ -275,7 +275,7 @@ class SynapseRouter:
         """Verify worker has all required capabilities from the envelope.
 
         Args:
-            worker_card: The :class:`~nucleus.interfaces.synapse.AgentCard`
+            worker_card: The :class:`~nucleus.Z_Spore.interfaces.synapse.AgentCard`
                 describing the candidate worker.
             required_capabilities: List of capability identifiers that the
                 worker must possess.  An empty list means any worker qualifies.
@@ -302,12 +302,12 @@ class SynapseRouter:
         """Check if envelope's EU budget allows routing.
 
         A budget of exactly zero is treated as exhausted because
-        :class:`~nucleus.interfaces.synapse.MessageEnvelope.__post_init__`
+        :class:`~nucleus.Z_Spore.interfaces.synapse.MessageEnvelope.__post_init__`
         already guarantees ``eu_budget >= 0``; the only meaningful "no limit"
         sentinel is a *missing* attribute (``None``).
 
         Args:
-            envelope: The :class:`~nucleus.interfaces.synapse.MessageEnvelope`
+            envelope: The :class:`~nucleus.Z_Spore.interfaces.synapse.MessageEnvelope`
                 whose ``eu_budget`` field is inspected.
 
         Returns:
@@ -424,7 +424,7 @@ class SynapseRouter:
         exit path (success, failure, or exception) via ``try/finally``.
 
         Args:
-            envelope: The :class:`~nucleus.interfaces.synapse.MessageEnvelope`
+            envelope: The :class:`~nucleus.Z_Spore.interfaces.synapse.MessageEnvelope`
                 to route.  Envelopes with ``eu_budget <= 0`` are rejected
                 immediately with an ``EU_BUDGET_EXHAUSTED`` error; this acts as
                 a hard stop preventing runaway EU overspend.
@@ -479,7 +479,7 @@ class SynapseRouter:
         for :attr:`_pending` bookkeeping without duplicating the routing logic.
 
         Args:
-            envelope: Pre-validated :class:`~nucleus.interfaces.synapse.MessageEnvelope`.
+            envelope: Pre-validated :class:`~nucleus.Z_Spore.interfaces.synapse.MessageEnvelope`.
             task_type: Optional task-type key into :attr:`_routing_rules`.
             strategy: Optional strategy override.
 

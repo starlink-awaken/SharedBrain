@@ -171,7 +171,7 @@ def traced(
 
     When the wrapped function is called:
 
-    1. If a :class:`~nucleus.interfaces.trace_context.TraceContext` is already
+    1. If a :class:`~nucleus.Z_Spore.interfaces.trace_context.TraceContext` is already
        bound to the current context-var, the span is appended to it.
     2. Otherwise a new root trace is created (and cleared on function exit).
     3. Entry/exit are logged at ``DEBUG`` level including elapsed milliseconds.
