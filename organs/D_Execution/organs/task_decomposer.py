@@ -10,7 +10,6 @@ import importlib
 import json
 import logging
 import threading
-import uuid
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -26,60 +25,39 @@ class TaskDecomposer:
 
     def decompose_vision(self, vision_id: str) -> None:
         from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState
+        from organs.D_Execution.organs.engine.vision_parser import VisionParser
 
         vision_record = self._store.get(vision_id)
         if not vision_record:
             logger.error(f"Vision {vision_id} not found in store.")
             return
+
         vision_text = vision_record.intent
-        _log.info("🧠 [Orchestrator] Decomposing Vision semantically: '%s'", vision_text)
-        vision_lower = vision_text.lower()
-        tasks_to_create = []
-        if "security" in vision_lower or "flaw" in vision_lower or "audit" in vision_lower:
-            tasks_to_create.append(
-                {"summary": "Security Code Audit", "capability_req": "infra.scan"}
-            )
-        elif "write" in vision_lower or "code" in vision_lower or "implement" in vision_lower:
-            tasks_to_create.append(
-                {"summary": "Write Implementation", "capability_req": "code.refinement"}
-            )
-        elif "schema" in vision_lower or "database" in vision_lower or "model" in vision_lower:
-            tasks_to_create.append(
-                {"summary": "Design Data Model", "capability_req": "architecture.design"}
-            )
-        else:
-            tasks_to_create.append(
-                {"summary": "Analyze Requirement", "capability_req": "infra.scan"}
-            )
-            tasks_to_create.append(
-                {"summary": "Implement Solution", "capability_req": "code.refinement"}
-            )
-        for t in tasks_to_create:
-            tid = f"TASK-{uuid.uuid4().hex[:8].upper()}"
+        _log.info("🧠 [Orchestrator] Decomposing Vision dynamically: '%s'", vision_text)
+
+        parser = VisionParser()
+        envelopes = parser.parse(vision_text, total_eu_budget=5000.0)
+
+        if not envelopes:
+            _log.warning("⚠️ [Orchestrator] VisionParser returned no tasks. Falling back to default.")
+            envelopes = parser.parse("Analyze Requirement", total_eu_budget=5000.0) # force fallback
+
+        for env in envelopes:
+            tid = env.task_id
             sub_record = TaskRecord(
                 task_id=tid,
                 parent_id=vision_id,
-                intent=t["summary"],
+                intent=env.description,
                 task_type="task",
-                role_id=t["capability_req"],
+                role_id=env.capability_hint,
                 state=TaskState.pending,
+                estimated_eu=env.eu_budget,
             )
             self._store.save(sub_record)
-            if t["capability_req"] == "code.refinement":
-                polish_tid = f"TASK-{uuid.uuid4().hex[:8].upper()}"
-                self._store.save(
-                    TaskRecord(
-                        task_id=polish_tid,
-                        parent_id=tid,
-                        intent="Review & Polish",
-                        task_type="task",
-                        role_id="code.refinement",
-                        state=TaskState.pending,
-                    )
-                )
+
         self._store.transition(vision_id, TaskState.decomposed)
         _log.info(
-            "✅ [Orchestrator] Vision decomposed into %d specialized tasks.", len(tasks_to_create)
+            "✅ [Orchestrator] Vision dynamically decomposed into %d specialized tasks.", len(envelopes)
         )
 
     async def inject_harvest_knowledge(

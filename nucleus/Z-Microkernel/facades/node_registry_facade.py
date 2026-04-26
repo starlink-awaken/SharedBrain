@@ -10,6 +10,7 @@ Summary: Node Registry facade for L2 organs
 """
 
 from __future__ import annotations
+
 import logging
 from typing import Any, ClassVar
 
@@ -17,7 +18,7 @@ logger = logging.getLogger(__name__)
 
 class NodeRegistryFacade:
     """Facade for Node Registry services.
-    
+
     Provides access to the mesh node registry without direct L1 internal imports.
     """
     _instance: ClassVar[NodeRegistryFacade | None] = None

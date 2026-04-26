@@ -1,0 +1,125 @@
+{
+  "timestamp": "2026-04-25T16:14:16.269175+00:00",
+  "release_baseline": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json",
+  "fault_stress": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json",
+  "governance_signals": "",
+  "compatibility_matrix": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json",
+  "scorecard": {
+    "quality": 90.0,
+    "slo": 100.0,
+    "risk": 90.0,
+    "dx": 100.0,
+    "total": 94.0
+  },
+  "thresholds": {
+    "total": 80.0,
+    "quality": 70.0,
+    "slo": 70.0,
+    "risk": 60.0,
+    "dx": 65.0
+  },
+  "gate_passed": true,
+  "gate_reasons": [],
+  "governance_decision": {
+    "evaluation_id": "eval-20260425161416",
+    "decision": "auto_approved",
+    "risk_level": "low",
+    "gate_passed": true,
+    "approval_required": false,
+    "policy_id": "risk-low-policy",
+    "policy_allowed": true,
+    "approval_request_id": "",
+    "event_topic": "governance.evaluation_gate_decided",
+    "event_payload": {
+      "evaluation_id": "eval-20260425161416",
+      "actor": "@EvaluationHub",
+      "risk_level": "low",
+      "scores": {
+        "quality": 90.0,
+        "slo": 100.0,
+        "risk": 90.0
+      },
+      "gate_passed": true,
+      "policy_id": "risk-low-policy",
+      "policy_allowed": true,
+      "approval_required": false,
+      "approval_request_id": "",
+      "decision": "auto_approved"
+    }
+  },
+  "scenario_gates": [
+    {
+      "name": "release-readiness",
+      "metric": "quality",
+      "score": 90.0,
+      "floor": 70.0,
+      "passed": true,
+      "evidence": "release baseline checks and risks"
+    },
+    {
+      "name": "runtime-resilience",
+      "metric": "slo",
+      "score": 100.0,
+      "floor": 70.0,
+      "passed": true,
+      "evidence": "fault stress pass ratio"
+    },
+    {
+      "name": "governance-risk-control",
+      "metric": "risk",
+      "score": 90.0,
+      "floor": 60.0,
+      "passed": true,
+      "evidence": "governance signals and risk penalties"
+    },
+    {
+      "name": "ecosystem-dx",
+      "metric": "dx",
+      "score": 100.0,
+      "floor": 65.0,
+      "passed": true,
+      "evidence": "dependency/startup hygiene + compatibility coverage 81.25"
+    }
+  ],
+  "release_gate_evidence": [
+    {
+      "name": "baseline-overall",
+      "status": "pass",
+      "detail": "overall_status=warning",
+      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json"
+    },
+    {
+      "name": "fault-stress",
+      "status": "pass",
+      "detail": "failed=0, total=3",
+      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json"
+    },
+    {
+      "name": "evaluation-gate",
+      "status": "pass",
+      "detail": "score_total=94.00",
+      "source": "evaluation-hub"
+    },
+    {
+      "name": "governance-decision",
+      "status": "pass",
+      "detail": "decision=auto_approved, risk=low",
+      "source": "governance-observability-bridge"
+    },
+    {
+      "name": "compatibility-coverage",
+      "status": "pass",
+      "detail": "coverage=81.25",
+      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json"
+    }
+  ],
+  "trend_snapshot": {
+    "samples": 2,
+    "current_total": 94.0,
+    "previous_total": 94.0,
+    "delta": 0.0,
+    "direction": "steady",
+    "recent_average": 94.0
+  },
+  "trend_delta": 0.0
+}

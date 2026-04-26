@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import time
 
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
 # ---------------------------------------------------------------------------
 # Helpers

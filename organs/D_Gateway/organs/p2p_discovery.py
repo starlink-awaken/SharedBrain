@@ -328,7 +328,9 @@ class P2PDiscovery(BaseMembrane):
 
                 # [PB-5] Register to Kernel NodeRegistry via facade.
                 try:
-                    from nucleus.Z_Microkernel.facades.node_registry_facade import get_node_registry_facade
+                    from nucleus.Z_Microkernel.facades.node_registry_facade import (
+                        get_node_registry_facade,
+                    )
 
                     registry = get_node_registry_facade().get_registry()
                     if registry:

@@ -26,12 +26,12 @@ Tests for SynapseRegistry - Dynamic synapse registration and discovery
 
 import unittest
 
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.registry import (
     SynapseRegistry,
     SynapseStatus,
     get_synapse_registry,
 )
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 
 class MockSynapse(ISynapseWorker):

@@ -39,4 +39,4 @@ def test_bootstrap_core_tests_use_canonical_imports() -> None:
         in membrane_core
     )
     assert "from nucleus.Z_Spore.bootstrap import LinkManager, genesis_reboot" in bootstrap_core
-    assert "from nucleus.interfaces.synapse import (" in daemon_core
+    assert "from nucleus.Z_Spore.interfaces.synapse import (" in daemon_core

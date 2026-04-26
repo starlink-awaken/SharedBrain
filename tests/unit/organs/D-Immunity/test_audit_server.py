@@ -1,6 +1,9 @@
+from unittest.mock import AsyncMock
+
 import pytest
-from unittest.mock import MagicMock, AsyncMock
+
 from organs.D_Immunity.organs.audit_server import EmergencyAuditServer
+
 
 @pytest.fixture
 def mock_gateway():
@@ -20,9 +23,9 @@ async def test_handle_ear(audit_server, mock_gateway):
         "traceback": "Traceback info...",
         "code_snippet": "def failing_func(): pass"
     }
-    
+
     report = await audit_server.handle_request(payload)
-    
+
     assert "ValueError" in report["rca_report"]
     assert "Suspected root cause" in report["rca_report"]
     assert report["status"] == "analyzed"

@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import pytest
 
-from nucleus.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
 from nucleus.Z_Microkernel.syscall.cross_domain_gate import CrossDomainGate
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
+from nucleus.Z_Spore.interfaces.contracts import RoleBindingStateRecord, RolePolicyRecord
 
 
 def _role_state(role_id: str = "worker") -> RoleBindingStateRecord:

@@ -33,7 +33,7 @@ def test_synapse_integration_test_uses_canonical_imports() -> None:
     assert re.search(r"^\s*from synapse import", source, re.MULTILINE) is None
     assert re.search(r"^\s*from agent_daemon_base import", source, re.MULTILINE) is None
     assert re.search(r"^\s*from llm_synapse_adapter import", source, re.MULTILINE) is None
-    assert "from nucleus.interfaces.synapse import " in source
+    assert "from nucleus.Z_Spore.interfaces.synapse import " in source
     assert "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase" in source
     assert "nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter" in source
     assert "organs.D_Execution.organs.engine import capability_registry" in source

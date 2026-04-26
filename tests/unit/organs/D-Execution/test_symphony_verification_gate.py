@@ -1,8 +1,10 @@
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-import asyncio
-from unittest.mock import MagicMock, AsyncMock, patch
+
+from organs.D_Execution.organs.engine.task_store import TaskRecord
 from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
-from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState
+
 
 class TestSymphonyVerificationGate:
     @pytest.fixture
@@ -29,7 +31,7 @@ class TestSymphonyVerificationGate:
         # Start at IMPLEMENTATION phase
         vision_record.metadata = {"current_phase": "IMPLEMENTATION"}
         mock_orchestrator._store.get.return_value = vision_record
-        
+
         # Mock store.fetch_one calls:
         # 1. total count -> 1
         # 2. done count -> 1
@@ -41,12 +43,12 @@ class TestSymphonyVerificationGate:
             (1,), (1,), (0,), # First iteration: failed gate
             (1,), (1,), (1,), # Second iteration: passed gate
         ]
-        
+
         runner = SymphonyProtocolRunner(mock_orchestrator)
-        
+
         with patch("asyncio.sleep", AsyncMock()) as mock_sleep:
             await runner.execute(vision_id)
-            
+
         # Verify that it waited (slept at least twice)
         assert mock_sleep.call_count >= 2
         # Verify that it proceeded to polishing checkpoint

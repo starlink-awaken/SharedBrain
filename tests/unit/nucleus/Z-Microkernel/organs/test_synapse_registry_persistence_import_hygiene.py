@@ -30,7 +30,7 @@ def test_synapse_registry_persistence_test_uses_canonical_imports() -> None:
 
     assert "sys.path.insert" not in source
     assert (
-        "from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt"
+        "from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt"
         in source
     )
     assert (

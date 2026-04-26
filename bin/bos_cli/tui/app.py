@@ -152,7 +152,7 @@ class LeviathanApp(App):
                 loop.run_in_executor(None, make_request, "/bos/sys/swarm-stats"), # [RFC-042]
                 return_exceptions=True
             )
-            
+
             # Unpack results safely
             task_data = res_gather[0] if not isinstance(res_gather[0], Exception) else {}
             gen_data = res_gather[1] if not isinstance(res_gather[1], Exception) else {}
@@ -235,7 +235,7 @@ class LeviathanApp(App):
                 self.query_one("#wisdom-list", Static).update("[dim]Listening for swarm associations...[/]")
                 self.sub_title = "Sovereign Control Node"
 
-        except (AttributeError, NoMatches, RuntimeError, TooManyMatches, TypeError) as e:
+        except (AttributeError, NoMatches, RuntimeError, TooManyMatches, TypeError):
             # logging.error(f"UI Update error: {e}")
             pass
 
@@ -246,7 +246,8 @@ class LeviathanApp(App):
             self._cpu_history.append(cpu)
             if len(self._cpu_history) > 20: self._cpu_history = self._cpu_history[-20:]
             return self._cpu_history[-8:]
-        except: return self._cpu_history[-8:] if self._cpu_history else [0.0] * 8
+        except Exception:  # noqa: BLE001
+            return self._cpu_history[-8:] if self._cpu_history else [0.0] * 8
 
     def _get_gene_flow(self) -> list[str]:
         return [
@@ -259,7 +260,8 @@ class LeviathanApp(App):
         try:
             from nucleus.Z_Core.L0_Genome.market_config import get_market_config
             return get_market_config().to_dict()
-        except: return {}
+        except Exception:  # noqa: BLE001
+            return {}
 
     def _get_swarm_wisdom(self) -> list[dict]:
         return [
@@ -274,7 +276,8 @@ class LeviathanApp(App):
         task_id = task.get("id", "unknown")
         try:
             bos_call("bos://execution/task/kill", {"task_id": task_id})
-        except: pass
+        except Exception:  # noqa: BLE001
+            pass
 
 
 if __name__ == "__main__":

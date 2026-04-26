@@ -1,8 +1,9 @@
 # Implementation Plan: Remediation of Complex Execution Scenario Bugs
 
 ## Phase 1: D-Genesis Async LLM Response Fix
-- [ ] Task: Write failing test in `tests/unit/organs/D-Execution/test_complex_scenario_fixes.py` for async bridging in EvolutionForge.
-- [ ] Task: Implement `asyncio.run()` bridging logic in `EvolutionForge._generate_response` within `organs/D_Genesis/organs/evolution_forge.py`.
+- [x] Task: Write failing test in `tests/unit/organs/D-Execution/test_complex_scenario_fixes.py` for async bridging in EvolutionForge. 9c0cc66
+
+- [x] Task: Implement `asyncio.run()` bridging logic in `EvolutionForge._generate_response` within `organs/D_Genesis/organs/evolution_forge.py`. 2638d7e
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: D-Genesis Async LLM Response Fix' (Protocol in workflow.md)
 
 ## Phase 2: AgentDaemonBase Polling Stability

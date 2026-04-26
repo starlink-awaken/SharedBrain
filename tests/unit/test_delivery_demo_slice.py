@@ -52,7 +52,7 @@ ensure_project_root_on_sys_path()
 # 1. Imports: Work Item Contract
 # =============================================================================
 
-from nucleus.interfaces.contracts.control_plane_work_items import WorkItemRecord
+from nucleus.Z_Spore.interfaces.contracts.control_plane_work_items import WorkItemRecord
 
 # =============================================================================
 # 3. Imports: Reward Bridge (D-Economy)

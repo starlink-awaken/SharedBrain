@@ -69,7 +69,7 @@ def _make_adapter(mock_sa: MagicMock | None = None, eu_budget: float = 100.0):
 
 def _make_envelope(**kwargs):
     """Create a MessageEnvelope with sensible defaults."""
-    from nucleus.interfaces.synapse import MessageEnvelope
+    from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
     defaults = {
         "source": "test",
@@ -89,7 +89,7 @@ def _make_envelope(**kwargs):
 
 class TestLLMSynapseAdapterDescribe(unittest.TestCase):
     def test_describe_returns_agent_card(self) -> None:
-        from nucleus.interfaces.synapse import AgentCard
+        from nucleus.Z_Spore.interfaces.synapse import AgentCard
 
         adapter = _make_adapter()
         card = adapter.describe()
@@ -122,7 +122,7 @@ class TestLLMSynapseAdapterDescribe(unittest.TestCase):
 
 class TestLLMSynapseAdapterAccept(unittest.TestCase):
     def test_accept_within_budget_returns_receipt(self) -> None:
-        from nucleus.interfaces.synapse import Receipt
+        from nucleus.Z_Spore.interfaces.synapse import Receipt
 
         adapter = _make_adapter(eu_budget=50.0)
         env = _make_envelope(eu_budget=10.0)

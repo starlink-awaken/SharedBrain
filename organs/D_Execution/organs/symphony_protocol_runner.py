@@ -99,7 +99,7 @@ class SymphonyProtocolRunner:
         context = await self._orchestrator._inject_harvest_knowledge(vision_id, record.intent, context)
         self._orchestrator._master_worker = self._orchestrator._recruit_symphony_master(vision_id)
         _log.info(f"🎭 [Orchestrator] Master worker for {vision_id}: {self._orchestrator._master_worker}")
-        
+
         for phase_key, phase_fn, phase_label, next_phase in [
             ("ANCHORING", self._orchestrator._phase_anchoring, "Anchoring", "SCAFFOLDING"),
             ("SCAFFOLDING", self._orchestrator._phase_scaffolding, "Scaffolding", "IMPLEMENTATION"),
@@ -109,11 +109,11 @@ class SymphonyProtocolRunner:
             if current_phase == phase_key:
                 _log.info(f"🚀 [Orchestrator] Entering phase: {phase_label} for {vision_id}")
                 await phase_fn(vision_id)
-                
+
                 # [FIX-REAL-WAIT-STRICT] For Implementation phase, wait until ALL sub-tasks are done and VERIFIED
                 if phase_key == "IMPLEMENTATION":
                     _log.info(f"⏳ [Orchestrator] Waiting for ALL sub-tasks of {vision_id} to finish...")
-                    
+
                     while True:
                         await asyncio.sleep(2)
                         try:
@@ -123,16 +123,16 @@ class SymphonyProtocolRunner:
                                 (vision_id,)
                             )
                             total_count = total_res[0] if total_res else 0
-                            
+
                             done_res = self._orchestrator._store.fetch_one(
                                 "SELECT count(*) FROM task_records WHERE parent_id=? AND state='completed'",
                                 (vision_id,)
                             )
                             done_count = done_res[0] if done_res else 0
-                            
+
                             if total_count > 0:
                                 _log.info(f"📊 [Orchestrator] Implementation Progress: {done_count}/{total_count} tasks marked done.")
-                                
+
                                 if done_count >= total_count:
                                     # 2. [RFC-039] VERIFICATION GATE: Check physical output in task_results
                                     evidence_res = self._orchestrator._store.fetch_one(
@@ -142,9 +142,9 @@ class SymphonyProtocolRunner:
                                         (vision_id,)
                                     )
                                     evidence_count = evidence_res[0] if evidence_res else 0
-                                    
+
                                     _log.info(f"🛡️ [Orchestrator] Physical Evidence: {evidence_count}/{total_count} artifacts verified.")
-                                    
+
                                     if evidence_count >= total_count:
                                         _log.info(f"🎯 [Orchestrator] All tasks and physical evidence verified for {vision_id}. Proceeding.")
                                         break
@@ -153,10 +153,10 @@ class SymphonyProtocolRunner:
                             else:
                                 _log.warning(f"⚠️ [Orchestrator] No sub-tasks found for {vision_id}. Moving to Polishing.")
                                 break
-                        except Exception as e:
+                        except Exception as e:  # noqa: BLE001
                             _log.error(f"Error in verification gate: {e}")
                             break
-                
+
                 _log.info(f"⚖️ [Orchestrator] Phase {phase_label} done, requesting master approval...")
                 if not await self._orchestrator._master_approve(phase_label, vision_id):
                     _log.warning(f"❌ [Orchestrator] Phase {phase_label} rejected by master.")

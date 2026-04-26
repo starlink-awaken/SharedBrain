@@ -213,7 +213,9 @@ class InferenceOracle:
 
             # Execute with 2 retries
             response = with_llm_retry(_call_provider, max_retries=2)
-            
+            if inspect.isawaitable(response):
+                response = await response
+
             if hasattr(response, "text"):
                 content = response.text
                 usage = getattr(response, "tokens_used", {})

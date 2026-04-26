@@ -94,7 +94,6 @@ class TestImmunityEndpointLogic(unittest.IsolatedAsyncioTestCase):
         top: int = 5, handler=None, raise_exc: Exception | None = None
     ) -> dict:
         """immunity_threat_scores 端点的等效逻辑"""
-        from typing import Any
 
         top = min(max(top, 1), 50)
         try:

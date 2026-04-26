@@ -238,5 +238,5 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 深度分析并修复这几个场景中存在的问题和缺陷**
+- [~] **Track: 深度分析并修复这几个场景中存在的问题和缺陷**
 *Link: [./tracks/complex_scenario_fixes_20260426/](./tracks/complex_scenario_fixes_20260426/)*

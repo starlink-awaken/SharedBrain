@@ -16,8 +16,6 @@ from typing import TYPE_CHECKING
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
-from organs.D_Execution.organs.llm.hitl_provider import HitlLLMProvider
-from organs.D_Execution.organs.llm.lmstudio_provider import LMStudioProvider
 from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
 from organs.D_Execution.organs.llm.provider import (
     LLMProvider,
@@ -39,7 +37,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 # 默认优先级顺序（列表靠前优先级更高）
-_DEFAULT_PRIORITY: list[str] = ["anthropic", "lmstudio", "openai", "gemini", "hitl", "mock"]
+_DEFAULT_PRIORITY: list[str] = ["anthropic", "openai", "gemini", "mock"]
 
 
 class LLMProviderFactory(BaseMembrane):
@@ -61,11 +59,9 @@ class LLMProviderFactory(BaseMembrane):
         # Register concrete providers in priority order:
         # anthropic (0) → openai (1) → gemini (2) → mock (fallback)
         self.register_provider("anthropic", AnthropicProvider(), priority=0)
-        self.register_provider("lmstudio", LMStudioProvider(), priority=1)
-        self.register_provider("openai", OpenAIProvider(), priority=2)
-        self.register_provider("gemini", GeminiProvider(), priority=3)
-        self.register_provider("hitl", HitlLLMProvider(), priority=4)
-        self.register_provider("mock", MockLLMProvider(), priority=5)
+        self.register_provider("openai", OpenAIProvider(), priority=1)
+        self.register_provider("gemini", GeminiProvider(), priority=2)
+        self.register_provider("mock", MockLLMProvider(), priority=3)
 
     # ------------------------------------------------------------------
     # Registration
@@ -184,7 +180,7 @@ class LLMProviderFactory(BaseMembrane):
                 try:
                     logger.debug("[LLMProviderFactory] Attempting generation via %r", name)
                     # Try current provider with 2 retries
-                    return with_llm_retry(lambda: provider.generate(request), max_retries=2)
+                    return with_llm_retry(lambda p=provider: p.generate(request), max_retries=2)
                 except (RuntimeError, ValueError, OSError, TimeoutError, ConnectionError) as exc:
                     logger.warning(
                         "[LLMProviderFactory] Provider %r exhausted retries or failed: %s. Falling back...",

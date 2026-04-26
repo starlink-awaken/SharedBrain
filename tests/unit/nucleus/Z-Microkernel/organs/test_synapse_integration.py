@@ -25,13 +25,13 @@ Covers: AgentDaemonBase → ISynapseWorker, LLMSynapseAdapter, registry round-tr
 """
 import pytest
 
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.adapters.llm_synapse_adapter import (
     LLMSynapseAdapter,
     create_llm_synapse,
 )
 from nucleus.Z_Microkernel.organs import capability_registry as canonical_capability_registry
 from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from organs.D_Execution.organs.engine import capability_registry as dexec_capability_registry
 
 # ── Helpers ────────────────────────────────────────────────────────────────────

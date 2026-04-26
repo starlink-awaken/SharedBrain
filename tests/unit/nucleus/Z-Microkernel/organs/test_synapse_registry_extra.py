@@ -29,11 +29,11 @@ from contextlib import closing
 
 import pytest
 
-from nucleus.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 from nucleus.Z_Microkernel.mesh.synapse.registry import (
     SynapseRegistry,
     SynapseStatus,
 )
+from nucleus.Z_Spore.interfaces.synapse import AgentCard, ISynapseWorker, MessageEnvelope, Receipt
 
 # ---------------------------------------------------------------------------
 # Helpers

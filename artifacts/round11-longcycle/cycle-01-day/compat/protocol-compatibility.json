@@ -1,0 +1,240 @@
+{
+  "timestamp": "2026-04-25T16:13:31.510221+00:00",
+  "protocol_matrix": {
+    "protocols": [
+      "mcp",
+      "http",
+      "websocket",
+      "a2a"
+    ],
+    "runtimes": {
+      "mcp": {
+        "min_version": "1.0.0",
+        "status": "stable",
+        "adapter": "native"
+      },
+      "a2a": {
+        "min_version": "1.0.0",
+        "status": "stable",
+        "adapter": "native"
+      },
+      "langgraph": {
+        "min_version": "0.2.0",
+        "status": "validated",
+        "adapter": "a2a"
+      },
+      "openai_agents_sdk": {
+        "min_version": "0.0.14",
+        "status": "validated",
+        "adapter": "mcp"
+      },
+      "semantic_kernel": {
+        "min_version": "1.18.0",
+        "status": "validated",
+        "adapter": "http"
+      },
+      "crewai": {
+        "min_version": "0.79.0",
+        "status": "experimental",
+        "adapter": "a2a"
+      },
+      "haystack": {
+        "min_version": "2.7.0",
+        "status": "experimental",
+        "adapter": "http"
+      },
+      "microsoft_agent_framework": {
+        "min_version": "0.4.0",
+        "status": "experimental",
+        "adapter": "a2a"
+      }
+    },
+    "version_strategy": {
+      "policy": "minimum-compatibility-floor",
+      "fallback": "best-effort-minor-forward",
+      "upgrade": "explicit-semver-gating"
+    }
+  },
+  "runtime_negotiation": [
+    {
+      "runtime": "a2a",
+      "requested_version": "1.0.0",
+      "min_version": "1.0.0",
+      "adapter": "native",
+      "status": "stable",
+      "supported": true,
+      "reason": "ok"
+    },
+    {
+      "runtime": "crewai",
+      "requested_version": "0.79.0",
+      "min_version": "0.79.0",
+      "adapter": "a2a",
+      "status": "experimental",
+      "supported": true,
+      "reason": "ok"
+    },
+    {
+      "runtime": "haystack",
+      "requested_version": "2.7.0",
+      "min_version": "2.7.0",
+      "adapter": "http",
+      "status": "experimental",
+      "supported": true,
+      "reason": "ok"
+    },
+    {
+      "runtime": "langgraph",
+      "requested_version": "0.2.0",
+      "min_version": "0.2.0",
+      "adapter": "a2a",
+      "status": "validated",
+      "supported": true,
+      "reason": "ok"
+    },
+    {
+      "runtime": "mcp",
+      "requested_version": "1.0.0",
+      "min_version": "1.0.0",
+      "adapter": "native",
+      "status": "stable",
+      "supported": true,
+      "reason": "ok"
+    },
+    {
+      "runtime": "microsoft_agent_framework",
+      "requested_version": "0.4.0",
+      "min_version": "0.4.0",
+      "adapter": "a2a",
+      "status": "experimental",
+      "supported": true,
+      "reason": "ok"
+    },
+    {
+      "runtime": "openai_agents_sdk",
+      "requested_version": "0.0.14",
+      "min_version": "0.0.14",
+      "adapter": "mcp",
+      "status": "validated",
+      "supported": true,
+      "reason": "ok"
+    },
+    {
+      "runtime": "semantic_kernel",
+      "requested_version": "1.18.0",
+      "min_version": "1.18.0",
+      "adapter": "http",
+      "status": "validated",
+      "supported": true,
+      "reason": "ok"
+    }
+  ],
+  "profile_surfaces": [
+    {
+      "profile": "minimal",
+      "command_count": 15,
+      "commands": [
+        "association",
+        "call",
+        "dashboard",
+        "health",
+        "help",
+        "init",
+        "mcp",
+        "possess",
+        "results",
+        "status",
+        "swarm",
+        "task",
+        "unpossess",
+        "version",
+        "vision"
+      ]
+    },
+    {
+      "profile": "full",
+      "command_count": 46,
+      "commands": [
+        "ask",
+        "assistant",
+        "association",
+        "call",
+        "committee",
+        "conductor",
+        "daemon",
+        "dashboard",
+        "dev",
+        "doctor",
+        "economy",
+        "execution",
+        "ext",
+        "federation",
+        "gateway",
+        "genesis",
+        "governance",
+        "harness",
+        "harvest",
+        "heal",
+        "health",
+        "help",
+        "immunity",
+        "init",
+        "knowledge",
+        "learn",
+        "logos",
+        "mcp",
+        "memory",
+        "migrate",
+        "monitor",
+        "monitoring",
+        "plugin",
+        "possess",
+        "pulse",
+        "results",
+        "roles",
+        "status",
+        "swarm",
+        "task",
+        "tenant",
+        "unpossess",
+        "version",
+        "vision",
+        "workflow",
+        "xai"
+      ]
+    }
+  ],
+  "command_surface_delta": [
+    "ask",
+    "assistant",
+    "committee",
+    "conductor",
+    "daemon",
+    "dev",
+    "doctor",
+    "economy",
+    "execution",
+    "ext",
+    "federation",
+    "gateway",
+    "genesis",
+    "governance",
+    "harness",
+    "harvest",
+    "heal",
+    "immunity",
+    "knowledge",
+    "learn",
+    "logos",
+    "memory",
+    "migrate",
+    "monitor",
+    "monitoring",
+    "plugin",
+    "pulse",
+    "roles",
+    "tenant",
+    "workflow",
+    "xai"
+  ]
+}

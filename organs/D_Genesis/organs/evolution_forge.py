@@ -207,8 +207,8 @@ class EvolutionForge(BaseMembrane):
             # [FIX] Bridge async LLM response to this sync path
             _log.info("🌉 [D-Genesis] Bridging async LLM response to sync path...")
             try:
-                import asyncio
-                
+                import asyncio  # noqa: PLC0415
+
                 async def _consume_async(res):
                     if inspect.isasyncgen(res):
                         chunks = []
@@ -216,9 +216,9 @@ class EvolutionForge(BaseMembrane):
                             chunks.append(chunk)
                         return "".join(chunks)
                     return await res
-                    
+
                 return asyncio.run(_consume_async(response))
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 _log.error(f"❌ [D-Genesis] Failed to bridge async response: {e}")
                 return None
 

@@ -130,7 +130,7 @@ class TestResultSummarizer:
 # IntentCache
 # ---------------------------------------------------------------------------
 
-from nucleus.interfaces.intent_cache import IntentCache
+from nucleus.Z_Spore.interfaces.intent_cache import IntentCache
 
 
 class TestIntentCache:
@@ -212,7 +212,7 @@ class TestIntentCache:
 # PromptTemplateRegistry
 # ---------------------------------------------------------------------------
 
-from nucleus.interfaces.prompt_templates import (
+from nucleus.Z_Spore.interfaces.prompt_templates import (
     BUILTIN_TEMPLATES,
     PromptTemplate,
     PromptTemplateRegistry,
