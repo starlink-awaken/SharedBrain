@@ -16,7 +16,7 @@
 - [x] Task: Enhance concurrent worker scaling logic in `bos_daemon` to dynamically adjust pool size based on high-concurrency task bursts. 23e64fc
 - [x] Task: Conductor - User Manual Verification 'Phase 3: Fault Tolerance & Scaling' (Protocol in workflow.md) ef82ecb
 
-## Phase 4: Integration & Synthesis
+## Phase 4: Integration & Synthesis [checkpoint: 8b59fdf]
 - [x] Task: Integrate new dynamic decisions (fallbacks, DLQ routings) into the TUI dashboard (`bin/bos_cli/tui/app.py`). d7f1fa0
 - [x] Task: Run full system regression test with simulated hard crashes of primary LLM and central knowledge services. 18d2ac7
-- [ ] Task: Conductor - User Manual Verification 'Phase 4: Integration & Synthesis' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 4: Integration & Synthesis' (Protocol in workflow.md) 8b59fdf
