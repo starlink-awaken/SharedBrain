@@ -39,10 +39,10 @@ class WorkerDispatcher:
 
     def __init__(
         self,
-        store: Any,
-        registry: Any,
-        semantic_orchestrator: Any | None = None,
-        session_particle_queue: Any | None = None,
+        store: object,
+        registry: object,
+        semantic_orchestrator: object | None = None,
+        session_particle_queue: object | None = None,
     ) -> None:
         self._store = store
         self._registry = registry
@@ -212,7 +212,7 @@ class WorkerDispatcher:
         self,
         task_id: str,
         *,
-        result: Any | None = None,
+        result: object | None = None,
         error: str | None = None,
     ) -> dict[str, Any]:
         from organs.D_Execution.organs.engine.task_store import TaskState
@@ -397,7 +397,7 @@ class WorkerDispatcher:
             "task_workers": task_workers,
         }
 
-    def get_swarm_manager(self) -> Any:
+    def get_swarm_manager(self) -> object:
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
 
         with self._swarm_lock:
@@ -483,8 +483,8 @@ class WorkerDispatcher:
         return enforced_budget, downgraded_context
 
     def apply_orchestration_metadata_to_handle(
-        self, handle: Any, soul_context: dict[str, Any] | None = None
-    ) -> Any:
+        self, handle: object, soul_context: dict[str, Any] | None = None
+    ) -> object:
         """Project orchestration metadata from soul_context onto a WorkerHandle."""
         if soul_context is None:
             return handle
@@ -510,7 +510,7 @@ class WorkerDispatcher:
             )
         return handle
 
-    def project_handle_metadata(self, source: Any, target: Any) -> Any:
+    def project_handle_metadata(self, source: object, target: object) -> object:
         """Copy orchestration metadata from a handle-like object onto another object."""
         for attr in (
             "orchestration_id",
@@ -553,7 +553,7 @@ class WorkerDispatcher:
         capability: str = "*",
         eu_budget: float = 1.0,
         soul_context: dict[str, Any] | None = None,
-    ) -> Any:
+    ) -> object:
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
 
         try:
@@ -596,7 +596,7 @@ class WorkerDispatcher:
                 f"[Orchestrator] Swarm dispatch failed (capability='{capability}'): {exc}"
             ) from exc
 
-    def get_swarm_results(self, worker_id: str) -> Any | None:
+    def get_swarm_results(self, worker_id: str) -> object | None:
         if self._swarm_manager is None:
             return None
         try:
@@ -619,8 +619,8 @@ class WorkerDispatcher:
         except (ImportError, KeyError, AttributeError):
             return None
 
-    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0) -> Any:
-        result_bus_class: Any | None = None
+    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0) -> object:
+        result_bus_class: type[object] | None = None
         try:
             try:
                 from organs.D_Execution.organs.engine.result_bus import ResultBus as ResultBusClass
@@ -630,7 +630,7 @@ class WorkerDispatcher:
         except ImportError:
             result_bus_class = None
         deadline = time.monotonic() + timeout_s
-        accumulated_extra: list[Any] = []
+        accumulated_extra: list[object] = []
         while time.monotonic() < deadline:
             if result_bus_class is not None:
                 try:
@@ -662,7 +662,7 @@ class WorkerDispatcher:
             f"[Orchestrator] Swarm worker '{worker_id}' did not complete within {timeout_s:.1f}s."
         )
 
-    def aggregate_results(self, worker_ids: list[str], task_id: str = "") -> Any:
+    def aggregate_results(self, worker_ids: list[str], task_id: str = "") -> object:
         try:
             try:
                 from organs.D_Execution.organs.result_aggregator import ResultAggregator
@@ -671,7 +671,7 @@ class WorkerDispatcher:
         except ImportError as exc:
             logger.error("[Orchestrator] ResultAggregator not available: %s", exc)
             raise
-        result_bus_class: Any | None = None
+        result_bus_class: type[object] | None = None
         try:
             try:
                 from organs.D_Execution.organs.engine.result_bus import ResultBus as ResultBusClass

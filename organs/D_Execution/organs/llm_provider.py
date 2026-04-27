@@ -73,7 +73,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -85,10 +85,10 @@ class LLMProvider(BaseMembrane):
         self._config = config or LLMConfig()
 
     @abstractmethod
-    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
+    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: object) -> LLMResponse:
         """Generate a complete response."""
 
-    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
+    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: object) -> AsyncIterator[str]:
         """Stream response tokens.
 
         Legacy custom providers sometimes implement only ``generate``.
@@ -118,7 +118,7 @@ class LongcatProvider(LLMProvider):
             config.base_url = "https://longcat.chat"
         self._api_base = f"{config.base_url}/v1"
 
-    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
+    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: object) -> LLMResponse:
         import httpx
 
         url = f"{self._api_base}/chat/completions"
@@ -152,7 +152,7 @@ class LongcatProvider(LLMProvider):
             _log.error(f"[Longcat] Error: {e}")
             return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
 
-    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
+    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: object) -> AsyncIterator[str]:
         import httpx
 
         url = f"{self._api_base}/chat/completions"
@@ -212,7 +212,7 @@ class OllamaProvider(LLMProvider):
             cls._client = httpx.AsyncClient(timeout=timeout, limits=limits)
         return cls._client
 
-    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> LLMResponse:
+    async def generate(self, prompt: str, max_tokens: int = 500, **kwargs: object) -> LLMResponse:
         import httpx
 
         url = f"{self._config.base_url}/api/generate"
@@ -243,7 +243,7 @@ class OllamaProvider(LLMProvider):
                 _log.error(f"[Ollama] Generation failed: {e}")
                 return LLMResponse(text="", finish_reason="error", metadata={"error": str(e)})
 
-    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: Any) -> AsyncIterator[str]:
+    async def stream(self, prompt: str, max_tokens: int = 500, **kwargs: object) -> AsyncIterator[str]:
         import httpx
 
         url = f"{self._config.base_url}/api/generate"
@@ -277,14 +277,14 @@ class OllamaProvider(LLMProvider):
 
 
 class _StubProvider(LLMProvider):
-    def __init__(self, config: LLMConfig | None = None):
+    def __init__(self, config: LLMConfig | None = None) -> None:
         super().__init__(config or LLMConfig())
         _log.warning(
             "🚫 No LLM provider configured — using StubProvider. "
             "Set BOS_LLM_MODEL env var to enable real LLM."
         )
 
-    async def generate(self, prompt: str, **kwargs) -> LLMResponse:
+    async def generate(self, prompt: str, **kwargs: object) -> LLMResponse:
         _log.warning("[StubProvider] generate() called — no real LLM available")
         return LLMResponse(
             text="",
@@ -293,7 +293,7 @@ class _StubProvider(LLMProvider):
             metadata={"error": "No LLM provider configured", "stub": True},
         )
 
-    async def stream(self, prompt: str, **kwargs) -> AsyncIterator[str]:
+    async def stream(self, prompt: str, **kwargs: object) -> AsyncIterator[str]:
         yield ""
 
     def health_check(self) -> bool:
@@ -315,7 +315,7 @@ class LLMProviderFactory(BaseMembrane):
         self._providers[name] = provider_cls
 
     def create(
-        self, name: str | None = None, config: LLMConfig | None = None, **kwargs
+        self, name: str | None = None, config: LLMConfig | None = None, **kwargs: object
     ) -> LLMProvider:
         if isinstance(config, dict):
             config = LLMConfig(**config)

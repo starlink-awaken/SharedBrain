@@ -84,14 +84,14 @@ logger = logging.getLogger(__name__)
 # Define protocols for dependencies to decouple from concrete implementations
 @runtime_checkable
 class IRoleManager(Protocol):
-    def get_role(self, role_id: str) -> Any: ...
+    def get_role(self, role_id: str) -> object: ...
 
     def update_role(self, role_id: str, updates: dict) -> bool: ...
 
 
 @runtime_checkable
 class IRoleMemoryManager(Protocol):
-    def load_context(self, role_id: str) -> Any: ...
+    def load_context(self, role_id: str) -> object: ...
 
     def clear_working_memory(self, role_id: str) -> None: ...
 
@@ -149,27 +149,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, Any]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -183,7 +183,7 @@ class RoleWorkerMapper(BaseMembrane):
         strategy: BindingStrategy,
         memory_manager: IRoleMemoryManager | None = None,
         session_storage: SessionStorage | None = None,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/mapping/role_worker_mapper.py")
         self.role_manager = role_manager
         self.worker_registry = worker_registry

@@ -43,27 +43,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, Any]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -84,14 +84,14 @@ class _WorkflowPerformanceRecorder:
 
 
 class WorkflowEngineV4(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/workflow_engine_v4.py")
         self.matcher = SemanticMatcher()
         self.updater = _WorkflowPerformanceRecorder()
         self.engine = CrystallizationEngine()
         logger.info("WorkflowEngine V4 initialized")
 
-    def execute_workflow(self, wf_def):
+    def execute_workflow(self, wf_def: dict[str, Any]) -> None:
         logger.info(f"Executing workflow: {wf_def.get('id')}")
         for node in wf_def.get("nodes", []):
             need = node.get("semantic_need_id")

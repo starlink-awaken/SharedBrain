@@ -50,27 +50,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, Any]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -94,7 +94,7 @@ class AgentMatcher(BaseMembrane):
     - 低 EU 场景下，优先匹配低成本 Agent
     """
 
-    def __init__(self, intervention_weight: float = 0.0):
+    def __init__(self, intervention_weight: float = 0.0) -> None:
         """初始化 Agent 匹配器
 
         Args:
@@ -140,7 +140,7 @@ class AgentMatcher(BaseMembrane):
         self._intervention_weight = max(0.0, min(1.0, weight))
         logger.info(f"[RFC-017] 干预权重已更新：{self._intervention_weight:.2f}")
 
-    def set_reputation_source(self, reputation_ledger) -> None:
+    def set_reputation_source(self, reputation_ledger: object) -> None:
         """
         [TRK-013] 设置声誉账本数据源
 

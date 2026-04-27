@@ -68,27 +68,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, Any]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -103,7 +103,7 @@ class StageManager(BaseMembrane):
     4. 追踪历史记录
     """
 
-    def __init__(self, initial_context: dict[str, Any] | None = None):
+    def __init__(self, initial_context: dict[str, Any] | None = None) -> None:
         """
         初始化阶段管理器
 
@@ -271,7 +271,7 @@ class StageManager(BaseMembrane):
             self._callbacks[event].append(callback)
             logger.debug(f"回调已注册：{event}")
 
-    def _notify_callbacks(self, event: str, *args) -> None:
+    def _notify_callbacks(self, event: str, *args: object) -> None:
         """通知所有注册的回调"""
         for callback in self._callbacks.get(event, []):
             try:
@@ -310,7 +310,7 @@ class StageManager(BaseMembrane):
 class AnchoringStageHelper(BaseMembrane):
     """Anchoring 阶段助手"""
 
-    def __init__(self, stage_manager: StageManager):
+    def __init__(self, stage_manager: StageManager) -> None:
         super().__init__()
         self._stage_manager = stage_manager
 
@@ -362,7 +362,7 @@ class AnchoringStageHelper(BaseMembrane):
 class ScaffoldingStageHelper(BaseMembrane):
     """Scaffolding 阶段助手"""
 
-    def __init__(self, stage_manager: StageManager):
+    def __init__(self, stage_manager: StageManager) -> None:
         super().__init__()
         self._stage_manager = stage_manager
 
@@ -402,7 +402,7 @@ class ScaffoldingStageHelper(BaseMembrane):
 class ImplementationStageHelper(BaseMembrane):
     """Implementation 阶段助手"""
 
-    def __init__(self, stage_manager: StageManager):
+    def __init__(self, stage_manager: StageManager) -> None:
         super().__init__()
         self._stage_manager = stage_manager
 
@@ -433,7 +433,7 @@ class ImplementationStageHelper(BaseMembrane):
 class PolishingStageHelper(BaseMembrane):
     """Polishing 阶段助手"""
 
-    def __init__(self, stage_manager: StageManager):
+    def __init__(self, stage_manager: StageManager) -> None:
         super().__init__()
         self._stage_manager = stage_manager
 
@@ -484,7 +484,7 @@ class PolishingStageHelper(BaseMembrane):
             )
 
             # --- Default scenario 2: context_check ---
-            def _context_check():
+            def _context_check() -> dict[str, Any] | None:
                 ctx = self._stage_manager.get_context()
                 return ctx if (isinstance(ctx, dict) and len(ctx) > 0) else None
 
@@ -499,7 +499,7 @@ class PolishingStageHelper(BaseMembrane):
             )
 
             # --- Default scenario 3: exit_readiness ---
-            def _exit_readiness():
+            def _exit_readiness() -> dict[str, bool]:
                 return self.check_exit_conditions()
 
             arena.register_scenario(

@@ -34,6 +34,7 @@ import importlib
 import logging
 import sys
 import time
+import types
 import uuid
 from collections.abc import Callable
 from pathlib import Path
@@ -140,7 +141,7 @@ _DEGRADED_RUNTIME_EU_CAP = 0.5
 logger = logging.getLogger(__name__)
 
 
-def _load_approval_router_module() -> Any:
+def _load_approval_router_module() -> types.ModuleType | None:
     try:
         compat_importlib = _compat_override("importlib", importlib)
         return compat_importlib.import_module(
@@ -150,7 +151,7 @@ def _load_approval_router_module() -> Any:
         raise
 
 
-def _compat_override(name: str, default: Any) -> Any:
+def _compat_override(name: str, default: object) -> object:
     compat_module = sys.modules.get(_COMPAT_MODULE_NAME)
     if compat_module is None:
         return default
@@ -273,14 +274,14 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self.initialize()
 
     @property
-    def _workers(self) -> Any:
+    def _workers(self) -> object:
         """Legacy live view over active and reaped worker handles."""
         if not hasattr(self, "_pool"):
             return self.__dict__.setdefault("_compat_workers", {})
         return self._pool.legacy_workers()
 
     @_workers.setter
-    def _workers(self, workers: Any) -> None:
+    def _workers(self, workers: object) -> None:
         if not hasattr(self, "_pool"):
             self.__dict__["_compat_workers"] = dict(workers)
             return
@@ -304,52 +305,52 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             }
 
     @property
-    def _state_store(self) -> Any | None:
+    def _state_store(self) -> object | None:
         """Backward-compatible alias for the underlying persistence store."""
         return getattr(self._persistence, "_store", None)
 
     @_state_store.setter
-    def _state_store(self, state_store: Any | None) -> None:
+    def _state_store(self, state_store: object | None) -> None:
         if isinstance(state_store, SwarmPersistence):
             self._persistence = state_store
             return
         self._persistence = SwarmPersistence(state_store=state_store)
 
     @property
-    def _watchdog(self) -> Any | None:
+    def _watchdog(self) -> object | None:
         """Backward-compatible alias for the raw MetabolicWatchdog instance."""
         if not hasattr(self, "_watchdog_lifecycle"):
             return self.__dict__.get("_compat_watchdog")
         return self._watchdog_lifecycle.raw_watchdog
 
     @_watchdog.setter
-    def _watchdog(self, watchdog: Any | None) -> None:
+    def _watchdog(self, watchdog: object | None) -> None:
         if not hasattr(self, "_watchdog_lifecycle"):
             self.__dict__["_compat_watchdog"] = watchdog
             return
         self._watchdog_lifecycle.raw_watchdog = watchdog
 
     @property
-    def _nectar_engine(self) -> Any | None:
+    def _nectar_engine(self) -> object | None:
         if not hasattr(self, "_watchdog_lifecycle"):
             return self.__dict__.get("_compat_nectar_engine")
         return self._watchdog_lifecycle.nectar_engine
 
     @_nectar_engine.setter
-    def _nectar_engine(self, engine: Any | None) -> None:
+    def _nectar_engine(self, engine: object | None) -> None:
         if not hasattr(self, "_watchdog_lifecycle"):
             self.__dict__["_compat_nectar_engine"] = engine
             return
         self._watchdog_lifecycle.nectar_engine = engine
 
     @property
-    def _crystal_gate(self) -> Any | None:
+    def _crystal_gate(self) -> object | None:
         if not hasattr(self, "_watchdog_lifecycle"):
             return self.__dict__.get("_compat_crystal_gate")
         return self._watchdog_lifecycle.crystal_gate
 
     @_crystal_gate.setter
-    def _crystal_gate(self, gate: Any | None) -> None:
+    def _crystal_gate(self, gate: object | None) -> None:
         if not hasattr(self, "_watchdog_lifecycle"):
             self.__dict__["_compat_crystal_gate"] = gate
             return
