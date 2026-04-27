@@ -227,7 +227,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 数字孪生进化：长寿哨兵 (Longevity Sentinel) - 35步全栈压力测试**
+- [x] **Track: 数字孪生进化：长寿哨兵 (Longevity Sentinel) - 35步全栈压力测试**
 *Link: [./tracks/digital_twin_evolution_20260426/](./tracks/digital_twin_evolution_20260426/)*
 
 
