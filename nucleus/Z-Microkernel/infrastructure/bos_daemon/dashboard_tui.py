@@ -29,7 +29,7 @@ from rich.table import Table
 console = Console()
 
 # 数据库路径
-DB_REGISTRY = Path("data/db/core/registry.db")
+DB_REGISTRY = Path("nucleus/Z-Microkernel/data/synapse_registry.db")
 DB_TASKS = Path("data/db/organs/execution/tasks.db")
 
 
@@ -45,14 +45,14 @@ def get_db_stats() -> dict:
         if DB_REGISTRY.exists():
             conn = sqlite3.connect(f"file:{DB_REGISTRY}?mode=ro", uri=True, timeout=2.0)
             cursor = conn.cursor()
-            cursor.execute("SELECT status, COUNT(*) FROM agents GROUP BY status")
+            cursor.execute("SELECT status, COUNT(*) FROM synapses GROUP BY status")
             for row in cursor.fetchall():
                 status, count = row[0], row[1]
                 stats["workers"]["total"] += count
-                if status == "ONLINE":
+                if status.lower() == "healthy":
                     stats["workers"]["online"] = count
-                elif status == "OFFLINE":
-                    stats["workers"]["offline"] = count
+                else:
+                    stats["workers"]["offline"] += count
             conn.close()
     except sqlite3.Error:
         pass
@@ -93,7 +93,7 @@ def get_workers(limit: int = 8) -> list:
             conn = sqlite3.connect(f"file:{DB_REGISTRY}?mode=ro", uri=True, timeout=2.0)
             cursor = conn.cursor()
             cursor.execute(
-                "SELECT agent_id, persona, status, last_seen FROM agents ORDER BY last_seen DESC LIMIT ?",
+                "SELECT synapse_id, cost_class, status, last_heartbeat FROM synapses ORDER BY last_heartbeat DESC LIMIT ?",
                 (limit,),
             )
             for row in cursor.fetchall():
