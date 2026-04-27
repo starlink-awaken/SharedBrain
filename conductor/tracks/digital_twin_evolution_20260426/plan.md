@@ -33,7 +33,7 @@
 - [x] Task 24: Trigger HITL intervention for critical decision confirmation. (3a2febd)
 - [x] Task 25: Verify DLQ routing for timed-out LLM tasks. (5aebdb6)
 - [x] Task 26: Recover system state from D-Memory WAL. (49c2ce9)
-- [ ] Task 27: Verify worker-level EU pre-allocation prevents starvation.
+- [x] Task 27: Verify worker-level EU pre-allocation prevents starvation. (1cdcb60)
 - [ ] Task 28: Checkpoint Phase 4.
 
 ## Phase 5: Synthesis & Visualization (Steps 29-35)
