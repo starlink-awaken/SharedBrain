@@ -461,6 +461,55 @@ class SessionSync(BaseMembrane):
     # Session state persistence
     # --------------------------------------------------------------------------
 
+    def sync_session_to_device(
+        self,
+        device_id: str,
+        session_state: dict[str, Any],
+    ) -> dict[str, Any] | None:
+        """
+        Sync a session state to a specific device.
+
+        Args:
+            device_id: Target device to sync to
+            session_state: Session state dict to sync
+
+        Returns:
+            Continuity projection dict or None on failure
+        """
+        session_id = session_state.get("session_id")
+        if session_id:
+            self.bind_session(device_id, str(session_id))
+        return self.save_session_state(session_state)
+
+    def get_device_projection(self, device_id: str) -> dict[str, Any] | None:
+        """
+        Get continuity projection for a registered device.
+
+        Args:
+            device_id: ID of the device
+
+        Returns:
+            Projection dict or None if device not found
+        """
+        device = self.get_device(device_id)
+        if device is None:
+            return None
+        return self._build_continuity_projection(
+            state={
+                "device_id": device_id,
+                "twin_id": device.twin_id,
+                "session_id": device.session_id,
+                "owner_id": device.twin_id,
+            },
+            artifact_type="device_projection",
+            status="explicit",
+            integrity={
+                "last_active": device.last_active,
+                "registered_at": device.registered_at,
+                "capabilities": device.capabilities,
+            },
+        )
+
     def save_session_state(self, state: dict[str, Any]) -> dict[str, Any] | None:
         """
         Persist voice session state to disk for cross-device sync.

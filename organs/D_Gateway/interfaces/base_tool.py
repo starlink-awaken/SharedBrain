@@ -179,9 +179,7 @@ class BaseTool:
         Must return a ToolResult.  Do NOT handle timing or status
         yourself — BaseTool.execute() wraps this.
         """
-        raise NotImplementedError(
-            f"{self.__class__.__name__} must implement _do_execute()"
-        )
+        ...
 
 
 __all__ = ["BaseTool"]

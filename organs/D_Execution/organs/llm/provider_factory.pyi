@@ -9,9 +9,6 @@ from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider as Open
 from organs.D_Execution.organs.llm.provider import LLMProvider as LLMProvider
 from organs.D_Execution.organs.llm.provider import MockLLMProvider as MockLLMProvider
 
-class BaseMembrane:
-    def __init__(self, *args: object, **kwargs: Any) -> None: ...
-
 logger: Incomplete
 
 class LLMProviderFactory(BaseMembrane):

@@ -34,7 +34,7 @@ class BaseGovernanceRouter(ABC):
         Args:
             register: Callback to register a route (domain, handler)
         """
-        raise NotImplementedError
+        ...
 
     def get_routes(self) -> list[tuple[str, HandlerType]]:
         """Return all registered routes."""

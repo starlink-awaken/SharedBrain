@@ -9,9 +9,6 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 __all__ = ["Arena", "BenchmarkResult", "Scenario", "ScenarioResult", "make_standard_scenarios"]
 
-class BaseMembrane:
-    def __init__(self, *args: object, **kwargs: Any) -> None: ...
-
 ScenarioMetrics = dict[str, str | int | float | bool | None]
 ScenarioSummary = dict[str, int | float]
 BenchmarkSummary = dict[str, int | float | list[ScenarioMetrics]]

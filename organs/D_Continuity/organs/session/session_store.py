@@ -332,6 +332,18 @@ class SessionStore(BaseMembrane):
         return sessions
 
     # --------------------------------------------------------------------------
+    # Convenience aliases
+    # --------------------------------------------------------------------------
+
+    def save_session(self, session: SessionState, sign: bool = True) -> dict[str, Any]:
+        """Alias for save(). Persist session state to disk."""
+        return self.save(session, sign=sign)
+
+    def load_session(self, session_id: str, verify: bool = True) -> tuple[SessionState | None, str | None]:
+        """Alias for restore(). Load session state from disk."""
+        return self.restore(session_id, verify=verify)
+
+    # --------------------------------------------------------------------------
     # Internal
     # --------------------------------------------------------------------------
 

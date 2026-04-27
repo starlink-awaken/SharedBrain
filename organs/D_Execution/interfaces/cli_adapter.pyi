@@ -5,7 +5,6 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-BaseMembrane = object
 
 class ICliAdapter(BaseMembrane, metaclass=abc.ABCMeta):
     @abstractmethod

@@ -1,0 +1,46 @@
+# Implementation Plan: Longevity Sentinel
+
+## Phase 1: Deep Perception & Grounding (Steps 1-7)
+- [x] Task 1: Check LMStudio connectivity to qwen/qwen3.6-27b (Port 1234). (0a0a91d)
+- [x] Task 2: Execute DeepSearch via AggreResearch for "2026 longevity clinical trials". (google_web_search)
+- [x] Task 3: Parse real research results into FactGraph JSON-LD format. (data/longevity_real_2026.jsonld)
+- [x] Task 4: Physically inject findings into data/db/organs/memory/fact_graph.db. (scripts/inject_real_longevity.py)
+- [x] Task 5: Verify entry count in FactGraph. (Count: 3)
+- [x] Task 6: Run FirstPrinciples analysis on research credibility. (reviews/longevity_real_credibility.md)
+- [~] Task 7: Phase 1 Checkpoint.
+
+## Phase 2: Cognitive Conflict & Multi-Agent Deliberation (Steps 8-14)
+- [ ] Task 8: Deliberately inject conflicting data: "NR vs NMN efficiency".
+- [ ] Task 9: Activate @Council using local 27B model to weight evidence.
+- [ ] Task 10: Extract deliberation transcript from task_results.
+- [ ] Task 11: Implement weight-based node merging in D-Memory.
+- [ ] Task 12: Test Resilient LLM Fallback: Manually pause LMStudio and trigger fallback.
+- [ ] Task 13: Recover session state via WAL.
+- [ ] Task 14: Phase 2 Checkpoint.
+
+## Phase 3: Autonomous Evolution (Genesis) (Steps 15-21)
+- [ ] Task 15: Identify algorithmic gap: Missing 'BioMarkerIntegrator'.
+- [ ] Task 16: Trigger D-Genesis EvolutionForge to write biomarker_integrator.py.
+- [ ] Task 17: Run autonomous pytest suite on the new tool.
+- [ ] Task 18: Register new tool capability with SynapseRegistry.
+- [ ] Task 19: Execute a task using the newly evolved tool.
+- [ ] Task 20: Scale worker pool from 4 to 8 via BosDaemon scaling logic.
+- [ ] Task 21: Phase 3 Checkpoint.
+
+## Phase 4: Stress Testing & Resilience (Steps 22-28)
+- [ ] Task 22: Simulate local model crash (OOM simulation).
+- [ ] Task 23: Verify DLQ routing for the crashed task.
+- [ ] Task 24: Trigger HITL intervention for manual fix approval.
+- [ ] Task 25: Verify EU Pre-allocation gate rejects tasks during low battery.
+- [ ] Task 26: Re-balance worker load across instance IDs.
+- [ ] Task 27: Verify memory WAL integrity after simulated crash.
+- [ ] Task 28: Phase 4 Checkpoint.
+
+## Phase 5: Synthesis & Interface (Steps 29-35)
+- [ ] Task 29: Design React Dashboard 'Longevity Sentinel v1'.
+- [ ] Task 30: Write frontend/longevity/Dashboard.tsx to disk.
+- [ ] Task 31: Integrate live TUI stats from /bos/sys/swarm-stats.
+- [ ] Task 32: Synchronize project documentation.
+- [ ] Task 33: Final system-wide regression test.
+- [ ] Task 34: Archive track.
+- [ ] Task 35: Final Reflection.

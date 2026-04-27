@@ -6,8 +6,6 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from .ils_types import ActionIntent as ActionIntent
 from .ils_types import Event as Event
 
-BaseMembrane = object
-Type: Infrastructure
 
 class AuthorizerPlugin(BaseMembrane, metaclass=abc.ABCMeta):
     @abstractmethod

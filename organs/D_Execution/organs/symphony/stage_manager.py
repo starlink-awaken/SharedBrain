@@ -71,28 +71,28 @@ else:
         class BaseMembrane:
             """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown") -> None:
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "active"
+            def __init__(self, metadata_path: str = "unknown") -> None:
+                self.metadata_path = metadata_path
+                self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+                self.organ_id = "stub-id"
+                self._status = "active"
 
-        def initialize(self) -> None:
-            self._status = "active"
+            def initialize(self) -> None:
+                self._status = "active"
 
-        def shutdown(self) -> None:
-            self._status = "inactive"
+            def shutdown(self) -> None:
+                self._status = "inactive"
 
-        def call(self, *a: object, **kw: object) -> dict[str, Any]:
-            return {}
+            def call(self, *a: object, **kw: object) -> dict[str, Any]:
+                return {}
 
-        @property
-        def status(self) -> str:
-            return getattr(self, "_status", "inactive")
+            @property
+            def status(self) -> str:
+                return getattr(self, "_status", "inactive")
 
-        @status.setter
-        def status(self, v: str) -> None:
-            self._status = v
+            @status.setter
+            def status(self, v: str) -> None:
+                self._status = v
 
 
 class StageManager(BaseMembrane):
@@ -188,9 +188,9 @@ class StageManager(BaseMembrane):
                     if path is not None:
                         self._state_machine.get_stage_history()
                         # Also annotate the current (in-progress) entry via state machine
-                        if self._state_machine._current_stage_entry is not None:  # noqa: SLF001
+                        if self._state_machine._current_stage_entry is not None:  # noqa: SLF001 # type: ignore[attr-defined]
                             note = f"thinking:{path.name}|mode:{path.mode.value if path.mode else 'none'}"
-                            self._state_machine._current_stage_entry.notes = note  # noqa: SLF001
+                            self._state_machine._current_stage_entry.notes = note  # noqa: SLF001 # type: ignore[attr-defined]
             except (AttributeError, TypeError, ValueError):  # noqa: BLE001
                 pass  # never break stage transitions
 

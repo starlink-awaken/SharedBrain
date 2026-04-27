@@ -5,9 +5,6 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .role_message import RoleMessage as RoleMessage
 
-class BaseMembrane:
-    def __init__(self, *args: object, **kwargs: Any) -> None: ...
-
 class MessageBroker(BaseMembrane):
     def __init__(self) -> None: ...
     def register_role(self, role_id: str): ...

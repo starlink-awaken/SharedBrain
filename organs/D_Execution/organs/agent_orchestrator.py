@@ -21,9 +21,10 @@ from typing import Any
 
 from nucleus.Z_Microkernel.facades import get_path_resolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
+from nucleus.Z_Spore.interfaces.swarm import TaskResult
 
 resolver = get_path_resolver()
-from organs.D_Execution.organs.engine.capability_registry import CapabilityRegistry
 from organs.D_Execution.organs.engine.orchestration.vision_executor import VisionExecutor
 from organs.D_Execution.organs.engine.orchestration.worker_manager import WorkerManager
 from organs.D_Execution.organs.engine.task_store import TaskStore
@@ -36,6 +37,7 @@ try:
 
     _STRUCTURED_ERRORS_AVAILABLE = True
 except ImportError:  # pragma: no cover
+    _ErrorCatalog = None  # type: ignore[misc]
     _STRUCTURED_ERRORS_AVAILABLE = False
 
 
@@ -251,7 +253,7 @@ class ArterialOrchestrator(BaseMembrane):
             soul_context=soul_context,
         )
 
-    def get_swarm_results(self, worker_id: str) -> object:
+    def get_swarm_results(self, worker_id: str) -> Any:
         if hasattr(self, "_worker_manager"):
             return self._worker_manager.get_results(worker_id)
 
@@ -301,7 +303,7 @@ class ArterialOrchestrator(BaseMembrane):
             result_bus_class = None
 
         deadline = time.monotonic() + timeout_s
-        accumulated_extra: list[object] = []
+        accumulated_extra: list[TaskResult] = []
         while time.monotonic() < deadline:
             if result_bus_class is not None:
                 try:
@@ -328,7 +330,7 @@ class ArterialOrchestrator(BaseMembrane):
                 return bundle
             time.sleep(0.5)
 
-        if _STRUCTURED_ERRORS_AVAILABLE:
+        if _STRUCTURED_ERRORS_AVAILABLE and _ErrorCatalog is not None:
             raise _ErrorCatalog.task_timeout(worker_id, timeout_s=timeout_s)
         raise TimeoutError(
             f"[Orchestrator] Swarm worker '{worker_id}' did not complete within {timeout_s:.1f}s."
@@ -391,12 +393,12 @@ class ArterialOrchestrator(BaseMembrane):
     async def _phase_polishing(self, vision_id: str) -> None:
         await self._decomposer.phase_polishing(vision_id)
 
-    def _get_symphony_runner(self) -> object:
+    def _get_symphony_runner(self) -> Any:
         if hasattr(self, "_symphony_runner"):
             return self._symphony_runner
         from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
 
-        self._symphony_runner: object = SymphonyProtocolRunner(self)
+        self._symphony_runner: Any = SymphonyProtocolRunner(self)  # type: ignore[arg-type]
         return self._symphony_runner
 
     # ─── Master approval ─────────────────────────────────────────────────

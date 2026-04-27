@@ -1,7 +1,5 @@
 from typing import Any
 
-from _typeshed import Incomplete
-
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 from .models import StageHistoryEntry as StageHistoryEntry
@@ -11,20 +9,7 @@ from .models import SymphonyStage as SymphonyStage
 from .models import TransitionCondition as TransitionCondition
 from .models import TransitionResult as TransitionResult
 
-logger: Incomplete
-
-class BaseMembrane:
-    metadata_path: Incomplete
-    organ_name: Incomplete
-    organ_id: str
-    def __init__(self, metadata_path: str = "unknown") -> None: ...
-    def initialize(self) -> None: ...
-    def shutdown(self) -> None: ...
-    def call(self, *a: object, **kw: Any): ...
-    @property
-    def status(self): ...
-    @status.setter
-    def status(self, v) -> None: ...
+logger: Any
 
 class SymphonyStateMachine(BaseMembrane):
     TRANSITION_MATRIX: dict[tuple, list[TransitionCondition]]
@@ -42,3 +27,4 @@ class SymphonyStateMachine(BaseMembrane):
     def get_valid_transitions(self) -> list[SymphonyStage]: ...
     def is_complete(self) -> bool: ...
     def reset(self, initial_context: dict[str, Any] | None = None) -> None: ...
+    _current_stage_entry: StageHistoryEntry | None

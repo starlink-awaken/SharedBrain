@@ -6,19 +6,6 @@ from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-class BaseMembrane:
-    metadata_path: Incomplete
-    organ_name: Incomplete
-    organ_id: str
-    def __init__(self, metadata_path: str = "unknown") -> None: ...
-    def initialize(self) -> None: ...
-    def shutdown(self) -> None: ...
-    def call(self, *args: Any, **kwargs: Any) -> dict[str, Any]: ...
-    @property
-    def status(self) -> str: ...
-    @status.setter
-    def status(self, value: str) -> None: ...
-
 class WorkerStatus(Enum):
     IDLE = "idle"
     BUSY = "busy"
