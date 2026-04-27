@@ -114,7 +114,7 @@ class IntentParticle:
     error_log: str | None = None
     usage: dict[str, Any] | None = None  # [Evolution V2] 真实资源消耗记录
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not self.root_id:
             self.root_id = self.id
 
@@ -173,7 +173,7 @@ class VisionParticle(IntentParticle):
     strategic_goals: list[str] = field(default_factory=list)
     success_criteria: list[str] = field(default_factory=list)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         super().__post_init__()
         if not self.id.startswith("VISION-"):
             # 覆写默认生成的 INTENT- 前缀
