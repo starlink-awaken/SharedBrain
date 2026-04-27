@@ -28,8 +28,8 @@
 - [x] Task 21: Checkpoint Phase 3. (c810c4f)
 
 ## Phase 4: Resilience & Stress Test (Steps 22-28)
-- [ ] Task 22: Simulate LMStudio 500 error (Simulate local crash).
-- [ ] Task 23: Verify automatic fallback to Ollama (4B) or Mock.
+- [x] Task 22: Simulate LMStudio 500 error (Simulate local crash). (5e07d44)
+- [x] Task 23: Verify automatic fallback to Ollama (4B) or Mock. (5e07d44)
 - [ ] Task 24: Trigger HITL intervention for critical decision confirmation.
 - [ ] Task 25: Verify DLQ routing for timed-out LLM tasks.
 - [ ] Task 26: Recover system state from D-Memory WAL.
