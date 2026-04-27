@@ -227,12 +227,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [x] **Track: 数字孪生进化：长寿哨兵 (Longevity Sentinel) - 35步全栈压力测试**
-*Link: [./tracks/digital_twin_evolution_20260426/](./tracks/digital_twin_evolution_20260426/)*
-
-
----
-
 - [ ] **Track: Longevity Sentinel (Real Evolution) - 35步物理压力测试**
 *Link: [./tracks/longevity_sentinel_real_20260426/](./tracks/longevity_sentinel_real_20260426/)*
 
