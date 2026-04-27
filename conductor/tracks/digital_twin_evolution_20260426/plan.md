@@ -5,7 +5,7 @@
 - [x] Task 2: Extract key facts (Telomeres, NMN, Senolytics). (0a0a91d)
 - [x] Task 3: Store initial research in FactGraph (D-Memory). (376d536)
 - [x] Task 4: Verify physical evidence of knowledge injection. (645aba2)
-- [ ] Task 5: [CONTROL] Set LMStudio model name to qwen/qwen3.6-27b.
+- [x] Task 5: [CONTROL] Set LMStudio model name to qwen/qwen3.6-27b. (881cbe2)
 - [ ] Task 6: Run FirstPrinciples analysis on research bias.
 - [ ] Task 7: Checkpoint Phase 1.
 
