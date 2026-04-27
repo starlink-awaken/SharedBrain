@@ -15,7 +15,7 @@
 - [x] Task 10: Extract synthesis and updated FactGraph nodes. (b652c89)
 - [x] Task 11: Implement weight-based reputation update for knowledge sources. (4cfdcc0)
 - [x] Task 12: Verify consensus logic output. (2a64553)
-- [ ] Task 13: Handle deliberate error: missing URI for @Sage (simulate registry failure).
+- [x] Task 13: Handle deliberate error: missing URI for @Sage (simulate registry failure). (2b65304)
 - [ ] Task 14: Checkpoint Phase 2.
 
 ## Phase 3: Evolution & Genesis (Steps 15-21)
