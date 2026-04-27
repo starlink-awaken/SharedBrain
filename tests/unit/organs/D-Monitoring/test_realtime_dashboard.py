@@ -40,8 +40,7 @@ else:
     ensure_project_root_on_sys_path = import_module(
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
-
-ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
+ROOT = Path(__file__).resolve().parents[4]
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 

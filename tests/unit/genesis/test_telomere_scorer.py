@@ -1,8 +1,5 @@
-from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
 
-import pytest
 
 from organs.D_Execution.organs.plugins.dynamic.telomere_scorer import execute_tool
 

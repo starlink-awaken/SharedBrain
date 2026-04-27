@@ -70,8 +70,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 import organs.D_Gateway.organs.soul_handshake as soul_handshake_module
 from organs.D_Gateway.organs.soul_handshake import ClusterRegistry, SoulHandshake
 

@@ -113,6 +113,7 @@ exclude = [
     ".qoder/",
     "organs/*/organs/main_controller.py",
     "demos/",
+    "nucleus/Z-Core/L0-Genome/engine/rule_engine.py",
 ]
 
 [tool.ruff.lint]

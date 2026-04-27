@@ -54,8 +54,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 import organs.D_Economy.organs.economic_governor as economic_governor_module
 from organs.D_Economy.organs.economic_governor import (
     CONSERVATION_RATIO_MAX,

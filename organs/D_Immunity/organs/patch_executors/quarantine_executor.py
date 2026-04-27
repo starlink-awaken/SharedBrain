@@ -37,7 +37,7 @@ class QuarantineExecutor(PatchExecutor):
     QUARANTINE_DIR = Path("data/quarantine")
     QUARANTINE_LIST_FILE = QUARANTINE_DIR / "quarantine_list.json"
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("quarantine")
         self.QUARANTINE_DIR.mkdir(parents=True, exist_ok=True)
         self._quarantine_list: set[str] = set()

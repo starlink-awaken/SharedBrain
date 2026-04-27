@@ -33,8 +33,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 from organs.D_Immunity.organs.metabolic_lock import MetabolicLock
 
 BASE_MEMBRANE_MODULE = "nucleus.Z_Microkernel.organs.base_membrane"

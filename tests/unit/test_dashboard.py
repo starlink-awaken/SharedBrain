@@ -16,18 +16,10 @@ import asyncio
 import base64
 import builtins
 import json
-from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch  # noqa: F401 (used in monkeypatch tests)
 
 import pytest
-
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
-else:
-    from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from organs.D_Economy.organs.eu_visualizer import EUVisualizer  # type: ignore[import]
 

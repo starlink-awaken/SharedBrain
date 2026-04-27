@@ -38,7 +38,7 @@ class ConfigExecutor(PatchExecutor):
 
     BACKUP_DIR = Path("data/backups/config")
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("config")
         self.BACKUP_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -208,7 +208,7 @@ class ConfigExecutor(PatchExecutor):
                 error=f"Rollback failed: {str(e)}"
             )
 
-    def _get_nested_value(self, config: dict, key: str) -> Any:
+    def _get_nested_value(self, config: dict, key: str) -> object:
         """获取嵌套配置值"""
         keys = key.split('.')
         current = config
@@ -219,7 +219,7 @@ class ConfigExecutor(PatchExecutor):
                 return None
         return current
 
-    def _set_nested_value(self, config: dict, key: str, value: Any) -> None:
+    def _set_nested_value(self, config: dict, key: str, value: object) -> None:
         """设置嵌套配置值"""
         keys = key.split('.')
         current = config

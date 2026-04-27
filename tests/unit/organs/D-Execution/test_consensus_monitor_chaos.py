@@ -39,8 +39,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
-
 # ---------------------------------------------------------------------------
 # Lightweight result stub — avoids importing nucleus.Z_Spore.interfaces.swarm
 # ---------------------------------------------------------------------------

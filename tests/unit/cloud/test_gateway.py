@@ -19,9 +19,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
 jwt = pytest.importorskip("jwt")
 
 from organs.D_Cloud.organs.gateway.auth import JWTAuth

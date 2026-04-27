@@ -60,7 +60,7 @@ class PatchExecutor(ABC):
         ...     await executor.rollback(backup)
     """
 
-    def __init__(self, executor_type: str):
+    def __init__(self, executor_type: str) -> None:
         self.executor_type = executor_type
 
     @abstractmethod

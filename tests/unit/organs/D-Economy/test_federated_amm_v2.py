@@ -38,8 +38,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 from organs.D_Economy.organs.amm_controller import AMMPool
 from organs.D_Economy.organs.federated_amm import (
     CongestionPricing,

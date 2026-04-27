@@ -52,8 +52,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 # ── imports ───────────────────────────────────────────────────────────────────
 from organs.D_Economy.organs.metabolic_models import Experience, Intent, UtilityLedger
 

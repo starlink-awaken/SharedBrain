@@ -18,12 +18,6 @@ import json
 import logging
 from pathlib import Path
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
-else:
-    from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 from nucleus.Z_Spore.interfaces.logging_config import (
     BOSContextFilter,

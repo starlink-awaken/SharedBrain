@@ -31,8 +31,7 @@ else:
     ensure_project_root_on_sys_path = import_module(
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
-
-_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
+_ROOT = Path(__file__).resolve().parents[4]
 
 import organs.D_Execution.organs.message_janitor as mj_module
 from organs.D_Execution.organs.message_janitor import MessageJanitor

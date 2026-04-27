@@ -1,5 +1,4 @@
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -8,18 +7,19 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from organs.D_Memory.organs.fact_graph import FactGraph
 
+
 def main():
     json_path = Path("data/deepsearch_longevity_2026.json")
     if not json_path.exists():
         print(f"Error: {json_path} not found.")
         return
 
-    with open(json_path, "r") as f:
+    with open(json_path) as f:
         data = json.load(f)
 
     db_path = "data/db/organs/memory/fact_graph.db"
     fg = FactGraph(db_path=db_path)
-    
+
     # Inject facts
     for fact in data["facts"]:
         sub = fact["topic"]

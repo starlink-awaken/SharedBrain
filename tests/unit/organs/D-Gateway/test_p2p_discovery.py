@@ -50,8 +50,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 try:
     from organs.D_Gateway.organs.p2p_discovery import P2PDiscovery
 except ImportError:

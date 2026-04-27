@@ -24,7 +24,7 @@ from nucleus.Z_Microkernel.organs.uri_router import Router
 _log = logging.getLogger(__name__)
 
 
-def _default_llm_factory() -> Any:
+def _default_llm_factory() -> object:
     try:
         module = importlib.import_module("organs.D_Execution.organs.llm.provider_factory")
     except ImportError as exc:

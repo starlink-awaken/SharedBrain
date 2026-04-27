@@ -20,9 +20,6 @@ import threading
 import time
 import unittest
 
-from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
 
 from organs.D_Gateway.organs.growth.dashboard_api import (
     TARGET_RESPONSE_MS,

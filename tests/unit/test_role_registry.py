@@ -11,15 +11,10 @@ from pathlib import Path
 
 import pytest
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
-else:
-    from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
 # ---------------------------------------------------------------------------
 # Ensure project root is on sys.path for imports
 # ---------------------------------------------------------------------------
-_project_root = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
+_project_root = Path(__file__).resolve().parents[2]
 
 from nucleus.Z_Spore.interfaces.role_registry import (
     AgentRole,

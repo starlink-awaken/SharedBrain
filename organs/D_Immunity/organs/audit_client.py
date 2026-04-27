@@ -44,7 +44,7 @@ class EmergencyAuditClient:
     同时支持将高置信度的 Hive Fix 通过 HotLoader 注入运行环境，或将不可靠器官隔离。
     """
 
-    def __init__(self, ledger: ReputationLedgerLike | None = None):
+    def __init__(self, ledger: ReputationLedgerLike | None = None) -> None:
         self._ledger = ledger or _load_reputation_ledger()
         self._hot_loader = HotLoader()
         self._quarantine = OrganQuarantine()

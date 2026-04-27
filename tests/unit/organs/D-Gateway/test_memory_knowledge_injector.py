@@ -31,8 +31,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
-
 from organs.D_Gateway.organs.holo_memory_injector import HoloMemoryInjector, MemorySlice
 from organs.D_Gateway.organs.knowledge_injector import KnowledgeInjector, KnowledgeSlice
 

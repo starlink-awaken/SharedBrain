@@ -22,9 +22,6 @@ from decimal import Decimal
 
 import pytest
 
-from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
 
 from organs.D_Cloud.organs.billing.bill_generator import BillGenerator
 from organs.D_Cloud.organs.billing.models import BillStatus, ResourceType, TierType, UsageReport
