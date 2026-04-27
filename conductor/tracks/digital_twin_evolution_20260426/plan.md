@@ -2,7 +2,7 @@
 
 ## Phase 1: Anchoring & Perception (Steps 1-7)
 - [x] Task 1: DeepSearch latest 2026 longevity research via AggreResearch. (0a0a91d)
-- [ ] Task 2: Extract key facts (Telomeres, NMN, Senolytics).
+- [x] Task 2: Extract key facts (Telomeres, NMN, Senolytics). (0a0a91d)
 - [ ] Task 3: Store initial research in FactGraph (D-Memory).
 - [ ] Task 4: Verify physical evidence of knowledge injection.
 - [ ] Task 5: [CONTROL] Set LMStudio model name to qwen/qwen3.6-27b.
