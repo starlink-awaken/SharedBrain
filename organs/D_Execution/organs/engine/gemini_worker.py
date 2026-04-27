@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.agent_daemon_base import (
     AgentDaemonBase,  # noqa: E402  (Z-Spore direct — approved for worker-layer bootstrap)
@@ -46,7 +47,7 @@ _log = logging.getLogger(__name__)
 
 
 class GeminiWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
-    def __init__(self, **kwargs):
+    def __init__(self, **kwargs: Any) -> None:
         super().__init__(
             agent_id="Gemini-Worker", persona="Orchestrator", capabilities=["reasoning.*"], **kwargs
         )

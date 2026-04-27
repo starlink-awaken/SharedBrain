@@ -167,7 +167,7 @@ class LLMProviderFactory(BaseMembrane):
             ).with_llm_retry
         except ImportError:
             # Fallback to simple lambda if D-Immunity is unavailable
-            def with_llm_retry(fn, **_kw):
+            def with_llm_retry(fn, **_kw: Any):
                 return fn()
 
         last_exc: Exception | None = None

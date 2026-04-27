@@ -19,7 +19,6 @@ from pathlib import Path
 
 import pytest
 
-
 from organs.D_Logos.organs.quality_probe import QualityIssue, QualityProbe, ScanResult, Severity
 
 

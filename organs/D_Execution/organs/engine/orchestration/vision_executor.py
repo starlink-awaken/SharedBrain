@@ -20,7 +20,7 @@ _log = logging.getLogger(__name__)
 class VisionExecutor:
     """Handles vision reception, check-pointing, and state validation."""
 
-    def __init__(self, store: Any, db_path: str):
+    def __init__(self, store: Any, db_path: str) -> None:
         self._manager = VisionManager(store, db_path)
 
     def receive(self, content: str) -> str:

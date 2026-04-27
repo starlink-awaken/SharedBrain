@@ -30,7 +30,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 _log = logging.getLogger(__name__)
@@ -91,7 +91,7 @@ class HybridIntentClassifier(BaseMembrane):
     - L2 alone: >90% (target)
     """
 
-    def __init__(self, enable_llm: bool = True):
+    def __init__(self, enable_llm: bool = True) -> None:
         """
         Initialize the hybrid classifier.
 

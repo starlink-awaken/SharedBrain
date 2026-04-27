@@ -752,7 +752,7 @@ class VoiceSessionManager:
             or intent.get("intent", "")
         ).strip()
         if not response_text:
-            raise NotImplementedError(
+            raise RuntimeError(
                 f"[VoiceSession] No response text available for intent "
                 f"'{intent.get('intent', 'unknown')}' — TTS cannot proceed."
             )

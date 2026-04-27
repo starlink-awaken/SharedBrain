@@ -45,7 +45,7 @@ _log = logging.getLogger(__name__)
 
 
 class UsageToEUSyncer(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="D-Economy/organs/sync_usage_to_eu.py")
         self.cognitive_db = os.environ.get(
             "BOS_COGNITIVE_DB", str(ProjectPaths.get_core_db_path("cognitive.db"))

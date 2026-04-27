@@ -20,7 +20,7 @@ _log = logging.getLogger(__name__)
 class LocalMockProvider:
     """[RFC-028] A deterministic mock LLM provider for zero-config onboarding."""
 
-    def __init__(self, model_name: str = "bos-mock-v1"):
+    def __init__(self, model_name: str = "bos-mock-v1") -> None:
         self.model_name = model_name
 
     async def generate(self, prompt: str, **kwargs: Any) -> str:

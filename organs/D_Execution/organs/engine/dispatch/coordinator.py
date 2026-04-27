@@ -77,7 +77,7 @@ class _FallbackToolDispatcher(BaseMembrane):
 class ExecutionCoordinator(BaseMembrane):
     """执行协调器 - coordinates Agent and Tool interactions (Async)."""
 
-    def __init__(self, agent_orchestrator: Any = None, tool_dispatcher: Any = None):
+    def __init__(self, agent_orchestrator: Any = None, tool_dispatcher: Any = None) -> None:
         super().__init__(metadata_path="D-Execution/organs/execution_coordinator.py")
 
         # Resolve dependencies

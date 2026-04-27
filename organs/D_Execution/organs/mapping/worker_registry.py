@@ -53,7 +53,7 @@ class WorkerRegistry(BaseMembrane):
 
     HEARTBEAT_TIMEOUT = 30.0  # 30秒无心跳视为离线
 
-    def __init__(self, registry_db_path: str = None):
+    def __init__(self, registry_db_path: str = None) -> None:
         super().__init__(metadata_path="D-Execution/organs/mapping/worker_registry.py")
         self.db_path = registry_db_path or str(ProjectPaths.get_core_db_path("registry.db"))
         self._lock = RLock()

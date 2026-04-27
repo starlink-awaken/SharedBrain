@@ -59,7 +59,7 @@ _log = logging.getLogger(__name__)
 class GitHubAPIClient(BaseMembrane):
     """GitHub API 客户端 - 集成 GitHub API"""
 
-    def __init__(self, token: str = None):
+    def __init__(self, token: str = None) -> None:
         """
         初始化 GitHub API 客户端
 

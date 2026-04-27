@@ -46,43 +46,43 @@ except ImportError:
 
     def get_registry() -> Any:  # type: ignore[misc]
         class _NoopCounter:
-            def inc(self, *a, **kw):
+            def inc(self, *a: object, **kw: Any):
                 pass
 
-            def dec(self, *a, **kw):
+            def dec(self, *a: object, **kw: Any):
                 pass
 
             def get(self) -> int:
                 return 0
 
         class _NoopGauge:
-            def set(self, *a, **kw) -> None:
+            def set(self, *a: object, **kw: Any) -> None:
                 pass
 
-            def inc(self, *a, **kw) -> None:
+            def inc(self, *a: object, **kw: Any) -> None:
                 pass
 
-            def dec(self, *a, **kw) -> None:
+            def dec(self, *a: object, **kw: Any) -> None:
                 pass
 
             def get(self) -> int:
                 return 0
 
         class _NoopHistogram:
-            def observe(self, *a, **kw) -> None:
+            def observe(self, *a: object, **kw: Any) -> None:
                 pass
 
             def get_stats(self) -> dict:
                 return {"count": 0, "sum": 0, "avg": 0}
 
         class _NoopRegistry:
-            def counter(self, *a, **kw):
+            def counter(self, *a: object, **kw: Any):
                 return _NoopCounter()
 
-            def gauge(self, *a, **kw):
+            def gauge(self, *a: object, **kw: Any):
                 return _NoopGauge()
 
-            def histogram(self, *a, **kw):
+            def histogram(self, *a: object, **kw: Any):
                 return _NoopHistogram()
 
         return _NoopRegistry()

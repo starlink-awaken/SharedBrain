@@ -87,7 +87,7 @@ class ExtractedPattern:
 class KnowledgeExtractor(BaseMembrane):
     """知识提取器"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 提取历史

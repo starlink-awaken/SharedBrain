@@ -52,7 +52,7 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
@@ -64,7 +64,7 @@ except (ModuleNotFoundError, ImportError):
         def shutdown(self):
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: Any):
             return {}
 
         @property
@@ -84,7 +84,7 @@ class SymphonyThinkingBridge(BaseMembrane):
     has no hard dependency on D-Governance.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/symphony/thinking_bridge.py")
 
     @classmethod

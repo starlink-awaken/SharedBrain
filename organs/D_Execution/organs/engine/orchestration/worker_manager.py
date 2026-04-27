@@ -18,7 +18,7 @@ _log = logging.getLogger(__name__)
 class WorkerManager:
     """Handles worker recruitment, task dispatching, and swarm coordination."""
 
-    def __init__(self, dispatcher: Any):
+    def __init__(self, dispatcher: Any) -> None:
         self._dispatcher = dispatcher
 
     def recruit_master(self, vision_id: str) -> str | None:

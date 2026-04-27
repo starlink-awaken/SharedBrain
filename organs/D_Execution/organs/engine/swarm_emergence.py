@@ -35,7 +35,7 @@ class SwarmEmergenceMonitor:
 
     PATTERN_THRESHOLD = 3  # Min observations to confirm a pattern
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._events: list[AgentEvent] = []
         self._patterns: dict[str, EmergentPattern] = {}
         self._agent_roles: dict[str, list[str]] = {}  # agent_id -> [role history]

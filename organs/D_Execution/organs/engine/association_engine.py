@@ -70,7 +70,7 @@ class AssociationEngine(BaseMembrane):
 
     _instance = None
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/engine/association_engine.py")
         self._pattern_cache = LayeredLRUCache(max_items=1000, mem_limit_mb=128.0)
         self.mapper = ProceduralMapper()

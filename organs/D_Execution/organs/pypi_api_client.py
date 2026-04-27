@@ -58,7 +58,7 @@ _log = logging.getLogger(__name__)
 class PyPIAPIClient(BaseMembrane):
     """PyPI API 客户端 - 集成 PyPI API"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
         初始化 PyPI API 客户端
         """

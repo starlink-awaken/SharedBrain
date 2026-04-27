@@ -54,7 +54,7 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
@@ -66,7 +66,7 @@ except (ModuleNotFoundError, ImportError):
         def shutdown(self):
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: Any):
             return {}
 
         @property
@@ -218,7 +218,7 @@ class SymphonyStateMachine(BaseMembrane):
         ],
     }
 
-    def __init__(self, initial_context: dict[str, Any] | None = None):
+    def __init__(self, initial_context: dict[str, Any] | None = None) -> None:
         """
         初始化状态机
 

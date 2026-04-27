@@ -44,7 +44,7 @@ _log = logging.getLogger(__name__)
 class MetabolicMonitor(BaseMembrane):
     """代谢监控器 - 系统的生命体征监控与结算中心"""
 
-    def __init__(self, energy_ledger):
+    def __init__(self, energy_ledger) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/metabolic_monitor.py")
         self.energy_ledger = energy_ledger
         self._os_type = platform.system()

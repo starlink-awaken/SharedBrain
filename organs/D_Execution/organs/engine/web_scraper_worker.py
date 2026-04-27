@@ -44,7 +44,7 @@ _log = logging.getLogger(__name__)
 
 
 class WebScraperWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
-    def __init__(self, agent_id: str, persona: str, capabilities: list[str]):
+    def __init__(self, agent_id: str, persona: str, capabilities: list[str]) -> None:
         super().__init__(
             agent_id=agent_id,
             persona=persona,

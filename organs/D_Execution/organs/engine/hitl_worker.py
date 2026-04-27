@@ -45,7 +45,7 @@ HAS_SYNAPSE_REGISTRY = True
 
 
 class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
-    def __init__(self, agent_id: str, persona: str, capabilities: list[str]):
+    def __init__(self, agent_id: str, persona: str, capabilities: list[str]) -> None:
         super().__init__(
             agent_id=agent_id,
             persona=persona,

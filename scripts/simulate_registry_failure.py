@@ -17,7 +17,7 @@ async def main():
         # Router.call will attempt to resolve the URI via synapse registry
         result = await Router.call("bos://intelligence/sage", {"action": "synthesis"})
         print(f"Unexpected Result: {result}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 — deliberate catch-all for registry simulation
         print(f"✅ Caught deliberate error: {e}")
         print("   Reason: URI 'bos://intelligence/sage' not found in Synapse Registry.")
 

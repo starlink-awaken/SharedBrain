@@ -45,7 +45,7 @@ class SwarmNode:
 class SwarmDispatcher:
     """Decentralized task dispatcher for swarm coordination."""
 
-    def __init__(self, node_id: str):
+    def __init__(self, node_id: str) -> None:
         self._node_id = node_id
         self._tasks: dict[str, SwarmTask] = {}
         self._nodes: dict[str, SwarmNode] = {}

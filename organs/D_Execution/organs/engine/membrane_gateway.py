@@ -21,7 +21,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 # =============================================================================
@@ -40,7 +40,7 @@ _log = logging.getLogger(__name__)
 
 
 class MembraneGateway(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         # 延迟加载依赖以确保微内核启动顺序
         super().__init__()
         self._ledger = None

@@ -1,11 +1,12 @@
 import abc
 from abc import abstractmethod
 from dataclasses import dataclass
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: Any) -> None: ...
 
 @dataclass
 class LLMResponse:

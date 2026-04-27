@@ -70,7 +70,7 @@ class BosURIRouter(IURIRouter, BaseMembrane):
 
     _BOS_PATTERN = re.compile(r"^bos://([^/]+)/([^/]+)/([^/]+)$")
 
-    def __init__(self, synapse_registry=None):
+    def __init__(self, synapse_registry=None) -> None:
         super().__init__()
         self._routes: dict[str, str] = {}
         self._registry = synapse_registry
@@ -133,7 +133,7 @@ class CrossNodeURIRouter(BosURIRouter, BaseMembrane):
 
     _CROSS_NODE_PATTERN = re.compile(r"^bos://node-([^/]+)/([^/]+)/([^/]+)/([^/]+)$")
 
-    def __init__(self, federation_router=None, synapse_registry=None):
+    def __init__(self, federation_router=None, synapse_registry=None) -> None:
         super().__init__(synapse_registry=synapse_registry)
         self._federation = federation_router
 

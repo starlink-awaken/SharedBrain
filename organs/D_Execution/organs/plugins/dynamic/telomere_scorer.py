@@ -13,12 +13,12 @@ from typing import Any
 def execute_tool(**params: Any) -> dict:
     """
     Calculates a longevity score based on telomere and biomarker inputs.
-    
+
     Params:
         - telomere_length (float): In kilobases.
         - epigenetic_age (float): In years.
         - chronological_age (float): In years.
-        
+
     Returns:
         - score (float): 0.0 to 1.0 health score.
         - status (str): 'optimal', 'warning', 'critical'.
@@ -55,5 +55,5 @@ def execute_tool(**params: Any) -> dict:
             "age_delta": round(age_delta, 1),
             "telomere_contribution": round(t_score, 2)
         }
-    except Exception as e:
+    except (ValueError, TypeError) as e:
         return {"status": "error", "message": f"Scoring failed: {str(e)}"}

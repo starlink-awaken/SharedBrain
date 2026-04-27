@@ -110,7 +110,7 @@ class StructuralMerger(BaseMembrane):
     - 保留错误处理更完善的版本
     """
 
-    def __init__(self, master_root: Path | None = None):
+    def __init__(self, master_root: Path | None = None) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/structural_merger.py")
         self.master_root = master_root or Path(os.environ.get("BOS_ROOT", os.getcwd()))
 

@@ -16,13 +16,14 @@ import random
 import time
 import urllib.error
 import urllib.request
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 # =============================================================================
@@ -99,7 +100,7 @@ def _try_import_mock_provider():
 
 
 class StandardAdapter(BaseMembrane):
-    def __init__(self, model_name=None):
+    def __init__(self, model_name=None) -> None:
         super().__init__()
         self.api_key = os.environ.get("BOS_LLM_KEY", _MOCK_KEY_SENTINEL)
         self.base_url = os.environ.get("BOS_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")

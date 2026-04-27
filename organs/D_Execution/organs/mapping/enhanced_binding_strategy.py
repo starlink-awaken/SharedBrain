@@ -46,10 +46,12 @@ Authority: organs/D-Execution/AGENTS.md
 _log = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from .worker_abstraction import WorkerAbstract, WorkerStatus as WorkerStatusEnum
+    from .worker_abstraction import WorkerAbstract
+    from .worker_abstraction import WorkerStatus as WorkerStatusEnum
 else:
     try:
-        from .worker_abstraction import WorkerStatus as WorkerStatusEnum, WorkerAbstract
+        from .worker_abstraction import WorkerAbstract
+        from .worker_abstraction import WorkerStatus as WorkerStatusEnum
     except ImportError:
 
         class WorkerStatusEnum(Enum):

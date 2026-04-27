@@ -37,7 +37,7 @@ _log = logging.getLogger(__name__)
 class ConflictArbitrator(BaseMembrane):
     """冲突仲裁引擎 - 系统的社会契约与主权决策中心"""
 
-    def __init__(self, role_manager=None):
+    def __init__(self, role_manager=None) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/arbitrator.py")
         self.role_manager = role_manager
 

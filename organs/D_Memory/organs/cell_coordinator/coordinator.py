@@ -570,12 +570,12 @@ class CognitiveCellCoordinator(BaseMembrane):
         }
 
     def _get_cognitive_loop(self) -> None:
-        raise NotImplementedError(
+        raise RuntimeError(
             "Direct CognitiveLoop access is deprecated; use the governance BOS-URI route."
         )
 
     def _get_committee_hall(self) -> None:
-        raise NotImplementedError(
+        raise RuntimeError(
             "CommitteeHall integration is deferred until a BOS-URI governance seam is implemented."
         )
 

@@ -33,6 +33,7 @@ import os
 import time
 from abc import abstractmethod
 from dataclasses import dataclass
+from typing import Any
 
 import httpx
 
@@ -41,7 +42,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 
@@ -480,7 +481,7 @@ class LLMProviderRegistry(BaseMembrane):
                 def __init__(self, p: LLMProvider) -> None:
                     self.p = p
 
-                def complete(self, prompt: str, **kwargs):
+                def complete(self, prompt: str, **kwargs: Any):
                     import asyncio
 
                     try:

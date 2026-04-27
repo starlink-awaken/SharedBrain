@@ -49,7 +49,7 @@ _log = logging.getLogger(__name__)
 class TaskManager(BaseMembrane):
     """[!!] B-OS 任务载体与生命周期管理器 (Task Carrier)"""
 
-    def __init__(self, root="{{BOS_ROOT}}/"):
+    def __init__(self, root="{{BOS_ROOT}}/") -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/task_manager.py")
         config = importlib.import_module("nucleus.Z_Spore.engine.env_resolver").Config
         self.db_path = os.path.join(root, str(config.resolve("TASK_REGISTRY")))

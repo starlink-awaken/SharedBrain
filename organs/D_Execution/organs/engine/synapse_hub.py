@@ -46,7 +46,7 @@ _log = logging.getLogger(__name__)
 
 
 class SynapseHub(BaseMembrane):
-    def __init__(self, archetype_dir: str = None):
+    def __init__(self, archetype_dir: str = None) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/mesh/synapse/hub.py")
 
         # [物理修复] 显式定位到 nucleus 内部的原型库

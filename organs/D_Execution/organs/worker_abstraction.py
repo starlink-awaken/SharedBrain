@@ -113,7 +113,7 @@ class WorkerMetrics:
 class WorkerAbstract(ABC):
     """Worker 抽象基类"""
 
-    def __init__(self, worker_id: str, worker_type: WorkerType):
+    def __init__(self, worker_id: str, worker_type: WorkerType) -> None:
         self.worker_id = worker_id
         self.worker_type = worker_type
         self.status = WorkerStatus.IDLE

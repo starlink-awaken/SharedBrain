@@ -12,6 +12,7 @@ Summary: 'EmergencyAuditServer: Receives EAR and generates distributed RCA repor
 from __future__ import annotations
 
 import logging
+
 _log = logging.getLogger(__name__)
 
 class EmergencyAuditServer:

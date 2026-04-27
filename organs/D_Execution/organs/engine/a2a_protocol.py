@@ -133,7 +133,7 @@ class A2AProtocol(BaseMembrane):
     负责将 Agent 的逻辑请求封装为 JSON-RPC 帧，并对接能量与注册中心。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="Z-Microkernel/organs/a2a_protocol.py")
         self.version = "1.0.0"
 

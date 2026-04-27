@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import pytest
 
-
 from organs.D_Execution.organs.engine.predictive_load_balancer import LoadBalancer, WorkerLoad
 
 

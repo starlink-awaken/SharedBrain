@@ -19,7 +19,7 @@ from typing import Any
 
 _log = logging.getLogger(__name__)
 
-def _worker_wrapper(func: Callable, *args, **kwargs) -> Any:
+def _worker_wrapper(func: Callable, *args: object, **kwargs: Any) -> Any:
     """内部工作进程包装器，支持异步函数（在子进程中同步运行）。"""
     if asyncio.iscoroutinefunction(func):
         return asyncio.run(func(*args, **kwargs))
@@ -31,10 +31,10 @@ class IsolatedProcessRunner:
     利用 multiprocessing 实现 Sub-Agent 的硬件级隔离。
     """
 
-    def __init__(self, max_workers: int = 4):
+    def __init__(self, max_workers: int = 4) -> None:
         self._executor = ProcessPoolExecutor(max_workers=max_workers)
 
-    async def run_isolated(self, func: Callable, *args, **kwargs) -> Any:
+    async def run_isolated(self, func: Callable, *args: object, **kwargs: Any) -> Any:
         """
         在独立的 OS 进程中运行函数。
         """

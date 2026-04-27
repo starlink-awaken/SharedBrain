@@ -27,7 +27,7 @@ class SubAgentRunner(BaseMembrane):
     负责并行分发子任务，并管理其执行上下文。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/sub_agent_runner.py")
         self.dispatcher = ToolDispatcher()
 

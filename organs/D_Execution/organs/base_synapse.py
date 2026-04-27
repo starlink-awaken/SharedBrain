@@ -58,7 +58,7 @@ class SynapseResult:
 class SynapseDriver(BaseMembrane):
     """B-OS 物理资产的统一驱动层"""
 
-    def __init__(self, tool_id: str, eu_per_call: float = 0.5):
+    def __init__(self, tool_id: str, eu_per_call: float = 0.5) -> None:
         super().__init__(metadata_path=f"D-Execution/organs/synapse_{tool_id}.py")
         self.tool_id = tool_id
         self.eu_per_call = eu_per_call

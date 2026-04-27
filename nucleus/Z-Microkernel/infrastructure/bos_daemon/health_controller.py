@@ -683,7 +683,7 @@ async def immunity_threat_scores(top: int = 5) -> dict[str, Any]:
         import importlib
 
         _tr_module = importlib.import_module("organs.D_Immunity.organs.threat_response")
-        _handler_cls = getattr(_tr_module, "ThreatResponseHandler")
+        _handler_cls = _tr_module.ThreatResponseHandler
         handler = _handler_cls.get_instance()
         sources = handler.top_threat_sources(n=top)
         return {"status": "ok", "top": top, "sources": sources}
