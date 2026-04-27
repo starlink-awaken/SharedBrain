@@ -5,7 +5,7 @@ lmstudio:
   enabled: true
   base_url: "http://localhost:1234/v1"
   api_key: "lm-studio-dummy-key"
-  model: "qwopus3.5-27b-v3.5-glm5.1-holodeck-qx86-hi-mlx"
+  model: "qwen/qwen3.6-27b"
 
 # Ollama 支持 (作为灾备)
 ollama:
