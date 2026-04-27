@@ -19,7 +19,7 @@
 - [x] Task 14: Checkpoint Phase 2. (36f9865)
 
 ## Phase 3: Evolution & Genesis (Steps 15-21)
-- [ ] Task 15: Identify missing tool: 'TelomereHealthScorer'.
+- [x] Task 15: Identify missing tool: 'TelomereHealthScorer'. (identified)
 - [ ] Task 16: Trigger D-Genesis EvolutionForge to synthesize telomere_scorer.py.
 - [ ] Task 17: Run autonomous unit tests on synthesized tool.
 - [ ] Task 18: Hot-reload tool into ClaudeWorker environment.
