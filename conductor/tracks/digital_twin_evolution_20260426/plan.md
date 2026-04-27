@@ -1,13 +1,13 @@
 # Implementation Plan: Longevity Sentinel
 
-## Phase 1: Anchoring & Perception (Steps 1-7)
+## Phase 1: Anchoring & Perception (Steps 1-7) [checkpoint: 8a9ec5c]
 - [x] Task 1: DeepSearch latest 2026 longevity research via AggreResearch. (0a0a91d)
 - [x] Task 2: Extract key facts (Telomeres, NMN, Senolytics). (0a0a91d)
 - [x] Task 3: Store initial research in FactGraph (D-Memory). (376d536)
 - [x] Task 4: Verify physical evidence of knowledge injection. (645aba2)
 - [x] Task 5: [CONTROL] Set LMStudio model name to qwen/qwen3.6-27b. (881cbe2)
 - [x] Task 6: Run FirstPrinciples analysis on research bias. (715fa00)
-- [ ] Task 7: Checkpoint Phase 1.
+- [x] Task 7: Checkpoint Phase 1. (8a9ec5c)
 
 ## Phase 2: Conflict & Multi-Agent Deliberation (Steps 8-14)
 - [ ] Task 8: Manually inject conflicting knowledge: "Coffee slows aging" vs "Coffee accelerates telomere decay".
