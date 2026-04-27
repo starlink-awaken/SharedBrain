@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import logging
+import time
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -53,6 +54,17 @@ class PerceptionValidation(BaseMembrane):
         self._validators[source] = validator_fn
 
     def validate(self, inp: PerceptionInput) -> ValidationResult:
+        if inp.timestamp > time.time():
+            self._fail_count[inp.source] += 1
+            reason = "Perception timestamp is in the future"
+            self._rejection_reasons[reason] += 1
+            return ValidationResult(
+                input_id=inp.input_id,
+                valid=False,
+                issues=[reason],
+                adjusted_confidence=0.0,
+            )
+
         validator = self._validators.get(inp.source)
         if validator is None:
             self._fail_count[inp.source] += 1

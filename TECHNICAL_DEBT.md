@@ -213,7 +213,7 @@ This document preserves previously identified technical debt, mocks, and structu
 
 | 组件 | 状态 | 位置 | 架构关切 |
 |------|------|------|---------|
-| `StateMgmt` | ❌ MISSING | — | ARCHITECTURE.md 占位符，从未实现 |
+| `StateMgmt` | ✅ IMPLEMENTED | `nucleus/Z-Microkernel/organs/state_mgmt.py` | v9/v10 状态管理已实现；后续关注点是后端抽象与运行证据维护 |
 | `CausalityEngine` | ⚠️ MISPLACED | `D-Immunity/organs/causality_resonance_engine.py` | 规划在 Z-Microkernel，实际在 D-Immunity（L2） |
 | `ResourceLock` | ⚠️ MISPLACED | `D-Immunity/organs/resource_lock.py` | 规划在 Z-Microkernel，实际在 D-Immunity（L2），但系统广泛使用 |
 
@@ -285,4 +285,3 @@ cpu_time = 0.0
 - 使用 `resource.getrusage()` 在 `communicate()` 后获取真实指标
 - 将 `memory_limit_mb` 从 annotation-only 变为实际 cgroups 内存限制
 - 建议纳入 tech-debt-tracker.md P3 项跟踪
-

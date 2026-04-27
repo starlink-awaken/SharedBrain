@@ -6,7 +6,6 @@ from .ils_plugins import HealthCheckerPlugin as HealthCheckerPlugin
 from .ils_types import ActionIntent as ActionIntent
 from .ils_types import Event as Event
 
-
 class DefaultAuthorizer(AuthorizerPlugin, BaseMembrane):
     def authorize(self, intent: ActionIntent, actor_layer: int) -> tuple[bool, str, str]: ...
 

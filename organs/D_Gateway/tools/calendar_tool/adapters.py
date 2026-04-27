@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import logging
 import uuid
-from abc import ABC, abstractmethod
 from datetime import datetime
 from typing import Any
 
@@ -17,8 +16,8 @@ from .models import Calendar, CalendarEvent
 _log = logging.getLogger(__name__)
 
 
-class BaseCalendarAdapter(ABC):
-    """Abstract base for CalDAV platform adapters."""
+class BaseCalendarAdapter:
+    """Base class for CalDAV platform adapters."""
 
     def list_calendars(self) -> list[Calendar]:
         """Return all accessible calendars."""

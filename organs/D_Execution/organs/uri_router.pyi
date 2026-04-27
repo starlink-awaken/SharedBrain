@@ -3,7 +3,6 @@ from abc import abstractmethod
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-
 class IURIRouter(BaseMembrane, metaclass=abc.ABCMeta):
     @abstractmethod
     def resolve_uri(self, uri: str) -> str | None: ...

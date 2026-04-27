@@ -129,12 +129,12 @@ class QuotaEnforcer(BaseMembrane):
             tenant = asyncio.get_event_loop().run_until_complete(
                 self._tenant_manager.get_tenant(tenant_id)
             )
-            return tenant.quota if tenant else None
+            return tenant.quota if tenant and tenant.is_active else None
         except RuntimeError:
             # 没有事件循环时，直接访问缓存
             if hasattr(self._tenant_manager, '_tenants'):
                 tenant = self._tenant_manager._tenants.get(tenant_id)
-                return tenant.quota if tenant else None
+                return tenant.quota if tenant and tenant.is_active else None
             return None
 
     async def check_compute_quota(
@@ -291,7 +291,7 @@ class QuotaEnforcer(BaseMembrane):
         if self._tenant_manager is None:
             return None
         tenant = await self._tenant_manager.get_tenant(tenant_id)
-        return tenant.quota if tenant else None
+        return tenant.quota if tenant and tenant.is_active else None
 
     async def record_usage(
         self,

@@ -17,6 +17,7 @@ import logging
 import os
 import sqlite3
 import time
+import uuid
 from typing import Any
 
 try:
@@ -97,8 +98,8 @@ class HandoverLog(BaseMembrane):
         Returns:
             交接记录 ID
         """
-        handover_id = f"handover_{int(time.time() * 1000)}_{source_node}_{target_node}"
         now = time.time()
+        handover_id = f"handover_{int(now * 1000)}_{uuid.uuid4().hex}_{source_node}_{target_node}"
 
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(

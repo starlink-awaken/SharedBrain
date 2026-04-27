@@ -3,7 +3,7 @@ Type: Document
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-26'
+Updated: '2026-04-27'
 Layer: L1
 Authority: nucleus/Z-Core/L1-Intent/
 Created: 2026-03-07
@@ -62,6 +62,26 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 - `TD-021` 测试文件 sys.path.insert 依赖 (产品代码已清理)
 - `TD-023` .pyi 类型存完善 (138个警告，不影响产品运行)
 - `TD-024` 测试环境纯度 (已修复关键问题)
+
+## 2026-04-27 模块成熟度提升校准
+
+### 本轮风险修复
+
+- ✅ **TD-016 revalidation**: 根 `pyproject.toml` 已重新对齐项目 Python 3.13+ 运行基线，避免 README / AGENTS / 包元数据继续出现 3.11/3.12 口径漂移。
+- ✅ **Historical debt correction**: `TECHNICAL_DEBT.md` 中 StateMgmt 明细已标明实现完成，但汇总结论仍写为 `MISSING`；本轮已修正为 `IMPLEMENTED`，降低后续架构评审误读风险。
+- ✅ **Maturity roadmap**: 新增当前模块成熟度提升路线图：`docs/99-internal/02-plans/2026-04-27-module-maturity-uplift-plan.md`。
+- ✅ **TD-021 focused cleanup**: `tests/unit/genesis/test_biomarker_integrator.py` 已从 module-scope `sys.path.append` 迁移到共享 bootstrap，`bin/check_import_topology.py` 当前清洁。
+- ✅ **MUP-005 contract slice**: D-Continuity / D-Extension / D-Cloud / D-Intelligence 已各补一个 focused contract regression，覆盖 handover audit ID uniqueness、extension deactivate idempotency、inactive tenant quota fail-close、future perception rejection。
+- ✅ **TD-002 focused slice**: 已完成 D-Execution / D-Memory 核心路径约 65 个 return type hints 补齐，并用 D-Execution task/universal worker 与 D-Memory coordinator governance focused tests 做回归；TD-002 仍按存量长期债务保持 `IN_PROGRESS`。
+
+### 后续成熟度主线
+
+| 主线 | 目标 | 跟踪方式 |
+|---|---|---|
+| Runtime Core | 保持 CLI / daemon / BOS-URI / execution 主链稳定，所有新增能力先证明 surface != truth | 单元测试、daemon/API focused tests、BOS-URI contract checks |
+| Architecture Hygiene | 消除文档与实现位置矛盾，持续收束 layer / facade / import topology | `bin/validate_layer_isolation.py`、metadata audit、文档导航校验 |
+| Test Purity | 继续偿还 TD-021 / TD-024，降低测试收集环境副作用 | `bin/check_import_topology.py` + focused pytest + full unit suite |
+| Emerging Domains | D-Continuity、D-Extension、D-Cloud、D-Intelligence 以 contract + focused validation 推进成熟度 | 每域最小 contract test + AGENTS/README 同步；首批 MUP-005 regression 已落地 |
 
 ## 2026-03-26 剩余高价值 TODO 落盘
 

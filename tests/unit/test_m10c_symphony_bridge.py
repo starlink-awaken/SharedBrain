@@ -8,6 +8,10 @@ Feature: M10C-1 SymphonyThinkingBridge
 
 from __future__ import annotations
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
 from pathlib import Path
 from unittest.mock import patch
 

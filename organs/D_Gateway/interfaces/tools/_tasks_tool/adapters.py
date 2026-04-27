@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import time
-from abc import ABC, abstractmethod
 from typing import Any
 
 from .helpers import (
@@ -21,8 +20,8 @@ from .helpers import (
 from .models import Task, TaskPriority, TaskStatusEnum
 
 
-class TaskSourceAdapter(ABC):
-    """Abstract adapter for a single task source."""
+class TaskSourceAdapter:
+    """Base adapter for a single task source."""
 
     name: str = "abstract"
 

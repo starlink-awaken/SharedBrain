@@ -687,6 +687,6 @@ async def immunity_threat_scores(top: int = 5) -> dict[str, Any]:
         handler = _handler_cls.get_instance()
         sources = handler.top_threat_sources(n=top)
         return {"status": "ok", "top": top, "sources": sources}
-    except Exception as exc:  # noqa: BLE001
+    except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
         _log.warning("[immunity/threat-scores] unavailable: %s", exc)
         return {"status": "unavailable", "top": top, "sources": [], "error": str(exc)}

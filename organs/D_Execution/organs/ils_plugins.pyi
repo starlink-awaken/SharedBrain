@@ -6,7 +6,6 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from .ils_types import ActionIntent as ActionIntent
 from .ils_types import Event as Event
 
-
 class AuthorizerPlugin(BaseMembrane, metaclass=abc.ABCMeta):
     @abstractmethod
     def authorize(self, intent: ActionIntent, actor_layer: int) -> tuple[bool, str, str]: ...

@@ -9,6 +9,8 @@ Covers:
 """
 from __future__ import annotations
 
+import time
+
 import pytest
 
 
@@ -62,6 +64,30 @@ class TestContextManager:
             cm.add_turn(session_id="s3", user_message=f"msg {i}", assistant_response=f"reply {i}")
         ctx = cm.get_context("s3")
         assert ctx.turn_count <= 5
+
+
+class TestPerceptionValidation:
+    def test_future_dated_input_is_rejected_before_reasoning(self):
+        from organs.D_Intelligence.organs.engine.perception_validation import (
+            PerceptionInput,
+            PerceptionValidation,
+        )
+
+        validator = PerceptionValidation()
+        validator.register_validator("sensor", lambda inp: [])
+
+        result = validator.validate(
+            PerceptionInput(
+                input_id="future-fact",
+                source="sensor",
+                data={"claim": "already true"},
+                timestamp=time.time() + 60,
+            )
+        )
+
+        assert result.valid is False
+        assert result.adjusted_confidence == 0.0
+        assert any("future" in issue.lower() for issue in result.issues)
 
 
 # ---------------------------------------------------------------------------

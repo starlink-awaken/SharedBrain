@@ -18,6 +18,10 @@ Authority: EPOCH DELTA Wave 1-B committee resolution
 
 from __future__ import annotations
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
 # =============================================================================
 # PRD-006: Memory Surface CLI — unit tests
 #
