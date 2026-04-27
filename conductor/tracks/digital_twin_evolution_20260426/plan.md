@@ -1,0 +1,46 @@
+# Implementation Plan: Longevity Sentinel
+
+## Phase 1: Anchoring & Perception (Steps 1-7)
+- [x] Task 1: DeepSearch latest 2026 longevity research via AggreResearch. (0a0a91d)
+- [ ] Task 2: Extract key facts (Telomeres, NMN, Senolytics).
+- [ ] Task 3: Store initial research in FactGraph (D-Memory).
+- [ ] Task 4: Verify physical evidence of knowledge injection.
+- [ ] Task 5: [CONTROL] Set LMStudio model name to qwen/qwen3.6-27b.
+- [ ] Task 6: Run FirstPrinciples analysis on research bias.
+- [ ] Task 7: Checkpoint Phase 1.
+
+## Phase 2: Conflict & Multi-Agent Deliberation (Steps 8-14)
+- [ ] Task 8: Manually inject conflicting knowledge: "Coffee slows aging" vs "Coffee accelerates telomere decay".
+- [ ] Task 9: Trigger @Council debate between @Sage and @Devil.
+- [ ] Task 10: Extract synthesis and updated FactGraph nodes.
+- [ ] Task 11: Implement weight-based reputation update for knowledge sources.
+- [ ] Task 12: Verify consensus logic output.
+- [ ] Task 13: Handle deliberate error: missing URI for @Sage (simulate registry failure).
+- [ ] Task 14: Checkpoint Phase 2.
+
+## Phase 3: Evolution & Genesis (Steps 15-21)
+- [ ] Task 15: Identify missing tool: 'TelomereHealthScorer'.
+- [ ] Task 16: Trigger D-Genesis EvolutionForge to synthesize telomere_scorer.py.
+- [ ] Task 17: Run autonomous unit tests on synthesized tool.
+- [ ] Task 18: Hot-reload tool into ClaudeWorker environment.
+- [ ] Task 19: Execute research analysis using the NEW evolved tool.
+- [ ] Task 20: Scale worker pool to 8 to handle parallel analysis.
+- [ ] Task 21: Checkpoint Phase 3.
+
+## Phase 4: Resilience & Stress Test (Steps 22-28)
+- [ ] Task 22: Simulate LMStudio 500 error (Simulate local crash).
+- [ ] Task 23: Verify automatic fallback to Ollama (4B) or Mock.
+- [ ] Task 24: Trigger HITL intervention for critical decision confirmation.
+- [ ] Task 25: Verify DLQ routing for timed-out LLM tasks.
+- [ ] Task 26: Recover system state from D-Memory WAL.
+- [ ] Task 27: Verify worker-level EU pre-allocation prevents starvation.
+- [ ] Task 28: Checkpoint Phase 4.
+
+## Phase 5: Synthesis & Visualization (Steps 29-35)
+- [ ] Task 29: Generate React Frontend for 'Longevity Dashboard'.
+- [ ] Task 30: Integrate TUI dashboard with live swarm stats.
+- [ ] Task 31: Perform project-wide documentation sync.
+- [ ] Task 32: Final system regression test.
+- [ ] Task 33: User Manual Verification.
+- [ ] Task 34: Archive Track.
+- [ ] Task 35: Final Reflection & Lesson Extraction.
