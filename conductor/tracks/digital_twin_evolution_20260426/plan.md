@@ -24,7 +24,7 @@
 - [x] Task 17: Run autonomous unit tests on synthesized tool. (23dbfc9)
 - [x] Task 18: Hot-reload tool into ClaudeWorker environment. (77dfce5)
 - [x] Task 19: Execute research analysis using the NEW evolved tool. (36de977)
-- [ ] Task 20: Scale worker pool to 8 to handle parallel analysis.
+- [x] Task 20: Scale worker pool to 8 to handle parallel analysis. (6b63c87)
 - [ ] Task 21: Checkpoint Phase 3.
 
 ## Phase 4: Resilience & Stress Test (Steps 22-28)
