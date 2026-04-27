@@ -21,13 +21,14 @@ import logging
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 # 0. 形式化摘要 ≝
@@ -56,7 +57,7 @@ _log = logging.getLogger(__name__)
 
 
 class RefinementDaemon(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.root = Path(os.environ.get("BOS_ROOT", "."))
 

@@ -130,7 +130,7 @@ def _load_archetypes() -> dict:
 
 
 class AgentOrchestrator(AgentOrchestratorInterface):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator_impl.py")
         self.registry = CapabilityRegistry()
         self.archetypes: dict = _load_archetypes()

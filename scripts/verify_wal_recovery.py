@@ -37,7 +37,7 @@ def main():
 
         print("\n✅ Success: D-Memory state confirmed consistent and persistent via WAL.")
         conn.close()
-    except Exception as e:
+    except (sqlite3.Error, OSError) as e:
         print(f"❌ Failure during WAL verification: {e}")
         sys.exit(1)
 

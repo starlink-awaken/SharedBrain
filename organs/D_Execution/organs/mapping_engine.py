@@ -98,7 +98,7 @@ class MappingResult:
 class MappingEngine(BaseMembrane):
     """映射引擎"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 实体映射

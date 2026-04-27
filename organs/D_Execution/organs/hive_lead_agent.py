@@ -27,7 +27,7 @@ class HiveLeadAgent(LeadAgent):
     Hive 模式下的指挥官，利用分布式拍卖将任务分发到整个 Swarm。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._auctioneer = TaskAuctioneer(auction_window=1.0)
         self._synthesizer = SynthesisEngine()

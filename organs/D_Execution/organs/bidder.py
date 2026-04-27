@@ -37,7 +37,7 @@ class TaskBidder:
     评估 RFP 并根据自身能力、EU 余额和系统负载提交 Nectar 投标。
     """
 
-    def __init__(self, node_id: str):
+    def __init__(self, node_id: str) -> None:
         self.node_id = node_id
         self._capabilities: set[str] = set()
         self._consecutive_losses = 0

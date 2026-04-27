@@ -41,7 +41,7 @@ _log = logging.getLogger(__name__)
 
 
 class EnergyLedger(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="D-Economy/organs/energy_ledger.py")
         self.db_path = Path(
             os.environ.get(

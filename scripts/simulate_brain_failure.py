@@ -51,7 +51,7 @@ async def main():
                 chosen_provider = p_name
                 print(f"   ✅ [Orchestrator] Successfully acquired and verified brain: {p_name}")
                 break
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 — deliberate simulation of any provider failure
                 print(f"   ⚠️  [Orchestrator] Brain {p_name} failed: {e}")
                 print("   [Resilience] Triggering automatic fallback to next available...")
                 continue

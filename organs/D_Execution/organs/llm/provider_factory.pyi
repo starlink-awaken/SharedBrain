@@ -1,3 +1,5 @@
+from typing import Any
+
 from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -8,7 +10,7 @@ from organs.D_Execution.organs.llm.provider import LLMProvider as LLMProvider
 from organs.D_Execution.organs.llm.provider import MockLLMProvider as MockLLMProvider
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: Any) -> None: ...
 
 logger: Incomplete
 

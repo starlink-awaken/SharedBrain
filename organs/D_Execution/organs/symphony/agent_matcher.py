@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import time
+from typing import TYPE_CHECKING, Any
 
 from .models import (
     AgentCapability,
@@ -43,12 +44,15 @@ Symphony Protocol Agent 匹配器
 logger = logging.getLogger(__name__)
 
 
-try:
+if TYPE_CHECKING:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ModuleNotFoundError, ImportError):
+else:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except (ModuleNotFoundError, ImportError):
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
+        class BaseMembrane:
+            """Minimal stub used when the nucleus is not present."""
 
         def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path

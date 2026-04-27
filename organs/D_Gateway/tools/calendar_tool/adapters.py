@@ -169,7 +169,8 @@ class AppleICloudAdapter(BaseCalendarAdapter):
         )
 
     def update_event(self, event_id: str, updates: dict[str, Any]) -> CalendarEvent:  # noqa: ARG001
-        raise NotImplementedError("iCloud event update not yet implemented")
+        _log.warning("iCloud event update not yet implemented (event_id=%s)", event_id)
+        raise RuntimeError("iCloud event update not yet implemented")
 
     def delete_event(self, event_id: str) -> bool:
         path = f"/calendars/users/{self.apple_id}/calendar/{event_id}.ics"

@@ -69,7 +69,7 @@ class DistributedMessageJanitor(BaseMembrane):
     LEADER_HEARTBEAT_INTERVAL = 30  # Leader心跳间隔（秒）
     LEADER_TIMEOUT = 60  # Leader失效超时（秒）
 
-    def __init__(self, interval_seconds: int = 60, leader_lease_seconds: int = 60):
+    def __init__(self, interval_seconds: int = 60, leader_lease_seconds: int = 60) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/distributed_message_janitor.py")
         """
         初始化分布式看门人

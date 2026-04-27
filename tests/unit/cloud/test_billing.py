@@ -22,7 +22,6 @@ from decimal import Decimal
 
 import pytest
 
-
 from organs.D_Cloud.organs.billing.bill_generator import BillGenerator
 from organs.D_Cloud.organs.billing.models import BillStatus, ResourceType, TierType, UsageReport
 from organs.D_Cloud.organs.billing.pricing import PricingModel

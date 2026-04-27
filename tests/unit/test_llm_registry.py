@@ -26,11 +26,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ Tests ∧ validates(e, LlmRegistry)}
 # 功能 ⊢ {Test_Registry, Test_Providers, Test_Classifier, Test_Router, Test_Bounds}
 # =============================================================================
-from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-
 
 # ---------------------------------------------------------------------------
 # Imports under test

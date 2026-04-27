@@ -22,7 +22,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 # =============================================================================
@@ -52,7 +52,7 @@ _log = logging.getLogger(__name__)
 
 
 class ComputeHarvester(BaseMembrane):
-    def __init__(self, cognitive_db=str(ProjectPaths.get_core_db_path("cognitive.db"))):
+    def __init__(self, cognitive_db=str(ProjectPaths.get_core_db_path("cognitive.db"))) -> None:
         super().__init__()
         self.cognitive_db = cognitive_db
         # 使用环境变量，无默认值（必须在运行时配置）

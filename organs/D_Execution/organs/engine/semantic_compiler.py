@@ -14,13 +14,14 @@ import logging
 import os
 import re
 from pathlib import Path
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 # =============================================================================
@@ -50,7 +51,7 @@ _log = logging.getLogger(__name__)
 
 
 class SemanticCompilerV3(BaseMembrane):
-    def __init__(self, root_path: str = "."):
+    def __init__(self, root_path: str = ".") -> None:
         super().__init__()
         self.root = Path(root_path).resolve()
         self.graph = {

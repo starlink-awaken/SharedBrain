@@ -75,7 +75,7 @@ Hub = _HubProxy()
 
 
 class CognitiveGateway(BaseMembrane):
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str = None) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/cognitive_gateway.py")
         self.db_path = db_path or os.environ.get(
             "BOS_COGNITIVE_DB", str(ProjectPaths.get_core_db_path("cognitive.db"))

@@ -35,7 +35,7 @@ class VisionMetabolizer(BaseMembrane):
     into actionable TaskParticles.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/vision_metabolizer.py")
         self.parser = VisionParser() if VisionParser else None
 

@@ -53,7 +53,7 @@ _log = logging.getLogger(__name__)
 
 
 class ExecutionController(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="D-Execution/organs/main_controller.py")
         _log.info("✨ [Organ] Execution Controller activated.")
 

@@ -99,7 +99,7 @@ class SporeRegistry(BaseMembrane):
         _log.info(spore["id"])  # → "claude-cli-swarm"
     """
 
-    def __init__(self, spore_yaml_path: str | None = None):
+    def __init__(self, spore_yaml_path: str | None = None) -> None:
         super().__init__(metadata_path="D-Execution/organs/engine/spore_registry.py")
         self._lock = RLock()
         self._spores: list[dict[str, Any]] = []

@@ -58,7 +58,7 @@ _log = logging.getLogger(__name__)
 class NPMAPIClient(BaseMembrane):
     """NPM API 客户端 - 集成 NPM API"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """
         初始化 NPM API 客户端
         """

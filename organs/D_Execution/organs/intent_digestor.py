@@ -109,7 +109,7 @@ def _mask_pii(text: str) -> str:
 class IntentDigestor(BaseMembrane):
     """意图消化器 - 系统之胃"""
 
-    def __init__(self, db_path: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))):
+    def __init__(self, db_path: str = str(ProjectPaths.get_db_path("execution", "tasks.db"))) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/intent_digestor.py")
         self.db_path = db_path
         self.gateway = Gateway

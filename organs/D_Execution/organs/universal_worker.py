@@ -67,7 +67,7 @@ HAS_WORKER_PROFILE = True
 class UniversalWorker(AgentDaemonBase):
     """配置驱动的通用 Worker 实现"""
 
-    def __init__(self, config: dict[str, Any]):
+    def __init__(self, config: dict[str, Any]) -> None:
         """
         从配置字典初始化 worker
 
@@ -355,7 +355,7 @@ class UniversalWorker(AgentDaemonBase):
 class WorkerManager:
     """Worker 管理器：加载配置并启动所有 workers"""
 
-    def __init__(self, config_path: str = "Z-Microkernel/config/workers.yaml"):
+    def __init__(self, config_path: str = "Z-Microkernel/config/workers.yaml") -> None:
         self.config_path = Path(config_path)
         self.config = self._load_config()
         self.workers: list[UniversalWorker] = []

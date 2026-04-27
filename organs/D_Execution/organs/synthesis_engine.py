@@ -25,7 +25,7 @@ class SynthesisEngine(BaseMembrane):
     将多个 Sub-Agent 的执行结果汇总并生成最终响应。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/synthesis_engine.py")
 
     async def synthesize(self, original_vision: str, results: list[dict[str, Any]]) -> str:

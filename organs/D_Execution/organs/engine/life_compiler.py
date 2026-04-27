@@ -50,7 +50,7 @@ def _get_toolkit() -> Any | None:
 
 
 class LifeCompiler:
-    def __init__(self, workspace_root, agent_id="@Sage"):
+    def __init__(self, workspace_root, agent_id="@Sage") -> None:
         self.workspace = Path(workspace_root)
         self.agent_id = agent_id
         # 物理路径定位

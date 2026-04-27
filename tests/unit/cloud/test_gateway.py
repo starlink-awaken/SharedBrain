@@ -19,7 +19,6 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-
 jwt = pytest.importorskip("jwt")
 
 from organs.D_Cloud.organs.gateway.auth import JWTAuth

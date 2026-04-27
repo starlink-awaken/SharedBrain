@@ -34,7 +34,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 
@@ -237,7 +237,7 @@ class LocalPlanner(BaseMembrane):
 
     MAX_STEPS = 20
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/local_planner.py")
         self._step_counter = 0
         self._plan_counter = 0

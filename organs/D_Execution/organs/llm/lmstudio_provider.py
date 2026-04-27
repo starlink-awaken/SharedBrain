@@ -24,7 +24,7 @@ class LMStudioProvider(OpenAIProvider):
     def provider_name(self) -> str:
         return "lmstudio"
 
-    def __init__(self):
+    def __init__(self) -> None:
         # Default config
         base_url = "http://localhost:1234/v1"
         api_key = "lm-studio"

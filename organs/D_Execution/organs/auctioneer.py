@@ -35,7 +35,7 @@ class TaskAuctioneer:
     负责广播任务请求 (RFP) 并收集、评估邻居节点的投标。
     """
 
-    def __init__(self, auction_window: float = 2.0, epsilon: float | None = None):
+    def __init__(self, auction_window: float = 2.0, epsilon: float | None = None) -> None:
         from nucleus.Z_Microkernel.facades.market_config_facade import get_market_config
 
         self._config = get_market_config()

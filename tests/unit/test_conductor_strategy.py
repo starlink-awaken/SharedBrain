@@ -2,9 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
-
 import pytest
 
 from organs.D_Governance.organs.execution_strategy import (

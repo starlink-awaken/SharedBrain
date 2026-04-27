@@ -12,13 +12,14 @@ Layer: L3
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 
@@ -39,7 +40,7 @@ _log = logging.getLogger(__name__)
 
 
 class SystemInventory(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.capabilities = {}
 

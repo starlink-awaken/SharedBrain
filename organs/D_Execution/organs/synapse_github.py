@@ -41,7 +41,7 @@ _log = logging.getLogger(__name__)
 
 
 class GithubSynapse(BaseMembrane):
-    def __init__(self, binary_path: str = "gh"):
+    def __init__(self, binary_path: str = "gh") -> None:
         super().__init__(metadata_path="D-Execution/organs/synapse_github.py")
         self.binary = binary_path
 

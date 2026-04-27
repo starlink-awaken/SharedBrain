@@ -71,7 +71,7 @@ class AggregatedReport:
 
 
 class ResultAggregator(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/result_aggregator.py")
 
     """Converts a flat list of :class:`~nucleus.Z_Spore.interfaces.swarm.TaskResult`

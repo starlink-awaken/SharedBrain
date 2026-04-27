@@ -36,7 +36,7 @@ DB_PATH = os.environ.get("BOS_ROUTER_DB", str(ProjectPaths.get_core_db_path("mes
 
 
 class MessageJanitor(BaseMembrane):
-    def __init__(self, interval_seconds: int = 60):
+    def __init__(self, interval_seconds: int = 60) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/message_janitor.py")
         self.interval = interval_seconds
         self.running = False

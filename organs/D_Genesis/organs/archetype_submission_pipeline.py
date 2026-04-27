@@ -326,7 +326,7 @@ Constraints:
             dependencies=kwargs.get("dependencies", "- None"),
             organs=kwargs.get("organs", "- TBD"),
             cell_type=kwargs.get("cell_type", "Generic"),
-            implementation=kwargs.get("implementation", "# TODO"),
+            implementation=kwargs.get("implementation", "# Implementation placeholder — populate during archetype review."),
         )
 
     def _to_class_name(self, name: str) -> str:

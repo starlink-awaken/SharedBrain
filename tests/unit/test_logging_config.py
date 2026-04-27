@@ -16,8 +16,6 @@ import asyncio
 import io
 import json
 import logging
-from pathlib import Path
-
 
 from nucleus.Z_Spore.interfaces.logging_config import (
     BOSContextFilter,

@@ -22,7 +22,7 @@ _log = logging.getLogger(__name__)
 class RoutingEngine:
     """Handles BOS-URI parsing, holographic tracing, and domain routing."""
 
-    def __init__(self, router: Any):
+    def __init__(self, router: Any) -> None:
         self._router = router
 
     async def execute_route(

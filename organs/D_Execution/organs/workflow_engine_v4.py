@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from typing import TYPE_CHECKING, Any
 
 from organs.D_Execution.organs.crystallization_engine import CrystallizationEngine
 from organs.D_Execution.organs.semantic_matcher import SemanticMatcher
@@ -36,12 +37,15 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-try:
+if TYPE_CHECKING:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ModuleNotFoundError, ImportError):
+else:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except (ModuleNotFoundError, ImportError):
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
+        class BaseMembrane:
+            """Minimal stub used when the nucleus is not present."""
 
         def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path

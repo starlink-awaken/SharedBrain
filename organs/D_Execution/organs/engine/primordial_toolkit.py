@@ -31,7 +31,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 # =============================================================================
@@ -67,7 +67,7 @@ _log = logging.getLogger(__name__)
 
 
 class PrimordialSoil(BaseMembrane):
-    def __init__(self, root_dir=None):
+    def __init__(self, root_dir=None) -> None:
         super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self._bus = None

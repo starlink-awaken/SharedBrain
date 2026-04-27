@@ -38,7 +38,7 @@ class IResourceProvider(ABC):
 class LinuxCgroupProvider(IResourceProvider):
     CGROUP_ROOT = "/sys/fs/cgroup/sharedbrain"
 
-    def __init__(self):
+    def __init__(self) -> None:
         if platform.system() == "Linux":
             try:
                 os.makedirs(self.CGROUP_ROOT, exist_ok=True)
@@ -88,7 +88,7 @@ class LinuxCgroupProvider(IResourceProvider):
 class ProcessLevelProvider(IResourceProvider):
     """Fallback using psutil for monitoring (cannot strictly enforce via kernel)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         try:
             import psutil
 
@@ -119,7 +119,7 @@ class ProcessLevelProvider(IResourceProvider):
 
 
 class CgroupController:
-    def __init__(self):
+    def __init__(self) -> None:
         if platform.system() == "Linux" and os.path.exists("/sys/fs/cgroup"):
             self.provider = LinuxCgroupProvider()
         else:

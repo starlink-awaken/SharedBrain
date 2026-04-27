@@ -25,7 +25,7 @@ class SemanticReranker(BaseMembrane):
     通过动态策略（本地 vs 云端）压缩 LLM 上下文窗口。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/engine/reranker.py")
         self._oracle = InferenceOracle.get_instance()
 

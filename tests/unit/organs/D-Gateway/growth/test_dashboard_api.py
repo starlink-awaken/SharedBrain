@@ -20,7 +20,6 @@ import threading
 import time
 import unittest
 
-
 from organs.D_Gateway.organs.growth.dashboard_api import (
     TARGET_RESPONSE_MS,
     CacheStrategy,

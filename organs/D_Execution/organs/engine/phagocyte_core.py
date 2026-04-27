@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Any
 
 from organs.D_Execution.organs.intent_digestor import Digestor
 
@@ -18,7 +19,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: Any) -> None:
             pass
 
 # =============================================================================
@@ -51,7 +52,7 @@ BOS_ROOT = os.environ.get("BOS_ROOT", ".")
 class PhagocyteCore(BaseMembrane):
     """吞噬者核心 - 驱动系统的自动演化与遗留资产消化"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         try:
             EnergyLedger = __import__(

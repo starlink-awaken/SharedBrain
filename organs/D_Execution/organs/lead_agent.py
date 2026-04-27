@@ -38,7 +38,7 @@ class LeadAgent(BaseMembrane):
     负责将高层愿景 (Vision) 分解为可执行的子任务树。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/lead_agent.py")
 
     async def classify_intent(self, vision: str) -> str:

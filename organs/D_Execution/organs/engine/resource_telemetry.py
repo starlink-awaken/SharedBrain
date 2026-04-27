@@ -40,7 +40,7 @@ _log = logging.getLogger(__name__)
 
 
 class ResourceTelemetry(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="D-Immunity/sensors/resource_telemetry.py")
 
     def parse_codex_status(self, raw_output: str) -> dict:

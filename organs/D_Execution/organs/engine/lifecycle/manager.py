@@ -133,6 +133,7 @@ try:
 
     _HAS_SYNAPSE_REGISTRY = True
 except ImportError:
+    get_synapse_registry = None  # type: ignore[assignment]
     _HAS_SYNAPSE_REGISTRY = False
 
 
@@ -143,7 +144,7 @@ logger = logging.getLogger(__name__)
 
 def _load_approval_router_module() -> types.ModuleType | None:
     try:
-        compat_importlib = _compat_override("importlib", importlib)
+        compat_importlib: types.ModuleType = _compat_override("importlib", importlib)  # type: ignore[assignment]
         return compat_importlib.import_module(
             "organs.D_Governance.organs.approval_router"
         )
@@ -151,7 +152,7 @@ def _load_approval_router_module() -> types.ModuleType | None:
         raise
 
 
-def _compat_override(name: str, default: object) -> object:
+def _compat_override(name: str, default: Any) -> Any:
     compat_module = sys.modules.get(_COMPAT_MODULE_NAME)
     if compat_module is None:
         return default
@@ -207,14 +208,14 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self._watchdog_lifecycle = watchdog or SwarmWatchdog(
             state_callback=self.update_state,
             has_watchdog=lambda: bool(_compat_override("_HAS_WATCHDOG", False)),
-            watchdog_factory=lambda: _compat_override("MetabolicWatchdog", None),
+            watchdog_factory=lambda: _compat_override("MetabolicWatchdog", None),  # type: ignore[return-value]
             has_reward_engines=lambda: bool(
                 _compat_override("_HAS_REWARD_ENGINES", False)
             ),
-            nectar_engine_factory=lambda: _compat_override("NectarEngine", None),
+            nectar_engine_factory=lambda: _compat_override("NectarEngine", None),  # type: ignore[return-value]
             crystal_gate_factory=lambda: _compat_override(
                 "CrystallizationGate", None
-            ),
+            ),  # type: ignore[return-value]
         )
         self._events = event_emitter or SwarmEventEmitter()
 
@@ -237,7 +238,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self._soul_context: dict | None = None
 
         # ─── Result collector — lazy ─────────────────────────────────────────
-        self._result_collector: SwarmResultCollector | None = None
+        self._result_collector: Any | None = None
 
         # ─── ConsensusMonitor — lazy ─────────────────────────────────────────
         self._consensus_monitor: Any | None = None
@@ -274,14 +275,16 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self.initialize()
 
     @property
-    def _workers(self) -> object:
+    def _workers(self) -> dict[str, WorkerHandle]:
         """Legacy live view over active and reaped worker handles."""
         if not hasattr(self, "_pool"):
-            return self.__dict__.setdefault("_compat_workers", {})
+            if "_compat_workers" not in self.__dict__:
+                self.__dict__["_compat_workers"] = {}
+            return self.__dict__["_compat_workers"]  # type: ignore[return-value]
         return self._pool.legacy_workers()
 
     @_workers.setter
-    def _workers(self, workers: object) -> None:
+    def _workers(self, workers: dict[str, WorkerHandle]) -> None:
         if not hasattr(self, "_pool"):
             self.__dict__["_compat_workers"] = dict(workers)
             return
@@ -551,9 +554,11 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             get_crystal_gate=lambda: self._watchdog_lifecycle.crystal_gate,
             transition_state=lambda wid, new_state: self._state_machine.transition(
                 wid,
-                self._pool.get_handle_unsafe(wid).state.name
-                if self._pool.get_handle_unsafe(wid)
-                else "",
+                (
+                    self._pool.get_handle_unsafe(wid).state.name
+                    if self._pool.get_handle_unsafe(wid) is not None
+                    else ""
+                ),
                 new_state.name,
             ),
             mark_reaped=(
@@ -637,7 +642,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if hasattr(self, "_pool"):
             self._pool.record_task_result(result)
         else:
-            workers = self.__dict__.setdefault("_compat_workers", {})
+            if "_compat_workers" not in self.__dict__:
+                self.__dict__["_compat_workers"] = {}
+            workers: dict[str, Any] = self.__dict__["_compat_workers"]
             if result.worker_id not in workers:
                 raise WorkerNotFoundError(
                     f"[SwarmLifecycleManager] Worker '{result.worker_id}' not found "
@@ -751,7 +758,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         collector_enabled = bool(
             _compat_override("_HAS_RESULT_COLLECTOR", _HAS_RESULT_COLLECTOR)
         )
-        collector_cls = _compat_override("SwarmResultCollector", SwarmResultCollector)
+        collector_cls: Any = _compat_override("SwarmResultCollector", SwarmResultCollector)
         if self._result_collector is not None or not collector_enabled or collector_cls is None:
             return
         try:
@@ -771,7 +778,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         monitor_enabled = bool(
             _compat_override("_HAS_CONSENSUS_MONITOR", _HAS_CONSENSUS_MONITOR)
         )
-        monitor_cls = _compat_override("ConsensusMonitor", ConsensusMonitor)
+        monitor_cls: Any = _compat_override("ConsensusMonitor", ConsensusMonitor)
         if self._consensus_monitor is not None or not monitor_enabled or monitor_cls is None:
             return
         try:

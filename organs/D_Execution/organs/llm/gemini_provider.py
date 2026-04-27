@@ -25,7 +25,7 @@ except ImportError:
     _log_retry = logging.getLogger(__name__)
     _log_retry.info("D-Immunity llm_retry unavailable — using built-in exponential backoff")
 
-    def with_llm_retry(fn, max_retries=3, base_delay=1.0, **_kw):  # type: ignore[misc]
+    def with_llm_retry(fn, max_retries=3, base_delay=1.0, **_kw: Any):  # type: ignore[misc]
         last_exc = None
         for attempt in range(max_retries + 1):
             try:

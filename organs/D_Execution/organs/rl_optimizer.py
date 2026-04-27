@@ -170,7 +170,7 @@ class FederationRLRouter(BaseMembrane):
     REWARD_FAILURE = -1.0
     REWARD_TIMEOUT = -0.5
 
-    def __init__(self, node_ids: list[str]):
+    def __init__(self, node_ids: list[str]) -> None:
         super().__init__()
         self._agent = QLearningAgent(actions=["local", *node_ids])
         self._pending: dict[str, tuple[tuple, str]] = {}  # request_id → (state, action)
