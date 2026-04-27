@@ -6,7 +6,7 @@
 - [x] Task 3: Store initial research in FactGraph (D-Memory). (376d536)
 - [x] Task 4: Verify physical evidence of knowledge injection. (645aba2)
 - [x] Task 5: [CONTROL] Set LMStudio model name to qwen/qwen3.6-27b. (881cbe2)
-- [ ] Task 6: Run FirstPrinciples analysis on research bias.
+- [x] Task 6: Run FirstPrinciples analysis on research bias. (715fa00)
 - [ ] Task 7: Checkpoint Phase 1.
 
 ## Phase 2: Conflict & Multi-Agent Deliberation (Steps 8-14)
