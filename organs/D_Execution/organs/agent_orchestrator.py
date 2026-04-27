@@ -57,13 +57,13 @@ class AgentOrchestratorInterface(BaseMembrane):
         """Return session lifecycle metadata."""
 
 
-def _build_semantic_orchestrator() -> Any:
+def _build_semantic_orchestrator() -> object:
     from organs.D_Execution.organs.semantic_orchestrator import SemanticOrchestrator
 
     return SemanticOrchestrator()
 
 
-def _build_arena_engine() -> Any:
+def _build_arena_engine() -> object:
     from bin.devtools.arena_engine import ArenaEngine
 
     return ArenaEngine(agent_id="Orchestrator-Master")
@@ -80,7 +80,7 @@ def _load_evolver() -> type[Any] | None:
         return None
 
 
-def _load_holo_memory() -> Any:
+def _load_holo_memory() -> type[object] | None:
     try:
         return __import__("organs.D_Memory.organs.holo_memory", fromlist=["HoloMemory"]).HoloMemory
     except (ImportError, AttributeError):
@@ -158,13 +158,13 @@ class ArterialOrchestrator(BaseMembrane):
             self._bind_store_and_workers(expected)
 
     @property
-    def _swarm_manager(self) -> Any | None:
+    def _swarm_manager(self) -> object | None:
         if hasattr(self, "_dispatcher_impl"):
             return getattr(self._dispatcher_impl, "_swarm_manager", None)
         return self.__dict__.get("_legacy_swarm_manager")
 
     @_swarm_manager.setter
-    def _swarm_manager(self, manager: Any | None) -> None:
+    def _swarm_manager(self, manager: object | None) -> None:
         if hasattr(self, "_dispatcher_impl"):
             self._dispatcher_impl._swarm_manager = manager
         else:
@@ -177,7 +177,7 @@ class ArterialOrchestrator(BaseMembrane):
     def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
         self._vision_executor.checkpoint(vision_id, phase, context)
 
-    async def perform_rollback(self, vision_id: str, to_phase: str = "Anchoring") -> Any:
+    async def perform_rollback(self, vision_id: str, to_phase: str = "Anchoring") -> object:
         return await self._vision_executor.rollback(vision_id, to_phase)
 
     def get_status(self) -> dict[str, Any]:
@@ -243,7 +243,7 @@ class ArterialOrchestrator(BaseMembrane):
         capability: str = "*",
         eu_budget: float = 1.0,
         soul_context: dict[str, Any] | None = None,
-    ) -> Any:
+    ) -> object:
         return self._worker_manager.dispatch_to_swarm(
             task_prompt,
             capability,
@@ -251,7 +251,7 @@ class ArterialOrchestrator(BaseMembrane):
             soul_context=soul_context,
         )
 
-    def get_swarm_results(self, worker_id: str) -> Any:
+    def get_swarm_results(self, worker_id: str) -> object:
         if hasattr(self, "_worker_manager"):
             return self._worker_manager.get_results(worker_id)
 
@@ -291,8 +291,8 @@ class ArterialOrchestrator(BaseMembrane):
     def get_trace_id(self) -> str:
         return uuid.uuid4().hex
 
-    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0) -> Any:
-        result_bus_class: Any | None = None
+    def wait_for_swarm(self, worker_id: str, timeout_s: float = 30.0) -> object:
+        result_bus_class: type[object] | None = None
         try:
             from organs.D_Execution.organs.engine.result_bus import ResultBus as ResultBusClass
 
@@ -301,7 +301,7 @@ class ArterialOrchestrator(BaseMembrane):
             result_bus_class = None
 
         deadline = time.monotonic() + timeout_s
-        accumulated_extra: list[Any] = []
+        accumulated_extra: list[object] = []
         while time.monotonic() < deadline:
             if result_bus_class is not None:
                 try:
@@ -334,7 +334,7 @@ class ArterialOrchestrator(BaseMembrane):
             f"[Orchestrator] Swarm worker '{worker_id}' did not complete within {timeout_s:.1f}s."
         )
 
-    def aggregate_results(self, worker_ids: list[str], task_id: str = "") -> Any:
+    def aggregate_results(self, worker_ids: list[str], task_id: str = "") -> object:
         return self._worker_manager.aggregate_results(worker_ids, task_id)
 
     # ─── Event handlers ──────────────────────────────────────────────────
@@ -391,12 +391,12 @@ class ArterialOrchestrator(BaseMembrane):
     async def _phase_polishing(self, vision_id: str) -> None:
         await self._decomposer.phase_polishing(vision_id)
 
-    def _get_symphony_runner(self) -> Any:
+    def _get_symphony_runner(self) -> object:
         if hasattr(self, "_symphony_runner"):
             return self._symphony_runner
         from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
 
-        self._symphony_runner: Any = SymphonyProtocolRunner(self)
+        self._symphony_runner: object = SymphonyProtocolRunner(self)
         return self._symphony_runner
 
     # ─── Master approval ─────────────────────────────────────────────────

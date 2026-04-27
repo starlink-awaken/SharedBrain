@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+from typing import Any
 
 import numpy as np
 
@@ -36,7 +37,7 @@ _log = logging.getLogger(__name__)
 
 
 class SemanticIndex(BaseMembrane):
-    def __init__(self, registry_path=None):
+    def __init__(self, registry_path: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/semantic_index.py")
         self.registry_path = registry_path
         self.registry = {}
@@ -45,12 +46,12 @@ class SemanticIndex(BaseMembrane):
                 self.registry = json.load(f)
             _log.info("SemanticIndex loaded: {len(self.registry)} types")
 
-    def add_material(self, mat_type, mat_id, embedding):
+    def add_material(self, mat_type: str, mat_id: str, embedding: list[float]) -> None:
         if mat_type not in self.registry:
             self.registry[mat_type] = {}
         self.registry[mat_type][mat_id] = {"embedding": embedding}
 
-    def search(self, query_embedding, top_k=10):
+    def search(self, query_embedding: list[float], top_k: int = 10) -> list[tuple[str, float]]:
         # 简单的余弦相似度实现
         results = []
         for _mat_type, materials in self.registry.items():
@@ -62,6 +63,6 @@ class SemanticIndex(BaseMembrane):
         results.sort(key=lambda x: x[1], reverse=True)
         return results[:top_k]
 
-    def search_by_tags(self, tags, top_k=10):
+    def search_by_tags(self, tags: list[str], top_k: int = 10) -> list[dict[str, Any]]:
         # 标签匹配模拟
         return []
