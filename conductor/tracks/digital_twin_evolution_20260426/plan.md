@@ -40,7 +40,7 @@
 - [x] Task 29: Generate React Frontend for 'Longevity Dashboard'. (f3dc916)
 - [x] Task 30: Integrate TUI dashboard with live swarm stats. (d51a0c7)
 - [x] Task 31: Perform project-wide documentation sync. (8f0fef6)
-- [ ] Task 32: Final system regression test.
+- [x] Task 32: Final system regression test. (9aec6e1)
 - [ ] Task 33: User Manual Verification.
 - [ ] Task 34: Archive Track.
 - [ ] Task 35: Final Reflection & Lesson Extraction.
