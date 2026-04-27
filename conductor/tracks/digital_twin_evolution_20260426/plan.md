@@ -39,7 +39,7 @@
 ## Phase 5: Synthesis & Visualization (Steps 29-35)
 - [x] Task 29: Generate React Frontend for 'Longevity Dashboard'. (f3dc916)
 - [x] Task 30: Integrate TUI dashboard with live swarm stats. (d51a0c7)
-- [ ] Task 31: Perform project-wide documentation sync.
+- [x] Task 31: Perform project-wide documentation sync. (8f0fef6)
 - [ ] Task 32: Final system regression test.
 - [ ] Task 33: User Manual Verification.
 - [ ] Task 34: Archive Track.
