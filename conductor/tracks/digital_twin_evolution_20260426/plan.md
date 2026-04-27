@@ -27,14 +27,14 @@
 - [x] Task 20: Scale worker pool to 8 to handle parallel analysis. (6b63c87)
 - [x] Task 21: Checkpoint Phase 3. (c810c4f)
 
-## Phase 4: Resilience & Stress Test (Steps 22-28)
+## Phase 4: Resilience & Stress Test (Steps 22-28) [checkpoint: 020085a]
 - [x] Task 22: Simulate LMStudio 500 error (Simulate local crash). (5e07d44)
 - [x] Task 23: Verify automatic fallback to Ollama (4B) or Mock. (5e07d44)
 - [x] Task 24: Trigger HITL intervention for critical decision confirmation. (3a2febd)
 - [x] Task 25: Verify DLQ routing for timed-out LLM tasks. (5aebdb6)
 - [x] Task 26: Recover system state from D-Memory WAL. (49c2ce9)
 - [x] Task 27: Verify worker-level EU pre-allocation prevents starvation. (1cdcb60)
-- [ ] Task 28: Checkpoint Phase 4.
+- [x] Task 28: Checkpoint Phase 4. (020085a)
 
 ## Phase 5: Synthesis & Visualization (Steps 29-35)
 - [ ] Task 29: Generate React Frontend for 'Longevity Dashboard'.
