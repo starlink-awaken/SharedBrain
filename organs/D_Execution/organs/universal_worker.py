@@ -369,7 +369,7 @@ class WorkerManager:
         with open(self.config_path, encoding="utf-8") as f:
             return yaml.safe_load(f)
 
-    def start_all(self):
+    def start_all(self) -> None:
         """启动所有配置的 workers"""
         _log.info("[*] Loading workers from {self.config_path}")
         _log.info("[*] Registry DB: {self.config.get('registry_db', 'N/A')}")
@@ -401,7 +401,7 @@ class WorkerManager:
             _log.info("\n[*] Shutting down all workers...")
             self.stop_all()
 
-    def start_worker(self, worker_id: str):
+    def start_worker(self, worker_id: str) -> UniversalWorker | None:
         """启动单个 worker"""
         worker_config = next(
             (w for w in self.config.get("workers", []) if w.get("id") == worker_id), None
@@ -422,7 +422,7 @@ class WorkerManager:
         _log.info("[+] {worker.agent_id} started")
         return worker
 
-    def stop_all(self):
+    def stop_all(self) -> None:
         """停止所有 workers"""
         for worker in self.workers:
             worker.stop()
