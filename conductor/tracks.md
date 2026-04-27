@@ -240,3 +240,9 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 - [~] **Track: 深度分析并修复这几个场景中存在的问题和缺陷**
 *Link: [./tracks/complex_scenario_fixes_20260426/](./tracks/complex_scenario_fixes_20260426/)*
+
+---
+
+- [ ] **Track: 深度梳理一下当前项目的所有产品功能，整理一下功能架构**
+*Link: [./tracks/product_architecture_reorg_20260427/](./tracks/product_architecture_reorg_20260427/)*
+

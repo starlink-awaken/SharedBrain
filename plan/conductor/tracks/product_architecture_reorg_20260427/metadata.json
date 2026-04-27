@@ -1,0 +1,8 @@
+{
+  "track_id": "product_architecture_reorg_20260427",
+  "type": "chore",
+  "status": "new",
+  "created_at": "2026-04-27T10:00:00Z",
+  "updated_at": "2026-04-27T10:00:00Z",
+  "description": "深度梳理一下当前项目的所有产品功能，整理一下功能架构"
+}
