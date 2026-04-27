@@ -13,12 +13,7 @@ from unittest.mock import patch
 
 import pytest
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
-else:
-    from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
+_ROOT = Path(__file__).resolve().parents[2]
 
 
 # ---------------------------------------------------------------------------

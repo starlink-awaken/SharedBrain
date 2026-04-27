@@ -36,8 +36,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 import asyncio
 import logging
 

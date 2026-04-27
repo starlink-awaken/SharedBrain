@@ -40,8 +40,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 
 class TestNectarEngineFiveFactorFormula:
     """Edge-case tests for the five-factor calculate_reward method."""

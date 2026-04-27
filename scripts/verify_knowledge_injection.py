@@ -1,11 +1,12 @@
-import sys
 import os
+import sys
 from pathlib import Path
 
 # Add project root to sys.path
 sys.path.append(str(Path(__file__).parent.parent))
 
 from organs.D_Memory.organs.fact_graph import FactGraph
+
 
 def main():
     db_path = "data/db/organs/memory/fact_graph.db"
@@ -14,10 +15,10 @@ def main():
         sys.exit(1)
 
     fg = FactGraph(db_path=db_path)
-    
+
     topics = ["Telomeres", "Senolytics", "NMN/NAD+", "Trends"]
     found_all = True
-    
+
     print(f"Verifying knowledge in {db_path}...")
     for topic in topics:
         results = fg.query(sub=topic, pred="is_breakthrough")
@@ -26,7 +27,7 @@ def main():
         else:
             print(f"❌ Missing fact for {topic}")
             found_all = False
-            
+
     if found_all:
         print("Success: Physical evidence of knowledge injection verified.")
     else:

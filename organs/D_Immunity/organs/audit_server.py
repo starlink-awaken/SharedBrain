@@ -12,8 +12,6 @@ Summary: 'EmergencyAuditServer: Receives EAR and generates distributed RCA repor
 from __future__ import annotations
 
 import logging
-from typing import Any
-
 _log = logging.getLogger(__name__)
 
 class EmergencyAuditServer:
@@ -22,7 +20,7 @@ class EmergencyAuditServer:
     接收来自其他节点的 EAR，利用本地大模型进行故障根因分析 (RCA)。
     """
 
-    def __init__(self, gateway: Any = None):
+    def __init__(self, gateway: object = None) -> None:
         self._gateway = gateway
 
     async def handle_request(self, payload: dict[str, Any]) -> dict[str, Any]:

@@ -9,6 +9,7 @@ Description: 'Scores cellular health based on telomere length data and aging bio
 
 from typing import Any
 
+
 def execute_tool(**params: Any) -> dict:
     """
     Calculates a longevity score based on telomere and biomarker inputs.
@@ -26,27 +27,27 @@ def execute_tool(**params: Any) -> dict:
         t_len = float(params.get("telomere_length", 0.0))
         e_age = float(params.get("epigenetic_age", 0.0))
         c_age = float(params.get("chronological_age", 0.0))
-        
+
         if t_len == 0 or e_age == 0 or c_age == 0:
             return {"status": "error", "message": "Missing required biomarkers"}
-            
+
         # Calculation Logic:
         # 1. Age Delta: Difference between chronological and biological age.
         #    Positive delta = younger than chronological age.
         age_delta = c_age - e_age
-        
+
         # 2. Telomere Score: Normalized length (target: 15kb).
         t_score = min(1.0, t_len / 15.0)
-        
+
         # 3. Aggregate Score: Weighted average of telomere length and age delta.
         #    We assume a 20-year delta is the 'max' optimal boost.
         age_score = 0.5 * (1.0 + (age_delta / 20.0))
-        
+
         health_score = (t_score * 0.4) + (age_score * 0.6)
         health_score = max(0.0, min(1.0, health_score))
-        
+
         status = "optimal" if health_score > 0.8 else "warning" if health_score > 0.5 else "critical"
-        
+
         return {
             "status": "success",
             "score": round(health_score, 3),

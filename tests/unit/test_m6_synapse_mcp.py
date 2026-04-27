@@ -19,12 +19,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
-else:
-    from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-_REPO_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
+_REPO_ROOT = Path(__file__).resolve().parents[2]
 
 # ---------------------------------------------------------------------------
 # Imports under test

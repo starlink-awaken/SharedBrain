@@ -680,9 +680,11 @@ async def immunity_threat_scores(top: int = 5) -> dict[str, Any]:
     """
     top = min(max(top, 1), 50)
     try:
-        from organs.D_Immunity.organs.threat_response import ThreatResponseHandler  # noqa: PLC0415
+        import importlib
 
-        handler = ThreatResponseHandler.get_instance()
+        _tr_module = importlib.import_module("organs.D_Immunity.organs.threat_response")
+        _handler_cls = getattr(_tr_module, "ThreatResponseHandler")
+        handler = _handler_cls.get_instance()
         sources = handler.top_threat_sources(n=top)
         return {"status": "ok", "top": top, "sources": sources}
     except Exception as exc:  # noqa: BLE001

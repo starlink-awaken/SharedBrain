@@ -36,7 +36,7 @@ class ProcessExecutor(PatchExecutor):
         ... })
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("restart")
         self._process_registry: dict[str, dict[str, Any]] = {}
 

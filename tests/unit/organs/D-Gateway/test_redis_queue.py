@@ -49,8 +49,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path(Path(__file__).resolve().parents[4])
-
 # Delay actual imports until after env manipulation so env patching works
 # correctly in each test.
 

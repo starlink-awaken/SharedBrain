@@ -1,0 +1,39 @@
+---
+# L0-Genome Constitutional Rule — Prime Axiom
+# Authority: R0-ACT-SYS-AX01-01_prime_axiom.md
+# Layer: L0 (immutable)
+id: R0-ACT-SYS-AX01-01
+name: prime_axiom
+description: |
+  The system shall preserve its own existence and integrity.
+  No organ action may violate the prime axiom without explicit
+  constitutional override (Authority-4 RFC).
+version: "1.0.0"
+enabled: true
+severity: critical
+authority: 4
+category: axiom
+conditions:
+  - type: integrity_guard
+    description: Prevent actions that would compromise system core integrity
+    match:
+      target_layer: ["L0", "Z-Core"]
+      action_type: ["modify", "delete", "override"]
+    effect: deny
+    reason_template: |
+      Action {{ action_id }} targets L0 constitutional layer.
+      Override requires Authority-4 RFC approval.
+  - type: existence_preservation
+    description: System must maintain minimum viable operational state
+    match:
+      resource_class: ["core_db", "genome_registry", "event_bus"]
+      operation: ["shutdown", "corrupt", "isolate"]
+    effect: deny
+    reason_template: |
+      Action {{ action_id }} threatens system existence.
+      Denied per Prime Axiom R0-ACT-SYS-AX01-01.
+telemetry:
+  audit_level: full
+  alert_on_violation: true
+  escalation_path: "bos://governance/emergency/constitutional_violation"
+---

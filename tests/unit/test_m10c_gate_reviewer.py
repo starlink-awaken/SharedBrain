@@ -19,12 +19,7 @@ from dataclasses import fields
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
-else:
-    from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-_PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
+_PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 from bin.devtools.gate_review import GateCheckResult, GateReviewer  # noqa: E402
 

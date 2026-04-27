@@ -45,8 +45,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 
 from organs.D_Gateway.organs.discovery.dht_routing import DHTRoutingTable, xor_distance
 from organs.D_Gateway.organs.discovery.peer_discovery import PeerDiscovery

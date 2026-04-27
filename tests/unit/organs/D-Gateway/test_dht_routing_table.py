@@ -42,8 +42,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 
 from organs.D_Gateway.organs.dht_routing_table import DHTNode, DHTRoutingTable, KBucket
 from organs.D_Gateway.organs.peer_discovery import PeerDiscovery

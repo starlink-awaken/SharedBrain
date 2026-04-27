@@ -31,12 +31,6 @@ from unittest.mock import MagicMock
 
 import pytest
 
-if __package__ in (None, ""):
-    from bootstrap import ensure_project_root_on_sys_path
-else:
-    from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
 # ---------------------------------------------------------------------------
 # Imports under test

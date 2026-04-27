@@ -80,32 +80,3 @@ def test_cli_status_offline() -> None:
     assert "ERROR" in result.stderr
 
 
-@pytest.mark.skip(reason="Shim no longer exposes _load_version")
-def test_cli_load_version() -> None:
-    """_load_version() returns a non-empty string."""
-    sys.path.insert(0, str(_CLI.parent))
-    import importlib
-
-    spec = importlib.util.spec_from_file_location("bos_cli", _CLI)
-    assert spec is not None
-    mod = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    spec.loader.exec_module(mod)  # type: ignore[union-attr]
-    version = mod._load_version()
-    assert isinstance(version, str)
-    assert len(version) > 0
-
-
-@pytest.mark.skip(reason="Shim no longer exposes _get")
-def test_cli_get_unreachable() -> None:
-    """_get() returns a dict with 'error' key when daemon is down."""
-    import importlib
-
-    spec = importlib.util.spec_from_file_location("bos_cli", _CLI)
-    assert spec is not None
-    mod = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    spec.loader.exec_module(mod)  # type: ignore[union-attr]
-    result = mod._get("/anything", port=19999)
-    assert isinstance(result, dict)
-    assert "error" in result

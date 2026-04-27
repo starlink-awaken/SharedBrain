@@ -26,7 +26,7 @@ class OrganQuarantine:
     负责记录和查询被隔离的器官（故障节点），防止其继续执行任务。
     """
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         if db_path is None:
             self.db_path = get_path_resolver().resolve_db("immunity", "quarantine.db")
         else:

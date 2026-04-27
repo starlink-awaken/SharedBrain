@@ -20,9 +20,6 @@ from pathlib import Path
 # 待办: plugin_base.py -> extension_interface.py -> extension_loader.py
 import pytest
 
-from tests.unit.bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
 
 pytest.skip("D-Extension Phase 3 not complete: extension_interface depends on missing plugin_base", allow_module_level=True)
 

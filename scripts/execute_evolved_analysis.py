@@ -1,22 +1,26 @@
-import sys
-import os
 import importlib.util
+import sys
 from pathlib import Path
 
 # Add project root to sys.path
 sys.path.append(str(Path(__file__).parent.parent))
 
-from organs.D_Extension.organs.tool.tool_registry import ToolSchema, ParameterSchema, get_default_registry
+from organs.D_Extension.organs.tool.tool_registry import (
+    ParameterSchema,
+    ToolSchema,
+    get_default_registry,
+)
+
 
 def main():
     print("🔬 Executing Longevity Sentinel Analysis (Evolved Tool Loop)...")
-    
+
     # 1. Hot-reload (Setup process state)
     tool_path = Path("organs/D_Execution/organs/plugins/dynamic/telomere_scorer.py")
     spec = importlib.util.spec_from_file_location("telomere_scorer", tool_path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    
+
     schema = ToolSchema(
         name="telomere_health_scorer",
         description="Evolved longevity scoring tool.",
@@ -26,10 +30,10 @@ def main():
             ParameterSchema(name="chronological_age", type="number", description="years")
         ]
     )
-    
+
     registry = get_default_registry()
     registry.register(schema, module.execute_tool)
-    
+
     # 2. Execute Analysis on Research Sample
     # Sample: A heavy coffee drinker from the conflicted dataset
     patient_params = {
@@ -37,11 +41,11 @@ def main():
         "epigenetic_age": 55.0,      # Higher than chronological
         "chronological_age": 48.0
     }
-    
+
     print(f"Sample Input: {patient_params}")
-    
+
     result = registry.invoke("telomere_health_scorer", patient_params)
-    
+
     if not result.is_error:
         print("\n✅ Evolved Analysis Successful!")
         print(f"Final Score: {result.content['score']}")

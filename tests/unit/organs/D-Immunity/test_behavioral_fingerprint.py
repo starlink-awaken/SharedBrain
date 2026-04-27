@@ -35,8 +35,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 import organs.D_Immunity.organs.behavioral_fingerprint as _bfm
 from organs.D_Immunity.organs.behavioral_fingerprint import (
     ANOMALY_STRIKES_TO_FREEZE,

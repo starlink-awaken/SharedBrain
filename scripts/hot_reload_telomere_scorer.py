@@ -1,16 +1,20 @@
-import sys
-import os
 import importlib.util
+import sys
 from pathlib import Path
 
 # Add project root to sys.path
 sys.path.append(str(Path(__file__).parent.parent))
 
-from organs.D_Extension.organs.tool.tool_registry import ToolSchema, ParameterSchema, get_default_registry
+from organs.D_Extension.organs.tool.tool_registry import (
+    ParameterSchema,
+    ToolSchema,
+    get_default_registry,
+)
+
 
 def main():
     print("🔥 Hot-reloading evolved tool 'telomere_scorer.py'...")
-    
+
     tool_path = Path("organs/D_Execution/organs/plugins/dynamic/telomere_scorer.py")
     if not tool_path.exists():
         print(f"Error: {tool_path} not found.")
@@ -21,10 +25,10 @@ def main():
     if spec is None or spec.loader is None:
         print("Error: Could not load spec for tool.")
         sys.exit(1)
-        
+
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    
+
     # 2. Define schema for LLM tool-calling
     schema = ToolSchema(
         name="telomere_health_scorer",
@@ -35,11 +39,11 @@ def main():
             ParameterSchema(name="chronological_age", type="number", description="Actual age in years.")
         ]
     )
-    
+
     # 3. Register in the global default registry
     registry = get_default_registry()
     registry.register(schema, module.execute_tool)
-    
+
     # 4. Verify registration
     if "telomere_health_scorer" in registry._tools:
         print("✅ Success: 'telomere_health_scorer' hot-reloaded and verified in registry.")

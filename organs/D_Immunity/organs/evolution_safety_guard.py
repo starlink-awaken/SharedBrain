@@ -19,7 +19,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
 
 
 class RiskLevel(StrEnum):
@@ -80,7 +79,7 @@ class EvolutionSafetyGuard:
         "worker", "queue", "pool"
     ]
 
-    def __init__(self):
+    def __init__(self) -> None:
         """初始化安全守卫"""
         self._assessment_history: list[SafetyAssessment] = []
 
@@ -91,8 +90,8 @@ class EvolutionSafetyGuard:
         description: str,
         confidence: float,
         affected_components: list[str],
-        current_value: Any,
-        proposed_value: Any,
+        current_value: object,
+        proposed_value: object,
         tenant_id: str | None = None
     ) -> SafetyAssessment:
         """评估改进提案
@@ -192,8 +191,8 @@ class EvolutionSafetyGuard:
     def _assess_rollback(
         self,
         category: str,
-        current_value: Any,
-        proposed_value: Any
+        current_value: object,
+        proposed_value: object
     ) -> str:
         """评估回滚复杂度
 

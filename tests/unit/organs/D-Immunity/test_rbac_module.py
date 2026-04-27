@@ -41,8 +41,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 os.environ.setdefault("BOS_TEST_MODE", "1")
 
 from organs.D_Immunity.organs.rbac import (

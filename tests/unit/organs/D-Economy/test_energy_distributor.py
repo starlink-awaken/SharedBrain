@@ -41,8 +41,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 from organs.D_Economy.organs.energy_distributor import EnergyDistributor
 from organs.D_Execution.organs.intent_particle import IntentParticle
 

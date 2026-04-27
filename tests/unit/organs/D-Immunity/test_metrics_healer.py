@@ -26,8 +26,6 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
-
 from organs.D_Immunity.organs.metrics_healer import (  # noqa: E402
     AnomalyType,
     HealingResult,
