@@ -1,25 +1,12 @@
-from _typeshed import Incomplete
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-logger: Incomplete
-
-class BaseMembrane:
-    metadata_path: Incomplete
-    organ_name: Incomplete
-    organ_id: str
-    def __init__(self, metadata_path: str = "unknown") -> None: ...
-    def initialize(self) -> None: ...
-    def shutdown(self) -> None: ...
-    def call(self, *a: object, **kw: Any): ...
-    @property
-    def status(self): ...
-    @status.setter
-    def status(self, v) -> None: ...
+logger: Any
 
 class WorkflowEngineV4(BaseMembrane):
-    matcher: Incomplete
-    updater: Incomplete
-    engine: Incomplete
+    matcher: Any
+    updater: Any
+    engine: Any
     def __init__(self) -> None: ...
-    def execute_workflow(self, wf_def) -> None: ...
+    def execute_workflow(self, wf_def: dict[str, Any]) -> None: ...

@@ -350,9 +350,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
         Returns:
             Result dictionary with at least {"status": "SUCCESS" | "FAILED", ...}
         """
-        raise NotImplementedError(
-            f"{self.__class__.__name__}.handle_task() must be implemented"
-        )
+        ...
 
     async def _handle_task_async(self, envelope: MessageEnvelope) -> dict[str, Any]:
         """

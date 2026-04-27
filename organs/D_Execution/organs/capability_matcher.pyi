@@ -26,9 +26,6 @@ class WorkerHandle:
 
 HAS_SYNAPSE_REGISTRY: bool
 
-class BaseMembrane:
-    def __init__(self, *args: object, **kwargs: Any) -> None: ...
-
 logger: Incomplete
 
 class CapabilityMatcher(BaseMembrane):

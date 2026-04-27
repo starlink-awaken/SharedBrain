@@ -62,7 +62,7 @@ class BaseEmbeddingProvider(ABC):
     @abstractmethod
     async def embed(self, texts: list[str]) -> list[list[float]]:
         """子类必须实现此方法"""
-        raise NotImplementedError
+        ...
 
     def _validate_texts(self, texts: list[str]) -> None:
         """验证输入文本"""

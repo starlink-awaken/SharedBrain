@@ -24,7 +24,6 @@ from .ils_types import RiskLevel as RiskLevel
 from .ils_types import ValidationError as ValidationError
 from .ils_types import ValidationResult as ValidationResult
 
-BaseMembrane = object
 logger: Incomplete
 
 class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):

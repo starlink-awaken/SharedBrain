@@ -1,8 +1,14 @@
-# ---
-# domain: D-Execution
-# layer: organ
-# status: active
-# ---
+"""
+---
+Type: Organ
+Status: ACTIVE
+Version: 1.0.0
+Owner: '@Sisyphus'
+Layer: L3
+Summary: Execution-owned, in-memory queue for session-aware voice particle handoff
+Authority: organs/D-Continuity/AGENTS.md
+---
+"""
 from __future__ import annotations
 
 import threading
@@ -95,6 +101,34 @@ class VoiceSessionParticleQueue(BaseMembrane):
         """Drop all queued particles."""
         with self._lock:
             self._session_queues.clear()
+
+    # --------------------------------------------------------------------------
+    # Convenience aliases
+    # --------------------------------------------------------------------------
+
+    def enqueue(
+        self,
+        *,
+        session_id: str,
+        particle: SessionParticleLike,
+        continuity_context: dict[str, Any] | None = None,
+        source_surface: str = "voice",
+    ) -> QueuedSessionParticle:
+        """Alias for enqueue_particle()."""
+        return self.enqueue_particle(
+            session_id=session_id,
+            particle=particle,
+            continuity_context=continuity_context,
+            source_surface=source_surface,
+        )
+
+    def peek(self, session_id: str) -> list[QueuedSessionParticle]:
+        """Alias for peek_particles_for_session()."""
+        return self.peek_particles_for_session(session_id)
+
+    def dequeue(self, session_id: str) -> list[QueuedSessionParticle]:
+        """Alias for dequeue_particles_for_session()."""
+        return self.dequeue_particles_for_session(session_id)
 
 
 _DEFAULT_QUEUE: VoiceSessionParticleQueue | None = None

@@ -225,7 +225,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
         # ─── Optional integrations ───────────────────────────────────────────
         self._synapse_registry: Any | None = None
-        if _HAS_SYNAPSE_REGISTRY:
+        if _HAS_SYNAPSE_REGISTRY and get_synapse_registry is not None:
             try:
                 self._synapse_registry = get_synapse_registry()
             except (TypeError, ValueError, AttributeError) as exc:
@@ -275,18 +275,18 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self.initialize()
 
     @property
-    def _workers(self) -> dict[str, WorkerHandle]:
+    def _workers(self) -> dict[str, WorkerHandle] | Any:
         """Legacy live view over active and reaped worker handles."""
         if not hasattr(self, "_pool"):
-            if "_compat_workers" not in self.__dict__:
-                self.__dict__["_compat_workers"] = {}
+            if "_compat_workers" not in self.__dict__:  # type: ignore[index]
+                self.__dict__["_compat_workers"] = {}  # type: ignore[index]
             return self.__dict__["_compat_workers"]  # type: ignore[return-value]
         return self._pool.legacy_workers()
 
     @_workers.setter
-    def _workers(self, workers: dict[str, WorkerHandle]) -> None:
+    def _workers(self, workers: dict[str, WorkerHandle] | Any) -> None:
         if not hasattr(self, "_pool"):
-            self.__dict__["_compat_workers"] = dict(workers)
+            self.__dict__["_compat_workers"] = dict(workers)  # type: ignore[index]
             return
         with self._pool._lock:
             self._pool._workers = dict(workers)
@@ -329,7 +329,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
     @_watchdog.setter
     def _watchdog(self, watchdog: object | None) -> None:
         if not hasattr(self, "_watchdog_lifecycle"):
-            self.__dict__["_compat_watchdog"] = watchdog
+            self.__dict__["_compat_watchdog"] = watchdog  # type: ignore[index]
             return
         self._watchdog_lifecycle.raw_watchdog = watchdog
 
@@ -342,7 +342,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
     @_nectar_engine.setter
     def _nectar_engine(self, engine: object | None) -> None:
         if not hasattr(self, "_watchdog_lifecycle"):
-            self.__dict__["_compat_nectar_engine"] = engine
+            self.__dict__["_compat_nectar_engine"] = engine  # type: ignore[index]
             return
         self._watchdog_lifecycle.nectar_engine = engine
 
@@ -355,7 +355,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
     @_crystal_gate.setter
     def _crystal_gate(self, gate: object | None) -> None:
         if not hasattr(self, "_watchdog_lifecycle"):
-            self.__dict__["_compat_crystal_gate"] = gate
+            self.__dict__["_compat_crystal_gate"] = gate  # type: ignore[index]
             return
         self._watchdog_lifecycle.crystal_gate = gate
 
@@ -555,7 +555,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             transition_state=lambda wid, new_state: self._state_machine.transition(
                 wid,
                 (
-                    self._pool.get_handle_unsafe(wid).state.name
+                    self._pool.get_handle_unsafe(wid).state.name  # type: ignore[union-attr]
                     if self._pool.get_handle_unsafe(wid) is not None
                     else ""
                 ),
@@ -642,9 +642,9 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         if hasattr(self, "_pool"):
             self._pool.record_task_result(result)
         else:
-            if "_compat_workers" not in self.__dict__:
-                self.__dict__["_compat_workers"] = {}
-            workers: dict[str, Any] = self.__dict__["_compat_workers"]
+            if "_compat_workers" not in self.__dict__:  # type: ignore[index]
+                self.__dict__["_compat_workers"] = {}  # type: ignore[index]
+            workers: dict[str, Any] = self.__dict__["_compat_workers"]  # type: ignore[index]
             if result.worker_id not in workers:
                 raise WorkerNotFoundError(
                     f"[SwarmLifecycleManager] Worker '{result.worker_id}' not found "
@@ -765,7 +765,8 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             self._result_collector = collector_cls(
                 result_callback=self._safe_record_task_result
             )
-            self._result_collector.start()
+            if self._result_collector is not None:
+                self._result_collector.start()
         except (TypeError, ValueError, AttributeError) as exc:
             logger.warning(
                 "[SwarmLifecycleManager] SwarmResultCollector failed to start: %s",

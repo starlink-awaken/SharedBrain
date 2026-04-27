@@ -54,28 +54,28 @@ else:
         class BaseMembrane:
             """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown") -> None:
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "active"
+            def __init__(self, metadata_path: str = "unknown") -> None:
+                self.metadata_path = metadata_path
+                self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
+                self.organ_id = "stub-id"
+                self._status = "active"
 
-        def initialize(self) -> None:
-            self._status = "active"
+            def initialize(self) -> None:
+                self._status = "active"
 
-        def shutdown(self) -> None:
-            self._status = "inactive"
+            def shutdown(self) -> None:
+                self._status = "inactive"
 
-        def call(self, *a: object, **kw: object) -> dict[str, Any]:
-            return {}
+            def call(self, *a: object, **kw: object) -> dict[str, Any]:
+                return {}
 
-        @property
-        def status(self) -> str:
-            return getattr(self, "_status", "inactive")
+            @property
+            def status(self) -> str:
+                return getattr(self, "_status", "inactive")
 
-        @status.setter
-        def status(self, v: str) -> None:
-            self._status = v
+            @status.setter
+            def status(self, v: str) -> None:
+                self._status = v
 
 
 class AgentMatcher(BaseMembrane):
@@ -125,7 +125,7 @@ class AgentMatcher(BaseMembrane):
         }
 
         # [TRK-013] 声誉账本引用 - 延迟注入
-        self._reputation_ledger = None
+        self._reputation_ledger: Any = None
         # [TRK-013] 声誉缓存 - 批量预加载优化
         self._reputation_cache: dict[str, float] = {}
         self._reputation_cache_time: float = 0.0

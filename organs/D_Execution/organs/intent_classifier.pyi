@@ -4,9 +4,6 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-class BaseMembrane:
-    def __init__(self, *args: object, **kwargs: Any) -> None: ...
-
 class ComplexityLevel(Enum):
     SIMPLE = "SIMPLE"
     MODERATE = "MODERATE"

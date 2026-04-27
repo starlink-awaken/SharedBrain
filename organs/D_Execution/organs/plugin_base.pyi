@@ -7,19 +7,6 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger: Incomplete
 
-class BaseMembrane:
-    metadata_path: Incomplete
-    organ_name: Incomplete
-    organ_id: str
-    def __init__(self, metadata_path: str = "unknown") -> None: ...
-    def initialize(self) -> None: ...
-    def shutdown(self) -> None: ...
-    def call(self, *a: object, **kw: Any): ...
-    @property
-    def status(self): ...
-    @status.setter
-    def status(self, v) -> None: ...
-
 class PluginState(StrEnum):
     REGISTERED = "registered"
     ACTIVE = "active"

@@ -2,12 +2,19 @@ from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import Protocol
 
 from .worker_abstraction import WorkerAbstract, WorkerStatus
 
-if TYPE_CHECKING:
-    from organs.D_Memory.organs.role_profile import RoleProfile
+
+class _RoleTypeLike(Protocol):
+    value: str
+
+
+class RoleProfile(Protocol):
+    role_id: str
+    type: _RoleTypeLike
+
 
 """
 ---

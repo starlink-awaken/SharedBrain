@@ -8,7 +8,6 @@ from organs.D_Execution.organs.llm.provider import LLMRequest as LLMRequest
 from organs.D_Execution.organs.llm.provider import LLMResponse as LLMResponse
 
 with_llm_retry: Incomplete
-BaseMembrane = object
 
 class OpenAIProvider(LLMProvider, BaseMembrane):
     @property

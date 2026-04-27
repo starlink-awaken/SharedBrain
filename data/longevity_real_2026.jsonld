@@ -1,0 +1,34 @@
+{
+  "@context": {
+    "bos": "https://bos.sharedbrain.io/ontology/",
+    "fact": "bos:fact",
+    "topic": "bos:topic",
+    "content": "bos:content",
+    "source": "bos:source",
+    "timestamp": "bos:timestamp"
+  },
+  "@type": "bos:ResearchReport",
+  "topic": "2026 Longevity Clinical Trials",
+  "facts": [
+    {
+      "@type": "fact",
+      "topic": "EXG-34217",
+      "content": "Gene therapy using ZSCAN4 gene delivered via viral vector demonstrated sustained telomere lengthening in patients with Telomere Biology Disorders (TBD).",
+      "source": "Elixirgen Therapeutics Clinical Report 2026"
+    },
+    {
+      "@type": "fact",
+      "topic": "SGLT2 Inhibitors",
+      "content": "FDA-approved diabetes medication (e.g., Henagliflozin) showed telomere lengthening effects in human clinical data over a 26-week period.",
+      "source": "Clinical Study 2025/2026"
+    },
+    {
+      "@type": "fact",
+      "topic": "NMNH",
+      "content": "Reduced NMN (NMNH) showed significantly higher efficiency in boosting circulatory NAD+ levels compared to traditional NMN, lowering biological age by an average of 5 years.",
+      "source": "Clinical Results Jan 2026"
+    }
+  ],
+  "source": "AggreResearch/GoogleSearch-2026",
+  "timestamp": "2026-04-27T11:00:00Z"
+}

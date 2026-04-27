@@ -30,9 +30,6 @@ class LLMResponse:
     metadata: dict[str, Any] = field(default_factory=dict)
     def to_dict(self) -> dict[str, Any]: ...
 
-class BaseMembrane:
-    def __init__(self, *args: object, **kwargs: Any) -> None: ...
-
 class LLMProvider(BaseMembrane, metaclass=abc.ABCMeta):
     def __init__(self, config: LLMConfig | None = None) -> None: ...
     @abstractmethod

@@ -79,7 +79,7 @@ class VoiceInputProvider(ABC):
         Returns:
             VoiceResult with recognized text and metadata.
         """
-        raise NotImplementedError
+        ...
 
     @abstractmethod
     def get_audio_chunks(self) -> list[bytes]:
@@ -89,7 +89,7 @@ class VoiceInputProvider(ABC):
         Returns:
             List of audio byte chunks.
         """
-        raise NotImplementedError
+        ...
 
     def close(self) -> None:
         """Release provider resources. Override in subclasses."""
@@ -114,7 +114,7 @@ class VoiceOutputProvider(ABC):
         Returns:
             Audio bytes in the configured format.
         """
-        raise NotImplementedError
+        ...
 
     @abstractmethod
     def stream_audio(self, audio_data: bytes) -> None:
@@ -124,7 +124,7 @@ class VoiceOutputProvider(ABC):
         Args:
             audio_data: Raw audio bytes to stream.
         """
-        raise NotImplementedError
+        ...
 
     def close(self) -> None:
         """Release provider resources. Override in subclasses."""

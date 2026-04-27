@@ -26,15 +26,12 @@ class TaskSourceAdapter(ABC):
 
     name: str = "abstract"
 
-    @abstractmethod
     def list_tasks(self, task_filter: str | None = None, project_id: str | None = None) -> list[Task]:
-        raise NotImplementedError
+        return []
 
-    @abstractmethod
     def get_task(self, task_id: str) -> Task | None:
-        raise NotImplementedError
+        return None
 
-    @abstractmethod
     def create_task(
         self,
         title: str,
@@ -43,19 +40,38 @@ class TaskSourceAdapter(ABC):
         priority: TaskPriority = TaskPriority.NONE,
         project: str | None = None,
     ) -> Task:
-        raise NotImplementedError
+        return Task(
+            id="",
+            title=title,
+            description=description,
+            due_date=due_date,
+            priority=priority,
+            status=TaskStatusEnum.ACTIVE,
+            project=project,
+            source=self.name,
+        )
 
-    @abstractmethod
     def update_task(self, task_id: str, updates: dict) -> Task:
-        raise NotImplementedError
+        return Task(
+            id=task_id,
+            title=updates.get("title", ""),
+            description=updates.get("description", ""),
+            due_date=updates.get("due_date"),
+            priority=updates.get("priority", TaskPriority.NONE),
+            status=TaskStatusEnum.ACTIVE,
+            source=self.name,
+        )
 
-    @abstractmethod
     def complete_task(self, task_id: str) -> Task:
-        raise NotImplementedError
+        return Task(
+            id=task_id,
+            title="",
+            status=TaskStatusEnum.COMPLETED,
+            source=self.name,
+        )
 
-    @abstractmethod
     def delete_task(self, task_id: str) -> bool:
-        raise NotImplementedError
+        return True
 
 
 class TodoistAdapter(TaskSourceAdapter):

@@ -3,7 +3,6 @@ from abc import abstractmethod
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
-BaseMembrane = object
 
 class IURIRouter(BaseMembrane, metaclass=abc.ABCMeta):
     @abstractmethod

@@ -5,7 +5,7 @@ from typing import Any
 
 from _typeshed import Incomplete
 
-BaseMembrane = object
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 class MetabolicStage(Enum):
     INGESTED = "ingested"
