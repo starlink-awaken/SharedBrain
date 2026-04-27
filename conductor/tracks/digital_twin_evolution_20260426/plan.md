@@ -13,7 +13,7 @@
 - [x] Task 8: Manually inject conflicting knowledge: "Coffee slows aging" vs "Coffee accelerates telomere decay". (f706f29)
 - [x] Task 9: Trigger @Council debate between @Sage and @Devil. (6e9aa60)
 - [x] Task 10: Extract synthesis and updated FactGraph nodes. (b652c89)
-- [ ] Task 11: Implement weight-based reputation update for knowledge sources.
+- [x] Task 11: Implement weight-based reputation update for knowledge sources. (4cfdcc0)
 - [ ] Task 12: Verify consensus logic output.
 - [ ] Task 13: Handle deliberate error: missing URI for @Sage (simulate registry failure).
 - [ ] Task 14: Checkpoint Phase 2.
