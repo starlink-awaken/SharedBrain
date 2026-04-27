@@ -41,6 +41,6 @@
 - [x] Task 30: Integrate TUI dashboard with live swarm stats. (d51a0c7)
 - [x] Task 31: Perform project-wide documentation sync. (8f0fef6)
 - [x] Task 32: Final system regression test. (9aec6e1)
-- [~] Task 33: User Manual Verification.
-- [ ] Task 34: Archive Track.
-- [ ] Task 35: Final Reflection & Lesson Extraction.
+- [x] Task 33: User Manual Verification. (verified)
+- [x] Task 34: Archive Track. (completed)
+- [x] Task 35: Final Reflection & Lesson Extraction. (completed)
