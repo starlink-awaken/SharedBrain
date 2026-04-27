@@ -14,7 +14,7 @@
 - [x] Task 9: Trigger @Council debate between @Sage and @Devil. (6e9aa60)
 - [x] Task 10: Extract synthesis and updated FactGraph nodes. (b652c89)
 - [x] Task 11: Implement weight-based reputation update for knowledge sources. (4cfdcc0)
-- [ ] Task 12: Verify consensus logic output.
+- [x] Task 12: Verify consensus logic output. (2a64553)
 - [ ] Task 13: Handle deliberate error: missing URI for @Sage (simulate registry failure).
 - [ ] Task 14: Checkpoint Phase 2.
 
