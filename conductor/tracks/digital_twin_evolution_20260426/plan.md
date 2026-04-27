@@ -31,7 +31,7 @@
 - [x] Task 22: Simulate LMStudio 500 error (Simulate local crash). (5e07d44)
 - [x] Task 23: Verify automatic fallback to Ollama (4B) or Mock. (5e07d44)
 - [x] Task 24: Trigger HITL intervention for critical decision confirmation. (3a2febd)
-- [ ] Task 25: Verify DLQ routing for timed-out LLM tasks.
+- [x] Task 25: Verify DLQ routing for timed-out LLM tasks. (5aebdb6)
 - [ ] Task 26: Recover system state from D-Memory WAL.
 - [ ] Task 27: Verify worker-level EU pre-allocation prevents starvation.
 - [ ] Task 28: Checkpoint Phase 4.
