@@ -7,7 +7,9 @@ Description: 'Scores cellular health based on telomere length data and aging bio
 ---
 """
 
-def execute_tool(params: dict) -> dict:
+from typing import Any
+
+def execute_tool(**params: Any) -> dict:
     """
     Calculates a longevity score based on telomere and biomarker inputs.
     
