@@ -37,7 +37,7 @@
 - [x] Task 28: Checkpoint Phase 4. (020085a)
 
 ## Phase 5: Synthesis & Visualization (Steps 29-35)
-- [ ] Task 29: Generate React Frontend for 'Longevity Dashboard'.
+- [x] Task 29: Generate React Frontend for 'Longevity Dashboard'. (f3dc916)
 - [ ] Task 30: Integrate TUI dashboard with live swarm stats.
 - [ ] Task 31: Perform project-wide documentation sync.
 - [ ] Task 32: Final system regression test.
