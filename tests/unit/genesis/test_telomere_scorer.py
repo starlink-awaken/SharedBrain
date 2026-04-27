@@ -1,11 +1,11 @@
-import pytest
-import sys
-from pathlib import Path
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
-# Add project root to sys.path
-sys.path.append(str(Path(__file__).parent.parent.parent.parent.parent))
+ensure_project_root_on_sys_path()
+
+import pytest
 
 from organs.D_Execution.organs.plugins.dynamic.telomere_scorer import execute_tool
+
 
 def test_telomere_scorer_success():
     params = {
