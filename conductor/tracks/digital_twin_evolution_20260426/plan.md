@@ -9,14 +9,14 @@
 - [x] Task 6: Run FirstPrinciples analysis on research bias. (715fa00)
 - [x] Task 7: Checkpoint Phase 1. (8a9ec5c)
 
-## Phase 2: Conflict & Multi-Agent Deliberation (Steps 8-14)
+## Phase 2: Conflict & Multi-Agent Deliberation (Steps 8-14) [checkpoint: 36f9865]
 - [x] Task 8: Manually inject conflicting knowledge: "Coffee slows aging" vs "Coffee accelerates telomere decay". (f706f29)
 - [x] Task 9: Trigger @Council debate between @Sage and @Devil. (6e9aa60)
 - [x] Task 10: Extract synthesis and updated FactGraph nodes. (b652c89)
 - [x] Task 11: Implement weight-based reputation update for knowledge sources. (4cfdcc0)
 - [x] Task 12: Verify consensus logic output. (2a64553)
 - [x] Task 13: Handle deliberate error: missing URI for @Sage (simulate registry failure). (2b65304)
-- [ ] Task 14: Checkpoint Phase 2.
+- [x] Task 14: Checkpoint Phase 2. (36f9865)
 
 ## Phase 3: Evolution & Genesis (Steps 15-21)
 - [ ] Task 15: Identify missing tool: 'TelomereHealthScorer'.
