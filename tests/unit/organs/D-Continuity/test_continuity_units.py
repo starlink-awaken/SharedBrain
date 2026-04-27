@@ -215,3 +215,14 @@ class TestHandoverLog:
     def test_get_latest_returns_none_if_absent(self, tmp_path):
         log = self._make_log(tmp_path)
         assert log.get_latest_handover("no-node") is None
+
+    def test_repeated_same_edge_handovers_keep_distinct_audit_records(self, tmp_path, monkeypatch):
+        log = self._make_log(tmp_path)
+        monkeypatch.setattr("organs.D_Continuity.organs.continuity.handover_log.time.time", lambda: 42.0)
+
+        first_id = log.record_handover("node-A", "node-B", baton_contents={"seq": 1})
+        second_id = log.record_handover("node-A", "node-B", baton_contents={"seq": 2})
+
+        history = log.query_handover_history(node_id="node-A")
+        assert first_id != second_id
+        assert len(history) == 2

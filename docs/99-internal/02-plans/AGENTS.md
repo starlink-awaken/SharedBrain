@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/plans
 Status: ACTIVE
-Updated: 2026-04-02
+Updated: 2026-04-27
 Authority: 3
 Keywords: [plans, roadmap, strategy, execution]
 ---
@@ -24,6 +24,7 @@ Keywords: [plans, roadmap, strategy, execution]
 | `product-strategy-v11.md` | 战略研讨与演进路线图 | 讨论中长期方向时 |
 | `week2-completion-report.md` | Week 2 阶段完成报告 | 核对第二周交付物时 |
 | `digital-twin-evolution-roadmap.md` | 已完成路线图记录 | 查验已落地里程碑时 |
+| `2026-04-27-module-maturity-uplift-plan.md` | 当前模块成熟度提升路线图 | 规划文档迭代、风险修复和各 D-domain 成熟度提升时 |
 
 ## ✍️ 操作规范
 
@@ -52,6 +53,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/plans/AGENTS.m
 - [m1-m2-execution-plan.md](m1-m2-execution-plan.md) — M1/M2 执行计划快照
 - [product-strategy-v11.md](product-strategy-v11.md) — 产品战略研讨文档
 - [week2-completion-report.md](week2-completion-report.md) — Week 2 完成报告
+- [2026-04-27-module-maturity-uplift-plan.md](2026-04-27-module-maturity-uplift-plan.md) — 当前模块成熟度提升路线图
 - 其他计划/路线图文件保留为历史上下文；进入实施或归档后请迁移到对应目录
 
 ## 🔄 如何更新本文件

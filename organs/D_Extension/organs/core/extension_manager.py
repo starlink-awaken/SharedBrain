@@ -740,6 +740,9 @@ class ExtensionManager(BaseMembrane):
             return False
 
         ext = self._extensions[extension_id]
+        if ext.state in {ExtensionState.INSTALLED, ExtensionState.PAUSED}:
+            return True
+
         unload_target = ext.instance_id or ext.id
 
         loader = self._get_extension_loader()

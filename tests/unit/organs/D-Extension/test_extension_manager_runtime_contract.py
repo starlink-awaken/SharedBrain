@@ -62,6 +62,20 @@ async def test_deactivate_returns_false_when_unload_fails(tmp_path: Path) -> Non
 
 
 @pytest.mark.asyncio
+async def test_deactivate_installed_extension_is_idempotent_noop(tmp_path: Path) -> None:
+    manager = _make_manager(tmp_path)
+    extension = _make_extension(tmp_path, state=ExtensionState.INSTALLED)
+    manager._extensions[extension.id] = extension
+
+    result = await manager.deactivate(extension.id)
+
+    assert result is True
+    assert extension.state is ExtensionState.INSTALLED
+    assert extension.instance_id == "runtime-instance"
+    assert extension.last_error is None
+
+
+@pytest.mark.asyncio
 async def test_deactivate_only_clears_instance_id_after_successful_unload(
     tmp_path: Path,
 ) -> None:

@@ -8,6 +8,10 @@ Test prefix: test_m6_* to avoid collision with organs/D-Gateway/test_mcp_server.
 
 from __future__ import annotations
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
 import asyncio
 import os
 import threading

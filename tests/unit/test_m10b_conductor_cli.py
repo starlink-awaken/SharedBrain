@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
 """
 ---
 Type: Test

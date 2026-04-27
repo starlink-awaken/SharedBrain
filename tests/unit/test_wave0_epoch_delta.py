@@ -19,6 +19,10 @@ Authority: EPOCH DELTA committee resolution (Wave 0 must-not-fail criteria)
 
 from __future__ import annotations
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
+
 # =============================================================================
 # Wave 0 regression tests — three committee non-negotiables
 #

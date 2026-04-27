@@ -575,7 +575,7 @@ class CognitiveCellCoordinator(BaseMembrane):
         )
 
     def _get_committee_hall(self) -> None:
-        raise RuntimeError(
+        raise NotImplementedError(
             "CommitteeHall integration is deferred until a BOS-URI governance seam is implemented."
         )
 

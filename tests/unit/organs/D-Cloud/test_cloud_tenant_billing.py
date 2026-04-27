@@ -13,6 +13,7 @@ import pytest
 
 from organs.D_Cloud.organs.billing.pricing import PricingModel
 from organs.D_Cloud.organs.tenant.models import ResourceQuota, Tenant, TenantTier
+from organs.D_Cloud.organs.tenant.quota_enforcer import QuotaEnforcer
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -162,6 +163,26 @@ class TestTenantManager:
             fetched = await mgr.get_tenant(t.tenant_id)
             assert fetched is not None
             assert fetched.name == "Alpha"
+
+        _run(run())
+
+
+class TestQuotaEnforcer:
+    def _make_manager(self, tmp_path):
+        from organs.D_Cloud.organs.tenant.manager import TenantManager
+        return TenantManager(db_path=str(tmp_path / "tenants.db"))
+
+    def test_inactive_tenant_cannot_consume_compute_quota(self, tmp_path):
+        manager = self._make_manager(tmp_path)
+
+        async def run():
+            await manager.initialize()
+            tenant = await manager.create_tenant(name="Suspended", tier=TenantTier.FREE)
+            await manager.update_tenant(tenant.tenant_id, is_active=False)
+
+            enforcer = QuotaEnforcer(tenant_manager=manager)
+
+            assert await enforcer.check_compute_quota(tenant.tenant_id, requested=1) is False
 
         _run(run())
 
