@@ -232,6 +232,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 深度梳理一下当前项目的所有产品功能，整理一下功能架构**
-*Link: [./tracks/product_architecture_reorg_20260427/](./tracks/product_architecture_reorg_20260427/)*
+- [ ] **Track: 启动新一轮的功能架构梳理和债务分析吧**
+*Link: [./tracks/functional_debt_audit_20260428/](./tracks/functional_debt_audit_20260428/)*
 
