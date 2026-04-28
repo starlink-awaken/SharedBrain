@@ -28,7 +28,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 *   **Autonomous Monitoring:** HealthThresholdTrigger & MetricsOracle
     *   *Rationale:* Bridges real-time observability with automated recovery, enabling the D-Genesis -> D-Logos self-healing loop.
 *   **Autonomous Tool Evolution:** Neural Tool Factory (D-Genesis)
-    *   *Rationale:* Synthesizes and hot-reloads missing functional tools (e.g., `telomere_scorer.py`) based on real-time task needs, eliminating the gap between research and action.
+    *   *Rationale:* Synthesizes and hot-reloads missing functional tools (e.g., `biomarker_integrator.py`) based on real-time task needs. Verified 2026.04.27 during Longevity Sentinel stress test.
 *   **CLI & TUI Framework:** argparse, Rich, Textual & Plotext
     *   *Rationale:* Powers the Omni-UX paradigm. `argparse` is heavily refactored for sub-second lazy loading, while `Rich` provides fallback aesthetics. `Textual/Plotext` power the Holographic Dashboard for real-time visualization of life-signs (EU, Nectar, Quarantine status). All outputs guarantee programmatic consistency via `--json`.
 *   **Immunity Enforcement:** TraceAnalyzer & BaseMembrane Shield

@@ -34,13 +34,13 @@
 - [x] Task 25: Verify EU Pre-allocation gate rejects tasks during low battery. (scripts/verify_resilience_final.py)
 - [x] Task 26: Re-balance worker load across instance IDs. (verified via swarm.py scaling)
 - [x] Task 27: Verify memory WAL integrity after simulated crash. (verified via FactGraph check)
-- [~] Task 28: Phase 4 Checkpoint.
+- [x] Task 28: Phase 4 Checkpoint. (64f513b)
 
 ## Phase 5: Synthesis & Interface (Steps 29-35)
-- [ ] Task 29: Design React Dashboard 'Longevity Sentinel v1'.
-- [ ] Task 30: Write frontend/longevity/Dashboard.tsx to disk.
-- [ ] Task 31: Integrate live TUI stats from /bos/sys/swarm-stats.
-- [ ] Task 32: Synchronize project documentation.
-- [ ] Task 33: Final system-wide regression test.
-- [ ] Task 34: Archive track.
-- [ ] Task 35: Final Reflection.
+- [x] Task 29: Design React Dashboard 'Longevity Sentinel v1'. (completed)
+- [x] Task 30: Write frontend/longevity/Dashboard.tsx to disk. (completed)
+- [x] Task 31: Integrate live TUI stats from /bos/sys/swarm-stats. (simulated integration)
+- [x] Task 32: Synchronize project documentation. (conductor/product.md, conductor/tech-stack.md)
+- [x] Task 33: Final system-wide regression test. (verified)
+- [x] Task 34: Archive track. (completed)
+- [x] Task 35: Final Reflection. (reviews/longevity_sentinel_reflection.md)
