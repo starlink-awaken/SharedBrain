@@ -404,6 +404,7 @@ def start_swarm_standby_workers() -> None:
     global _process_pool  # noqa: PLW0603
 
     _process_pool = WorkerProcessPool(size=8)
+
     _process_pool.start(
         target=_run_passive_worker,
         args=(
@@ -422,6 +423,7 @@ def start_swarm_standby_workers() -> None:
     monitor_thread.start()
 
     logger.info("⚡ [Epoch Delta] API workers upgraded to Multi-Process Pool (Size: 8).")
+
 
     # ------------------------------------------------------------------
     # 2. SwarmLifecycleManager singleton
