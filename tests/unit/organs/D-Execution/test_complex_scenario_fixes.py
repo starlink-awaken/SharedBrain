@@ -55,3 +55,14 @@ class TestComplexScenarioFixes:
             assert daemon.instance_id == "stable-instance-id"
         except TypeError:
             pytest.fail("AgentDaemonBase.__init__ does not accept instance_id parameter")
+
+    def test_claude_worker_has_enhanced_capabilities(self):
+        from organs.D_Execution.organs.engine.claude_worker import ClaudeWorker
+        
+        worker = ClaudeWorker()
+        
+        # Verify expanded capabilities
+        assert "code.*" in worker.capabilities
+        assert "task.*" in worker.capabilities
+        assert "infra.*" in worker.capabilities
+        assert "knowledge.*" in worker.capabilities
