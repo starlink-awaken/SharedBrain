@@ -16,15 +16,15 @@
     - [ ] 针对阻塞性缺陷与核心架构违规制定解决步骤。
 - [x] Task: Conductor - User Manual Verification 'Phase 2: 债务评估与清册生成' (Protocol in workflow.md)
 
-## Phase 3: 实施高优债务修复
+## Phase 3: 实施高优债务修复 [checkpoint: d2aa8d4]
 - [x] Task: 修复 P0/P1 级别的架构与业务债务 376ffd6
     - [ ] 执行解耦、冗余剔除及核心逻辑的一致性重构。
-- [~] Task: 修复 P0/P1 级别的代码与测试债务
+- [x] Task: 修复 P0/P1 级别的代码与测试债务 37ced73
     - [ ] 补全关键类型提示，修复失败或不稳定的自动化测试。
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: 实施高优债务修复' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 3: 实施高优债务修复' (Protocol in workflow.md)
 
 ## Phase 4: 回归验证与资产归档
-- [ ] Task: 运行全量系统回归测试
+- [~] Task: 运行全量系统回归测试
     - [ ] 确保修复债务后没有引入新的回归问题，自动化测试全绿。
 - [ ] Task: 更新架构图及依赖定义文档
     - [ ] 同步修改后的物理结构到文档资产中。
