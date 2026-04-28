@@ -1,16 +1,16 @@
 # Implementation Plan: 新一轮功能架构梳理与全域债务分析
 
-## Phase 1: 全域债务扫描与审计
+## Phase 1: 全域债务扫描与审计 [checkpoint: 841fc8a]
 - [x] Task: 运行代码静态分析与拓扑审查 a2e675d
     - [ ] 使用 `ruff`、`mypy` 或自定义的 `check_import_topology.py` 扫描依赖与类型。
 - [x] Task: 审查并梳理产品/业务逻辑债务 f8e0624
     - [ ] 核对 `conductor/product.md` 与当前实现的差异，标记冗余功能。
-- [~] Task: 识别测试覆盖与质量盲区
+- [x] Task: 识别测试覆盖与质量盲区 21d874e
     - [ ] 运行测试套件，排查 Flaky 测试或缺失单元测试的核心模块。
-- [ ] Task: Conductor - User Manual Verification 'Phase 1: 全域债务扫描与审计' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 1: 全域债务扫描与审计' (Protocol in workflow.md)
 
 ## Phase 2: 债务评估与清册生成
-- [ ] Task: 汇总并分级债务 (P0/P1/P2/P3)
+- [~] Task: 汇总并分级债务 (P0/P1/P2/P3)
     - [ ] 依据影响范围，将发现的问题整理为《全域技术债务清单》(Technical Debt Ledger)。
 - [ ] Task: 制定 P0/P1 高优债务修复方案
     - [ ] 针对阻塞性缺陷与核心架构违规制定解决步骤。
