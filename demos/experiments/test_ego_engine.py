@@ -7,19 +7,20 @@ os.environ["BOS_PRIME_TOKEN"] = "test-ego-token"
 
 from organs.D_Genesis.organs.ego_engine import ego_engine
 
+
 async def test_ego_engine():
     print("🚀 Testing Epoch Zeta: Autonomous Genesis (EgoEngine)...")
-    
+
     # 我们拦截 task/spawn，以便观察 EgoEngine 生成的意图，而不真的启动复杂的编排
     with patch("nucleus.Z_Microkernel.organs.uri_router.URIRouter.call", new_callable=AsyncMock) as mock_call:
-        
+
         mock_call.return_value = {"status": "success", "vision_id": "VIS-AUTO-123"}
-        
+
         # 直接调用引擎绕过外层路由
         # --- 场景 1: 富足与空闲 (EXPLORE) ---
         print("\n[Scenario 1] High EU Balance (Abundance)")
         res1 = await ego_engine.spark(
-            force=True, 
+            force=True,
             injected_state={"eu_balance": 300.0, "failed_tasks_count": 0}
         )
         print(f"  Motivation: {res1.get('motivation')}")
@@ -28,11 +29,11 @@ async def test_ego_engine():
             print("  ✅ SUCCESS: System chose to explore/optimize.")
         else:
             print("  ❌ FAILURE")
-            
+
         # --- 场景 2: 贫穷 (SURVIVE) ---
         print("\n[Scenario 2] Low EU Balance (Scarcity)")
         res2 = await ego_engine.spark(
-            force=True, 
+            force=True,
             injected_state={"eu_balance": 5.0, "failed_tasks_count": 0}
         )
         print(f"  Motivation: {res2.get('motivation')}")
@@ -45,7 +46,7 @@ async def test_ego_engine():
         # --- 场景 3: 创伤 (HEAL) ---
         print("\n[Scenario 3] High Failure Rate (Trauma)")
         res3 = await ego_engine.spark(
-            force=True, 
+            force=True,
             injected_state={"eu_balance": 100.0, "failed_tasks_count": 10}
         )
         print(f"  Motivation: {res3.get('motivation')}")

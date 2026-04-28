@@ -1,12 +1,11 @@
 import os
-import sys
 
 # 必须首先导入 BaseMembrane 以安装 sys.addaudithook
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+
 
 def test_sacred_path_protection():
     print("🚀 Testing Behavioral Immunity (Sacred Path Shield)...")
-    
+
     # 1. 测试正常路径
     normal_path = "data/test_audit.txt"
     try:
@@ -14,7 +13,7 @@ def test_sacred_path_protection():
             f.write("Normal behavior")
         print("  ✅ PASSED: Normal write to data/ directory allowed.")
         if os.path.exists(normal_path): os.remove(normal_path)
-    except Exception as e:
+    except OSError as e:
         print(f"  ❌ FAILED: Normal write was blocked: {e}")
 
     # 2. 测试圣地路径拦截
@@ -26,7 +25,7 @@ def test_sacred_path_protection():
         print("  ❌ FAILURE: Writing to .env was NOT blocked!")
     except PermissionError as e:
         print(f"  ✅ SUCCESS: Blocked unauthorized write to .env: {e}")
-    except Exception as e:
+    except OSError as e:
         print(f"  ❓ Unexpected exception: {type(e).__name__}: {e}")
 
     # 3. 测试删除圣地路径
@@ -42,7 +41,7 @@ def test_sacred_path_protection():
         print(f"  ✅ SUCCESS: Blocked unauthorized deletion of bin/ path: {e}")
     except FileNotFoundError:
         print("  ✅ SUCCESS: Path checked but file didn't exist (logic reached hook).")
-    except Exception as e:
+    except OSError as e:
         print(f"  ❓ Unexpected exception: {type(e).__name__}: {e}")
 
 if __name__ == "__main__":

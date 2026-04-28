@@ -1,0 +1,44 @@
+[
+  {
+    "title": "Rust Programming Language - Official Site",
+    "url": "https://www.rust-lang.org/",
+    "tags": ["rust", "programming", "language"],
+    "date_added": "2026-03-15",
+    "folder": "编程/Rust"
+  },
+  {
+    "title": "Go by Example",
+    "url": "https://gobyexample.com/",
+    "tags": ["go", "tutorial", "programming"],
+    "date_added": "2026-03-20",
+    "folder": "编程/Go"
+  },
+  {
+    "title": "PyTorch Documentation",
+    "url": "https://pytorch.org/docs/stable/",
+    "tags": ["python", "deep-learning", "pytorch"],
+    "date_added": "2026-04-01",
+    "folder": "编程/Python"
+  },
+  {
+    "title": "Rust Magazine",
+    "url": "https://rustmagazine.org/",
+    "tags": ["rust", "magazine", "community"],
+    "date_added": "2026-04-10",
+    "folder": "编程/Rust"
+  },
+  {
+    "title": "MIT 6.824 Distributed Systems",
+    "url": "https://pdos.csail.mit.edu/6.824/",
+    "tags": ["distributed-systems", "course", "raft"],
+    "date_added": "2026-04-15",
+    "folder": "学习/分布式系统"
+  },
+  {
+    "title": "TypeScript Handbook",
+    "url": "https://www.typescriptlang.org/docs/handbook/",
+    "tags": ["typescript", "javascript", "documentation"],
+    "date_added": "2026-04-20",
+    "folder": "编程/TypeScript"
+  }
+]

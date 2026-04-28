@@ -1,5 +1,6 @@
-import pytest
 from unittest.mock import MagicMock
+
+import pytest
 
 from organs.D_Genesis.organs.evolution_forge import EvolutionForge
 
@@ -38,11 +39,11 @@ class TestComplexScenarioFixes:
 
     def test_agent_daemon_base_respects_instance_id(self):
         from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
-        
+
         class MockDaemon(AgentDaemonBase):
             def process_task(self, task_payload):
                 return {"status": "SUCCESS"}
-        
+
         # Test case: Pass an explicit instance_id
         # Note: This is expected to fail currently because __init__ doesn't accept it
         try:
@@ -58,9 +59,9 @@ class TestComplexScenarioFixes:
 
     def test_claude_worker_has_enhanced_capabilities(self):
         from organs.D_Execution.organs.engine.claude_worker import ClaudeWorker
-        
+
         worker = ClaudeWorker()
-        
+
         # Verify expanded capabilities
         assert "code.*" in worker.capabilities
         assert "task.*" in worker.capabilities

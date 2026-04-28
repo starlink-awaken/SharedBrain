@@ -20,13 +20,14 @@ from organs.D_Immunity.organs.audit_client import EmergencyAuditClient
 from organs.D_Immunity.organs.audit_server import EmergencyAuditServer
 from organs.D_Immunity.organs.organ_quarantine import OrganQuarantine
 
+
 async def run_scenario():
     print("🚀 [Scenario F] Starting Hive Immune Response Demo...")
-    
+
     # 1. Setup Swarm Context
     quarantine_db = "/tmp/demo_quarantine.db"
     if os.path.exists(quarantine_db): os.remove(quarantine_db)
-    
+
     # Auditor Node (Expert)
     mock_gateway = AsyncMock()
     mock_gateway.generate.return_value = """
@@ -38,7 +39,7 @@ def sync_buffer(data):
     return True
 """
     auditor = EmergencyAuditServer(gateway=mock_gateway)
-    
+
     # Failing Node
     mock_ledger = MagicMock()
     mock_ledger.get_top_experts.return_value = [{"node_id": "Expert-Devil-Node", "score": 99.0, "role": "SecurityAudit"}]
@@ -49,19 +50,19 @@ def sync_buffer(data):
     try:
         # Simulated failure in code
         raise RuntimeError("Buffer overflow detected in D-Memory sync.")
-    except Exception as e:
+    except RuntimeError as e:
         code_context = "while True: buffer.append(msg); sync(buffer)"
         ear_payload = client.capture_failure(e, code_context)
         print(f"   [AuditClient] Failure captured: {ear_payload['exception_type']}")
 
     print("\n📡 STEP 2: Broadcasting Emergency Audit Request (EAR) to Hive Experts.")
-    
+
     with patch.object(EmergencyAuditClient, "_send_to_expert", new_callable=AsyncMock) as mock_send:
         # Relay to our mock auditor
         async def relay(node_id, payload):
             print(f"   [Transport] Relaying EAR to {node_id}...")
             return await auditor.handle_request(payload)
-        
+
         mock_send.side_effect = relay
         success_count = await client.broadcast_request(ear_payload)
         print(f"   [AuditClient] EAR broadcast successful. Sent to {success_count} experts.")
@@ -77,22 +78,22 @@ def sync_buffer(data):
         "patch_code": rca_result['rca_report'],
         "confidence": 0.95
     }
-    
+
     # Mocking file system and HotLoader for the demo
     with patch("importlib.util.find_spec") as mock_find, \
          patch("builtins.open", MagicMock()), \
          patch.object(client._hot_loader, "safe_reload", new_callable=AsyncMock) as mock_reload:
-        
+
         mock_find.return_value = MagicMock(origin="/tmp/demo_fact_graph.py")
         mock_reload.return_value = MagicMock()
-        
+
         remediated = await client.remediate(fix_package)
         print(f"   [AuditClient] Remediation status: {'✅ REPAIRED' if remediated else '❌ FAILED'}")
 
     print("\n☣️ STEP 5: Verifying low-confidence scenario (Quarantine).")
     bad_fix = {"module_name": "organs.unreliable", "patch_code": "...", "confidence": 0.4}
     await client.remediate(bad_fix)
-    
+
     if client._quarantine.is_quarantined("organs.unreliable"):
         print("   [Quarantine] Node 'organs.unreliable' successfully ISOLATED.")
 

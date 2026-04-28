@@ -16,9 +16,11 @@ import queue
 import re
 import sqlite3
 import threading
+from dataclasses import dataclass, field
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.microkernel.llm_provider import LLMProviderFactory
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
@@ -64,6 +66,48 @@ _log = logging.getLogger(__name__)
 
 
 logger = logging.getLogger("bos.genesis.forge")
+
+
+@dataclass
+class _GenesisLLMBridgeResponse:
+    content: str
+    model: str = "evolved-synthesis"
+    provider: str = "d-genesis-bridge"
+    input_tokens: int = 0
+    output_tokens: int = 0
+    finish_reason: str = "stop"
+    metadata: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def text(self) -> str:
+        return self.content
+
+    @property
+    def total_tokens(self) -> int:
+        return self.input_tokens + self.output_tokens
+
+
+def _coerce_llm_bridge_response(response: Any) -> _GenesisLLMBridgeResponse:
+    content = getattr(response, "content", None)
+    if content is None:
+        content = getattr(response, "text", response)
+    if content is None:
+        content = ""
+
+    input_tokens = int(getattr(response, "input_tokens", 0) or 0)
+    output_tokens = getattr(response, "output_tokens", None)
+    if output_tokens is None:
+        output_tokens = getattr(response, "tokens_used", 0)
+
+    return _GenesisLLMBridgeResponse(
+        content=str(content),
+        model=str(getattr(response, "model", "evolved-synthesis")),
+        provider=str(getattr(response, "provider", "d-genesis-bridge")),
+        input_tokens=input_tokens,
+        output_tokens=int(output_tokens or 0),
+        finish_reason=str(getattr(response, "finish_reason", "stop")),
+        metadata=dict(getattr(response, "metadata", {}) or {}),
+    )
 
 
 class AsyncWriteQueue(BaseMembrane):
@@ -159,28 +203,10 @@ class EvolutionForge(BaseMembrane):
 
     def _create_llm(self, provider_name: str = "ollama") -> Any | None:
         try:
-            llm_provider_module = importlib.import_module("organs.D_Execution.organs.llm_provider")
-        except (
-            ImportError,
-            ModuleNotFoundError,
-            AttributeError,
-            TypeError,
-            ValueError,
-            OSError,
-            RuntimeError,
-        ) as exc:
-            _log.warning("⚠️ [D-Genesis] LLM provider unavailable: %s", exc)
-            return None
-
-        factory_cls = getattr(llm_provider_module, "LLMProviderFactory", None)
-        if factory_cls is None:
-            _log.warning("⚠️ [D-Genesis] LLMProviderFactory unavailable")
-            return None
-
-        try:
-            factory = factory_cls()
+            factory = LLMProviderFactory()
             return factory.create(provider_name)
         except (
+            KeyError,
             AttributeError,
             TypeError,
             ValueError,
@@ -219,15 +245,7 @@ class EvolutionForge(BaseMembrane):
 
                 content = asyncio.run(_consume_async(response))
 
-                # [FIX] Return an LLMResponse object instead of raw string
-                # to satisfy callers expecting .text or .content
-                from organs.D_Execution.organs.llm.provider import LLMResponse
-
-                return LLMResponse(
-                    content=content,
-                    model="evolved-synthesis",
-                    provider="d-genesis-bridge",
-                )
+                return _coerce_llm_bridge_response(content)
             except Exception as e:  # noqa: BLE001
                 _log.error(f"❌ [D-Genesis] Failed to bridge async response: {e}")
                 return None

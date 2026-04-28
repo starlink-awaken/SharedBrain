@@ -11,6 +11,7 @@ meet the minimum thresholds required for an infrastructure project.
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -18,11 +19,22 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "pyproject.toml"
+WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
 
 
 def _load_pyproject() -> dict:
     return tomllib.loads(PYPROJECT.read_text())
+
+
+def _version_tuple(version: str) -> tuple[int, int]:
+    major, minor, *_ = version.strip("'\"").split(".")
+    return int(major), int(minor)
+
+
+def _minimum_python_version() -> tuple[int, int]:
+    requires_python = _load_pyproject()["project"]["requires-python"]
+    return _version_tuple(requires_python.removeprefix(">="))
 
 
 # ── Coverage gate ───────────────────────────────────────────────────
@@ -110,3 +122,27 @@ def test_ci_typecheck_does_not_continue_on_error() -> None:
                     f"Job '{job_name}' step '{step_name}' has continue-on-error: true — "
                     "type failures must block merges"
                 )
+
+
+def test_workflow_python_versions_match_project_floor() -> None:
+    """GitHub Actions must not test or type-check below pyproject's Python floor."""
+    minimum = _minimum_python_version()
+    offenders: list[str] = []
+    version_pattern = re.compile(r"(?P<version>3\.\d+)")
+
+    for workflow in sorted(WORKFLOWS_DIR.glob("*.yml")) + sorted(
+        WORKFLOWS_DIR.glob("*.yaml")
+    ):
+        for line_number, line in enumerate(workflow.read_text().splitlines(), 1):
+            if "python-version" not in line and "--python-version=" not in line:
+                continue
+            if "${{" in line:
+                continue
+            for match in version_pattern.finditer(line):
+                version = match.group("version")
+                if _version_tuple(version) < minimum:
+                    offenders.append(f"{workflow.name}:{line_number}:{version}")
+
+    assert not offenders, "Workflow Python versions below pyproject floor: " + ", ".join(
+        offenders
+    )

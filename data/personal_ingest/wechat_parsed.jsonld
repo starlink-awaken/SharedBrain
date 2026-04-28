@@ -1,0 +1,256 @@
+{
+  "@context": "https://sharedbrain.local/kg/personal/v1",
+  "source": "wechat_export",
+  "facts": [
+    {
+      "id": "ee06f976-e838-433e-bbbd-2938c434ae5f",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "今天看了个Rust的异步编程视频，tokio的调度机制还挺有意思的",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-20T14:30:22",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "Rust",
+          "Tokio"
+        ]
+      }
+    },
+    {
+      "id": "00bbb7e5-1d6f-42cb-a2b7-90a3901b1082",
+      "@type": "ChatMessage",
+      "topic": "小张",
+      "pred": "said_about",
+      "content": "你最近在学Rust？",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-20T14:31:05",
+        "sender": "小张",
+        "urls": [],
+        "topics": [
+          "Rust"
+        ]
+      }
+    },
+    {
+      "id": "bed0c971-1ffc-4024-82dc-a9b149eae308",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "对，想把之前的Go项目用Rust重写一下，性能应该能提升不少",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-20T14:31:30",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "Rust",
+          "Go"
+        ]
+      }
+    },
+    {
+      "id": "b1741d07-4082-4891-afc3-54c762f851b4",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "推荐一个Go的网站 https://gobyexample.com/ 非常适合入门",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-21T09:15:00",
+        "sender": "老王",
+        "urls": [
+          "https://gobyexample.com/"
+        ],
+        "topics": [
+          "Go"
+        ]
+      }
+    },
+    {
+      "id": "24a72924-7f85-4741-a1c6-555e59a819c4",
+      "@type": "ChatMessage",
+      "topic": "小张",
+      "pred": "said_about",
+      "content": "这个我之前看过，不过我现在主要在写Python",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-21T09:20:33",
+        "sender": "小张",
+        "urls": [],
+        "topics": [
+          "Python"
+        ]
+      }
+    },
+    {
+      "id": "74bb6dd0-7814-4c2a-9a2c-5f8f22494866",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "Python数据处理确实方便，我最近在学pandas和numpy",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-21T09:21:10",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "Python",
+          "pandas",
+          "numpy"
+        ]
+      }
+    },
+    {
+      "id": "775c2e2f-3b62-4b71-a2b4-91c774ce20ca",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "今天把Rust的trait和lifetime搞明白了，借用的概念设计得挺优雅",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-22T18:00:00",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "Rust"
+        ]
+      }
+    },
+    {
+      "id": "0a06160a-11dd-45e8-b873-a341ca2798d1",
+      "@type": "ChatMessage",
+      "topic": "小张",
+      "pred": "said_about",
+      "content": "Rust的所有权模型确实是个创新，但学习曲线有点陡",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-22T18:05:30",
+        "sender": "小张",
+        "urls": [],
+        "topics": [
+          "Rust"
+        ]
+      }
+    },
+    {
+      "id": "82899873-9f18-4e89-bbc4-063a6ceae3c0",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "在看TypeScript 5.0的新特性，装饰器终于稳定了",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-23T10:00:00",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "TypeScript"
+        ]
+      }
+    },
+    {
+      "id": "4cf89d4a-61fc-48bf-a950-8686af42a6a8",
+      "@type": "ChatMessage",
+      "topic": "小张",
+      "pred": "said_about",
+      "content": "TS现在越来越好用了，我们新项目也切到TS了",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-23T10:30:00",
+        "sender": "小张",
+        "urls": [],
+        "topics": []
+      }
+    },
+    {
+      "id": "55d1f5e9-b505-47b9-b313-e8d44486bebc",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "写了一个爬虫用Go和Rust对比测试，Go的并发模型确实更适合IO密集型",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-24T20:00:00",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "Rust",
+          "Go"
+        ]
+      }
+    },
+    {
+      "id": "b12f8a95-c69a-484e-9a55-65fba2ad7749",
+      "@type": "ChatMessage",
+      "topic": "小张",
+      "pred": "said_about",
+      "content": "那Rust适合什么场景？",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-24T20:15:00",
+        "sender": "小张",
+        "urls": [],
+        "topics": [
+          "Rust"
+        ]
+      }
+    },
+    {
+      "id": "1831678a-6fb4-4a6e-9609-4d5f276fda64",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "Rust适合系统编程和性能敏感的场景，比如嵌入式、WebAssembly",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-24T20:15:30",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "Rust",
+          "WebAssembly"
+        ]
+      }
+    },
+    {
+      "id": "4af7fa41-eb97-4934-b91e-ade4696c5054",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "分享一篇文章 https://rustmagazine.org/ 学Rust必看",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-25T08:00:00",
+        "sender": "老王",
+        "urls": [
+          "https://rustmagazine.org/"
+        ],
+        "topics": [
+          "Rust"
+        ]
+      }
+    },
+    {
+      "id": "e234b136-1d5e-4a11-b37c-72c3bf524b37",
+      "@type": "ChatMessage",
+      "topic": "老王",
+      "pred": "said_about",
+      "content": "今天研究了一下分布式系统设计，raft协议比paxos好理解多了",
+      "metadata": {
+        "source": "wechat",
+        "timestamp": "2026-04-25T12:00:00",
+        "sender": "老王",
+        "urls": [],
+        "topics": [
+          "分布式",
+          "Raft",
+          "Paxos"
+        ]
+      }
+    }
+  ]
+}

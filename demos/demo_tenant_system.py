@@ -6,10 +6,11 @@ D-Cloud 多租户系统演示
 """
 
 import asyncio
-from organs.D_Cloud.organs.tenant.models import Tenant, TenantTier, ResourceQuota
+
 from organs.D_Cloud.organs.tenant.manager import TenantManager
+from organs.D_Cloud.organs.tenant.middleware import TenantMiddleware
+from organs.D_Cloud.organs.tenant.models import TenantTier
 from organs.D_Cloud.organs.tenant.quota_enforcer import QuotaEnforcer, QuotaExceededError
-from organs.D_Cloud.organs.tenant.middleware import TenantMiddleware, TenantContext
 
 
 async def demo():
@@ -17,15 +18,15 @@ async def demo():
     print("=" * 60)
     print("🌩️  B-OS Cloud 多租户系统演示")
     print("=" * 60)
-    
+
     # 1. 初始化组件
     print("\n1️⃣  初始化租户管理器...")
     manager = TenantManager(db_path="data/db/demo/tenants.db")
     await manager.initialize()
-    
+
     # 2. 创建不同层级的租户
     print("\n2️⃣  创建不同层级的租户...")
-    
+
     free_tenant = await manager.create_tenant(
         name="Free User",
         tier=TenantTier.FREE,
@@ -33,7 +34,7 @@ async def demo():
     print(f"   ✅ 免费租户: {free_tenant.name} (ID: {free_tenant.tenant_id[:8]}...)")
     print(f"      - Workers: {free_tenant.quota.max_workers}")
     print(f"      - Storage: {free_tenant.quota.max_storage_gb} GB")
-    
+
     pro_tenant = await manager.create_tenant(
         name="Pro User",
         tier=TenantTier.PRO,
@@ -41,7 +42,7 @@ async def demo():
     print(f"   ✅ 专业租户: {pro_tenant.name} (ID: {pro_tenant.tenant_id[:8]}...)")
     print(f"      - Workers: {pro_tenant.quota.max_workers}")
     print(f"      - Storage: {pro_tenant.quota.max_storage_gb} GB")
-    
+
     enterprise_tenant = await manager.create_tenant(
         name="Enterprise Corp",
         tier=TenantTier.ENTERPRISE,
@@ -49,16 +50,16 @@ async def demo():
     print(f"   ✅ 企业租户: {enterprise_tenant.name} (ID: {enterprise_tenant.tenant_id[:8]}...)")
     print(f"      - Workers: {enterprise_tenant.quota.max_workers}")
     print(f"      - Storage: {enterprise_tenant.quota.max_storage_gb} GB")
-    
+
     # 3. 配额强制执行演示
     print("\n3️⃣  配额强制执行演示...")
     enforcer = QuotaEnforcer(tenant_manager=manager)
     await enforcer.initialize()
-    
+
     # 记录使用量
     await enforcer.record_usage(free_tenant.tenant_id, "workers", 4)
-    print(f"   📊 免费租户已使用 4/5 workers")
-    
+    print("   📊 免费租户已使用 4/5 workers")
+
     # 检查配额
     try:
         await enforcer.check_compute_quota(
@@ -67,63 +68,63 @@ async def demo():
         print("   ❌ 应该超出配额但未触发")
     except QuotaExceededError as e:
         print(f"   ✅ 配额检查成功: {e.resource_type} 超出限制")
-    
+
     # 企业租户有足够配额
     await enforcer.record_usage(enterprise_tenant.tenant_id, "workers", 50)
-    result = await enforcer.check_compute_quota(
+    await enforcer.check_compute_quota(
         enterprise_tenant.tenant_id, requested=10, resource_type="workers"
     )
-    print(f"   ✅ 企业租户配额检查通过: 50+10 <= 100 workers")
-    
+    print("   ✅ 企业租户配额检查通过: 50+10 <= 100 workers")
+
     # 4. 速率限制演示
     print("\n4️⃣  速率限制演示...")
-    
+
     # 免费租户：100 requests/min
-    for i in range(5):
+    for _ in range(5):
         await enforcer.check_rate_limit(free_tenant.tenant_id, increment=True)
-    print(f"   ✅ 免费租户: 5/100 请求已记录")
-    
+    print("   ✅ 免费租户: 5/100 请求已记录")
+
     # 5. 中间件演示
     print("\n5️⃣  租户中间件演示...")
-    
+
     middleware = TenantMiddleware(
         tenant_manager=manager,
         quota_enforcer=enforcer,
     )
     await middleware.initialize()
-    
+
     # 模拟请求
     class MockRequest:
         def __init__(self, headers=None):
             self.headers = headers or {}
-    
+
     request = MockRequest(headers={"X-Tenant-ID": pro_tenant.tenant_id})
     context = await middleware.process_request(request)
-    
+
     print(f"   ✅ 从请求提取租户: {context.tenant.name}")
     print(f"   ✅ 租户层级: {context.tenant.tier.value}")
     print(f"   ✅ 请求ID: {context.request_id[:8]}...")
-    
+
     # 6. 配额状态查询
     print("\n6️⃣  配额状态查询...")
     status = await enforcer.get_quota_status(pro_tenant.tenant_id)
-    print(f"   📊 专业租户配额状态:")
+    print("   📊 专业租户配额状态:")
     print(f"      - Workers: {status['workers']['available']}/{status['workers']['allowed']} 可用")
     print(f"      - Storage: {status['storage']['remaining']:.1f}/{status['storage']['allowed']:.1f} GB 剩余")
-    
+
     # 7. 列出所有租户
     print("\n7️⃣  租户列表...")
     all_tenants = await manager.list_tenants()
     print(f"   📋 总计 {len(all_tenants)} 个租户:")
     for t in all_tenants:
         print(f"      - {t.name} ({t.tier.value})")
-    
+
     # 清理
     print("\n8️⃣  清理演示数据...")
     for t in all_tenants:
         await manager.delete_tenant(t.tenant_id)
     print("   ✅ 所有演示租户已删除")
-    
+
     print("\n" + "=" * 60)
     print("🎉 演示完成！")
     print("=" * 60)

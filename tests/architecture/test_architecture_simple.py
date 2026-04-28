@@ -32,6 +32,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
 # ── 辅助函数 ─────────────────────────────────────────────────
 
 
@@ -94,10 +96,11 @@ class TestMembraneProtocol:
 
     def test_execution_coordinator_inherits_membrane(self):
         """ExecutionCoordinator 应继承 BaseMembrane"""
-        organ_file = get_project_root() / "organs/D-Execution/organs/execution_coordinator.py"
-        if organ_file.exists():
-            content = organ_file.read_text(encoding="utf-8")
-            assert "BaseMembrane" in content, "ExecutionCoordinator 应继承 BaseMembrane"
+        from organs.D_Execution.organs.execution_coordinator import ExecutionCoordinator
+
+        assert issubclass(ExecutionCoordinator, BaseMembrane), (
+            "ExecutionCoordinator 应通过 public shim 导出 BaseMembrane 实现"
+        )
 
     def test_energy_ledger_inherits_membrane(self):
         """EnergyLedger 应继承 BaseMembrane"""

@@ -1,8 +1,6 @@
 import asyncio
-import time
-import uuid
 import logging
-from typing import List
+import uuid
 
 # 配置日志
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -47,7 +45,7 @@ class EnterpriseSwarmSimulator:
                 logger.info(f"🔄 Detected failure of {node.node_id}. Redistributing {len(node.assigned_tasks)} tasks...")
                 tasks_to_migrate = list(node.assigned_tasks)
                 node.assigned_tasks.clear()
-                
+
                 # 寻找新的幸存节点
                 survivors = [n for n in self.nodes if n.alive]
                 if survivors:
@@ -61,18 +59,18 @@ class EnterpriseSwarmSimulator:
 
 async def run_simulation():
     simulator = EnterpriseSwarmSimulator(node_count=10)
-    
+
     # 1. 正常分发
     simulator.dispatch_tasks(50)
     await asyncio.sleep(1)
-    
+
     # 2. 模拟突发故障
     simulator.nodes[3].kill()
     simulator.nodes[7].kill()
-    
+
     # 3. 运行重分发逻辑
     simulator.monitor_and_redistribute()
-    
+
     # 4. 验证结果
     total_assigned = sum(len(n.assigned_tasks) for n in simulator.nodes if n.alive)
     assert total_assigned == 50
