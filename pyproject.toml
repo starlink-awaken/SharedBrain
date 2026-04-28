@@ -223,7 +223,7 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-asyncio_mode = "auto"
+asyncio_mode = "auto"  # required until legacy async tests/fixtures are explicit
 addopts = [
     "-ra",
     "-q",

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from datetime import UTC
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -93,9 +94,11 @@ def inject_conflicts(db_path: str | None = None) -> dict:
                 "scenario": SCENARIO_LABEL,
             }, ensure_ascii=False)
 
+            from datetime import datetime
+            iso_ts = datetime.now(UTC).isoformat()
             cursor.execute(
-                "INSERT INTO fact_triples (id, sub, pred, obj, metadata, source_node_id) VALUES (?,?,?,?,?,?)",
-                (fact_id, f["sub"], f["pred"], f["obj"], metadata, "scenario2"),
+                "INSERT INTO fact_triples (id, sub, pred, obj, metadata, source_node_id, timestamp) VALUES (?,?,?,?,?,?,?)",
+                (fact_id, f["sub"], f["pred"], f["obj"], metadata, "scenario2", iso_ts),
             )
             stats["injected"] += 1
             pair_conflicts.append(fact_id)

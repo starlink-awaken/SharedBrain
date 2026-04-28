@@ -50,6 +50,136 @@ def query_factgraph(conn: sqlite3.Connection, topics: list[str], limit: int = 50
     return results
 
 
+def _char_ngrams(text: str, n: int = 3) -> set[str]:
+    """Generate character n-grams from text."""
+    text = text.lower()
+    return {text[i:i+n] for i in range(len(text) - n + 1)}
+
+
+def _ngram_similarity(a: str, b: str, n: int = 3) -> float:
+    """Compute Jaccard similarity of character n-grams between two strings."""
+    if not a or not b:
+        return 0.0
+    a_lower = a.lower()
+    b_lower = b.lower()
+
+    # Direct substring match → high similarity
+    if a_lower in b_lower or b_lower in a_lower:
+        return 0.95
+
+    # Chinese-friendly: share common characters?
+    common_chars = len(set(a_lower) & set(b_lower))
+    total_chars = max(len(set(a_lower)), len(set(b_lower)))
+    char_overlap = common_chars / total_chars if total_chars > 0 else 0
+    if char_overlap > 0.8:
+        return 0.85
+
+    # N-gram Jaccard similarity
+    grams_a = _char_ngrams(a_lower, n)
+    grams_b = _char_ngrams(b_lower, n)
+
+    if not grams_a or not grams_b:
+        return 0.0
+
+    intersection = grams_a & grams_b
+    union = grams_a | grams_b
+
+    # Weighted: bi-gram + tri-gram combined
+    grams_a_b = _char_ngrams(a_lower, 2)
+    grams_b_b = _char_ngrams(b_lower, 2)
+    intersect_b = grams_a_b & grams_b_b
+    union_b = grams_a_b | grams_b_b
+
+    jac_3 = len(intersection) / len(union) if union else 0
+    jac_2 = len(intersect_b) / len(union_b) if union_b else 0
+
+    return 0.4 * jac_2 + 0.6 * jac_3
+
+
+def ranked_query(
+    conn: sqlite3.Connection,
+    query: str,
+    limit: int = 20,
+    min_score: float = 0.15,
+) -> list[dict[str, Any]]:
+    """语义排序检索 — 先用 LIKE 召回，再用 n-gram 排序。
+
+    相比纯 LIKE 匹配:
+    - "Rust学习" 能匹配 "学习Rust笔记"（字符重叠度计算）
+    - "Go编程" 能匹配 "Go并发编程"
+    - 返回结果按相关性降序排列
+    """
+    # 1. 宽召回：用单个字符匹配兜底
+    cursor = conn.cursor()
+    q = query.lower()
+
+    # Build a broad recall query using character-level matching
+    # This catches cases LIKE misses (e.g., different word order)
+    seen_ids: set[str] = set()
+    candidates: list[dict[str, Any]] = []
+
+    # Method 1: LIKE on individual characters + whole query
+    like_patterns = [f"%{q}%"]
+    # Split Chinese query into individual characters for broader recall
+    for ch in q:
+        if ch.strip():
+            like_patterns.append(f"%{ch}%")
+
+    for pattern in like_patterns[:5]:  # Limit to 5 patterns max
+        cursor.execute("""
+            SELECT id, sub, pred, obj, metadata, source_node_id
+            FROM fact_triples
+            WHERE LOWER(sub) LIKE ? OR LOWER(obj) LIKE ? OR LOWER(pred) LIKE ?
+            LIMIT ?
+        """, (pattern, pattern, pattern, limit * 2))
+
+        for r in cursor.fetchall():
+            if r[0] in seen_ids:
+                continue
+            seen_ids.add(r[0])
+            try:
+                meta = json.loads(r[4]) if isinstance(r[4], str) else r[4]
+            except (json.JSONDecodeError, TypeError):
+                meta = {}
+            candidates.append({
+                "id": r[0], "sub": r[1], "pred": r[2], "obj": r[3],
+                "source": meta.get("source", "unknown"),
+                "confidence": meta.get("confidence", 0.5),
+                "council_weight": meta.get("council_weight"),
+            })
+
+    # 2. 排序
+    scored = []
+    for c in candidates:
+        sub_score = _ngram_similarity(query, c["sub"])
+        obj_score = _ngram_similarity(query, c["obj"])
+        pred_score = _ngram_similarity(query, c["pred"])
+        combined = max(sub_score, obj_score, pred_score)
+        c["similarity_score"] = round(combined, 4)
+        if combined >= min_score:
+            scored.append(c)
+
+    # 3. 按分数降序排列
+    scored.sort(key=lambda x: x["similarity_score"], reverse=True)
+    return scored[:limit]
+
+
+def format_ranked_results(results: list[dict], query: str) -> str:
+    """格式化排序结果。"""
+    lines = [
+        f"## 语义检索: '{query}'",
+        "",
+        "| 分数 | 实体 | 谓词 | 内容 |",
+        "|------|------|------|------|",
+    ]
+    for r in results[:15]:
+        score = r.get("similarity_score", 0)
+        bar = "█" * int(score * 10) + "░" * (10 - int(score * 10))
+        obj_short = r["obj"][:40]
+        lines.append(f"| {score:.3f} {bar} | {r['sub']} | {r['pred']} | {obj_short} |")
+    return "\n".join(lines)
+
+
 def scan_raw_sources(topics: list[str]) -> dict[str, list[dict]]:
     raw_results: dict[str, list[dict]] = {"wechat": [], "notes": [], "bookmarks": []}
 

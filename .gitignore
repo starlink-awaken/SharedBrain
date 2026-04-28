@@ -95,6 +95,10 @@ htmlcov/
 tests/test_fingerprints*.json
 tests/test_fingerprints_tmp.json
 
+# Generated scenario/runtime outputs
+/data/personal_ingest/sync_tracker.json
+/data/planning_results/
+
 # Temporary working directories
 tmp/
 tmp_*/

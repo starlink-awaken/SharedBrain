@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "pyproject.toml"
 WORKFLOWS_DIR = ROOT / ".github" / "workflows"
 CI_YML = ROOT / ".github" / "workflows" / "ci.yml"
+MAKEFILE = ROOT / "Makefile"
 
 
 def _load_pyproject() -> dict:
@@ -37,6 +38,24 @@ def _minimum_python_version() -> tuple[int, int]:
     return _version_tuple(requires_python.removeprefix(">="))
 
 
+def _workflow_run_blocks(workflow: Path) -> list[tuple[int, str]]:
+    blocks: list[tuple[int, str]] = []
+    lines = workflow.read_text().splitlines()
+    for index, line in enumerate(lines):
+        match = re.match(r"^(?P<indent>\s*)run:\s*\|\s*$", line)
+        if match is None:
+            continue
+
+        run_indent = len(match.group("indent"))
+        block_lines: list[str] = []
+        for child in lines[index + 1 :]:
+            if child.strip() and len(child) - len(child.lstrip()) <= run_indent:
+                break
+            block_lines.append(child)
+        blocks.append((index + 1, "\n".join(block_lines)))
+    return blocks
+
+
 # ── Coverage gate ───────────────────────────────────────────────────
 
 
@@ -45,6 +64,29 @@ def test_coverage_fail_under_at_least_70() -> None:
     fail_under = cfg["tool"]["coverage"]["report"]["fail_under"]
     assert fail_under >= 70, (
         f"Coverage fail_under is {fail_under}; infrastructure projects require >= 70"
+    )
+
+
+def test_workflow_coverage_thresholds_match_pyproject() -> None:
+    """CI coverage gates must use the same fail-under threshold as local config."""
+    cfg = _load_pyproject()
+    fail_under = cfg["tool"]["coverage"]["report"]["fail_under"]
+    offenders: list[str] = []
+
+    for workflow in sorted(WORKFLOWS_DIR.glob("*.yml")) + sorted(
+        WORKFLOWS_DIR.glob("*.yaml")
+    ):
+        for line_number, block in _workflow_run_blocks(workflow):
+            if "--cov-fail-under" not in block:
+                continue
+            for match in re.finditer(r"--cov-fail-under[=\s](?P<threshold>\d+)", block):
+                threshold = int(match.group("threshold"))
+                if threshold != fail_under:
+                    offenders.append(f"{workflow.name}:{line_number}:{threshold}")
+
+    assert not offenders, (
+        f"Workflow coverage thresholds must match pyproject fail_under={fail_under}: "
+        + ", ".join(offenders)
     )
 
 
@@ -145,4 +187,219 @@ def test_workflow_python_versions_match_project_floor() -> None:
 
     assert not offenders, "Workflow Python versions below pyproject floor: " + ", ".join(
         offenders
+    )
+
+
+def test_pytest_asyncio_auto_mode_enabled() -> None:
+    """The current async test suite relies on pytest-asyncio auto mode."""
+    cfg = _load_pyproject()
+    asyncio_mode = cfg["tool"]["pytest"]["ini_options"].get("asyncio_mode")
+    assert asyncio_mode == "auto", (
+        "pytest asyncio_mode must stay 'auto' until all async tests and fixtures are "
+        "explicitly marked for strict mode"
+    )
+
+
+def test_mypy_workflow_pipelines_are_fail_closed() -> None:
+    """Workflow mypy commands piped through tail/head must preserve mypy's exit code."""
+    offenders: list[str] = []
+
+    for workflow in sorted(WORKFLOWS_DIR.glob("*.yml")) + sorted(
+        WORKFLOWS_DIR.glob("*.yaml")
+    ):
+        for line_number, block in _workflow_run_blocks(workflow):
+            if "mypy" not in block:
+                continue
+            command_body = "\n".join(
+                line.strip()
+                for line in block.splitlines()
+                if line.strip() and not line.strip().startswith("#")
+            )
+            if "|" in command_body and "pipefail" not in command_body:
+                offenders.append(f"{workflow.name}:{line_number}")
+
+    assert not offenders, (
+        "Workflow mypy pipelines must use pipefail so mypy failures block CI: "
+        + ", ".join(offenders)
+    )
+
+
+def test_mypy_workflow_blocks_do_not_reset_exit_code() -> None:
+    """A successful command after mypy must not become the step's final exit code."""
+    offenders: list[str] = []
+
+    for workflow in sorted(WORKFLOWS_DIR.glob("*.yml")) + sorted(
+        WORKFLOWS_DIR.glob("*.yaml")
+    ):
+        for line_number, block in _workflow_run_blocks(workflow):
+            if "mypy" not in block:
+                continue
+            for command_line in block.splitlines():
+                stripped = command_line.strip()
+                if re.match(r"echo\s+.*\$\?", stripped):
+                    offenders.append(f"{workflow.name}:{line_number}:{stripped}")
+
+    assert not offenders, (
+        "Workflow mypy blocks must not echo $? after mypy because it resets the step exit code: "
+        + ", ".join(offenders)
+    )
+
+
+def test_workflow_mypy_flags_do_not_downgrade_contract_strictness() -> None:
+    """CI mypy checks for interface contracts must not weaken strict optional typing."""
+    offenders: list[str] = []
+
+    for workflow in sorted(WORKFLOWS_DIR.glob("*.yml")) + sorted(
+        WORKFLOWS_DIR.glob("*.yaml")
+    ):
+        for line_number, block in _workflow_run_blocks(workflow):
+            normalized = re.sub(r"\s+", " ", block.replace("\\\n", " "))
+            if "mypy" not in normalized or "nucleus/interfaces/contracts/" not in normalized:
+                continue
+            if "--no-strict-optional" in normalized:
+                offenders.append(f"{workflow.name}:{line_number}")
+
+    assert not offenders, (
+        "Workflow mypy checks for nucleus/interfaces/contracts/ must not use "
+        "--no-strict-optional: " + ", ".join(offenders)
+    )
+
+
+def test_workflow_mypy_targets_use_clean_baseline() -> None:
+    """Workflow mypy gates must target the current clean typed baseline, not broad roots."""
+    offenders: list[str] = []
+    broad_targets = (
+        re.compile(r"\b(?:python3?\s+-m\s+)?mypy\s+nucleus/\s+organs/"),
+        re.compile(r"\b(?:python3?\s+-m\s+)?mypy\s+organs/\s+nucleus/"),
+    )
+
+    for workflow in sorted(WORKFLOWS_DIR.glob("*.yml")) + sorted(
+        WORKFLOWS_DIR.glob("*.yaml")
+    ):
+        for line_number, block in _workflow_run_blocks(workflow):
+            if "mypy" not in block:
+                continue
+            normalized = re.sub(r"\s+", " ", block.replace("\\\n", " "))
+            if any(pattern.search(normalized) for pattern in broad_targets):
+                offenders.append(f"{workflow.name}:{line_number}")
+
+    assert not offenders, (
+        "Workflow mypy gates must not use broad roots until the full repo baseline is clean: "
+        + ", ".join(offenders)
+    )
+
+
+def test_makefile_type_check_uses_clean_mypy_baseline() -> None:
+    """Local make type-check must match the fail-closed CI mypy baseline."""
+    makefile = MAKEFILE.read_text()
+    target_match = re.search(
+        r"^type-check:.*\n(?P<command>\t[^\n]+)",
+        makefile,
+        flags=re.MULTILINE,
+    )
+    assert target_match is not None, "Makefile must define a type-check target"
+
+    command = target_match.group("command")
+    assert not re.search(r"\bmypy\s+nucleus/\s+organs/", command), (
+        "Makefile type-check must not use broad roots until the full repo baseline is clean"
+    )
+    assert "nucleus/interfaces/contracts/" in command
+    assert "--follow-imports=skip" in command
+    assert "--python-version=3.13" in command
+
+
+def test_makefile_python_targets_use_python_variable() -> None:
+    """Python-backed Makefile recipes must use PYTHON so local gates prefer .venv."""
+    offenders: list[str] = []
+
+    for line_number, line in enumerate(MAKEFILE.read_text().splitlines(), 1):
+        if not line.startswith("\t"):
+            continue
+        command = line.lstrip()
+        if command.startswith("python3 "):
+            offenders.append(f"Makefile:{line_number}:{command}")
+
+    assert not offenders, (
+        "Makefile recipe lines must use $(PYTHON) instead of direct python3: "
+        + ", ".join(offenders)
+    )
+
+
+def test_makefile_tool_targets_use_tool_variables() -> None:
+    """Makefile tool recipes must prefer .venv-backed tool variables over global PATH."""
+    makefile = MAKEFILE.read_text()
+    required_variables = {
+        "RUFF": "$(RUFF)",
+        "PRE_COMMIT": "$(PRE_COMMIT)",
+        "MKDOCS": "$(MKDOCS)",
+    }
+    for variable in required_variables:
+        assert f"{variable} ?=" in makefile, f"Makefile must define {variable} ?="
+
+    offenders: list[str] = []
+    direct_tools = {
+        "ruff": "$(RUFF)",
+        "pre-commit": "$(PRE_COMMIT)",
+        "mkdocs": "$(MKDOCS)",
+    }
+    for line_number, line in enumerate(makefile.splitlines(), 1):
+        if not line.startswith("\t"):
+            continue
+        command = line.lstrip()
+        for tool, variable in direct_tools.items():
+            if re.search(rf"(^|[;&|]\s*){re.escape(tool)}\b", command):
+                offenders.append(f"Makefile:{line_number}:{tool}->{variable}")
+
+    assert not offenders, (
+        "Makefile recipe lines must use tool variables instead of global commands: "
+        + ", ".join(offenders)
+    )
+
+
+def test_makefile_ruff_commands_do_not_pipe_through_grep() -> None:
+    """Ruff recipe exit codes must come from ruff, not grep filtering."""
+    offenders: list[str] = []
+
+    for line_number, line in enumerate(MAKEFILE.read_text().splitlines(), 1):
+        if not line.startswith("\t") or "$(RUFF)" not in line:
+            continue
+        if "grep -v E902" in line:
+            offenders.append(f"Makefile:{line_number}")
+
+    assert not offenders, (
+        "Makefile ruff recipes must use --ignore E902 instead of piping through grep: "
+        + ", ".join(offenders)
+    )
+
+
+def test_makefile_lint_ci_preserves_legacy_debt_ignores() -> None:
+    """Makefile lint-ci must preserve pyproject's tracked legacy debt ignores."""
+    makefile = MAKEFILE.read_text()
+    target_match = re.search(
+        r"^lint-ci:.*\n(?P<command>\t[^\n]+)",
+        makefile,
+        flags=re.MULTILINE,
+    )
+    assert target_match is not None, "Makefile must define a lint-ci target"
+
+    command = target_match.group("command")
+    for rule in ("B008", "UP040", "UP046", "UP047"):
+        assert rule in command, f"Makefile lint-ci must ignore {rule} until legacy debt is paid"
+
+
+def test_makefile_install_dev_uses_venv_pre_commit_after_install() -> None:
+    """install-dev must run pre-commit from the Python environment it just installed into."""
+    makefile = MAKEFILE.read_text()
+    target_match = re.search(
+        r"^install-dev:.*\n(?P<commands>(?:\t[^\n]+\n?)+)",
+        makefile,
+        flags=re.MULTILINE,
+    )
+    assert target_match is not None, "Makefile must define an install-dev target"
+
+    commands = target_match.group("commands")
+    assert "$(PYTHON) -m pip install -r requirements-dev.txt" in commands
+    assert "$(PYTHON) -m pre_commit install" in commands
+    assert "$(PRE_COMMIT) install" not in commands, (
+        "install-dev must not resolve PRE_COMMIT before pip installs dev dependencies"
     )

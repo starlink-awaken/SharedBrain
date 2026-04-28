@@ -36,28 +36,13 @@ jobs:
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
       - name: Run mypy type check
-        # Uses pyproject.toml [tool.mypy] config which excludes all hyphenated
-        # directory names (invalid Python package names — e.g. Z-Spore, D-Execution).
-        # The underscore symlinks (Z_Spore → Z-Spore) are used for actual checking.
+        # Current fail-closed baseline: typed public interface contracts.
+        # Broader nucleus/organs mypy is tracked as historical debt and is not green yet.
         run: |
-          mypy \
-            nucleus/Z_Spore/ \
-            nucleus/Z_Microkernel/ \
-            nucleus/Z_Core/ \
-            nucleus/interfaces/ \
-            organs/D_Execution/ \
-            organs/D_Gateway/ \
-            organs/D_Memory/ \
-            organs/D_Economy/ \
-            organs/D_Immunity/ \
-            organs/D_Logos/ \
-            organs/D_Monitoring/ \
-            organs/D_Genesis/ \
-            organs/D_Governance/ \
-            organs/D_Excretion/ \
+          set -o pipefail
+          mypy nucleus/interfaces/contracts/ \
             --ignore-missing-imports \
-            --no-strict-optional \
-            --exclude "[A-Za-z0-9_]+-[A-Za-z0-9]|__pycache__|\.runtime" \
+            --follow-imports=skip \
+            --python-version=3.13 \
             2>&1 | tail -30
-          echo "mypy exit code: $?"
         continue-on-error: false

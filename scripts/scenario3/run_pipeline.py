@@ -7,10 +7,9 @@
 """
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -32,7 +31,7 @@ def _run(cmd: list[str], desc: str) -> tuple[int, str]:
 def _hitl(phase: str) -> bool:
     print(f"\n{'#'*60}")
     print(f"# ⏸️  HITL: {phase}")
-    print(f"# 时间: {datetime.now(timezone.utc).isoformat()}")
+    print(f"# 时间: {datetime.now(UTC).isoformat()}")
     try:
         r = input("继续下一阶段？(Y/n): ").strip().lower()
         return r in ("", "y", "yes")
@@ -128,7 +127,7 @@ def main() -> None:
     auto = args.auto
 
     print(f"\n{'='*60}")
-    print(f"  场景三: 自主研究助手")
+    print("  场景三: 自主研究助手")
     print(f"  问题: {question}")
     print(f"{'='*60}")
 
@@ -148,7 +147,7 @@ def main() -> None:
             sys.exit(1)
 
     print(f"\n{'='*60}")
-    print(f"  ✅ 场景三执行完成！")
+    print("  ✅ 场景三执行完成！")
     print(f"  报告目录: {REPORT_DIR}")
 
 
