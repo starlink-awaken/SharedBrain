@@ -10,9 +10,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 全域债务扫描与审计' (Protocol in workflow.md)
 
 ## Phase 2: 债务评估与清册生成
-- [~] Task: 汇总并分级债务 (P0/P1/P2/P3)
+- [x] Task: 汇总并分级债务 (P0/P1/P2/P3) f2dc47f
     - [ ] 依据影响范围，将发现的问题整理为《全域技术债务清单》(Technical Debt Ledger)。
-- [ ] Task: 制定 P0/P1 高优债务修复方案
+- [~] Task: 制定 P0/P1 高优债务修复方案
     - [ ] 针对阻塞性缺陷与核心架构违规制定解决步骤。
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: 债务评估与清册生成' (Protocol in workflow.md)
 
