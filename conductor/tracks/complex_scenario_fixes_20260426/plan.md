@@ -12,9 +12,9 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2: AgentDaemonBase Polling Stability' (Protocol in workflow.md)
 
 ## Phase 3: ClaudeWorker Capability Enhancement
-- [ ] Task: Write failing test to verify `ClaudeWorker` initializes with `infra.*` and `knowledge.*` capabilities.
-- [ ] Task: Update `ClaudeWorker` class in `organs/D_Execution/organs/engine/claude_worker.py` to include expanded default capabilities.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3: ClaudeWorker Capability Enhancement' (Protocol in workflow.md)
+- [x] Task: Write failing test to verify `ClaudeWorker` initializes with `infra.*` and `knowledge.*` capabilities. 230e06b
+- [x] Task: Update `ClaudeWorker` class in `organs/D_Execution/organs/engine/claude_worker.py` to include expanded default capabilities. 230e06b
+- [~] Task: Conductor - User Manual Verification 'Phase 3: ClaudeWorker Capability Enhancement' (Protocol in workflow.md)
 
 ## Phase 4: Full System Regression Verification
 - [ ] Task: Execute the full `longevity_sentinel` multi-phase scenario manually to confirm all deadlocks and failures are resolved.
