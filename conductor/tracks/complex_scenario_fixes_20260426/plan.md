@@ -19,3 +19,5 @@
 ## Phase 4: Full System Regression Verification
 - [ ] Task: Execute the full `longevity_sentinel` multi-phase scenario manually to confirm all deadlocks and failures are resolved.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Full System Regression Verification' (Protocol in workflow.md)
+## Phase: Review Fixes
+- [x] Task: Apply review suggestions (fix attribute naming and bridge return type) 8ec8bfd
