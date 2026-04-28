@@ -7,9 +7,9 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: D-Genesis Async LLM Response Fix' (Protocol in workflow.md)
 
 ## Phase 2: AgentDaemonBase Polling Stability
-- [ ] Task: Write failing test in `test_complex_scenario_fixes.py` for `instance_id` assignment in AgentDaemonBase.
-- [ ] Task: Modify `AgentDaemonBase` initialization and registration to respect explicitly passed `instance_id` parameter.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: AgentDaemonBase Polling Stability' (Protocol in workflow.md)
+- [x] Task: Write failing test in `test_complex_scenario_fixes.py` for `instance_id` assignment in AgentDaemonBase. a4a2826
+- [x] Task: Modify `AgentDaemonBase` initialization and registration to respect explicitly passed `instance_id` parameter. a4a2826
+- [~] Task: Conductor - User Manual Verification 'Phase 2: AgentDaemonBase Polling Stability' (Protocol in workflow.md)
 
 ## Phase 3: ClaudeWorker Capability Enhancement
 - [ ] Task: Write failing test to verify `ClaudeWorker` initializes with `infra.*` and `knowledge.*` capabilities.
