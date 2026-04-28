@@ -1,7 +1,7 @@
 # Implementation Plan: 新一轮功能架构梳理与全域债务分析
 
 ## Phase 1: 全域债务扫描与审计
-- [ ] Task: 运行代码静态分析与拓扑审查
+- [~] Task: 运行代码静态分析与拓扑审查
     - [ ] 使用 `ruff`、`mypy` 或自定义的 `check_import_topology.py` 扫描依赖与类型。
 - [ ] Task: 审查并梳理产品/业务逻辑债务
     - [ ] 核对 `conductor/product.md` 与当前实现的差异，标记冗余功能。
