@@ -217,7 +217,17 @@ class EvolutionForge(BaseMembrane):
                         return "".join(chunks)
                     return await res
 
-                return asyncio.run(_consume_async(response))
+                content = asyncio.run(_consume_async(response))
+
+                # [FIX] Return an LLMResponse object instead of raw string
+                # to satisfy callers expecting .text or .content
+                from organs.D_Execution.organs.llm.provider import LLMResponse
+
+                return LLMResponse(
+                    content=content,
+                    model="evolved-synthesis",
+                    provider="d-genesis-bridge",
+                )
             except Exception as e:  # noqa: BLE001
                 _log.error(f"❌ [D-Genesis] Failed to bridge async response: {e}")
                 return None
