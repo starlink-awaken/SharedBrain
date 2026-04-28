@@ -1,5 +1,7 @@
 # 全域技术债务清单 (Technical Debt Ledger)
 
+Historical reference only. Current debt tracking lives in `docs/25-implementation/milestones/tech-debt-tracker.md`.
+
 ## 状态摘要
 - **P0 (阻塞级)**: 1
 - **P1 (核心/规范级)**: 3

@@ -67,7 +67,8 @@ class TestKnowledgeRetriever:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS fact_triples (
                 id TEXT PRIMARY KEY, sub TEXT, pred TEXT, obj TEXT,
-                metadata TEXT DEFAULT '{}', source_node_id TEXT DEFAULT 'local_prime'
+                metadata TEXT DEFAULT '{}', source_node_id TEXT DEFAULT 'local_prime',
+                timestamp TEXT
             )
         """)
         for i, f in enumerate(sample_facts):
@@ -116,7 +117,8 @@ class TestInsightGenerator:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS fact_triples (
                 id TEXT PRIMARY KEY, sub TEXT, pred TEXT, obj TEXT,
-                metadata TEXT DEFAULT '{}', source_node_id TEXT DEFAULT 'local_prime'
+                metadata TEXT DEFAULT '{}', source_node_id TEXT DEFAULT 'local_prime',
+                timestamp TEXT
             )
         """)
         conn.commit()

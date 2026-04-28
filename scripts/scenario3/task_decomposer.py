@@ -52,9 +52,9 @@ Return ONLY a valid JSON array. Each element:
 
 Example: "How have my learning interests evolved this year?"
 [
-  {"description": "查询FactGraph中今年的学习记录", "capability_hint": "analysis.research.*", "phase": "P0", "dependencies": []},
-  {"description": "分析学习主题迁徙模式和频率变化", "capability_hint": "analysis.research.*", "phase": "P1", "dependencies": [0]},
-  {"description": "生成结构化洞察报告", "capability_hint": "knowledge.documentation.*", "phase": "P2", "dependencies": [1]}
+  {{"description": "查询FactGraph中今年的学习记录", "capability_hint": "analysis.research.*", "phase": "P0", "dependencies": []}},
+  {{"description": "分析学习主题迁徙模式和频率变化", "capability_hint": "analysis.research.*", "phase": "P1", "dependencies": [0]}},
+  {{"description": "生成结构化洞察报告", "capability_hint": "knowledge.documentation.*", "phase": "P2", "dependencies": [1]}}
 ]
 
 Question: {question}

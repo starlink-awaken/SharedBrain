@@ -120,10 +120,11 @@ def update_graph(insight: dict[str, Any], db_path: str | None = None) -> dict:
             "generated_at": datetime.now(UTC).isoformat(),
         }, ensure_ascii=False)
 
+        iso_ts = datetime.now(UTC).isoformat()
         cursor.execute(
-            "INSERT INTO fact_triples (id, sub, pred, obj, metadata, source_node_id) VALUES (?,?,?,?,?,?)",
+            "INSERT INTO fact_triples (id, sub, pred, obj, metadata, source_node_id, timestamp) VALUES (?,?,?,?,?,?,?)",
             (fact_id, rel["source"], f"related_to_{rel['relation']}", rel["target"],
-             metadata, "scenario3_insight"),
+             metadata, "scenario3_insight", iso_ts),
         )
         stats["relations_added"] += 1
 

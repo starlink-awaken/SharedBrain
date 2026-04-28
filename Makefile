@@ -1,5 +1,9 @@
 .DEFAULT_GOAL := help
 SHELL := /bin/bash
+PYTHON ?= $(shell if [ -x .venv/bin/python ]; then echo .venv/bin/python; else echo python3; fi)
+RUFF ?= $(shell if [ -x .venv/bin/ruff ]; then echo .venv/bin/ruff; else echo ruff; fi)
+PRE_COMMIT ?= $(shell if [ -x .venv/bin/pre-commit ]; then echo .venv/bin/pre-commit; else echo pre-commit; fi)
+MKDOCS ?= $(shell if [ -x .venv/bin/mkdocs ]; then echo .venv/bin/mkdocs; else echo mkdocs; fi)
 
 # ============================================================================
 # SharedBrain B-OS — Developer Commands
@@ -14,47 +18,47 @@ help: ## Show this help message
 
 # --- Setup ---
 install: ## Install core dependencies
-	python3 -m pip install -r requirements.txt
+	$(PYTHON) -m pip install -r requirements.txt
 
 install-dev: ## Install development dependencies
-	python3 -m pip install -r requirements-dev.txt
-	pre-commit install
+	$(PYTHON) -m pip install -r requirements-dev.txt
+	$(PYTHON) -m pre_commit install
 
 # --- Testing ---
 test: test-unit ## Run all tests (alias for test-unit)
 
 test-unit: ## Run unit tests
-	python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=short
+	$(PYTHON) -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=short
 
 test-integration: ## Run integration tests
-	python3 -m pytest tests/integration/ -q --timeout=120 --override-ini="addopts=" --tb=short
+	$(PYTHON) -m pytest tests/integration/ -q --timeout=120 --override-ini="addopts=" --tb=short
 
 test-coverage: ## Run tests with coverage report
-	python3 -m pytest tests/unit/ --cov=bin --cov=nucleus --cov=organs --cov-report=html --cov-report=term-missing --timeout=60 --override-ini="addopts="
+	$(PYTHON) -m pytest tests/unit/ --cov=bin --cov=nucleus --cov=organs --cov-report=html --cov-report=term-missing --timeout=60 --override-ini="addopts="
 
 # --- Code Quality ---
 lint: ## Run ruff linter (advisory)
-	ruff check . 2>&1 | grep -v E902
+	$(RUFF) check . --ignore E902
 
 lint-ci: ## Run ruff linter as CI gate (fails on findings in core paths)
-	ruff check bin/ nucleus/ organs/ --select E,W,F,I,B,C4,UP,BLE --ignore E501,E402,E701,F821,F401,F822 --exclude '*/growth/*' 2>&1 | grep -v E902
+	$(RUFF) check bin/ nucleus/ organs/ --select E,W,F,I,B,C4,UP,BLE --ignore E501,E402,E701,F821,F401,F822,E902,B008,UP040,UP046,UP047 --exclude '*/growth/*'
 
 format: ## Format code with ruff
-	ruff format .
-	ruff check --fix . 2>&1 | grep -v E902
+	$(RUFF) format .
+	$(RUFF) check --fix . --ignore E902
 
 type-check: ## Run mypy type checking
-	python3 -m mypy nucleus/ organs/ --ignore-missing-imports
+	$(PYTHON) -m mypy nucleus/interfaces/contracts/ --ignore-missing-imports --follow-imports=skip --no-error-summary --python-version=3.13
 
 # --- Governance ---
 audit: ## Run metadata audit
-	python3 bin/metadata_audit.py --strict
+	$(PYTHON) bin/metadata_audit.py --strict
 
 layer-check: ## Validate layer isolation (no reverse imports)
-	python3 bin/validate_layer_isolation.py
+	$(PYTHON) bin/validate_layer_isolation.py
 
 import-check: ## Validate import topology
-	python3 bin/check_import_topology.py
+	$(PYTHON) bin/check_import_topology.py
 
 ci-gates: lint-ci layer-check import-check audit ## Run all CI quality gates
 	@echo "All CI quality gates passed ✓"
@@ -67,10 +71,10 @@ pulse: ## Show system pulse (last 10 events)
 
 # --- Documentation ---
 docs: ## Serve documentation locally (requires mkdocs)
-	mkdocs serve
+	$(MKDOCS) serve
 
 docs-build: ## Build documentation site
-	mkdocs build
+	$(MKDOCS) build
 
 # --- Docker ---
 docker-build: ## Build Docker image

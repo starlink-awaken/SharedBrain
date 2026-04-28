@@ -82,6 +82,23 @@ def phase1_extract(auto_mode: bool = False) -> bool:
     print("  PHASE 1: 数据源扫描与提取")
     print("="*60)
 
+    # 增量同步检查
+    try:
+        from .tracker import get_changed_files, mark_synced
+    except ImportError:
+        from tracker import get_changed_files, mark_synced
+    source_files = [
+        "data/personal_ingest/sample_wechat.txt",
+        "data/personal_ingest/sample_notes.md",
+        "data/personal_ingest/sample_bookmarks.json",
+    ]
+    changed = get_changed_files(source_files)
+    print(f"\n  同步状态: {len(changed)}/{len(source_files)} 文件待处理")
+
+    if not changed:
+        print("  所有文件已同步，跳过解析阶段")
+        return True
+
     sources = [
         ("微信聊天", "data/personal_ingest/sample_wechat.txt",
          "data/personal_ingest/wechat_parsed.jsonld",
@@ -98,7 +115,7 @@ def phase1_extract(auto_mode: bool = False) -> bool:
     for name, src, dest, parser in sources:
         print(f"\n--- 解析 {name} ---")
         rc, out = _run(
-            ["python3", parser, src, dest],
+            [sys.executable, parser, src, dest],
             f"解析 {name}",
         )
         results.append({
@@ -138,6 +155,11 @@ def phase1_extract(auto_mode: bool = False) -> bool:
     _write_report("checkpoint_1_report.md", report)
     print(report)
 
+    # 标记已同步
+    for src in source_files:
+        mark_synced(src)
+    print(f"  ✅ 标记 {len(source_files)} 个文件为已同步")
+
     if not auto_mode and not _hitl_checkpoint("Phase 1: 提取质量确认 — 请检查以上报告"):
         return False
     return passed
@@ -161,7 +183,7 @@ def phase2_ingest(auto_mode: bool = False) -> bool:
     results = []
     for jf in jsonld_files:
         rc, out = _run(
-            ["python3", "scripts/personal_ingest/ingest_to_factgraph.py", jf],
+            [sys.executable, "scripts/personal_ingest/ingest_to_factgraph.py", jf],
             f"注入 {jf}",
         )
         try:

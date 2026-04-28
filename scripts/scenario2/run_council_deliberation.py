@@ -13,8 +13,39 @@ DB_PATH = str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.d
 REPORT_DIR = PROJECT_ROOT / "data" / "scenario2"
 
 
+LMSTUDIO_URL = "http://localhost:1234/v1/chat/completions"
+LMSTUDIO_MODEL = "qwen/qwen3.6-27b"
+
+
+def _call_lmstudio(prompt: str, timeout: int = 180) -> str | None:
+    """直接调 LMStudio API（OpenAI 兼容格式），空响应自动重试一次。"""
+    try:
+        import time as _time
+
+        import httpx
+
+        payload = {
+            "model": LMSTUDIO_MODEL,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.7,
+            "max_tokens": 2048,
+        }
+        for attempt in range(2):
+            resp = httpx.post(LMSTUDIO_URL, json=payload, timeout=timeout)
+            if resp.status_code == 200:
+                data = resp.json()
+                content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+                if content:
+                    return content
+            if attempt == 0:
+                _time.sleep(2)  # 等一秒再重试
+        return None
+    except (ImportError, ValueError, httpx.HTTPError):
+        return None
+
+
 async def run_llm_council(conflict: dict) -> dict[str, Any]:
-    """通过 LLMProviderFactory 运行三角色辩论。"""
+    """运行三角色辩论 — LMStudio → LLMProviderFactory → 确定性 fallback。"""
     from organs.D_Execution.organs.llm.provider import LLMRequest
     from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
 
@@ -30,18 +61,30 @@ async def run_llm_council(conflict: dict) -> dict[str, Any]:
         prompt_lines.append(f"  断言 {i}: \"{f['obj']}\" (来源: {f['source']}, 置信度: {f['confidence']})")
     prompt_lines.extend([
         "",
-        "@Builder (MVP/Execution): 提供最优的方案。说明每项适用的权重。",
-        "@Devil (Critical/Risk): 质疑最不可靠的来源。指出被忽略的风险。",
-        "@Sage (Strategic/Essence): 从全局视角给出融合建议。找出本质矛盾。",
+        "请综合评估两个断言的可信度和适用范围，给出每个断言的合理权重（0-1，合计1.0）。",
+        "权重应基于来源可靠性和内容合理性。",
         "",
-        "请以JSON格式回复，包含 resolution(决议描述), weights(每个断言的权重0-1), rationale(推理过程)。",
+        "以JSON格式回复: {\"resolution\": \"...\", \"weights\": {\"断言1\": 0.0, \"断言2\": 0.0}, \"rationale\": \"...\"}",
     ])
 
     prompt = "\n".join(prompt_lines)
-    factory = LLMProviderFactory()
-    request = LLMRequest(prompt=prompt, temperature=0.7)
-    response = factory.generate_resilient(request)
-    content = response.content
+
+    # 1. 先试 LMStudio 直连
+    content = _call_lmstudio(prompt)
+
+    # 2. 如果 LMStudio 没响应，试 LLMProviderFactory
+    if not content or "[MOCK]" in content:
+        try:
+            factory = LLMProviderFactory()
+            request = LLMRequest(prompt=prompt, temperature=0.7)
+            response = factory.generate_resilient(request)
+            content = response.content
+        except (ImportError, RuntimeError, AttributeError, TypeError):
+            content = None
+
+    # 3. 如果 LLM 都失败，返回 None 让上层 fallback
+    if not content or "[MOCK]" in content:
+        return None
 
     # 尝试从回复中提取 JSON
     import re
@@ -94,13 +137,18 @@ async def deliberate_conflicts(conflicts: list[dict]) -> list[dict[str, Any]]:
     results = []
     for conflict in conflicts:
         print(f"\n\U0001f4cb 审议冲突: {conflict['sub']} — {conflict['pred']}")
+        result = None
         try:
             result = await run_llm_council(conflict)
-            print("  ✅ LLM Council 完成")
         except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
-            print(f"  ⚠️  LLM 不可用，回退到确定性裁决: {exc}")
+            print(f"  ⚠️  LLM 异常: {exc}")
+
+        if result is None:
+            print("  ⚠️  LLM 未返回有效结果，回退到确定性裁决")
             result = run_deterministic_council(conflict)
             print("  ✅ 确定性裁决完成")
+        else:
+            print("  ✅ LLM Council 完成")
         results.append(result)
     return results
 
