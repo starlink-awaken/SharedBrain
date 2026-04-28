@@ -15,7 +15,7 @@ To cultivate a self-sustaining, autonomous Digital Lifeform OS (B-OS) that opera
 ## Core Value Proposition
 - **Hive Consciousness**: The system acts as a singular collective mind, capable of routing complex visions to the most suitable nodes in the swarm via an open bidding protocol.
 - **Self-Sustaining Architecture**: Unlike traditional software, B-OS is designed as a living entity with metabolic (D-Economy), immune (D-Immunity), and memory (D-Memory) systems.
-- **Resilient Execution Loop**: Features industrial-grade stability with dynamic LLM fallback (multi-provider), automatic exponential backoff, and Human-In-The-Loop (HITL) safety nets for critical failures.
+- **Resilient Execution Loop**: Features industrial-grade stability with dynamic LLM fallback (multi-provider), stable agent polling for targeted dispatch, automatic exponential backoff, and Human-In-The-Loop (HITL) safety nets for critical failures.
 - **Unified Product Surface**: Users interact with a single `bos` command that manages the entire lifecycle—from initialization and daemon management to vision submission and holographic visualization.
 - **Omni-UX Hybrid Paradigm**: The CLI seamlessly supports both human-first 'Geek Aesthetic' TUIs and machine-first `--json` structures, strictly adhering to a standardized `BOS Error Schema` for intelligent fault recovery ("Did you mean?").
 - **Holographic Routing**: Employs a decentralized `bos://` URI protocol to decouple resources from their physical locations, featuring a **P2P Swarm Mind** for automatic node discovery and transparent load balancing.
