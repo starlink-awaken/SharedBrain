@@ -1,3 +1,4 @@
+import pytest
 from unittest.mock import MagicMock
 
 from organs.D_Genesis.organs.evolution_forge import EvolutionForge
@@ -34,3 +35,23 @@ class TestComplexScenarioFixes:
         result = forge._generate_response(mock_llm, "test prompt")
 
         assert result.text == "evolved_code_here"
+
+    def test_agent_daemon_base_respects_instance_id(self):
+        from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
+        
+        class MockDaemon(AgentDaemonBase):
+            def process_task(self, task_payload):
+                return {"status": "SUCCESS"}
+        
+        # Test case: Pass an explicit instance_id
+        # Note: This is expected to fail currently because __init__ doesn't accept it
+        try:
+            daemon = MockDaemon(
+                agent_id="test-agent",
+                persona="Test Persona",
+                capabilities=["test"],
+                instance_id="stable-instance-id"
+            )
+            assert daemon.instance_id == "stable-instance-id"
+        except TypeError:
+            pytest.fail("AgentDaemonBase.__init__ does not accept instance_id parameter")
