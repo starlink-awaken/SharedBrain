@@ -46,6 +46,11 @@ class LLMResponse:
     tool_calls: list[ToolCall] | None = None
 
     @property
+    def text(self) -> str:
+        """Alias for content to support legacy callers."""
+        return self.content
+
+    @property
     def total_tokens(self) -> int:
         return self.input_tokens + self.output_tokens
 

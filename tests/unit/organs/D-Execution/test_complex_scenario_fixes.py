@@ -16,11 +16,10 @@ class TestComplexScenarioFixes:
         mock_llm = MagicMock()
         mock_llm.generate.return_value = async_gen()
 
-        # This is expected to fail or return None in current implementation
         result = forge._generate_response(mock_llm, "test prompt")
 
-        # We want it to be the concatenated string
-        assert result == "class EvolvedTool: pass"
+        # [FIX] Check for .text property on the returned object
+        assert result.text == "class EvolvedTool: pass"
 
     def test_evolution_forge_handles_coroutine_response(self):
         forge = EvolutionForge()
@@ -34,4 +33,4 @@ class TestComplexScenarioFixes:
 
         result = forge._generate_response(mock_llm, "test prompt")
 
-        assert result == "evolved_code_here"
+        assert result.text == "evolved_code_here"
