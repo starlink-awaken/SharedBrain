@@ -1,0 +1,31 @@
+# Implementation Plan: 新一轮功能架构梳理与全域债务分析
+
+## Phase 1: 全域债务扫描与审计
+- [ ] Task: 运行代码静态分析与拓扑审查
+    - [ ] 使用 `ruff`、`mypy` 或自定义的 `check_import_topology.py` 扫描依赖与类型。
+- [ ] Task: 审查并梳理产品/业务逻辑债务
+    - [ ] 核对 `conductor/product.md` 与当前实现的差异，标记冗余功能。
+- [ ] Task: 识别测试覆盖与质量盲区
+    - [ ] 运行测试套件，排查 Flaky 测试或缺失单元测试的核心模块。
+- [ ] Task: Conductor - User Manual Verification 'Phase 1: 全域债务扫描与审计' (Protocol in workflow.md)
+
+## Phase 2: 债务评估与清册生成
+- [ ] Task: 汇总并分级债务 (P0/P1/P2/P3)
+    - [ ] 依据影响范围，将发现的问题整理为《全域技术债务清单》(Technical Debt Ledger)。
+- [ ] Task: 制定 P0/P1 高优债务修复方案
+    - [ ] 针对阻塞性缺陷与核心架构违规制定解决步骤。
+- [ ] Task: Conductor - User Manual Verification 'Phase 2: 债务评估与清册生成' (Protocol in workflow.md)
+
+## Phase 3: 实施高优债务修复
+- [ ] Task: 修复 P0/P1 级别的架构与业务债务
+    - [ ] 执行解耦、冗余剔除及核心逻辑的一致性重构。
+- [ ] Task: 修复 P0/P1 级别的代码与测试债务
+    - [ ] 补全关键类型提示，修复失败或不稳定的自动化测试。
+- [ ] Task: Conductor - User Manual Verification 'Phase 3: 实施高优债务修复' (Protocol in workflow.md)
+
+## Phase 4: 回归验证与资产归档
+- [ ] Task: 运行全量系统回归测试
+    - [ ] 确保修复债务后没有引入新的回归问题，自动化测试全绿。
+- [ ] Task: 更新架构图及依赖定义文档
+    - [ ] 同步修改后的物理结构到文档资产中。
+- [ ] Task: Conductor - User Manual Verification 'Phase 4: 回归验证与资产归档' (Protocol in workflow.md)
