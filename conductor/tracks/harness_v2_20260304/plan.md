@@ -7,7 +7,7 @@ Authority: conductor/AGENTS.md
 
 ## Phase 1: 认知护栏 - 结构化环境启示 (Cognitive Affordances) [checkpoint: 16c5922]
 - [x] Task: ToolDispatcher 输出契约升级 [commit_pending]
-    - [x] 重构 `organs/D-Execution/organs/tool_dispatcher.py` 的返回值，强制返回包含 `status`, `stdout`, `stderr`, `affordance` 的 JSON。
+    - [x] 重构 `organs/D_Execution/organs/tool_dispatcher.py` 的返回值，强制返回包含 `status`, `stdout`, `stderr`, `affordance` 的 JSON。
 - [x] Task: 动态启示生成器 (Affordance Generator) [b5825df]
     - [x] 创建 `OutputReshaper` 模块。
     - [x] 实现针对常见错误（如 FileNotFoundError, SyntaxError）的正则匹配与建议生成。
@@ -18,7 +18,7 @@ Authority: conductor/AGENTS.md
 - [x] Task: Git Worktree 管理器 [5ef9b1a]
     - [x] 创建 `nucleus/Z-Microkernel/engine/workspace_manager.py`。
     - [x] 封装 `git worktree add <path> <branch>` 与清理逻辑。
-- [x] Task: D-Execution 环境挂载 [ad3e2f0]
+- [x] Task: D_Execution 环境挂载 [ad3e2f0]
     - [x] 升级 `Coordinator` 与 `AgentOrchestrator`，在分配复杂任务时，动态注入 Workspace 路径。
     - [x] 确保 `ToolDispatcher` 限制命令只能在该 Workspace 内执行。
 - [x] Task: 认知冲击与回档机制 [afbc789]

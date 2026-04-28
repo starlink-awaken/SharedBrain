@@ -26,8 +26,8 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 *   **Ecosystem Protocol:** Model Context Protocol (MCP)
     *   *Rationale:* Standardizes tool and resource sharing between B-OS and the wider AI ecosystem (e.g., Cursor, Claude).
 *   **Autonomous Monitoring:** HealthThresholdTrigger & MetricsOracle
-    *   *Rationale:* Bridges real-time observability with automated recovery, enabling the D-Genesis -> D-Logos self-healing loop.
-*   **Autonomous Tool Evolution:** Neural Tool Factory (D-Genesis)
+    *   *Rationale:* Bridges real-time observability with automated recovery, enabling the D_Genesis -> D_Logos self-healing loop.
+*   **Autonomous Tool Evolution:** Neural Tool Factory (D_Genesis)
     *   *Rationale:* Synthesizes and hot-reloads missing functional tools (e.g., `biomarker_integrator.py`) based on real-time task needs. Verified 2026.04.27 during Longevity Sentinel stress test.
 *   **CLI & TUI Framework:** argparse, Rich, Textual & Plotext
     *   *Rationale:* Powers the Omni-UX paradigm. `argparse` is heavily refactored for sub-second lazy loading, while `Rich` provides fallback aesthetics. `Textual/Plotext` power the Holographic Dashboard for real-time visualization of life-signs (EU, Nectar, Quarantine status). All outputs guarantee programmatic consistency via `--json`.
@@ -52,7 +52,7 @@ Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-07_soft_coding_axiom.md
 
 ## Data & Persistence
 *   **Database:** SQLite (>= 3.38)
-    *   *Rationale:* Lightweight, file-based persistence ideal for local, decoupled domains like `D-Memory` and `D-Economy` (requires `unixepoch` support). Leverages **JSON1 + Recursive CTE** for high-performance, dependency-free Fact Graph logic.
+    *   *Rationale:* Lightweight, file-based persistence ideal for local, decoupled domains like `D_Memory` and `D_Economy` (requires `unixepoch` support). Leverages **JSON1 + Recursive CTE** for high-performance, dependency-free Fact Graph logic.
 *   **Semantic Indexing:** bge-m3 Vector Embeddings (via Ollama)
     *   *Rationale:* Provides high-dimensional semantic search capability for hybrid context retrieval.
 *   **Meaning Representation:** JSON-LD (JSON for Linked Data)

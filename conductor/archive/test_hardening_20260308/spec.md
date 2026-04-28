@@ -11,9 +11,9 @@
 - **持久化标准化**: 移除测试中所有 `:memory:` SQLite 连接，统一使用物理临时文件，以支持并发下的 schema 验证。
 
 ### 2.2 核心逻辑补全 (Functional Closure)
-- **意图分形分解 (D-Execution)**: 实现 `MetaEvolveEngine.breakdown_vision_to_symphony()`，支持将“Vision”级指令递归展开为 Symphony 协议任务流。
+- **意图分形分解 (D_Execution)**: 实现 `MetaEvolveEngine.breakdown_vision_to_symphony()`，支持将“Vision”级指令递归展开为 Symphony 协议任务流。
 - **代码符号感知 (Kernel Gateway)**: 实现基于 AST 的轻量级符号检索接口，供 Worker 准确识别项目结构。
-- **内存索引优化 (D-Memory)**: 补全 `role_manager.py` 中的角色索引逻辑，提升大规模角色查询性能。
+- **内存索引优化 (D_Memory)**: 补全 `role_manager.py` 中的角色索引逻辑，提升大规模角色查询性能。
 
 ## 3. 非功能需求 (Non-Functional Requirements)
 - **测试稳定性**: 全量测试（Unit + Integration）通过率必须达到 100%。

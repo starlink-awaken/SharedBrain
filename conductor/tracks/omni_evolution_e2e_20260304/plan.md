@@ -7,7 +7,7 @@ Authority: conductor/AGENTS.md
 
 ## Phase 1: 法律蒸馏工程 (Law Distillation)
 - [x] Task: 语义扫描与提炼 [c896893]
-    - [x] 编写 `distill_legacy_laws.py` 使用 D-Genesis 提取旧法律核心条款
+    - [x] 编写 `distill_legacy_laws.py` 使用 D_Genesis 提取旧法律核心条款
     - [x] 自动填充 `nucleus/Z-Core/L2-Law/distilled/` 中的五个 MD 协议
 - [x] Task: 更新规则验证逻辑 [c896893]
     - [x] 修改 `rule_validator.py` 使其主要校验这五个主协议的完整性

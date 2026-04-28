@@ -1,7 +1,7 @@
 # Track: The Final Shadow Purge (TRK-033-SHADOW-PURGE)
 
 ## Overview
-本 Track 是 SharedBrain B-OS 达成“绝对奇点”的最后一步。我们将彻底消除极客审计中发现的“最后阴影”：实装代码级自主演化闭环、强化物理防御盾的透明度与权限获取，并清偿 D-KnowledgeIntegration 的过时文档债。
+本 Track 是 SharedBrain B-OS 达成“绝对奇点”的最后一步。我们将彻底消除极客审计中发现的“最后阴影”：实装代码级自主演化闭环、强化物理防御盾的透明度与权限获取，并清偿 D_KnowledgeIntegration 的过时文档债。
 
 ## Functional Requirements
 ### 1. 深度演化闭环 (Evolution Singularity)
@@ -13,7 +13,7 @@
 - **Immunity Doctor**: 实装 `bos immunity doctor` 命令，专门用于诊断和修复宿主机的物理资源隔离权限问题。
 
 ### 3. 清偿文档债 (Doc Debt Liquidation)
-- **KI Doc Sync**: 彻底重写 `D-KnowledgeIntegration/docs/DEVELOPMENT.md`，移除所有关于 `mock_factgraph` 的过时引用，并同步最新的物理存储架构。
+- **KI Doc Sync**: 彻底重写 `D_KnowledgeIntegration/docs/DEVELOPMENT.md`，移除所有关于 `mock_factgraph` 的过时引用，并同步最新的物理存储架构。
 
 ## Acceptance Criteria
 - [ ] `SporeDistiller` 触发的一次代码重构通过了 `AutoHealer` 的 sandbox 验证并成功物理写入。

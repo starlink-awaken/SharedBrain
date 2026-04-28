@@ -4,7 +4,7 @@
 - [x] Task: 模拟完整 Vision 生命周期
     - [x] 修复了 `ExecutionCoordinator` 缺失的 `vision/submit` 路由。
     - [x] 修复了 `URIRouter` 的循环依赖递归问题。
-    - [x] 修正了 `D-Gateway` 注册器中过时的 `BOSUri` 导入路径。
+    - [x] 修正了 `D_Gateway` 注册器中过时的 `BOSUri` 导入路径。
 - [x] Task: 识别并记录“卡点”与“断点”
     - [x] 发现了 CLI (`bos_cli.py`) 与守护进程 (`bos_daemon.py`) 之间的功能脱节。
     - [x] 发现了 `URIRouter` 路由发现逻辑中的日志可见性不足。

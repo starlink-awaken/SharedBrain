@@ -3,7 +3,7 @@
 ## Phase 1: Prometheus 监控暴露层 (Metrics Exporter)
 ### 任务 1.1: 引入 Prometheus Client
 - [x] Task: 更新 `requirements.txt`，添加 `prometheus_client` 依赖。
-- [x] Sub-task: 创建 `organs/D-Monitoring/organs/grafana_exporter.py`，启动独立指标收集线程/协程。
+- [x] Sub-task: 创建 `organs/D_Monitoring/organs/grafana_exporter.py`，启动独立指标收集线程/协程。
 
 ### 任务 1.2: 打通三大动脉数据
 - [x] Task: 采集 `AMMPool` (经济脉搏) 数据并注册指标。

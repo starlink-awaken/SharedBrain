@@ -21,7 +21,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 3 (f38f311): Swarm' (Protocol in workflow.md)
 
 ## Phase 4: Final Canonicalization
-- [x] Task: Batch update all (Completed during sync) `from organs.D-X` imports to `from organs.D_X`.
+- [x] Task: Batch update all (Completed during sync) `from organs.D_X` imports to `from organs.D_X`.
 - [x] Task: Remove hyphenated symlinks (Restored for test compatibility) and verify `sys.path` consistency.
 - [x] Task: Final Regression (21 core tests pass): Run end-to-end `SporeDistiller` -> `HotLoader` cycle in the new architecture.
 - [x] Task: Conductor - User Manual Verification .Phase 4: Cleanup' (Protocol in workflow.md)

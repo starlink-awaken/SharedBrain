@@ -6,12 +6,12 @@
 ## Functional Requirements
 1.  **SLO 真实化 (P0)**:
     *   移除 `bos health` 中的所有硬编码 Mock 值。
-    *   实装 `MetricsOracle`：对接 `D-Immunity` 数据库统计真实指标。
+    *   实装 `MetricsOracle`：对接 `D_Immunity` 数据库统计真实指标。
 2.  **全量导入债务清零 (P1)**:
     *   **规范化迁移**：移除全域残留的 `sys.path.insert`。
-    *   **类型增强**：为 `organs/D-*` 符号链接目录生成 `.pyi` 类型存根文件。
+    *   **类型增强**：为 `organs/D_*` 符号链接目录生成 `.pyi` 类型存根文件。
 3.  **治理逻辑闭环 (P1)**:
-    *   **D-Logos 引擎实装**：完成 `auto_fix_engine.py` 中的 `fix_metadata` 方法。
+    *   **D_Logos 引擎实装**：完成 `auto_fix_engine.py` 中的 `fix_metadata` 方法。
     *   **TODO 注释大扫除**：自动化脚本提取全域 TODO 并导出为治理清单。
 4.  **架构纯度与类型安全 (P2)**:
     *   实装 mypy 严格模式校验。
@@ -24,7 +24,7 @@
 - [ ] **AC1**: `bos health` 显示真实数据。
 - [ ] **AC2**: `mypy` 严格模式全绿。
 - [ ] **AC3**: 全域 `sys.path` 注入清零。
-- [ ] **AC4**: `D-Logos` 具备自主修复元数据能力。
+- [ ] **AC4**: `D_Logos` 具备自主修复元数据能力。
 - [ ] **AC5**: 9000+ 测试全绿。
 
 ## Out of Scope

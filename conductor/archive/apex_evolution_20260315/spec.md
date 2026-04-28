@@ -15,7 +15,7 @@
 - **REQ-L3: 代谢精细化管理**：实现微欧（micro-EU）级的资源计量，并支持基于任务 ROI 的动态 Token 调配。
 
 ### 2.3 深度白盒审计 (REQ-AUDIT)
-- **AUD-01**: 由 `Devil`、`Sage`、`Builder` 组成专家评审组，对全域 Python 代码进行 AST 拓扑分析，识别所有隐藏的“演技” (Mocks) 与“断点”。
+- **AUD_01**: 由 `Devil`、`Sage`、`Builder` 组成专家评审组，对全域 Python 代码进行 AST 拓扑分析，识别所有隐藏的“演技” (Mocks) 与“断点”。
 
 ## 3. Acceptance Criteria
 - [ ] 输出覆盖 7 大 Domain 的深度架构与功能审计报告。

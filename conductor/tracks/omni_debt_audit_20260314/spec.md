@@ -5,8 +5,8 @@
 
 ## 2. Functional Requirements
 ### 2.1 全域扫描与审计 (Full-Spectrum Audit)
-- **AUD-01**: 深度扫描 `nucleus/`、`organs/` 和 `bin/`。
-- **AUD-02**: 分类识别以下债务：
+- **AUD_01**: 深度扫描 `nucleus/`、`organs/` 和 `bin/`。
+- **AUD_02**: 分类识别以下债务：
     - **架构/技术债**: 循环依赖、`sys.path` 注入、非规范导入。
     - **质量/文档债**: 缺失的 docstrings、陈旧的 `AGENTS.md`、低测试覆盖区域。
     - **产品/体验债**: CLI 交互生涩、报错信息模糊、Vision 提交链路阻碍。

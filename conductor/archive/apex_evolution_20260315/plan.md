@@ -20,7 +20,7 @@
 - [x] Task: NKS 事实因果链检索 (REQ-L1)
     - 在 `FactGraph` 中实装基于谓词权重的路径搜索算法。
 - [x] Task: 实现 Agent 执行的断点自愈 (REQ-L2)
-    - 联动 `D-Immunity` 自动重试被阻断的良性任务。
+    - 联动 `D_Immunity` 自动重试被阻断的良性任务。
 - [x] Task: 微欧 (micro-EU) 计量实装 (REQ-L3)
     - 精细化 `BaseMembrane` 的能量税逻辑，支持小数点后 6 位的动态计算。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 生命加固' (Protocol in workflow.md)

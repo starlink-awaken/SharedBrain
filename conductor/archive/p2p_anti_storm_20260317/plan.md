@@ -1,7 +1,7 @@
 # Implementation Plan: P2P Anti-Storm & Congestion Control (TRK-021-STORM)
 
 ## Phase 1: 限流器与熔断器核心实装 (Core Control Logic)
-- [x] Task: 在 `D-Gateway` 中实装基于 `asyncio` 的令牌桶限流器。
+- [x] Task: 在 `D_Gateway` 中实装基于 `asyncio` 的令牌桶限流器。
 - [x] Task: 重构 `FederationRouter` 的熔断机制，确保状态机流转严谨。
 - [x] Sub-task: 编写单元测试验证限流与熔断的边界条件。
 

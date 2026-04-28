@@ -2,7 +2,7 @@
 
 ## Phase 1: 分布式知识同步 (SYNC) [checkpoint: sync-ready]
 - [x] Task: CRDT 核心实装 cee64c5
-    - [x] 在 `organs/D-Memory/organs/core/` 实现 `crdt_engine.py` (OR-Set)。
+    - [x] 在 `organs/D_Memory/organs/core/` 实现 `crdt_engine.py` (OR-Set)。
     - [x] 为 `FactGraph` 增加 `VectorClock` 字段。
 - [x] Task: P2P 广播联动 5554f94
     - [x] 扩展 `DHTNode` 支持 `SYNC_FACTS` RPC。
@@ -11,7 +11,7 @@
 
 ## Phase 2: AI 驱动的架构自愈 (HEAL) [checkpoint: heal-live]
 - [x] Task: LLM 诊断管道 4250195
-    - [x] 升级 `SelfHealer`，调用 `D-Genesis` 的 `analyze_and_propose_healing` (内含 LLM 分析)。
+    - [x] 升级 `SelfHealer`，调用 `D_Genesis` 的 `analyze_and_propose_healing` (内含 LLM 分析)。
     - [x] 编写 Prompt 模板，用于 SQL 与元数据瓶颈诊断。
 - [x] Task: 自动化执行链路 968288d
     - [x] 实装 SQL 索引自动下发逻辑 (FactGraph.create_index)。

@@ -1,4 +1,4 @@
-# Implementation Plan: Federated Memory Realization (TRK-FED-MEM)
+# Implementation Plan: Federated Memory Realization (TRK-FED_MEM)
 
 ## Phase 1: Foundation & Schema Extension [checkpoint: f9fe3e7]
 - [x] Task: Extend SQLite `FactGraph` schema to support CRDT metadata (e.g., lamport clocks, source node IDs, and update vectors).

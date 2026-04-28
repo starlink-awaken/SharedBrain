@@ -1,9 +1,9 @@
 # Implementation Plan: Architectural Audit and Roadmap
 
 ## Phase 1: Data Gathering and Comprehensive Audit [checkpoint: abc08c4]
-Gather current state data for all `D-Domains` in the `organs/` directory.
+Gather current state data for all `D_Domains` in the `organs/` directory.
 
-- [x] Task: Audit `D-Execution`, `D-Economy`, `D-Memory`, `D-Immunity`, `D-Genesis`, `D-Excretion`, `D-Gateway`, `D-Logos`, `D-Monitoring`, `D-Governance`.
+- [x] Task: Audit `D_Execution`, `D_Economy`, `D_Memory`, `D_Immunity`, `D_Genesis`, `D_Excretion`, `D_Gateway`, `D_Logos`, `D_Monitoring`, `D_Governance`.
     - [ ] List all core files and symbols for each organ.
     - [ ] Identify maturity levels and architectural adherence.
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Data Gathering' (Protocol in workflow.md)
@@ -11,10 +11,10 @@ Gather current state data for all `D-Domains` in the `organs/` directory.
 ## Phase 2: Problem Deep-Dive [checkpoint: b9a1330]
 Deep dive into the 4 low-scoring areas to identify specific architectural blockers.
 
-- [x] Task: Analyze `D-Economy` (EU/Nectar incentive models, cost auditing).
-- [x] Task: Analyze `D-Gateway` (Federation consistency, P2P discovery limitations).
-- [x] Task: Analyze `D-Memory` (FactGraph topology performance, Active Forgetting models).
-- [x] Task: Analyze `D-Immunity` (Semantic audit vs runtime overhead, real-time protection gaps).
+- [x] Task: Analyze `D_Economy` (EU/Nectar incentive models, cost auditing).
+- [x] Task: Analyze `D_Gateway` (Federation consistency, P2P discovery limitations).
+- [x] Task: Analyze `D_Memory` (FactGraph topology performance, Active Forgetting models).
+- [x] Task: Analyze `D_Immunity` (Semantic audit vs runtime overhead, real-time protection gaps).
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Problem Deep-Dive' (Protocol in workflow.md)
 
 

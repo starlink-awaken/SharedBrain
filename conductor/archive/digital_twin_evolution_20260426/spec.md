@@ -6,10 +6,10 @@ Implement an autonomous health management agent that evolves its own tools based
 ## Capabilities Involved
 - **Perception**: AggreResearch (DeepSearch)
 - **Thinking**: ThinkingSystem (Council, FirstPrinciples)
-- **Execution**: D-Execution (ClaudeWorker, WorkerPool Scaling)
-- **Evolution**: D-Genesis (Neural Tool Factory)
+- **Execution**: D_Execution (ClaudeWorker, WorkerPool Scaling)
+- **Evolution**: D_Genesis (Neural Tool Factory)
 - **Resilience**: LLM Fallback, DLQ, Pre-allocation
-- **Memory**: Federated FactGraph (D-Memory)
+- **Memory**: Federated FactGraph (D_Memory)
 - **UI**: Frontend React Generation
 
 ## Constraints

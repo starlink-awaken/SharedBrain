@@ -1,7 +1,7 @@
 # Implementation Plan: 仿生反思与高级搜索 (TRK-031-EVO)
 
 ## Phase 1: The DreamEngine [checkpoint: b62483e]
-- [ ] Task: Implement `DreamEngine` in `organs/D-Memory/organs/dream_engine.py`.
+- [ ] Task: Implement `DreamEngine` in `organs/D_Memory/organs/dream_engine.py`.
     - [ ] Add `scan_knowledge_clusters()` using vector distance.
     - [ ] Implement `synthesize_mental_model()` using cognitive gateway.
 - [x] Task: Integrate with `EvolutionScheduler` (587a821) to trigger dreaming during idle cycles.
@@ -9,7 +9,7 @@
 - [x] Task: Conductor - User Manual Verification .Phase 1 (b62483e): Dreaming' (Protocol in workflow.md)
 
 ## Phase 2: Monte Carlo Search [checkpoint: c93f235]
-- [x] Task: Implement `MonteCarloSampler` (869cdee) in `organs/D-Memory/organs/utils/search_utils.py`.
+- [x] Task: Implement `MonteCarloSampler` (869cdee) in `organs/D_Memory/organs/utils/search_utils.py`.
     - [ ] Implement importance sampling for vector results.
     - [ ] Implement "ROI" (Region of Interest) identification for knowledge retrieval.
 - [x] Task: Update `UnifiedMemoryAPI` (587a821) to use the new sampler for complex queries.

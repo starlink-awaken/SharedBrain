@@ -5,10 +5,10 @@ This track implements a next-generation memory architecture for SharedBrain B-OS
 
 ## Functional Requirements
 1.  **Memory Offloading (Proxy Sifter)**:
-    *   Deploy a dedicated `D-Memory-Sifter` service using local **Qwen 3.5-4B-Thinking** via Ollama.
+    *   Deploy a dedicated `D_Memory-Sifter` service using local **Qwen 3.5-4B-Thinking** via Ollama.
     *   Implement a `Think-and-Rank` pipeline that analyzes task intent before retrieving fragments.
 2.  **Agentic Lifecycle Control (Dual-Mode)**:
-    *   Expose `bos://D-Memory/` tools: `store`, `forget`, `update`, and `consolidate` directly to Agents.
+    *   Expose `bos://D_Memory/` tools: `store`, `forget`, `update`, and `consolidate` directly to Agents.
     *   Retain background `MemoryHarvestScheduler` for automated, non-interruptive experience distillation.
 3.  **Code-Structural Nervous System (CodeGraph)**:
     *   Integrate `tree-sitter` for AST-level indexing of the codebase.
@@ -23,7 +23,7 @@ This track implements a next-generation memory architecture for SharedBrain B-OS
 ## Non-Functional Requirements
 -   **Inference Latency**: Sifting process should complete within **4 seconds** on local hardware.
 -   **Context Efficiency**: Reduce average context usage for long-running tasks by **>50%** through sandboxing and filtering.
--   **Architectural Purity**: All new logic must reside within the `D-Memory` domain, strictly adhering to the Microkernel Fractal paradigm.
+-   **Architectural Purity**: All new logic must reside within the `D_Memory` domain, strictly adhering to the Microkernel Fractal paradigm.
 -   **Persistence**: Maintain SQLite WAL-based atomicity for all memory updates.
 
 ## Acceptance Criteria
@@ -31,7 +31,7 @@ This track implements a next-generation memory architecture for SharedBrain B-OS
 - [ ] Agent can proactively call `forget` on a specific memory key to resolve cognitive conflicts.
 - [ ] `tree-sitter` correctly indexes a new Python module and maps its call chain into `FactGraph`.
 - [ ] Large log files (>100KB) are successfully sandboxed and only relevant error/success snippets are retrieved during diagnosis.
-- [ ] Full test suite (`tests/unit/organs/D-Memory/`) passes with 100% success.
+- [ ] Full test suite (`tests/unit/organs/D_Memory/`) passes with 100% success.
 
 ## Out of Scope
 -   Migration of existing `memory.db` to a vector-only database (we remain hybrid).

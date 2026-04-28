@@ -1,7 +1,7 @@
 # Specification: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)
 
 ## Overview
-The `SporeDistiller` is the "reverse transcription" engine of B-OS. It bridges the gap between `D-Memory` (runtime experience) and `Z-Spore` (permanent DNA) by identifying successful behavioral patterns in the `FactGraph` and crystallizing them into reusable code Archetypes.
+The `SporeDistiller` is the "reverse transcription" engine of B-OS. It bridges the gap between `D_Memory` (runtime experience) and `Z-Spore` (permanent DNA) by identifying successful behavioral patterns in the `FactGraph` and crystallizing them into reusable code Archetypes.
 
 ## Functional Requirements
 1.  **Metabolic Triggering**: 

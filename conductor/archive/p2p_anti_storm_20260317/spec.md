@@ -1,7 +1,7 @@
 # Track: P2P Anti-Storm & Congestion Control (TRK-021-STORM)
 
 ## Overview
-SharedBrain 联邦网络中的 `SYNC_FACTS` 和 `broadcast` 机制在节点规模扩大时面临广播风暴风险。本 Track 旨在 `D-Gateway` 层引入工业级的拥塞控制机制，确保联邦通信的健壮性。
+SharedBrain 联邦网络中的 `SYNC_FACTS` 和 `broadcast` 机制在节点规模扩大时面临广播风暴风险。本 Track 旨在 `D_Gateway` 层引入工业级的拥塞控制机制，确保联邦通信的健壮性。
 
 ## Functional Requirements
 ### 1. 全局令牌桶限流 (Token Bucket Rate Limiting)

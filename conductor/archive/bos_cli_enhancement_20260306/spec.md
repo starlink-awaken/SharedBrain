@@ -12,7 +12,7 @@ Authority: conductor/AGENTS.md
 
 ### 2.1 全域系统状态与资源监控 (System Status & Metrics)
 - **指令**: `bos status` / `bos monitor`
-- **能力**: 实时获取并美化展示 Z-Microkernel 心跳、D-Economy 能量池 (EU/Nectar)、各 Worker 节点的资源占用与存活状态。
+- **能力**: 实时获取并美化展示 Z-Microkernel 心跳、D_Economy 能量池 (EU/Nectar)、各 Worker 节点的资源占用与存活状态。
 
 ### 2.2 意图投递与任务编排管理 (Task & Intent Management)
 - **指令**: `bos task submit`, `bos task list`, `bos task status <id>`
@@ -22,7 +22,7 @@ Authority: conductor/AGENTS.md
 
 ### 2.3 事实图谱与记忆检索 (Memory & Graph Query)
 - **指令**: `bos memory query <entity>`, `bos memory artifacts`
-- **能力**: 能够通过网关调用 `D-Memory`，在终端渲染关系图谱的边节点列表或直接检索物理产物路径。
+- **能力**: 能够通过网关调用 `D_Memory`，在终端渲染关系图谱的边节点列表或直接检索物理产物路径。
 
 ### 2.4 P2P 蜂群与节点管理 (Swarm & P2P Management)
 - **指令**: `bos swarm nodes`, `bos swarm ping <node_id>`

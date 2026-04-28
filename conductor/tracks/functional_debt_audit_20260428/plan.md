@@ -9,15 +9,15 @@
     - [ ] 运行测试套件，排查 Flaky 测试或缺失单元测试的核心模块。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 全域债务扫描与审计' (Protocol in workflow.md)
 
-## Phase 2: 债务评估与清册生成
+## Phase 2: 债务评估与清册生成 [checkpoint: 1924fd6]
 - [x] Task: 汇总并分级债务 (P0/P1/P2/P3) f2dc47f
     - [ ] 依据影响范围，将发现的问题整理为《全域技术债务清单》(Technical Debt Ledger)。
-- [~] Task: 制定 P0/P1 高优债务修复方案
+- [x] Task: 制定 P0/P1 高优债务修复方案 2aa5fe0
     - [ ] 针对阻塞性缺陷与核心架构违规制定解决步骤。
-- [ ] Task: Conductor - User Manual Verification 'Phase 2: 债务评估与清册生成' (Protocol in workflow.md)
+- [x] Task: Conductor - User Manual Verification 'Phase 2: 债务评估与清册生成' (Protocol in workflow.md)
 
 ## Phase 3: 实施高优债务修复
-- [ ] Task: 修复 P0/P1 级别的架构与业务债务
+- [~] Task: 修复 P0/P1 级别的架构与业务债务
     - [ ] 执行解耦、冗余剔除及核心逻辑的一致性重构。
 - [ ] Task: 修复 P0/P1 级别的代码与测试债务
     - [ ] 补全关键类型提示，修复失败或不稳定的自动化测试。

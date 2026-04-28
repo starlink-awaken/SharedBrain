@@ -5,7 +5,7 @@
 
 ## Functional Requirements
 ### 1. 反馈物理闭环 (Feedback Persistence)
-- **Feedback Storage**: 修改 `D-Memory`，增加 `feedback_log` 表或通过 `FactGraph` 记录用户的点赞/踩。
+- **Feedback Storage**: 修改 `D_Memory`，增加 `feedback_log` 表或通过 `FactGraph` 记录用户的点赞/踩。
 - **Reputation Evolve**: 实装动态声誉演化公式，用户的反馈将直接影响相关 Agent 在联邦中的任务获取权重。
 
 ### 2. 物理防御硬化 (Hardened Shielding)

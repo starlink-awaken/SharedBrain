@@ -15,7 +15,7 @@
 ### 3. 熵增控制与激励回路 (Entropy Control)
 - **Auto-Pruning**: 当 `EgoEngine` 的 `Boredom` 指标与资源占用同时超过阈值时，自动触发冗余 Agent 或旧知识的归档/物理清理。
 - **Debt Gating**: 在 `bin/bos-dev` 中增加债务扫描钩子，若技术债评分（TODO 数量、循环引用复杂度）超过警戒线，则在非 YOLO 模式下阻断新功能的合入。
-- **Periodic Refactoring**: 实现 `D-Governance` 的“定期审计计划”，由 `@Sage` 驱动对代码库的非结构化部分进行自动重构建议。
+- **Periodic Refactoring**: 实现 `D_Governance` 的“定期审计计划”，由 `@Sage` 驱动对代码库的非结构化部分进行自动重构建议。
 
 ### 4. 战略反馈系统 (Strategic Feedback)
 - **Metric Dashboard**: 增强 `bos status`，实时展示系统的“有序度”（Order vs Entropy）指标。

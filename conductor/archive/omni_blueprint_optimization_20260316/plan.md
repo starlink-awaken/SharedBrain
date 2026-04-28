@@ -7,7 +7,7 @@
 - [ ] Sub-task: 编写资源逃逸模拟测试，验证 MetabolicLock 的物理强制性。
 
 ### 任务 1.2: 统一推理 Oracle
-- [x] Task: 合并 nucleus 与 D-Execution 的 Provider 抽象。 (f2ef575)
+- [x] Task: 合并 nucleus 与 D_Execution 的 Provider 抽象。 (f2ef575)
 - [x] Sub-task: 迁移所有 Domain 至唯一的 InferenceOracle 单例。 (f2ef575)
 - [x] Sub-task: 移除遗留的 Provider Mock 代码。 (f2ef575)
 

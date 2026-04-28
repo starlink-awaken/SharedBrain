@@ -33,7 +33,7 @@ Keywords: [conductor, symphony, orchestration, multi-agent, phase, track, SSOT]
 | `workflow.md` | 工作流定义——开发、测试、部署的标准工作流程 | 了解标准工作流程时 |
 | `tracks.md` | 工作轨道总览——所有活跃工作轨道的索引 | 了解当前工作方向和优先级时 |
 | `tracks/` | 单独轨道定义目录——每个工作轨道的详细规范 | 查看或定义具体工作轨道时 |
-| `arena/` | Arena 历史兼容入口——保留旧导入路径，真实实现已迁至 `organs/D-Execution/organs/arena_harness.py` | 维护历史导入兼容或定位迁移归属时 |
+| `arena/` | Arena 历史兼容入口——保留旧导入路径，真实实现已迁至 `organs/D_Execution/organs/arena_harness.py` | 维护历史导入兼容或定位迁移归属时 |
 | `code_styleguides/` | 代码风格指南（`python.md` 等） | 查阅语言特定编码规范时 |
 | `setup_state.json` | 系统设置状态持久化 | 读取或更新系统初始化状态时 |
 
@@ -72,7 +72,7 @@ tracks/
 
 ### Arena 配置
 
-`arena/arena.py` 现在是兼容导入壳，真实的 arena 编排与评估 harness 位于 `organs/D-Execution/organs/arena_harness.py`。修改 agent 评估环境时，优先修改正式实现，并同步检查 `bin/devtools/arena_engine.py` 是否仍与这里的语义一致。
+`arena/arena.py` 现在是兼容导入壳，真实的 arena 编排与评估 harness 位于 `organs/D_Execution/organs/arena_harness.py`。修改 agent 评估环境时，优先修改正式实现，并同步检查 `bin/devtools/arena_engine.py` 是否仍与这里的语义一致。
 
 ## 🔗 依赖关系
 
@@ -110,4 +110,4 @@ python3 -c "import sys; sys.path.insert(0, '.'); from conductor.arena import are
 ## 🔄 如何更新本文件
 
 新增 Phase/track 时同步**路由表**；更新 `Updated:` 字段（`YYYY-MM-DD`）。
-验证：`python3 organs/D-Logos/organs/context_compiler.py --validate conductor/AGENTS.md`
+验证：`python3 organs/D_Logos/organs/context_compiler.py --validate conductor/AGENTS.md`

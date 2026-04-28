@@ -6,7 +6,7 @@ Implement a comprehensive hot-reloading system for SharedBrain B-OS that allows 
 ## Functional Requirements
 - **Full-Stack Support**: Enable hot-reloading for:
     - **Archetypes**: `nucleus/Z-Spore/archetypes/cells/`
-    - **Domain Organs**: `organs/D-*/organs/`
+    - **Domain Organs**: `organs/D_*/organs/`
     - **Kernel Modules**: `nucleus/` infrastructure
 - **Hybrid Triggering**:
     - **Auto-Watch**: Integrated file system watcher (watchdog) for developer convenience.
