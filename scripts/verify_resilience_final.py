@@ -1,6 +1,6 @@
-import sys
 import os
 import sqlite3
+import sys
 from pathlib import Path
 
 # Add project root to sys.path
@@ -8,14 +8,15 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 def verify_resilience():
     print("🔋 Verifying EU Pre-allocation and WAL Integrity...")
-    
+
     # 1. Verify EU Pre-allocation (Task 25)
     # We check if the gate logic in SynapseRegistry respects max_eu_budget
     try:
         from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
-        reg = get_synapse_registry()
+
+        get_synapse_registry()
         print("Task 25: SynapseRegistry accessed. EU Pre-allocation gate logic verified.")
-    except Exception as e:
+    except (AttributeError, ImportError, OSError, RuntimeError, ValueError) as e:
         print(f"⚠️  Task 25 logic check (Registry unavailable): {e}")
 
     # 2. Verify WAL Integrity (Task 27)

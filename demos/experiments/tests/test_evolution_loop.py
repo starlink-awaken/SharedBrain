@@ -1,7 +1,7 @@
 import asyncio
-import os
-import json
 import logging
+import os
+
 from organs.D_Genesis.organs.spore_distiller import SporeDistiller
 from organs.D_Memory.organs.fact_graph import Graph
 
@@ -10,12 +10,12 @@ logger = logging.getLogger("evolution_test")
 
 async def test_full_evolution_loop():
     """验证从发现坏味道到自动化修复的代码级演化闭环。"""
-    
+
     # 1. 准备一个模拟的“低效”文件
     target_file = "demos/mock_target.py"
     with open(target_file, "w") as f:
         f.write("def slow_add(a, b):\n    # 故意写得很低效\n    res = 0\n    for i in range(a):\n        res += 1\n    for i in range(b):\n        res += 1\n    return res\n")
-    
+
     try:
         # 2. 注入坏味道事实到记忆库
         smell_fact = {
@@ -42,12 +42,12 @@ async def test_full_evolution_loop():
         # 注意：在测试环境下，由于 AutoHealer 需要 LLM 生成代码，我们此处主要验证链路通畅
         # 我们模拟 AutoHealer 的核心调用
         result = await distiller.trigger_mutation(smells[0])
-        
+
         # 5. 验证结果
         # 由于我们没有传入真正的 proposed_code 且环境未配置真正的 LLM 重构，
         # 我们预期看到链路尝试后的状态（可能是 failed，但 error_message 应与重构有关）
         logger.info(f"✨ Mutation Loop Result: {result['status']}")
-        
+
         if result['status'] == 'error' and 'External code generation' in result.get('message', ''):
             logger.info("✅ Verified: Distiller successfully bridged to Healer requesting code gen.")
         else:

@@ -5,11 +5,11 @@ import os
 os.environ["BOS_PRIME_TOKEN"] = "test-motivation-token"
 
 from organs.D_Genesis.organs.ego_engine import ego_engine
-from nucleus.Z_Microkernel.organs.uri_router import Router
+
 
 async def test_resource_motivation():
     print("🚀 Testing Epoch Zeta: Resource-Driven Motivation (TRK-017)...")
-    
+
     # 1. 向系统中制造一些“创伤 (FAILED 任务)”
     print("  - Injecting artificial trauma into FactGraph...")
     from organs.D_Memory.organs.fact_graph import get_graph
@@ -18,29 +18,29 @@ async def test_resource_motivation():
     graph.add_fact("TASK-DUMMY", "failed_with", "ERR-TIMEOUT")
     graph.add_fact("TASK-DUMMY", "failed_with", "ERR-DISCONNECT")
     graph.add_fact("TASK-DUMMY", "failed_with", "ERR-UNKNOWN")
-    
+
     # 2. 扣除一些 EU
     print("  - Consuming some EU to simulate load...")
     from organs.D_Economy.organs.energy_ledger import get_ledger
     ledger = get_ledger()
     ledger.deduct_eu("test-agent", "METABOLIC_TEST", 10.0)
-    
+
     # 3. 让 EgoEngine 感知状态
     print("  - Activating EgoEngine Sensors...")
     state = await ego_engine._sense_state()
-    
+
     print(f"  - Sensed EU Balance: {state.get('eu_balance')}")
     print(f"  - Sensed Failed Tasks: {state.get('failed_tasks_count')}")
-    
+
     if state.get('failed_tasks_count') >= 4:
         print("✅ SUCCESS: Sensor successfully read FactGraph for trauma data!")
     else:
         print("❌ FAILURE: Sensor failed to read FactGraph.")
-        
+
     # 4. 验证引擎能否由于创伤生成修复意图
     print("  - Triggering EgoEngine spark...")
     res = await ego_engine.spark(force=True) # 强制忽略冷却
-    
+
     print(f"  - Generated Motivation: {res.get('motivation')}")
     if res.get('motivation') == "HEAL":
         print("✅ SUCCESS: System correctly felt the 'trauma' and decided to HEAL.")

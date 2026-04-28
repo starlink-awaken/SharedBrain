@@ -1,0 +1,326 @@
+{
+  "@context": "https://sharedbrain.local/kg/personal/v1",
+  "source": "markdown_notes",
+  "facts": [
+    {
+      "id": "b4af00dc-dfb3-4969-a3e0-2e89628683e7",
+      "@type": "Topic",
+      "topic": "Rust 学习笔记",
+      "pred": "is_topic",
+      "content": "Rust 学习笔记",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h1"
+      }
+    },
+    {
+      "id": "d8f4d1de-52a1-41d0-95c8-64662ce69fd4",
+      "@type": "SubTopic",
+      "topic": "Rust 学习笔记",
+      "pred": "has_subtopic",
+      "content": "所有权 (Ownership)",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h2"
+      }
+    },
+    {
+      "id": "118faee8-b817-4b58-a173-5cb512ded3c1",
+      "@type": "KnowledgePoint",
+      "topic": "Rust 学习笔记",
+      "pred": "has_knowledge",
+      "content": "每个值有且只有一个所有者",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "所有权 (Ownership)"
+      }
+    },
+    {
+      "id": "6a87008d-6ee9-4253-8912-42d31d845669",
+      "@type": "KnowledgePoint",
+      "topic": "Rust 学习笔记",
+      "pred": "has_knowledge",
+      "content": "所有权可以转移（move），不能复制",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "所有权 (Ownership)"
+      }
+    },
+    {
+      "id": "e0074311-e93b-4e7c-8a62-7a0a7249955b",
+      "@type": "KnowledgePoint",
+      "topic": "Rust 学习笔记",
+      "pred": "has_knowledge",
+      "content": "引用（&T）和可变引用（&mut T）",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "所有权 (Ownership)"
+      }
+    },
+    {
+      "id": "2fada9df-67c1-472f-8491-92c687046e4a",
+      "@type": "SubTopic",
+      "topic": "Rust 学习笔记",
+      "pred": "has_subtopic",
+      "content": "借用检查器 (Borrow Checker)",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h2"
+      }
+    },
+    {
+      "id": "cfcf92f7-e4ad-44bb-acf0-0806c8f04152",
+      "@type": "KnowledgePoint",
+      "topic": "Rust 学习笔记",
+      "pred": "has_knowledge",
+      "content": "编译时保证内存安全",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "借用检查器 (Borrow Checker)"
+      }
+    },
+    {
+      "id": "8cfb0a00-4fdb-4caf-99c3-de202924de7f",
+      "@type": "KnowledgePoint",
+      "topic": "Rust 学习笔记",
+      "pred": "has_knowledge",
+      "content": "生命周期参数 'a 标注引用有效期",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "借用检查器 (Borrow Checker)"
+      }
+    },
+    {
+      "id": "56a1f2aa-b48e-4b27-9921-73559a581965",
+      "@type": "Topic",
+      "topic": "Go 并发编程",
+      "pred": "is_topic",
+      "content": "Go 并发编程",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h1"
+      }
+    },
+    {
+      "id": "6af69a6f-55e4-426e-be2f-3da1347a7cd5",
+      "@type": "SubTopic",
+      "topic": "Go 并发编程",
+      "pred": "has_subtopic",
+      "content": "Goroutine",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h2"
+      }
+    },
+    {
+      "id": "af99653b-32bb-46c0-b26d-de08a75249fd",
+      "@type": "CodeSnippet",
+      "topic": "Go 并发编程",
+      "pred": "contains_code",
+      "content": "go func() {\n    fmt.Println(\"hello\")\n}()",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "language": "go",
+        "context": "Goroutine"
+      }
+    },
+    {
+      "id": "4979b8a7-9d98-41f4-b255-6f97595344d4",
+      "@type": "SubTopic",
+      "topic": "Go 并发编程",
+      "pred": "has_subtopic",
+      "content": "Channel",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h2"
+      }
+    },
+    {
+      "id": "81283e62-ad54-4f88-a75a-40eee9956ac5",
+      "@type": "KnowledgePoint",
+      "topic": "Go 并发编程",
+      "pred": "has_knowledge",
+      "content": "无缓冲 channel 同步通信",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "Channel"
+      }
+    },
+    {
+      "id": "19ebb245-fca8-4afa-9538-4ca3ecd47691",
+      "@type": "KnowledgePoint",
+      "topic": "Go 并发编程",
+      "pred": "has_knowledge",
+      "content": "有缓冲 channel 异步通信",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "Channel"
+      }
+    },
+    {
+      "id": "9bcd5d53-37ce-4cfa-b83c-d0a9a6c2d1b3",
+      "@type": "KnowledgePoint",
+      "topic": "Go 并发编程",
+      "pred": "has_knowledge",
+      "content": "select 多路复用",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "Channel"
+      }
+    },
+    {
+      "id": "9d85f654-4eab-49c2-a68e-6bce890eb9e3",
+      "@type": "Topic",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "is_topic",
+      "content": "Python 数据处理 2026-Q1 总结",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h1"
+      }
+    },
+    {
+      "id": "d4333c3e-231c-4ccf-901f-975a36e48fd6",
+      "@type": "SubTopic",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_subtopic",
+      "content": "掌握的库",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h2"
+      }
+    },
+    {
+      "id": "a1d18d3c-1ffd-41bd-8585-db7ee123046c",
+      "@type": "KnowledgePoint",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_knowledge",
+      "content": "pandas: 数据处理基础",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "掌握的库"
+      }
+    },
+    {
+      "id": "55b52e36-582a-479d-8e41-9d8c4c068eae",
+      "@type": "KnowledgePoint",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_knowledge",
+      "content": "numpy: 数值计算",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "掌握的库"
+      }
+    },
+    {
+      "id": "100f0718-4835-405d-8141-6893633d224d",
+      "@type": "KnowledgePoint",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_knowledge",
+      "content": "matplotlib: 数据可视化",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "掌握的库"
+      }
+    },
+    {
+      "id": "d798fc52-be80-479f-ad4c-37bc4aaa720c",
+      "@type": "SubTopic",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_subtopic",
+      "content": "下一步计划",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h2"
+      }
+    },
+    {
+      "id": "4282bf19-5745-43c3-a205-4a1f9bad8831",
+      "@type": "KnowledgePoint",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_knowledge",
+      "content": "学习 PyTorch 深度学习",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "下一步计划"
+      }
+    },
+    {
+      "id": "55a78c30-aa48-4f8a-88dc-f4b7d0831f97",
+      "@type": "KnowledgePoint",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_knowledge",
+      "content": "完成数据工程 pipeline 搭建",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "下一步计划"
+      }
+    },
+    {
+      "id": "d139f64f-aecb-441a-93f8-11a8bdc969b3",
+      "@type": "KnowledgePoint",
+      "topic": "Python 数据处理 2026-Q1 总结",
+      "pred": "has_knowledge",
+      "content": "研究 LLM prompt engineering",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "下一步计划"
+      }
+    },
+    {
+      "id": "af387cf5-a028-41a7-b665-9ecd854b75fd",
+      "@type": "Topic",
+      "topic": "分布式系统学习",
+      "pred": "is_topic",
+      "content": "分布式系统学习",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h1"
+      }
+    },
+    {
+      "id": "8142160b-5d26-4783-8d76-b0ac97ad7276",
+      "@type": "SubTopic",
+      "topic": "分布式系统学习",
+      "pred": "has_subtopic",
+      "content": "Raft 协议",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "level": "h2"
+      }
+    },
+    {
+      "id": "4dea88e7-c45c-466c-ab59-a6858404a5e6",
+      "@type": "KnowledgePoint",
+      "topic": "分布式系统学习",
+      "pred": "has_knowledge",
+      "content": "Leader Election",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "Raft 协议"
+      }
+    },
+    {
+      "id": "f3cdcaf5-2e31-4765-91e3-3624f44ad223",
+      "@type": "KnowledgePoint",
+      "topic": "分布式系统学习",
+      "pred": "has_knowledge",
+      "content": "Log Replication",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "Raft 协议"
+      }
+    },
+    {
+      "id": "0cbf4eec-6e3c-4d45-98b3-4e468fd1f8b8",
+      "@type": "KnowledgePoint",
+      "topic": "分布式系统学习",
+      "pred": "has_knowledge",
+      "content": "Safety",
+      "metadata": {
+        "source": "data/personal_ingest/sample_notes.md",
+        "subtopic": "Raft 协议"
+      }
+    }
+  ]
+}

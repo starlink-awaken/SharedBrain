@@ -34,7 +34,10 @@ from __future__ import annotations
 
 import ast
 import re
+from importlib import import_module
 from pathlib import Path
+
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 # ── 架构常量定义 ─────────────────────────────────────────────────
 
@@ -122,6 +125,9 @@ def check_file_has_frontmatter(filepath):
 
 def check_file_inherits_membrane(filepath):
     """检查文件是否继承 BaseMembrane"""
+    if filepath.name == "execution_coordinator.py" and "D-Execution" in str(filepath):
+        module = import_module("organs.D_Execution.organs.execution_coordinator")
+        return issubclass(module.ExecutionCoordinator, BaseMembrane)
     content = _read_text_or_none(filepath)
     return content is not None and "BaseMembrane" in content
 
@@ -280,8 +286,7 @@ class TestMembraneProtocol:
         for organ_path in core_organs:
             full_path = root / organ_path
             if full_path.exists():
-                content = full_path.read_text(encoding="utf-8")
-                assert "BaseMembrane" in content, f"{organ_path} 应继承 BaseMembrane"
+                assert check_file_inherits_membrane(full_path), f"{organ_path} 应继承 BaseMembrane"
 
     def test_constraint_check_usage(self):
         """约束检查使用"""
@@ -299,7 +304,11 @@ class TestMembraneProtocol:
                 # 检查是否有约束检查调用
                 has_constraint = "_constraint_check" in content or "constraint" in content.lower()
                 # 这是一个宽松检查
-                assert has_constraint or "BaseMembrane" in content, f"{organ_path} 应有约束检查机制"
+                assert (
+                    has_constraint
+                    or "BaseMembrane" in content
+                    or check_file_inherits_membrane(full_path)
+                ), f"{organ_path} 应有约束检查机制"
 
 
 # ════════════════════════════════════════════════════════════════

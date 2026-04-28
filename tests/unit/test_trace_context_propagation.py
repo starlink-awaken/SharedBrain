@@ -61,6 +61,8 @@ def test_evolution_forge_source_avoids_direct_llm_provider_import():
     ).read_text(encoding="utf-8")
 
     assert "from organs.D_Execution.organs.llm_provider import LLMProviderFactory" not in source
+    assert "organs.D_Execution.organs.llm_provider" not in source
+    assert "from organs.D_Execution.organs.llm.provider import LLMResponse" not in source
 
 
 # ---------------------------------------------------------------------------

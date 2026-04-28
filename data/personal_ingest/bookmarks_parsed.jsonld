@@ -1,0 +1,108 @@
+{
+  "@context": "https://sharedbrain.local/kg/personal/v1",
+  "source": "browser_bookmarks",
+  "facts": [
+    {
+      "id": "b763f32e-f28e-4545-bc6a-c4c61bb23031",
+      "@type": "Bookmark",
+      "topic": "Rust Programming Language - Official Site",
+      "pred": "bookmarked",
+      "content": "https://www.rust-lang.org/",
+      "metadata": {
+        "source": "bookmarks",
+        "tags": [
+          "rust",
+          "programming",
+          "language"
+        ],
+        "folder": "编程/Rust",
+        "date_added": "2026-03-15"
+      }
+    },
+    {
+      "id": "245d0475-30ed-4bc7-ab88-e34c30c93d51",
+      "@type": "Bookmark",
+      "topic": "Go by Example",
+      "pred": "bookmarked",
+      "content": "https://gobyexample.com/",
+      "metadata": {
+        "source": "bookmarks",
+        "tags": [
+          "go",
+          "tutorial",
+          "programming"
+        ],
+        "folder": "编程/Go",
+        "date_added": "2026-03-20"
+      }
+    },
+    {
+      "id": "db772375-c2f3-4382-b115-3a5a5042bfa7",
+      "@type": "Bookmark",
+      "topic": "PyTorch Documentation",
+      "pred": "bookmarked",
+      "content": "https://pytorch.org/docs/stable/",
+      "metadata": {
+        "source": "bookmarks",
+        "tags": [
+          "python",
+          "deep-learning",
+          "pytorch"
+        ],
+        "folder": "编程/Python",
+        "date_added": "2026-04-01"
+      }
+    },
+    {
+      "id": "ef245b24-f014-401c-a7fb-40f7b2541467",
+      "@type": "Bookmark",
+      "topic": "Rust Magazine",
+      "pred": "bookmarked",
+      "content": "https://rustmagazine.org/",
+      "metadata": {
+        "source": "bookmarks",
+        "tags": [
+          "rust",
+          "magazine",
+          "community"
+        ],
+        "folder": "编程/Rust",
+        "date_added": "2026-04-10"
+      }
+    },
+    {
+      "id": "22e60752-fce9-4601-b733-6f54ad8f2b18",
+      "@type": "Bookmark",
+      "topic": "MIT 6.824 Distributed Systems",
+      "pred": "bookmarked",
+      "content": "https://pdos.csail.mit.edu/6.824/",
+      "metadata": {
+        "source": "bookmarks",
+        "tags": [
+          "distributed-systems",
+          "course",
+          "raft"
+        ],
+        "folder": "学习/分布式系统",
+        "date_added": "2026-04-15"
+      }
+    },
+    {
+      "id": "7b5a1e35-90eb-41ea-8d07-c22445d3ea4a",
+      "@type": "Bookmark",
+      "topic": "TypeScript Handbook",
+      "pred": "bookmarked",
+      "content": "https://www.typescriptlang.org/docs/handbook/",
+      "metadata": {
+        "source": "bookmarks",
+        "tags": [
+          "typescript",
+          "javascript",
+          "documentation"
+        ],
+        "folder": "编程/TypeScript",
+        "date_added": "2026-04-20"
+      }
+    }
+  ]
+}
