@@ -8,7 +8,7 @@ To integrate B-OS with the wider AI ecosystem, we must adopt standard protocols 
     - Definition: A `.skill` file (Markdown) containing frontmatter metadata, a domain-specific system prompt, and JSON Schema tool definitions.
     - Registry: A top-level `skills/` directory acting as the system-wide capability store.
 - **B-OS MCP Server**:
-    - Expose `D-Memory` (FactGraph query) and `D-Execution` (Task dispatch) via MCP.
+    - Expose `D_Memory` (FactGraph query) and `D_Execution` (Task dispatch) via MCP.
     - Support Stdio and HTTP transports.
 - **B-OS MCP Client**:
     - Allow B-OS agents to connect to external MCP servers (e.g., Brave Search, GitHub).

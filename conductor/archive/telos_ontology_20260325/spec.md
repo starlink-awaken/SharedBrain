@@ -7,7 +7,7 @@ As identified in the Epoch Zeta+2 blueprint, B-OS needs a "North Star" (TELOS) a
 - **TELOS Heartbeat**: Implement a directory-based goal management system in `.system/TELOS/`.
 - **Mission & Limits Enforcement**: Lightweight parser to load `MISSION.md` and `LIMITS.md` into `Z-Core` memory for alignment checks.
 - **Ontology Registry (V1)**: 
-    - Implement a centralized `OntologyStore` in `D-Memory`.
+    - Implement a centralized `OntologyStore` in `D_Memory`.
     - Define core B-OS concepts (Organ, Task, Skill, Genome) using JSON-LD compliant schemas.
 - **Semantic Mapping**: Map existing `bos://` URIs to their corresponding ontology classes.
 
@@ -18,5 +18,5 @@ As identified in the Epoch Zeta+2 blueprint, B-OS needs a "North Star" (TELOS) a
 ## Acceptance Criteria
 - [ ] `.system/TELOS/` contains valid initial mission and alignment documents.
 - [ ] `Z-Core` successfully loads TELOS context during bootstrap.
-- [ ] `D-Memory` can store and retrieve JSON-LD ontology definitions.
+- [ ] `D_Memory` can store and retrieve JSON-LD ontology definitions.
 - [ ] Dashboard shows "Alignment Status" based on loaded TELOS goals.

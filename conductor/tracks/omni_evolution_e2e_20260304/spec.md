@@ -11,7 +11,7 @@ Authority: conductor/AGENTS.md
 ## 2. 核心功能需求 (Functional Requirements)
 
 ### 2.1 法律语义蒸馏 (P0)
-- **语义重组**: 利用 `D-Genesis` 自动扫描 `.trash/legacy_laws/` 中的归档文件。
+- **语义重组**: 利用 `D_Genesis` 自动扫描 `.trash/legacy_laws/` 中的归档文件。
 - **协议填充**: 将蒸馏出的核心法律语义（如 EU 定义、审计钩子、Symphony 四阶段等）回填至 `nucleus/Z-Core/L2-Law/distilled/` 下的五个主协议文件。
 - **冗余消除**: 确保新协议中不再包含 ACT/HER 重复逻辑。
 

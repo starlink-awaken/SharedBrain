@@ -27,5 +27,5 @@ This track addresses **DEBT-005 (Execution Heart Disease)**: the divergence betw
 - [ ] Codebase is free of direct SQL calls to the `visions` and `tasks` tables in the execution domain.
 
 ## Out of Scope
-- Migrating `D-Memory` or `D-Economy` tables.
+- Migrating `D_Memory` or `D_Economy` tables.
 - Changes to the Swarm P2P transport layer.

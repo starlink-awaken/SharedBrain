@@ -43,11 +43,11 @@ permissions:
     cpu_cores: 4
     storage_gb: 100
   domain_access:
-    - D-Memory
-    - D-Execution
-    - D-Gateway
-    - D-KnowledgeIntegration
-    - D-Governance
+    - D_Memory
+    - D_Execution
+    - D_Gateway
+    - D_KnowledgeIntegration
+    - D_Governance
 
 # 能力列表
 capabilities:

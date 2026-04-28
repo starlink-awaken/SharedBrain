@@ -10,12 +10,12 @@ This track addresses several architectural and functional gaps identified during
 
 ## Functional Requirements
 ### 1. Metabolic Energy Loop Closure
-- **Requirement**: `BaseMembrane` must report energy consumption to `D-Economy` for every operation that triggers a constraint check.
+- **Requirement**: `BaseMembrane` must report energy consumption to `D_Economy` for every operation that triggers a constraint check.
 - **Implementation**: `BaseMembrane._deduct_metabolic_tax` should attempt a `bos://economy/ledger/consume` call via the `Z-Microkernel` dispatcher.
-- **D-Economy Update**: Ensure `EnergyLedger` has a corresponding action to receive and record these transactions.
+- **D_Economy Update**: Ensure `EnergyLedger` has a corresponding action to receive and record these transactions.
 
 ### 2. Standardized Data Persistence
-- **Requirement**: All Organs (D-Domains) must use a consistent pattern for identifying their metadata and managing their physical data storage.
+- **Requirement**: All Organs (D_Domains) must use a consistent pattern for identifying their metadata and managing their physical data storage.
 - **Implementation**:
     - Ensure `metadata_path` is correctly initialized in all `BaseMembrane` subclasses.
     - Standardize the `data/` directory creation logic during Organ initialization (ensure it exists before SQLite connections).
@@ -32,11 +32,11 @@ This track addresses several architectural and functional gaps identified during
 
 ## Non-Functional Requirements
 - **Observability**: Every energy deduction must be logged at the `INFO` level.
-- **Resilience**: Energy reporting must not block the main operation; it should be robust to `D-Economy` unavailability.
+- **Resilience**: Energy reporting must not block the main operation; it should be robust to `D_Economy` unavailability.
 
 ## Acceptance Criteria
 - [ ] `BaseMembrane` operations successfully decrease balance in `EnergyLedger`.
-- [ ] All `D-Domain` databases are stored in standardized `organs/<Domain>/data/` directories.
+- [ ] All `D_Domain` databases are stored in standardized `organs/<Domain>/data/` directories.
 - [ ] `KnowledgeExtractor` successfully identifies entities based on semantic similarity rather than just keyword matching.
 - [ ] All existing 1011 tests remain PASS.
 

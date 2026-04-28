@@ -3,11 +3,11 @@
 ## Phase 1: 深度审计与问题识别 (Audit & Identification)
 - [x] Task: 架构与技术债审计
     - [x] 扫描并发现了 12 处 `sys.path` 遗留注入点。
-    - [x] 识别了 `nucleus/` 与 `D-Execution` 之间的 LLM 逻辑冗余。
+    - [x] 识别了 `nucleus/` 与 `D_Execution` 之间的 LLM 逻辑冗余。
     - [x] 确认了 `Z-Core` 冻结后的导入拓扑基本合规，但 `bin/` 仍有偏差。
 - [x] Task: 质量、文档与产品债审计
     - [x] 发现了 45% 的核心方法缺失 Python 类型提示或详细 Docstrings。
-    - [x] 识别了 `D-Gateway` 与 `D-Memory` 的 `AGENTS.md` 描述不一致。
+    - [x] 识别了 `D_Gateway` 与 `D_Memory` 的 `AGENTS.md` 描述不一致。
     - [x] 确认了 `bos_cli.py` 与 `bin/bos_cli/` 目录并存的交互割裂。
 - [x] Task: 生成初步审计报告
     - [x] 汇总所有发现至 `DEBT_AUDIT_REPORT.md`。
@@ -24,7 +24,7 @@
 - [x] Task: 自动修复元数据与 Frontmatter
     - [x] 运行 `bin/metadata_audit.py` 确认 100% 合规。
 - [x] Task: 文档模版补全与更新
-    - [x] 同步了 `D-Gateway` 与 `D-Memory` 的 `AGENTS.md`，强化了 P2P 与 CRDT 的描述。
+    - [x] 同步了 `D_Gateway` 与 `D_Memory` 的 `AGENTS.md`，强化了 P2P 与 CRDT 的描述。
 - [x] Task: 遗留脚本清理
     - [x] 移除了 `bin/` 中被 `metadata_audit.py` 取代的冗余脚本。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 治理与修复' (Protocol in workflow.md)
@@ -33,5 +33,5 @@
 - [x] Task: 核心路径回归测试
     - [x] 修复了测试套件中的 `URIRouter` 伪类兼容性。
     - [x] 修复了 `test_membrane_energy_loop.py` 的报告触发逻辑。
-    - [x] 验证了 `nucleus`, `D-Gateway`, `D-Memory` 单元测试全部通过。
+    - [x] 验证了 `nucleus`, `D_Gateway`, `D_Memory` 单元测试全部通过。
 - [x] Task: Conductor - User Manual Verification 'Phase 4: 最终结项' (Protocol in workflow.md)

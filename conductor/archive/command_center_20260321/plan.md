@@ -1,4 +1,4 @@
-# Implementation Plan: Leviathan Command Center (TRK-035-COMMAND-CENTER)
+# Implementation Plan: Leviathan Command Center (TRK-035-COMMAND_CENTER)
 
 ## Phase 1: 交互式 TUI 骨架 (Omni-TUI Framework)
 ### 任务 1.1: 引入 Textual 并构建 App 基础
@@ -13,7 +13,7 @@
 
 ## Phase 2: 原生监控与指标补完 (Observability Hardening)
 ### 任务 2.1: 增强型 GrafanaExporter
-- [x] Task: 补全 `organs/D-Monitoring/organs/grafana_exporter.py` (5fd0a47)
+- [x] Task: 补全 `organs/D_Monitoring/organs/grafana_exporter.py` (5fd0a47)
 - [x] Sub-task: 实装 `bin/setup-monitoring` 逻辑于 exporter 中。
 
 ### 任务 2.2: 交互式控制滑块联动
@@ -27,7 +27,7 @@
 - [ ] Task: 在 TUI 中增加 `KnowledgeBrowser` 组件，支持实时检索事实。
 
 ### 任务 3.2: 整体结项与版本发布
-- [ ] Task: 发布 `v9.2.0-COMMAND-CENTER`。
+- [ ] Task: 发布 `v9.2.0-COMMAND_CENTER`。
 
 ### 任务 3.3: 验证
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Final Integration' (Protocol in workflow.md)

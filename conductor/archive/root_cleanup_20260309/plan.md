@@ -12,7 +12,7 @@
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Physical Relocation' (Protocol in workflow.md)
 
 ## Phase 2: Import & Naming Alignment
-- [ ] Task: Convert `D-Memory` internal imports to relative imports
+- [ ] Task: Convert `D_Memory` internal imports to relative imports
 - [ ] Task: Align documentation filenames in `docs/` to `NN-name.md` format
 - [ ] Task: Update all `AGENTS.md` and `README.md` navigation files
 - [ ] Task: Conductor - User Manual Verification 'Phase 2: Import & Naming Alignment' (Protocol in workflow.md)

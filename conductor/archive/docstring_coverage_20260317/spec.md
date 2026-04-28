@@ -9,14 +9,14 @@
 - 生成缺失清单。
 
 ### 2. 核心域 Docstring 补全
-- **D-Execution**: 完善执行引擎、网关和代谢相关的文档。
-- **D-Memory**: 完善 FactGraph、HoloMemory 等记忆操作文档。
-- **D-Genesis & D-Economy**: 完善自我演化和经济调度的文档。
+- **D_Execution**: 完善执行引擎、网关和代谢相关的文档。
+- **D_Memory**: 完善 FactGraph、HoloMemory 等记忆操作文档。
+- **D_Genesis & D_Economy**: 完善自我演化和经济调度的文档。
 
 ### 3. AGENTS.md 同步
-- 解决 `TECHNICAL_DEBT.md` 提到的 `D-Gateway` 和 `D-Memory` documentation synchronization 问题。
+- 解决 `TECHNICAL_DEBT.md` 提到的 `D_Gateway` 和 `D_Memory` documentation synchronization 问题。
 
 ## Acceptance Criteria
 - [ ] 核心器官的公有方法 Docstring 覆盖率达到 95% 以上。
-- [ ] `D-Gateway` 和 `D-Memory` 的 `AGENTS.md` 描述与实际代码签名完全同步。
+- [ ] `D_Gateway` 和 `D_Memory` 的 `AGENTS.md` 描述与实际代码签名完全同步。
 - [ ] 通过 `ruff` 或自定义审计脚本的文档验证。

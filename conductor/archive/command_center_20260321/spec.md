@@ -1,4 +1,4 @@
-# Track: Leviathan Command Center (TRK-035-COMMAND-CENTER)
+# Track: Leviathan Command Center (TRK-035-COMMAND_CENTER)
 
 ## Overview
 本专项旨在将 SharedBrain B-OS 的观测能力转化为“干预能力”。通过实装基于 Textual 的全交互式指挥中心（Omni-TUI），用户可以实时操控系统的执行与经济。同时，专项将通过原生 Prometheus 脚本补全 Grafana 指标链路，达成 100% 的观测闭环。

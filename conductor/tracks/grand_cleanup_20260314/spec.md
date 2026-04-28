@@ -9,7 +9,7 @@
 - **REV-02**: 针对近期完成的 `Global Stability Cleanup` 和 `Omni-Evolution` 音轨进行回归 Review，确保无遗留负债。
 
 ### 2.2 Mock 清理与真实化 (Mock Remediation)
-- **MOCK-01**: **LLM 真实接入**：将 `SelfHealer` 和 `EvolutionForge` 中模拟策略生成的 Mock 逻辑替换为真实的 `D-Execution` 接口调用。
+- **MOCK-01**: **LLM 真实接入**：将 `SelfHealer` 和 `EvolutionForge` 中模拟策略生成的 Mock 逻辑替换为真实的 `D_Execution` 接口调用。
 - **MOCK-02**: **逻辑加固**：对于非 AI 类的模拟逻辑，改用高保真的确定性实现。
 - **MOCK-03**: **债务追踪**：对于暂时无法真实化的部分，统一录入 `TECHNICAL_DEBT.md` 进行正式追踪。
 

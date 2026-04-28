@@ -2,7 +2,7 @@
 
 ## Phase 1: 声誉与反馈闭环 (Reputation Closure)
 ### 任务 1.1: 实装反馈持久化后端
-- [x] Task: 在 `D-Economy` 中增加 `apply_feedback` 接口，更新 `ReputationLedger`。
+- [x] Task: 在 `D_Economy` 中增加 `apply_feedback` 接口，更新 `ReputationLedger`。
 - [x] Sub-task: 实装基于 Sigmoid 的权重演化公式。
 
 ### 任务 1.2: CLI 联调
@@ -13,7 +13,7 @@
 
 ## Phase 2: 物理防御层硬化 (Shield Enforcement)
 ### 任务 2.1: 实装 Cgroups v2
-- [x] Task: 在 `organs/D-Execution/organs/metabolic_monitor.py` 中实装真实的 cgroups 控制逻辑。
+- [x] Task: 在 `organs/D_Execution/organs/metabolic_monitor.py` 中实装真实的 cgroups 控制逻辑。
 - [x] Sub-task: 实现对 RSS 内存的硬性配额限制。
 
 ### 任务 2.2: 验证

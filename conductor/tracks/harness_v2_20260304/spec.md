@@ -20,7 +20,7 @@ Authority: conductor/AGENTS.md
 ### 2.2 深度隔离：任务级沙盒与时空回溯 (Task Workspace & Time-Travel)
 - **目标**: 彻底消除长周期任务对全局环境的污染，实现确定性的回档。
 - **任务隔离 (Task Isolation)**:
-  - 实现 `TaskWorkspaceManager`。任何进入 `D-Execution` 的复杂任务，自动在 `.runtime/workspaces/` 下通过 `git worktree add` 创建专属物理目录。
+  - 实现 `TaskWorkspaceManager`。任何进入 `D_Execution` 的复杂任务，自动在 `.runtime/workspaces/` 下通过 `git worktree add` 创建专属物理目录。
   - Agent 的所有命令被强制 `chroot`（路径约束）至该 Worktree 内。
 - **认知冲击与回档 (Rollback & Cognitive Shock)**:
   - 当 `ImmunityGuard` 判定高危破坏或 EU 极度浪费时，直接销毁并重建该 Worktree。

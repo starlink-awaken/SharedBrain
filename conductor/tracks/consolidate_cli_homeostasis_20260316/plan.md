@@ -9,20 +9,20 @@
 ### 任务 1.2: Pulse TUI 基础开发
 - [x] Task: 使用 Rich 或 Textual 库实现 bos monitor 仪表盘。 (918dbb9)
 - [ ] Sub-task: 开发实时 Trace 追踪面板 (BOS-URI Flow)。
-- [ ] Sub-task: 集成 D-Economy 余额与 Nectar 实时看板。
+- [ ] Sub-task: 集成 D_Economy 余额与 Nectar 实时看板。
 
 ### 任务 1.3: 架构验证
 - [x] Task: Conductor - User Manual Verification 'Phase 1: CLI Consolidation' (Protocol in workflow.md) (436c99f)
 
 ## Phase 2: 内稳态动机模型 (Homeostasis Motivation) [checkpoint: 6f946fb]
 ### 任务 2.1: EgoEngine 经济感知实装
-- [x] Task: 完善 EgoEngine 对 D-Economy 余额的感知接口。 (22ea881)
+- [x] Task: 完善 EgoEngine 对 D_Economy 余额的感知接口。 (22ea881)
 - [ ] Sub-task: 实现“饥饿模型”：EU < 10% 时，自动触发 MetabolicLock 挂起后台同步，并优先提交收益型任务。
 - [ ] Sub-task: 实现“盈余模型”：EU > 80% 时，自动触发 Genesis 知识图谱压缩与垃圾回收。
 
 ### 任务 2.2: 失败反馈与自修复逻辑
-- [x] Task: 建立 D-Logos 故障率监控闭环。 (22ea881)
-- [ ] Sub-task: 连续 3 次相同 Trace 失败时，触发 D-Genesis 生成 RefactoringProposal。
+- [x] Task: 建立 D_Logos 故障率监控闭环。 (22ea881)
+- [ ] Sub-task: 连续 3 次相同 Trace 失败时，触发 D_Genesis 生成 RefactoringProposal。
 - [ ] Sub-task: 实现三档自主权模式切换接口 (bos config set autonomy.mode).
 
 ### 任务 2.3: 逻辑闭环验证

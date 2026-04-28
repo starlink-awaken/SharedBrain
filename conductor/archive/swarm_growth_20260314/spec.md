@@ -10,12 +10,12 @@
 - **MAT-03**: 建立跨节点知识缓存，减少高频重复查询的带宽开销。
 
 ### 2.2 主权盾牌审计 (Sovereign Shield Audit)
-- **AUD-01**: 在 `D-Immunity` 实装“意图漂移检测” (Intent Drift Detection)。
-- **AUD-02**: 联动 `D-Execution` LLM 对审计账本进行准实时语义审计。
-- **AUD-03**: **复合执行动作**：一旦检测到严重偏离，触发进程阻断 (Active Blocking)、Reputation 罚分，并上报 HITL 审批。
+- **AUD_01**: 在 `D_Immunity` 实装“意图漂移检测” (Intent Drift Detection)。
+- **AUD_02**: 联动 `D_Execution` LLM 对审计账本进行准实时语义审计。
+- **AUD_03**: **复合执行动作**：一旦检测到严重偏离，触发进程阻断 (Active Blocking)、Reputation 罚分，并上报 HITL 审批。
 
 ### 2.3 神经生长回路 (Neural Growth Circuit)
-- **GRO-01**: 打通 `D-Genesis` 的技能需求分析与 `D-Logos` 的代码生成引擎。
+- **GRO-01**: 打通 `D_Genesis` 的技能需求分析与 `D_Logos` 的代码生成引擎。
 - **GRO-02**: **全自动生长逻辑**：分析任务失败模式 -> 设计新工具接口 -> 生成 Python 实现 -> 运行单元测试 -> 自动热加载。
 - **GRO-03**: 建立生长日志，记录系统功能的自我演化路径。
 

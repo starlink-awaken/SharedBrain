@@ -5,19 +5,19 @@
 
 ## 2. Functional Requirements
 ### 2.1 分布式共同记忆 (Knowledge Sync)
-- **SYNC-01**: 在 `D-Memory` 中引入 **Advanced CRDT (OR-Set/LWW)** 逻辑。
-- **SYNC-02**: 对接 `D-Gateway` 的 P2P 层，实现事实 (Facts) 的跨节点自动同步。
+- **SYNC-01**: 在 `D_Memory` 中引入 **Advanced CRDT (OR-Set/LWW)** 逻辑。
+- **SYNC-02**: 对接 `D_Gateway` 的 P2P 层，实现事实 (Facts) 的跨节点自动同步。
 - **SYNC-03**: 实现冲突自动解决机制，确保集群知识最终一致性。
 
 ### 2.2 真正的 AI 自愈 (LLM-Driven Healing)
-- **HEAL-01**: 对接真实 LLM (通过 `D-Execution`) 分析 `MetricsOracle` 的劣化报告。
+- **HEAL-01**: 对接真实 LLM (通过 `D_Execution`) 分析 `MetricsOracle` 的劣化报告。
 - **HEAL-02**: **SQL 自动优化**：根据慢查询日志自动建议并执行 `CREATE INDEX`。
 - **HEAL-03**: **元数据自愈**：自动纠正不一致的 YAML Frontmatter。
-- **HEAL-04**: **架构自省**：`D-Genesis` 提供重构建议并触发 `D-Logos` 验证。
+- **HEAL-04**: **架构自省**：`D_Genesis` 提供重构建议并触发 `D_Logos` 验证。
 
 ### 2.3 物理资源盾 (Eternal Pulse - Resource Shield)
-- **SHIELD-01**: 在 `BaseMembrane` 实装物理限流 (Rate Limiting)。
-- **SHIELD-02**: 建立基于 EU 消耗速率的断路器 (Circuit Breaker)，防止单节点资源耗尽。
+- **SHIELD_01**: 在 `BaseMembrane` 实装物理限流 (Rate Limiting)。
+- **SHIELD_02**: 建立基于 EU 消耗速率的断路器 (Circuit Breaker)，防止单节点资源耗尽。
 
 ### 2.4 架构清洁度持续优化 (Cleanliness)
 - **CLEAN-01**: 在开发过程中，强制执行零循环依赖 (Zero Circular Deps)。

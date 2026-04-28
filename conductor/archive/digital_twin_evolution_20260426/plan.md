@@ -3,7 +3,7 @@
 ## Phase 1: Anchoring & Perception (Steps 1-7) [checkpoint: 8a9ec5c]
 - [x] Task 1: DeepSearch latest 2026 longevity research via AggreResearch. (0a0a91d)
 - [x] Task 2: Extract key facts (Telomeres, NMN, Senolytics). (0a0a91d)
-- [x] Task 3: Store initial research in FactGraph (D-Memory). (376d536)
+- [x] Task 3: Store initial research in FactGraph (D_Memory). (376d536)
 - [x] Task 4: Verify physical evidence of knowledge injection. (645aba2)
 - [x] Task 5: [CONTROL] Set LMStudio model name to qwen/qwen3.6-27b. (881cbe2)
 - [x] Task 6: Run FirstPrinciples analysis on research bias. (715fa00)
@@ -20,7 +20,7 @@
 
 ## Phase 3: Evolution & Genesis (Steps 15-21) [checkpoint: c810c4f]
 - [x] Task 15: Identify missing tool: 'TelomereHealthScorer'. (identified)
-- [x] Task 16: Trigger D-Genesis EvolutionForge to synthesize telomere_scorer.py. (eb62143)
+- [x] Task 16: Trigger D_Genesis EvolutionForge to synthesize telomere_scorer.py. (eb62143)
 - [x] Task 17: Run autonomous unit tests on synthesized tool. (23dbfc9)
 - [x] Task 18: Hot-reload tool into ClaudeWorker environment. (77dfce5)
 - [x] Task 19: Execute research analysis using the NEW evolved tool. (36de977)
@@ -32,7 +32,7 @@
 - [x] Task 23: Verify automatic fallback to Ollama (4B) or Mock. (5e07d44)
 - [x] Task 24: Trigger HITL intervention for critical decision confirmation. (3a2febd)
 - [x] Task 25: Verify DLQ routing for timed-out LLM tasks. (5aebdb6)
-- [x] Task 26: Recover system state from D-Memory WAL. (49c2ce9)
+- [x] Task 26: Recover system state from D_Memory WAL. (49c2ce9)
 - [x] Task 27: Verify worker-level EU pre-allocation prevents starvation. (1cdcb60)
 - [x] Task 28: Checkpoint Phase 4. (020085a)
 

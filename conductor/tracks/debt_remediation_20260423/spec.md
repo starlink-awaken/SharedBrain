@@ -10,7 +10,7 @@ This track defines a comprehensive iteration project for SharedBrain B-OS aimed 
 
 ## 3. Remediation Requirements
 1. **Layer Violation Resolution:**
-   - Audit and fix the 46 known layer violations across `D-Domains` (L2) and `Z-Microkernel` (L1).
+   - Audit and fix the 46 known layer violations across `D_Domains` (L2) and `Z-Microkernel` (L1).
    - Create or extend appropriate Z-Microkernel Facades (e.g., `path_facade.py`, `dna_facade.py`) to safely expose Z-Spore/Z-Core functionality to Organs.
 2. **Security Hardening (Sandboxing):**
    - Replace all `eval()` calls with `ast.literal_eval()`, `ast.parse()`, or secure JSON parsing.
@@ -33,5 +33,5 @@ This track defines a comprehensive iteration project for SharedBrain B-OS aimed 
 - [ ] All integration tests and the Zeta+3 Proof of Life demo (`demos/reproduce_zeta_3.py`) run successfully.
 
 ## 6. Out of Scope
-- Adding new product features or creating new `D-Organs`.
+- Adding new product features or creating new `D_Organs`.
 - Complete rewrites or redesigns of existing monoliths (we are performing incremental extraction only).

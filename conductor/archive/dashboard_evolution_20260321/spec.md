@@ -5,7 +5,7 @@
 
 ## Functional Requirements
 ### 1. 外置大屏支持 (Prometheus & Grafana)
-- **Metrics Exporter**: 编写 `D-Monitoring/grafana_exporter.py`，暴露 Prometheus 兼容的 `/metrics` 接口。
+- **Metrics Exporter**: 编写 `D_Monitoring/grafana_exporter.py`，暴露 Prometheus 兼容的 `/metrics` 接口。
 - **Economic Pulse**: 实时暴露 `AMMPool` 资金池水位、`EnergyLedger` EU 流动速率及各节点声誉值。
 - **Execution Matrix**: 实时暴露 `TaskStore` 的队列深度（Pending/Running/Completed）与 Worker 忙碌状态。
 - **Synapse Activity**: 实时暴露 `AssociationEngine` 的缓存命中率、重排耗时及突触联想次数。

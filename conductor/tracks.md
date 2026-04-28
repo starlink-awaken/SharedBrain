@@ -49,7 +49,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 *Link: [./tracks/global_stability_cleanup_20260313/](./tracks/global_stability_cleanup_20260313/)*
   - [x] Phase 1: 基础设施真实化与 SLO 接入完成
   - [x] Phase 2: 导入债务清理与类型加固完成
-  - [x] Phase 3: D-Logos 闭环与逻辑补全完成
+  - [x] Phase 3: D_Logos 闭环与逻辑补全完成
   - [x] Phase 4: 全量回归与资产归档完成
 
 ---
@@ -232,6 +232,6 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [ ] **Track: 启动新一轮的功能架构梳理和债务分析吧**
+- [~] **Track: 启动新一轮的功能架构梳理和债务分析吧**
 *Link: [./tracks/functional_debt_audit_20260428/](./tracks/functional_debt_audit_20260428/)*
 

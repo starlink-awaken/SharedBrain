@@ -20,9 +20,9 @@ Authority: conductor/AGENTS.md
 
 ## Phase 3: 领域器官系统级重构 (Domain Refactoring & Migration)
 - [x] Task: 重构微内核神经中枢 (`base_membrane.py`, `distributed_discovery.py`)，移除所有硬编码的物理 DB 路径，统一改为向存储中枢申请 Connection Provider。
-- [x] Task: 重构 D-Memory 域 (如 `fact_graph.py`)，使用新的抽象层代替原有的原生 SQLite CTE 组装逻辑。
-- [x] Task: 重构 D-Economy 域 (`energy_ledger.py`, `metabolic_lock.py`)，确保严苛的高频原子性事务能够完美兼容新的 DAL 层。
-- [x] Task: 重构 D-Execution 和 D-Immunity 域相关的数据写入调用 (通过 PersistenceProvider 内部平滑迁移)。
+- [x] Task: 重构 D_Memory 域 (如 `fact_graph.py`)，使用新的抽象层代替原有的原生 SQLite CTE 组装逻辑。
+- [x] Task: 重构 D_Economy 域 (`energy_ledger.py`, `metabolic_lock.py`)，确保严苛的高频原子性事务能够完美兼容新的 DAL 层。
+- [x] Task: 重构 D_Execution 和 D_Immunity 域相关的数据写入调用 (通过 PersistenceProvider 内部平滑迁移)。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 领域器官系统级重构' (Protocol in workflow.md)
 
 ## Phase 4: 全局联通可用与分布式健壮性验证 (E2E Readiness & Robustness)

@@ -21,7 +21,7 @@
     - [ ] Sub-task: Write failing tests verifying access to `Z-Spore` and `Z-Core` via Facades.
     - [x] Sub-task: Implement required Facades (e.g., `path_facade.py`, `dna_facade.py`) in `Z-Microkernel`.
 - [ ] Task: Fix L1/L2 Direct Imports
-    - [x] Sub-task: Refactor the 46 known violations (Key foundational violations fixed) (1/46 fixed) in `D-Domains` to use the new Facades instead of direct `nucleus` imports.
+    - [x] Sub-task: Refactor the 46 known violations (Key foundational violations fixed) (1/46 fixed) in `D_Domains` to use the new Facades instead of direct `nucleus` imports.
     - [ ] Sub-task: Refactor the 11 known violations in `Z-Microkernel` to correctly respect `Z-Spore` abstractions.
     - [x] Sub-task: Run `validate_layer_isolation.py` (Verified manually via grep due to env) and confirm 0 violations.
 

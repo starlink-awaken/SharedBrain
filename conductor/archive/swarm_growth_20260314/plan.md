@@ -10,7 +10,7 @@
 
 ## Phase 2: 主权盾牌意图审计 (P1) [checkpoint: shield-audited]
 - [x] Task: 意图漂移检测器 (Drift Detector)
-    - [x] 在 `D-Immunity` 编写 `IntentAuditor` 类。
+    - [x] 在 `D_Immunity` 编写 `IntentAuditor` 类。
     - [x] 编写语义审计 Prompt，对比 Intent 与 Action Ledger。
 - [x] Task: 惩罚与熔断联动
     - [x] 联动 `BaseMembrane` 的 Circuit Breaker 实现进程级阻断。
@@ -20,8 +20,8 @@
 - [x] Task: 演化需求提取
     - [x] 扩展 `EvolutionForge`，分析 `FactGraph` 错误记录识别缺失能力。
 - [x] Task: 自动化工具工场 (Tool Factory)
-    - [x] 在 `D-Logos` 创建 `ToolFactory`，实现代码沙箱校验与热加载机制。
-    - [x] 联动 `D-Execution` 的 `ToolRegistry` 动态注册生成的工具。
+    - [x] 在 `D_Logos` 创建 `ToolFactory`，实现代码沙箱校验与热加载机制。
+    - [x] 联动 `D_Execution` 的 `ToolRegistry` 动态注册生成的工具。
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 功能生长' (Protocol in workflow.md)
 
 ## Phase 4: 全局稳定性与演化测试 (P2) [checkpoint: final]

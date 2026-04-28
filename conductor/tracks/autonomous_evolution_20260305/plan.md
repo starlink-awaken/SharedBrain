@@ -7,10 +7,10 @@ Authority: conductor/AGENTS.md
 
 ## Phase 1: 记忆深度层 - 结构化事实图谱 (Structured Blackboard) [checkpoint: 7d009e0]
 - [x] Task: 事实图谱架构实装 [efa6d45]
-    - [x] 在 `organs/D-Memory/organs/` 下实现 `fact_graph.py`。
+    - [x] 在 `organs/D_Memory/organs/` 下实现 `fact_graph.py`。
     - [x] 创建 `fact_triples` 表，包含 `id`, `sub`, `pred`, `obj`, `metadata` (JSON)。
     - [x] 编写递归查询 (CTE) 接口，支持多层关系拉取。
-- [x] Task: D-Memory 接口升级 [efa6d45]
+- [x] Task: D_Memory 接口升级 [efa6d45]
     - [x] 将 `HoloMemory` 接入 `FactGraph`，支持从纯文本提取并存储事实。
 - [x] Task: Conductor - User Manual Verification 'Phase 1: 记忆深度层' (Protocol in workflow.md)
 

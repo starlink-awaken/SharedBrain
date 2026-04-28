@@ -48,7 +48,7 @@ child_template:
 # Instance Registry Configuration
 registry:
   # Directory to store instance metadata
-  instances_dir: ${BOS_INSTANCES_DIR:-organs/D-Genesis/organs/instances}
+  instances_dir: ${BOS_INSTANCES_DIR:-organs/D_Genesis/organs/instances}
 
   # Auto-cleanup of dead instance metadata
   cleanup_interval_seconds: 300

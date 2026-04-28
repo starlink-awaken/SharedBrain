@@ -1,20 +1,20 @@
 # Implementation Plan: Cognitive Consolidation (TRK-029-CONSOLIDATE)
 
 ## Phase 1: 物理清理引擎 (Spore-GC Foundation)
-### 任务 1.1: 实装 D-Excretion 清理核心
-- [~] Task: 编写 `organs/D-Excretion/organs/gc_engine.py`，实现基于分数的物理删除逻辑。，实现基于分数的物理删除逻辑。
+### 任务 1.1: 实装 D_Excretion 清理核心
+- [~] Task: 编写 `organs/D_Excretion/organs/gc_engine.py`，实现基于分数的物理删除逻辑。，实现基于分数的物理删除逻辑。
 - [x] Sub-task: 对接 `FactGraph` 的新鲜度 API.
 - [x] Sub-task: 编写单元测试验证删除动作的原子性.
 
 ### 任务 1.2: 能量回收逻辑
-- [x] Task: 在 `D-Economy` 中增加清理操作的 EU 激励接口 (d2caf50)
+- [x] Task: 在 `D_Economy` 中增加清理操作的 EU 激励接口 (d2caf50)
 
 ### 任务 1.3: 验证
 - [x] Task: Conductor - User Manual Verification 'Phase 1: Spore-GC' (Protocol in workflow.md) (d2caf50)
 
 ## Phase 2: 语义重排序与压缩 (Reranker Pipeline)
 ### 任务 2.1: 实现 Hybrid Reranker
-- [x] 编写 `organs/D-Execution/organs/engine/reranker.py` (3b5652e)
+- [x] 编写 `organs/D_Execution/organs/engine/reranker.py` (3b5652e)
 - [x] 对接 Ollama 的 BGE 接口与 GPT-4o 的 Ranking Prompt.
 - [x] 实现根据 `estimated_eu` 的动态策略分发.
 
@@ -37,7 +37,7 @@
 
 ## Phase 4: 自动化触发与监控 (Autonomous Triggers)
 ### 任务 4.1: 联动 EgoEngine 触发
-- [x] 修改 `EgoEngine` 的心跳逻辑，在 Boredom 达标时触发 D-Excretion。 (7826c68)
+- [x] 修改 `EgoEngine` 的心跳逻辑，在 Boredom 达标时触发 D_Excretion。 (7826c68)
 
 ### 任务 4.2: 全链路回归与 TUI 可视化
 - [ ] Task: 在 `bos pulse` 中增加“提炼脉冲”的动态展示。

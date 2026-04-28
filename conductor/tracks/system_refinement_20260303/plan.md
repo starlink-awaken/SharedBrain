@@ -13,7 +13,7 @@ Ensure all organs have a solid physical storage foundation.
     - [ ] Implement automatic `data/` directory creation in `BaseMembrane.__init__`.
 - [x] Task: Standardize `_init_db` pattern across all SQL-backed Organs. [2052e65]
     - [ ] Create a utility or base method for schema evolution (safe column adding).
-    - [ ] Apply this pattern to `D-Genesis`, `D-Memory`, and `D-Execution` databases.
+    - [ ] Apply this pattern to `D_Genesis`, `D_Memory`, and `D_Execution` databases.
 - [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
 ## Phase 2: Metabolic Energy Loop Closure [checkpoint: 1df38b0]
@@ -21,7 +21,7 @@ Connect the physical action to the economic ledger.
 
 - [x] Task: Implement `bos://economy/ledger/consume` in `EnergyLedger`. [0ced40e]
     - [ ] Write integration tests for deducting EU via URI call.
-    - [ ] Implement the `consume` action in `D-Economy/organs/energy_ledger.py`.
+    - [ ] Implement the `consume` action in `D_Economy/organs/energy_ledger.py`.
 - [x] Task: Integrate Energy Reporting in `BaseMembrane`. [ff7a06f]
     - [ ] Write tests verifying `BaseMembrane` calls the economy endpoint upon constraint check.
     - [ ] Update `BaseMembrane._deduct_metabolic_tax` to perform the `bos://` call.

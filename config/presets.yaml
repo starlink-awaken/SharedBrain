@@ -94,7 +94,7 @@ standard:
     BOS_MONITORING_ENABLED: true
     BOS_GOVERNANCE_ENABLED: true
     BOS_ROLES_ENABLED: true
-    BOS_SECURITY_GATEWAY: "D-Immunity"
+    BOS_SECURITY_GATEWAY: "D_Immunity"
     BOS_LOG_DIR: "{BOS_ROOT}/logs"
     BOS_REGISTRY_DB: "{BOS_DATA_DIR}/registry.db"
     BOS_ROUTER_DB: "{BOS_DATA_DIR}/messages.db"
@@ -153,7 +153,7 @@ full:
     BOS_IMMUNITY_ENABLED: true
     BOS_DASHBOARDS_ENABLED: true
     BOS_TRACE_ENABLED: true
-    BOS_SECURITY_GATEWAY: "D-Immunity"
+    BOS_SECURITY_GATEWAY: "D_Immunity"
     BOS_LOG_DIR: "{BOS_ROOT}/logs"
     BOS_REGISTRY_DB: "{BOS_DATA_DIR}/registry.db"
     BOS_ROUTER_DB: "{BOS_DATA_DIR}/messages.db"

@@ -8,7 +8,7 @@ Authority: conductor/AGENTS.md
 ## Phase 1: 顶层测试沙盒构建 (Global Test Sandbox)
 - [ ] Task: 在 `tests/conftest.py` 中创建全局 `autouse=True` 的 Pytest Fixture。
 - [ ] Task: 在 Fixture 中利用 `tmp_path_factory` 动态生成虚拟项目根目录，并通过 `monkeypatch` 将其安全注入到 `os.environ["BOS_ROOT"]`。
-- [ ] Task: 在虚拟目录中自动创建 B-OS 运行所需的默认标准子目录结构（如 `nucleus/Z-Microkernel/data`, `organs/D-Memory/data` 等）。
+- [ ] Task: 在虚拟目录中自动创建 B-OS 运行所需的默认标准子目录结构（如 `nucleus/Z-Microkernel/data`, `organs/D_Memory/data` 等）。
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: 顶层测试沙盒构建' (Protocol in workflow.md)
 
 ## Phase 2: 单例状态重置引擎 (Singleton Reset Engine)

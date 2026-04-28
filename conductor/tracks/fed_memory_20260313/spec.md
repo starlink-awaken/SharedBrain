@@ -1,4 +1,4 @@
-# Specification: Federated Memory Realization (TRK-FED-MEM)
+# Specification: Federated Memory Realization (TRK-FED_MEM)
 
 ## Overview
 Industrial-grade hardening of the B-OS Federated Memory system. This track transforms the existing research-level CRDT implementation into a resilient, high-performance synchronization engine capable of handling long offline periods and complex brain-split merges.

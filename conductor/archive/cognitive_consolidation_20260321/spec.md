@@ -5,7 +5,7 @@
 
 ## Functional Requirements
 ### 1. 认知垃圾回收 (Spore-GC)
-- **Hard Excretion**: 实装 `D-Excretion` 域的清理引擎，根据 `FactGraph` 中的新鲜度 (Freshness) 和重要性 (Importance) 分数，物理删除低于动态阈值的记录。
+- **Hard Excretion**: 实装 `D_Excretion` 域的清理引擎，根据 `FactGraph` 中的新鲜度 (Freshness) 和重要性 (Importance) 分数，物理删除低于动态阈值的记录。
 - **EU Recovery**: 清理操作应根据释放的存储空间回馈系统能量 (EU)。
 
 ### 2. 语义重排序 (Semantic Reranker)
@@ -14,7 +14,7 @@
 - **Window Compression**: 在 `InferenceOracle` 调用前，将检索到的上下文按照相关性分数进行排序并切断 Top-N，减少 Token 浪费。
 
 ### 3. 经验记忆强化 (Experience Reinforcement)
-- **Experience Rules**: 将 `AutoHealer` 成功生成的修复补丁逆向提炼为 `D-Harvest` 的知识提取规则。
+- **Experience Rules**: 将 `AutoHealer` 成功生成的修复补丁逆向提炼为 `D_Harvest` 的知识提取规则。
 - **Procedural Memory**: 记录并存储 “指令-操作-结果” 三元组，形成可复用的技能路径。
 - **Federated Sharing**: 修复后的免疫事实通过 P2P 网络同步，实现全联邦共识学习。
 

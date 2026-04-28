@@ -14,7 +14,7 @@
 
 ## Phase 2: 关联联想核心 (Association Engine Core)
 ### 任务 2.1: 实现跨域语义检索
-- [x] Task: 编写 `organs/D-Execution/organs/engine/association_engine.py`。
+- [x] Task: 编写 `organs/D_Execution/organs/engine/association_engine.py`。
 - [x] Sub-task: 实装基于隐向量的“结构相似性”计算逻辑。
 
 ### 任务 2.2: 映射逻辑 (Transfer Logic)

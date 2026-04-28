@@ -40,7 +40,7 @@
 
 ### 任务 4.2: 整体回归与结项
 - [ ] Task: 运行全量 8600+ 测试，确保 100% 通过率。
-- [ ] Sub-task: 发布 `v6.0.0-PROD-READY` 版本标记。
+- [ ] Sub-task: 发布 `v6.0.0-PROD_READY` 版本标记。
 
 ### 任务 4.3: 验证
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Full Realization' (Protocol in workflow.md)

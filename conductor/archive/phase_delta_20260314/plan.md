@@ -12,7 +12,7 @@
 
 ## Phase 2: Kademlia P2P 协议实装 (P1) [checkpoint: dht-ready]
 - [x] **Task: 核心 DHT 逻辑实现**
-    - [x] 在 `organs/D-Gateway/organs/discovery/` 下实现 `dht_node.py`。
+    - [x] 在 `organs/D_Gateway/organs/discovery/` 下实现 `dht_node.py`。
     - [x] 实现 Ping, Store, Find_Node, Find_Value 四大 RPC。
 - [x] **Task: 节点生命周期管理**
     - [x] 强化 Bootstrapping 逻辑，支持全网递归节点发现。
@@ -21,9 +21,9 @@
 ## Phase 3: 自愈闭环打通 (P1) [checkpoint: self-healing-live]
 - [x] **Task: MetricsOracle 联动触发器**
     - [x] 实现 `HealthThresholdTrigger` 监听健康分变化。
-- [x] **Task: D-Genesis 策略生成**
+- [x] **Task: D_Genesis 策略生成**
     - [x] 基于健康分下降的原因（如延迟高、错误多）生成修复指令。
-- [x] **Task: D-Logos 自动执行**
+- [x] **Task: D_Logos 自动执行**
     - [x] 对接 `AutoFixEngine` 执行元数据或配置修复。
 - [x] **Task: Conductor - User Manual Verification 'Phase 3: 演化闭环' (Protocol in workflow.md)**
 

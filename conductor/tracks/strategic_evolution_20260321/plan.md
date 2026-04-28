@@ -14,7 +14,7 @@
 
 ## Phase 2: 经济域状态持久化 (Persistence)
 ### 任务 2.1: 实装 AMM 物理存储
-- [x] Task: 修改 `organs/D-Economy/organs/amm_controller.py`，接入 `SQLiteRelationalProvider`。
+- [x] Task: 修改 `organs/D_Economy/organs/amm_controller.py`，接入 `SQLiteRelationalProvider`。
 - [x] Sub-task: 实装 `AMMPool.save_state()` 和 `AMMPool.load_state()`。
 
 ### 任务 2.2: 交易原子性验证
@@ -26,7 +26,7 @@
 ## Phase 3: 熵增监控与反馈回路 (Governance)
 ### 任务 3.1: 实现 Debt Gating 机制
 - [x] Task: 在 `bin/bos-dev` 中实装债务评分引擎。
-- [x] Sub-task: 在 `D-Governance` 中增加针对高熵代码的自动驳回逻辑。
+- [x] Sub-task: 在 `D_Governance` 中增加针对高熵代码的自动驳回逻辑。
 
 ### 任务 3.2: 自动修剪 (Auto-Pruning)
 - [x] Task: 联动 `EgoEngine`，实装非活跃资源（Fact/Agent）的自动归档。

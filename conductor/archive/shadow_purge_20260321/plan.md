@@ -2,7 +2,7 @@
 
 ## Phase 1: 演化奇点 (Evolution Loop Singularity)
 ### 任务 1.1: 增强 SporeDistiller 侦察能力
-- [x] Task: 修改 `organs/D-Genesis/organs/spore_distiller.py`，增加对 `CodeSmell` 事实的识别逻辑。
+- [x] Task: 修改 `organs/D_Genesis/organs/spore_distiller.py`，增加对 `CodeSmell` 事实的识别逻辑。
 - [x] Sub-task: 实装 `trigger_mutation()` 接口，直接脉冲调用 `AutoHealer`。
 
 ### 任务 1.2: 闭环验证
@@ -21,7 +21,7 @@
 
 ## Phase 3: 债务清偿 (Doc Debt Liquidation)
 ### 任务 3.1: 重写 KI 关键文档
-- [~] Task: 更新 `organs/D-KnowledgeIntegration/docs/DEVELOPMENT.md`。
+- [~] Task: 更新 `organs/D_KnowledgeIntegration/docs/DEVELOPMENT.md`。
 - [ ] Sub-task: 全局搜索并替换残余的 "mock" 术语。
 
 ### 任务 3.2: 奇点达成仪式

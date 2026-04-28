@@ -9,7 +9,7 @@
 - **内存安全**: 防止恶意或失控的 Agent 任务导致 OOM。
 
 ### 2. 内核层：推理栈统一 (Unified Reasoning)
-- **LLM 栈归一化**: 移除 `nucleus` 与 `D-Execution` 间冗余的 Provider 抽象，建立全局唯一的 `InferenceOracle`。
+- **LLM 栈归一化**: 移除 `nucleus` 与 `D_Execution` 间冗余的 Provider 抽象，建立全局唯一的 `InferenceOracle`。
 - **延迟优化**: 通过统一连接池和请求聚合，降低 P2P 联邦环境下的推理延迟。
 
 ### 3. 演化层：自愈闭环 (Autonomous Healing Loop)

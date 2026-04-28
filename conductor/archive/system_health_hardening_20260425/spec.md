@@ -4,7 +4,7 @@
 This track addresses all potential failure points, edge cases, and architectural friction discovered during the real-mode physical verification phase of the SharedBrain B-OS. The goal is to enforce absolute stability, robust error handling, and guaranteed execution outcomes across the orchestration, execution, and memory domains.
 
 ## Functional Requirements
-- **Dynamic Knowledge Degradation (FactGraph):** Implement a dynamic synthesis strategy for `D-Memory` integration. If the central `IKnowledgeQueryService` is unreachable, workers must seamlessly fall back to local semantic caches or proceed with contextual warnings, preventing hard crashes during task processing.
+- **Dynamic Knowledge Degradation (FactGraph):** Implement a dynamic synthesis strategy for `D_Memory` integration. If the central `IKnowledgeQueryService` is unreachable, workers must seamlessly fall back to local semantic caches or proceed with contextual warnings, preventing hard crashes during task processing.
 - **Dynamic LLM Fallback & HITL:** Refactor the `LLMProviderFactory` and execution loop to support context-aware, dynamic fallback strategies (e.g., exponential backoff for rate limits, failing over to lighter models for syntax tasks). Introduce configurable Human-In-The-Loop (HITL) intervention for critical failures (like persistent 400/401 errors on 35B models).
 - **Orchestration Robustness:**
     - **Resource Pre-allocation:** Implement pre-flight checks to ensure workers have sufficient EU budgets *before* claiming tasks to prevent mid-execution starvation.
