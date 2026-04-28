@@ -28,6 +28,7 @@ class AgentDaemonBase(ISynapseWorker, metaclass=abc.ABCMeta):
         capabilities: list[str],
         heartbeat_interval: float = 10.0,
         poll_interval: float = 2.0,
+        instance_id: str | None = None,
     ) -> None: ...
     @abc.abstractmethod
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]: ...

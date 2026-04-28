@@ -145,6 +145,7 @@ class AgentDaemonBase(ISynapseWorker):
         capabilities: list[str],
         heartbeat_interval: float = 10.0,
         poll_interval: float = 2.0,
+        instance_id: str | None = None,
     ):
         """Initialise the agent daemon with identity and timing parameters.
 
@@ -159,6 +160,7 @@ class AgentDaemonBase(ISynapseWorker):
             capabilities: List of capability strings advertised to the registry.
             heartbeat_interval: Seconds between heartbeat registry pings (default 10).
             poll_interval: Seconds between MCP poll cycles (default 2).
+            instance_id: Optional stable identifier to reuse (bypasses auto-generation).
         """
         self.agent_id = agent_id
         self.persona = persona
@@ -166,7 +168,7 @@ class AgentDaemonBase(ISynapseWorker):
         self.heartbeat_interval = heartbeat_interval
         self.poll_interval = poll_interval
 
-        self.instance_id: str | None = None
+        self.instance_id = instance_id
         self.running = False
         self._stop_event = threading.Event()
         self.current_load = 0
