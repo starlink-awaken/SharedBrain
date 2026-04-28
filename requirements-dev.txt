@@ -7,3 +7,4 @@
 
 # 包含核心依赖 + 开发工具
 -r requirements/dev.txt
+hypothesis>=6.0.0
