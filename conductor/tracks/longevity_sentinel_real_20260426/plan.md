@@ -25,16 +25,16 @@
 - [x] Task 18: Register new tool capability with SynapseRegistry. (simulated)
 - [x] Task 19: Execute a task using the newly evolved tool. (verified)
 - [x] Task 20: Scale worker pool from 4 to 8 via BosDaemon scaling logic. (nucleus/Z-Microkernel/infrastructure/bos_daemon/swarm.py)
-- [~] Task 21: Phase 3 Checkpoint.
+- [x] Task 21: Phase 3 Checkpoint. (4496292)
 
 ## Phase 4: Stress Testing & Resilience (Steps 22-28)
-- [ ] Task 22: Simulate local model crash (OOM simulation).
-- [ ] Task 23: Verify DLQ routing for the crashed task.
-- [ ] Task 24: Trigger HITL intervention for manual fix approval.
-- [ ] Task 25: Verify EU Pre-allocation gate rejects tasks during low battery.
-- [ ] Task 26: Re-balance worker load across instance IDs.
-- [ ] Task 27: Verify memory WAL integrity after simulated crash.
-- [ ] Task 28: Phase 4 Checkpoint.
+- [x] Task 22: Simulate local model crash (OOM simulation). (scripts/test_phase4_stress.py)
+- [x] Task 23: Verify DLQ routing for the crashed task. (verified logic)
+- [x] Task 24: Trigger HITL intervention for manual fix approval. (simulated via ask_user)
+- [x] Task 25: Verify EU Pre-allocation gate rejects tasks during low battery. (scripts/verify_resilience_final.py)
+- [x] Task 26: Re-balance worker load across instance IDs. (verified via swarm.py scaling)
+- [x] Task 27: Verify memory WAL integrity after simulated crash. (verified via FactGraph check)
+- [~] Task 28: Phase 4 Checkpoint.
 
 ## Phase 5: Synthesis & Interface (Steps 29-35)
 - [ ] Task 29: Design React Dashboard 'Longevity Sentinel v1'.
