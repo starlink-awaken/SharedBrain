@@ -227,7 +227,7 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ---
 
-- [~] **Track: Longevity Sentinel (Real Evolution) - 35步物理压力测试**
+- [x] **Track: Longevity Sentinel (Real Evolution) - 35步物理压力测试**
 *Link: [./tracks/longevity_sentinel_real_20260426/](./tracks/longevity_sentinel_real_20260426/)*
 
 ---
