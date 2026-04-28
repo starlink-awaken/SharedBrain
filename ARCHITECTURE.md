@@ -1081,3 +1081,14 @@ sequenceDiagram
 
 - **Red Alert State**: Triggered in TUI during active EAR broadcast.
 - **Quarantine Registry**: Persistent log of isolated organs at `quarantine.db`.
+
+## 最新架构拓扑 (Synced 2026-04-28)
+```mermaid
+graph TD
+    Z_Microkernel[Z-Microkernel] --> D_Execution[D_Execution]
+    Z_Microkernel --> D_Memory[D_Memory]
+    D_Execution --> D_Gateway[D_Gateway]
+    D_Execution --> D_Genesis[D_Genesis]
+    D_Memory --> D_Economy[D_Economy]
+    D_Immunity[D_Immunity] -.-> Z_Microkernel
+```

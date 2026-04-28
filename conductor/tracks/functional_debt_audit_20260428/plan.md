@@ -24,8 +24,8 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3: 实施高优债务修复' (Protocol in workflow.md)
 
 ## Phase 4: 回归验证与资产归档
-- [~] Task: 运行全量系统回归测试
+- [x] Task: 运行全量系统回归测试 3476cbe
     - [ ] 确保修复债务后没有引入新的回归问题，自动化测试全绿。
-- [ ] Task: 更新架构图及依赖定义文档
+- [~] Task: 更新架构图及依赖定义文档
     - [ ] 同步修改后的物理结构到文档资产中。
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: 回归验证与资产归档' (Protocol in workflow.md)
