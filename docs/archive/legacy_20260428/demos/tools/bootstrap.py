@@ -15,7 +15,15 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+def _find_project_root(start: Path) -> Path:
+    for candidate in (start, *start.parents):
+        if (candidate / "pyproject.toml").exists() and (candidate / "organs").exists():
+            return candidate
+    return start.parents[2]
+
+
+PROJECT_ROOT = _find_project_root(Path(__file__).resolve())
 DEMO_DOMAINS = (
     "D-Economy",
     "D-Execution",

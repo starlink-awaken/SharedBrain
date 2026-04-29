@@ -20,7 +20,6 @@ Usage:
 
 from __future__ import annotations
 
-import concurrent.futures
 import json
 import sys
 import time
@@ -178,8 +177,8 @@ def _run_analyze(goal: str, auto: bool = True) -> bool:
             if facts:
                 retrieval["graph_results"] = facts
                 print(f"    Fallback ranked: {len(facts)} hits")
-        except Exception:
-            pass
+        except (ImportError, OSError, RuntimeError, sqlite.Error, TypeError, ValueError) as exc:
+            print(f"    ⚠️ ranked fallback failed: {exc}")
 
     if not facts:
         try:
@@ -197,8 +196,8 @@ def _run_analyze(goal: str, auto: bool = True) -> bool:
             retrieval["graph_results"] = facts
             if facts:
                 print(f"    Fallback broad: {len(facts)} hits")
-        except Exception:
-            pass
+        except (OSError, RuntimeError, sqlite.Error, TypeError, ValueError) as exc:
+            print(f"    ⚠️ broad fallback failed: {exc}")
 
     print(
         f"    FactGraph: {retrieval['total_graph_hits']} hits, Raw: {retrieval['total_raw_hits']} hits"
@@ -309,7 +308,7 @@ def plan_and_execute(
                     try:
                         sn, ok = future.result()
                         results[sn] = ok
-                    except Exception as exc:
+                    except (ImportError, OSError, RuntimeError, TypeError, ValueError, KeyError) as exc:
                         sn = future_map[future]
                         print(f"  ❌ {sn}: {exc}")
                         results[sn] = False

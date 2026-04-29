@@ -353,6 +353,7 @@ class TestLoadSoulOverrides:
 
     def test_parses_fault_mode_directive(self, tmp_path):
         soul = tmp_path / "docs/archive/root_cleanup_20260428/SOUL.md"
+        soul.parent.mkdir(parents=True, exist_ok=True)
         soul.write_text(
             textwrap.dedent("""\
                 # Constitution
@@ -368,6 +369,7 @@ class TestLoadSoulOverrides:
 
     def test_parses_resilience_directive(self, tmp_path):
         soul = tmp_path / "docs/archive/root_cleanup_20260428/SOUL.md"
+        soul.parent.mkdir(parents=True, exist_ok=True)
         soul.write_text("resilience: healing → ADAPTIVE\n")
         policy = FaultTolerancePolicy()
         count = policy.load_soul_overrides(str(soul))
@@ -381,6 +383,7 @@ class TestLoadSoulOverrides:
 
     def test_unparseable_lines_skipped(self, tmp_path):
         soul = tmp_path / "docs/archive/root_cleanup_20260428/SOUL.md"
+        soul.parent.mkdir(parents=True, exist_ok=True)
         soul.write_text("some random content\nno directives here\n")
         policy = FaultTolerancePolicy()
         count = policy.load_soul_overrides(str(soul))
@@ -388,6 +391,7 @@ class TestLoadSoulOverrides:
 
     def test_soul_override_affects_evaluate(self, tmp_path):
         soul = tmp_path / "docs/archive/root_cleanup_20260428/SOUL.md"
+        soul.parent.mkdir(parents=True, exist_ok=True)
         soul.write_text("fault_mode: scan -> FAIL_CLOSED\n")
         policy = FaultTolerancePolicy()
         policy.load_soul_overrides(str(soul))
