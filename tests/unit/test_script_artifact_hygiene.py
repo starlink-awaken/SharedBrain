@@ -77,3 +77,39 @@ def test_generated_runtime_artifacts_are_gitignored() -> None:
             missed.append(artifact)
 
     assert not missed, "Generated runtime artifacts must be ignored: " + ", ".join(missed)
+
+
+def test_root_does_not_contain_pip_install_transcript_artifacts() -> None:
+    """Root should not contain accidental shell redirection files from package installs."""
+    transcript_artifacts = [
+        path
+        for path in ROOT.iterdir()
+        if path.is_file()
+        and path.name.startswith("=")
+        and "Collecting " in path.read_text(encoding="utf-8", errors="ignore")
+    ]
+
+    assert not transcript_artifacts, (
+        "Remove accidental pip transcript artifacts from the repository root: "
+        + ", ".join(path.name for path in transcript_artifacts)
+    )
+
+
+def test_unregistered_experimental_script_packages_are_gitignored() -> None:
+    """Regenerated experiments need a governance decision before entering source control."""
+    result = subprocess.run(
+        ["git", "check-ignore", "--quiet", "scripts/dgenesis/test_bridge.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0
+
+
+def test_autonomous_planner_does_not_reference_unregistered_dgenesis_package() -> None:
+    """Root cleanup must not leave script entrypoints pointing at removed experiments."""
+    source = (ROOT / "scripts" / "autonomous_planner.py").read_text(encoding="utf-8")
+
+    assert "scripts.dgenesis" not in source
+    assert '"evolve"' not in source

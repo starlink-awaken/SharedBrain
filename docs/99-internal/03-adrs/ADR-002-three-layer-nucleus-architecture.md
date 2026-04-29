@@ -6,7 +6,7 @@
 
 **Deciders:** Phase 5 Team
 
-**参考文档：** `docs/40-architecture/nucleus-architecture.md`
+**参考文档：** `docs/20-architecture/40-vnext-layer-model.md`
 
 ---
 

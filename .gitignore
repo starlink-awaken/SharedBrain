@@ -99,6 +99,9 @@ tests/test_fingerprints_tmp.json
 /data/personal_ingest/sync_tracker.json
 /data/planning_results/
 
+# Local experimental script packages; require governance review before tracking
+/scripts/dgenesis/
+
 # Temporary working directories
 tmp/
 tmp_*/

@@ -2,7 +2,7 @@
 
 **Date:** 2026-03-26
 **Status:** Active Rule
-**Source:** `AGENTS.md` § Layer dependency + `reviews/architecture-layer-review.md`
+**Source:** `AGENTS.md` § Layer dependency + `analysis/reviews/architecture-layer-review.md`
 
 ---
 
@@ -40,7 +40,7 @@ The foundational seed layer. Everything else depends on it; it depends on nothin
 **Allowed imports:**
 - Z-Spore may **not** import any `organs/D-*` module
 - Limited exception: single lazy-load of `Coordinator` from D-Execution (`ARCH-02`) via `importlib`
-- Currently imports `nucleus.interfaces.bos_uri` and `nucleus.interfaces.IOrgan` — **documented as a known violation** (see CR-1 in `reviews/architecture-layer-review.md`)
+- Currently imports `nucleus.interfaces.bos_uri` and `nucleus.interfaces.IOrgan` — **documented as a known violation** (see CR-1 in `analysis/reviews/architecture-layer-review.md`)
 
 ---
 
@@ -108,7 +108,7 @@ Business logic domains, each with a single focused concern.
 - `nucleus.Z_Spore.*` directly (Z-Spore is SSOT genome)
 - Any `organs/D-*` from a different domain (use BOS-URI instead)
 
-**Known violations:** See CR-3 in `reviews/architecture-layer-review.md` — multiple D-organs currently import `nucleus.interfaces.bos_uri` directly instead of routing through Z-Microkernel.
+**Known violations:** See CR-3 in `analysis/reviews/architecture-layer-review.md` — multiple D-organs currently import `nucleus.interfaces.bos_uri` directly instead of routing through Z-Microkernel.
 
 ---
 
@@ -202,7 +202,7 @@ Who am I?
 
 ## Current Violations
 
-See `reviews/architecture-layer-review.md` for full audit results.
+See `analysis/reviews/architecture-layer-review.md` for full audit results.
 
 | ID | Severity | Issue |
 |----|----------|-------|
@@ -218,5 +218,5 @@ See `reviews/architecture-layer-review.md` for full audit results.
 ## References
 
 - `AGENTS.md` § Layer dependency
-- `docs/40-architecture/nucleus-architecture.md`
-- `reviews/architecture-layer-review.md`
+- `docs/20-architecture/40-vnext-layer-model.md`
+- `analysis/reviews/architecture-layer-review.md`

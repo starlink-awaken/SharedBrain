@@ -25,7 +25,7 @@ organs/D-* → nucleus/Z-Microkernel → nucleus/Z-Core → nucleus/Z-Spore
 ## 迁移前检查清单
 
 - [ ] 阅读[Facade模式](../20-architecture/facade-pattern.md)和[Gateway模式](../20-architecture/gateway-pattern.md)
-- [ ] 检查目标文件在 `week1/audit_raw.json` 中的违规详情
+- [ ] 检查目标文件在 `docs/99-internal/04-archive/week1/audit_raw.json` 中的违规详情
 - [ ] 确认所需的Facade/Gateway可用
 - [ ] 准备回归测试
 

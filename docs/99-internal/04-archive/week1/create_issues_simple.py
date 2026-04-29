@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
 """
+---
+Type: Script
+Layer: L0 (Tooling)
+Domain: github-automation
+Status: ARCHIVED
+---
 简化版批量创建GitHub Issues脚本 (不使用里程碑)
 """
 
 import json
 import subprocess
+from pathlib import Path
 
 
 def run_gh_command(args: list[str]) -> tuple[bool, str]:
@@ -45,7 +52,7 @@ def create_issue(title: str, body: str, labels: list[str]) -> bool:
 
 
 def main():
-    with open("week1/issues.json") as f:
+    with open(Path(__file__).with_name("issues.json"), encoding="utf-8") as f:
         issues = json.load(f)
 
     print(f"Creating {len(issues)} issues...")

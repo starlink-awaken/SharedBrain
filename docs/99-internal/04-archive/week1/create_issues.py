@@ -9,12 +9,13 @@ Status: ACTIVE
 批量创建GitHub Issues脚本
 
 Usage:
-    python3 week1/create_issues.py [--dry-run]
+    python3 docs/99-internal/04-archive/week1/create_issues.py [--dry-run]
 """
 
 import json
 import subprocess
 import sys
+from pathlib import Path
 
 
 def run_gh_command(args: list[str]) -> tuple[bool, str]:
@@ -151,7 +152,7 @@ def create_all_issues(dry_run: bool = False, limit: int | None = None) -> dict:
     """批量创建所有Issues"""
     print("\n=== 批量创建Issues ===")
 
-    with open("week1/issues.json") as f:
+    with open(Path(__file__).with_name("issues.json"), encoding="utf-8") as f:
         issues = json.load(f)
 
     if limit:

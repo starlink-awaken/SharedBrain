@@ -118,7 +118,7 @@ SharedBrain/
 │   ├── deliverables/        # 交付物
 │   ├── milestones/          # 里程碑
 │   ├── plans/               # 计划文档
-│   └── reviews/             # 评审报告
+│   └── review reports       # 评审报告（含原 root review reports）
 │
 ├── data/                     # 数据目录
 ├── docs/                     # 文档站点
