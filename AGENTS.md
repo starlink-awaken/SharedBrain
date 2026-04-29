@@ -3,7 +3,7 @@ Type: RootNavigator
 Layer: L0
 Domain: shared-brain-bos
 Status: ACTIVE
-Updated: 2026-03-26
+Updated: 2026-04-29
 Authority: 1
 Compiled-From: []
 Keywords: [routing, navigation, setup, test, lint, git, ports, symlinks, entry-point]
@@ -22,6 +22,7 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 | Governance / workflow | `organs/D-Governance/` |
 | Daemon lifecycle / API | `nucleus/Z-Microkernel/infrastructure/bos_daemon/` |
 | CLI / dev tools | `bin/` |
+| Workflow recipes | `workflows/` |
 | Tests | `tests/` |
 | Roles | `config/roles/` |
 | Plugins | `config/plugins/` |
@@ -65,13 +66,14 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 - `organs/D-Memory/`: 知识沉淀与语义索引
 - `organs/D-Monitoring/`: 拓扑监控与指标告警
 - `bin/`: CLI 与运维入口
+- `workflows/`: 用户级可组合管道与场景 recipe；不得承载核心 organ 状态所有权
 - `config/`: 角色、插件与静态配置
 - `tests/`: 单测、集成、回归
 - `docs/`: 设计、运维、ADR、技术债
 
 ## 🧭 Top-level boundary classes
 
-- Core runtime: `nucleus/`, `organs/`, `bin/`, `config/`, `data/`, `tests/`, `docs/deployment/`, `docs/archive/legacy_20260428/demos/`
+- Core runtime: `nucleus/`, `organs/`, `bin/`, `workflows/`, `config/`, `data/`, `tests/`, `docs/deployment/`, `docs/archive/legacy_20260428/demos/`
 - Governance/docs: `docs/`, `docs/archive/root_cleanup_20260428/SOUL.md`, `AGENTS.md`, `README.md`, `conductor/`
 - Local agent state: `.agent/`, `.claude/`, `.gemini/`, `.kiro/`, `.omc/`, `.serena/`, `.sisyphus/`, `.plan/`
 - Ephemeral machine-local: `.venv/`, `.pytest_cache/`, `.ruff_cache/`, `.hypothesis/`, `analysis/analysis/logs/`, `tmp*/`, `__pycache__/`
@@ -147,6 +149,7 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 - `P-11-01`: E2E full-chain tests in `tests/integration/test_e2e_fullchain_scenarios.py`.
 - `P-11-02`: CLI journey tests in `tests/integration/test_cli_journey.py`.
 - `P-11-03`: unified demo runner at `docs/archive/legacy_20260428/demos/run_all_demos.py`.
+- `P-12-01`: workflow recipes live in `workflows/`; `scripts/` should remain CLI/dev-tool or compatibility entrypoints.
 
 ## 🔗 依赖关系
 

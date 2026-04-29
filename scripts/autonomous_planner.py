@@ -14,7 +14,6 @@ Usage:
     python3 scripts/autonomous_planner.py pipeline --goal "我的编程语言学习"
 
     # Python API
-    from scripts.autonomous_planner import plan_and_execute
     result = plan_and_execute("分析我的Rust学习", steps=["analyze"])
 """
 
@@ -30,6 +29,8 @@ from typing import Any
 # File lives at scripts/autonomous_planner.py, so parent.parent is the project root
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 REPORT_DIR = PROJECT_ROOT / "data" / "planning_results"
+DEFAULT_PIPELINE_STEPS = ["ingest", "council", "analyze"]
+FULL_PIPELINE_STEPS = ["ingest", "council", "analyze", "first_principles", "perceive", "reflect"]
 
 # Ensure project root is on sys.path so direct imports of project modules work
 if str(PROJECT_ROOT) not in sys.path:
@@ -56,6 +57,31 @@ STEPS: dict[str, dict[str, Any]] = {
         "desc": "任务拆解→多源检索→洞察生成→图谱更新→闭环验证",
         "requires_goal": True,
         "run": lambda goal, auto: _run_analyze(goal, auto),
+    },
+    "reflect": {
+        "name": "反思学习",
+        "desc": "记录管道运行→提取经验→检测模式→反馈学习",
+        "requires_goal": False,
+        "run": lambda goal, auto: _run_reflect(auto),
+    },
+    "evolve": {
+        "name": "进化学习",
+        "desc": "ROI评估→模式提取→基因组写入→进化建议",
+        "requires_goal": False,
+        "enabled": False,
+        "run": lambda goal, auto: _run_dgenesis(auto),
+    },
+    "perceive": {
+        "name": "外部感知",
+        "desc": "网页搜索→内容抓取→事实注入→知识增强",
+        "requires_goal": True,
+        "run": lambda goal, auto: _run_perceive(goal, auto),
+    },
+    "first_principles": {
+        "name": "本质分析",
+        "desc": "第一性原理拆解→基本真理→约束→假设→重构",
+        "requires_goal": True,
+        "run": lambda goal, auto: _run_first_principles(goal, auto),
     },
 }
 
@@ -88,7 +114,7 @@ def retry(max_attempts: int = 2, delay: float = 1.0, backoff: float = 2.0):
 
 @retry()
 def _run_ingest(auto: bool = True) -> bool:
-    from scripts.personal_ingest.run_pipeline import phase1_extract, phase2_ingest, phase3_verify
+    from workflows.personal_ingest.run_pipeline import phase1_extract, phase2_ingest, phase3_verify
 
     print("\n  ▶ [个人知识采集管道]")
     ok1 = phase1_extract(auto)
@@ -106,11 +132,11 @@ def _run_council(auto: bool = True) -> bool:
     import asyncio
     import sqlite3
 
-    from scripts.scenario2.apply_weighted_merge import apply_weights, load_and_weight
-    from scripts.scenario2.detect_conflicts import get_conflict_via_definitions
-    from scripts.scenario2.inject_personal_conflicts import inject_conflicts
-    from scripts.scenario2.recall_verification import run_verification
-    from scripts.scenario2.run_council_deliberation import (
+    from workflows.scenario2.apply_weighted_merge import apply_weights, load_and_weight
+    from workflows.scenario2.detect_conflicts import get_conflict_via_definitions
+    from workflows.scenario2.inject_personal_conflicts import inject_conflicts
+    from workflows.scenario2.recall_verification import run_verification
+    from workflows.scenario2.run_council_deliberation import (
         run_deterministic_council,
         run_llm_council,
     )
@@ -153,9 +179,9 @@ def _run_council(auto: bool = True) -> bool:
 def _run_analyze(goal: str, auto: bool = True) -> bool:
     import sqlite3
 
-    from scripts.scenario3.insight_generator import analyze_facts, update_graph
-    from scripts.scenario3.knowledge_retriever import retrieve
-    from scripts.scenario3.task_decomposer import decompose
+    from workflows.scenario3.insight_generator import analyze_facts, update_graph
+    from workflows.scenario3.knowledge_retriever import retrieve
+    from workflows.scenario3.task_decomposer import decompose
 
     print("  ▶ [任务拆解]")
     result = decompose(goal)
@@ -167,7 +193,7 @@ def _run_analyze(goal: str, auto: bool = True) -> bool:
     facts = retrieval.get("graph_results", [])
     if not facts:
         try:
-            from scripts.scenario3.knowledge_retriever import ranked_query
+            from workflows.scenario3.knowledge_retriever import ranked_query
 
             conn = sqlite3.connect(
                 str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db")
@@ -225,6 +251,46 @@ def _run_analyze(goal: str, auto: bool = True) -> bool:
     return True
 
 
+@retry()
+def _run_reflect(auto: bool = True) -> bool:
+    try:
+        from workflows.reflection.bridge import run_reflect
+        return run_reflect(auto=auto)
+    except ImportError as exc:
+        print(f"    Reflection bridge unavailable: {exc}")
+        return False
+
+
+@retry()
+def _run_dgenesis(auto: bool = True) -> bool:
+    try:
+        from workflows.dgenesis.bridge import execute
+        return execute(auto=auto)
+    except ImportError as exc:
+        print(f"    D-Genesis bridge unavailable: {exc}")
+        return False
+
+
+@retry()
+def _run_perceive(goal: str, auto: bool = True) -> bool:
+    try:
+        from workflows.perception.run_perception import run_perceive
+        return run_perceive(goal, auto)
+    except ImportError as exc:
+        print(f"    Perception module unavailable: {exc}")
+        return False
+
+
+@retry()
+def _run_first_principles(goal: str, auto: bool = True) -> bool:
+    try:
+        from workflows.first_principles.analyzer import run_first_principles
+        return run_first_principles(goal, auto)
+    except ImportError as exc:
+        print(f"    First Principles unavailable: {exc}")
+        return False
+
+
 # ── 并发执行辅助 ──
 
 
@@ -237,6 +303,9 @@ def _execute_step(
     step = STEPS.get(step_name)
     if not step:
         print(f"  ❌ 未知步骤: {step_name}")
+        return step_name, False
+    if step.get("enabled", True) is False:
+        print(f"  ⚠️ {step['name']} disabled: experimental step is not registered")
         return step_name, False
 
     print(f"\n--- [{step['name']}] {step['desc']} ---")
@@ -271,7 +340,7 @@ def plan_and_execute(
         执行结果统计。
     """
     if steps is None:
-        steps = ["ingest", "council", "analyze"]
+        steps = list(DEFAULT_PIPELINE_STEPS)
 
     print(f"\n{'=' * 60}")
     print("  自主规划器 v1.0")
@@ -281,9 +350,31 @@ def plan_and_execute(
     print(f"  时间: {datetime.now(UTC).isoformat()}")
     print(f"{'=' * 60}")
 
+    # State management: check for resume (sequential mode only)
+    state = None
+    if not concurrent:
+        try:
+            from workflows.planner_state import (
+                checkpoint_step,
+                clear_state,
+                get_resume_state,
+                save_pipeline_state,
+            )
+            remaining_steps, resume_state = get_resume_state(goal, steps)
+            if resume_state:
+                print(f"  Resuming: skipped {len(steps) - len(remaining_steps)} completed steps")
+                steps = remaining_steps
+                state = resume_state
+            else:
+                state = save_pipeline_state(goal, steps)
+        except ImportError:
+            pass
+
     results: dict[str, bool] = {}
 
     if concurrent:
+        import concurrent.futures as futures
+
         # 将步骤分为两组：
         #   组A：不依赖 goal 的步骤（ingest, council）——可并发
         #   组B：依赖 goal 的步骤（analyze）——等待组A完成后顺序执行
@@ -299,15 +390,20 @@ def plan_and_execute(
         # 组A：并发执行
         if no_goal_steps:
             max_workers = min(len(no_goal_steps), 4)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+            with futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
                 future_map = {
                     executor.submit(_execute_step, sn, goal, auto): sn
                     for sn in no_goal_steps
                 }
-                for future in concurrent.futures.as_completed(future_map):
+                for future in futures.as_completed(future_map):
                     try:
                         sn, ok = future.result()
                         results[sn] = ok
+                        if state and not concurrent:
+                            try:
+                                checkpoint_step(state, sn, "passed" if ok else "failed", None if ok else f"{sn} failed")
+                            except (ImportError, NameError):
+                                pass
                     except (ImportError, OSError, RuntimeError, TypeError, ValueError, KeyError) as exc:
                         sn = future_map[future]
                         print(f"  ❌ {sn}: {exc}")
@@ -317,12 +413,21 @@ def plan_and_execute(
         for sn in goal_steps:
             sn_name, ok = _execute_step(sn, goal, auto)
             results[sn_name] = ok
+            if state and not concurrent:
+                try:
+                    checkpoint_step(state, sn_name, "passed" if ok else "failed", None if ok else f"{sn_name} failed")
+                except (ImportError, NameError):
+                    pass
     else:
         # 顺序执行（原逻辑）
         for step_name in steps:
             step = STEPS.get(step_name)
             if not step:
                 print(f"  ❌ 未知步骤: {step_name}")
+                results[step_name] = False
+                continue
+            if step.get("enabled", True) is False:
+                print(f"  ⚠️ {step['name']} disabled: experimental step is not registered")
                 results[step_name] = False
                 continue
 
@@ -332,9 +437,19 @@ def plan_and_execute(
                 results[step_name] = ok
                 status = "✅" if ok else "❌"
                 print(f"  {status} {step['name']}")
+                if state and not concurrent:
+                    try:
+                        checkpoint_step(state, step_name, "passed" if ok else "failed", None if ok else f"{step_name} failed")
+                    except (ImportError, NameError):
+                        pass
             except (OSError, KeyError, TypeError, ValueError) as exc:
                 print(f"  ❌ {step['name']}: {exc}")
                 results[step_name] = False
+                if state and not concurrent:
+                    try:
+                        checkpoint_step(state, step_name, "failed", str(exc))
+                    except (ImportError, NameError):
+                        pass
                 if not auto:
                     break
 
@@ -357,6 +472,12 @@ def plan_and_execute(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
 
+    if summary["all_passed"] and state and not concurrent:
+        try:
+            clear_state()
+        except (ImportError, NameError):
+            pass
+
     return summary
 
 
@@ -374,6 +495,8 @@ def main() -> None:
         "extra", nargs="*", default=[], help="step:name 的 goal 参数或 pipeline 的 --goal 值"
     )
     parser.add_argument("--auto", action="store_true", default=True, help="自动模式（跳过HITL）")
+    parser.add_argument("--full", action="store_true", default=False, help="运行全6步骤管线")
+    parser.add_argument("--concurrent", action="store_true", default=False, help="并发执行独立步骤")
 
     args = parser.parse_args()
 
@@ -387,12 +510,30 @@ def main() -> None:
             sys.exit(1)
         steps = [step_name]
         goal = " ".join(args.extra) if args.extra else "分析我的编程语言学习"
+    elif args.command.startswith("scenario:"):
+        scenario_name = args.command.split(":", 1)[1]
+        try:
+            from workflows.SCENARIOS import SCENARIOS  # noqa: PLC0415
+        except ImportError:
+            SCENARIOS = {}  # type: ignore[assignment]
+        if scenario_name not in SCENARIOS:
+            available = ", ".join(SCENARIOS.keys())
+            print(f"❌ 未知场景: {scenario_name}，可选: {available}")
+            sys.exit(1)
+        s = SCENARIOS[scenario_name]
+        goal = " ".join(args.extra) if args.extra else s["desc"]
+        steps = list(s["steps"])
+        print(f"场景: {s['name']} — {s['desc']}")
     else:
         # pipeline mode
         goal = " ".join(args.extra) if args.extra else "分析我的编程语言学习"
-        steps = ["ingest", "council", "analyze"]
+        steps = (
+            list(FULL_PIPELINE_STEPS)
+            if args.full
+            else list(DEFAULT_PIPELINE_STEPS)
+        )
 
-    result = plan_and_execute(goal=goal, steps=steps, auto=args.auto)
+    result = plan_and_execute(goal=goal, steps=steps, auto=args.auto, concurrent=args.concurrent)
     sys.exit(0 if result["all_passed"] else 1)
 
 

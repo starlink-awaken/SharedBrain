@@ -1,2 +1,7 @@
-# scripts/scenario2/__init__.py
-"""Scenario 2: 跨会话上下文 + 事实一致性。"""
+# ---
+# domain: scripts
+# layer: tool
+# status: compatibility
+# ---
+"""Compatibility facade package for :mod:`workflows.scenario2`."""
+from __future__ import annotations
