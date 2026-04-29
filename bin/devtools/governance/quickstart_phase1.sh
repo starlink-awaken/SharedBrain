@@ -59,14 +59,14 @@ echo ""
 
 # Step 4: Generate initial metrics
 echo -e "${YELLOW}[4/5]${NC} Generating initial metrics..."
-python3 bin/devtools/governance/docs_dashboard.py --text > analysis/logs/initial-metrics.txt 2>&1 || true
-echo -e "${GREEN}✓${NC} Metrics saved to analysis/logs/initial-metrics.txt"
-cat analysis/logs/initial-metrics.txt
+python3 bin/devtools/governance/docs_dashboard.py --text > analysis/analysis/logs/initial-metrics.txt 2>&1 || true
+echo -e "${GREEN}✓${NC} Metrics saved to analysis/analysis/logs/initial-metrics.txt"
+cat analysis/analysis/logs/initial-metrics.txt
 echo ""
 
 # Step 5: Create TODO list
 echo -e "${YELLOW}[5/5]${NC} Creating task tracking..."
-cat > analysis/logs/phase1-todo.md << 'EOF'
+cat > analysis/analysis/logs/phase1-todo.md << 'EOF'
 # Phase 1 TODO List
 
 ## Week 1 Tasks
@@ -99,7 +99,7 @@ cat > analysis/logs/phase1-todo.md << 'EOF'
 ---
 *Generated: $(date)*
 EOF
-echo -e "${GREEN}✓${NC} TODO list created: analysis/logs/phase1-todo.md"
+echo -e "${GREEN}✓${NC} TODO list created: analysis/analysis/logs/phase1-todo.md"
 echo ""
 
 echo "========================================================================"
@@ -108,8 +108,8 @@ echo "========================================================================"
 echo ""
 echo "Next steps:"
 echo "  1. Review created modules in organs/D-Logos/organs/"
-echo "  2. Check metrics in analysis/logs/initial-metrics.txt"
-echo "  3. See TODO list: analysis/logs/phase1-todo.md"
+echo "  2. Check metrics in analysis/analysis/logs/initial-metrics.txt"
+echo "  3. See TODO list: analysis/analysis/logs/phase1-todo.md"
 echo ""
 echo "Useful commands:"
 echo "  # Scan all docs:"

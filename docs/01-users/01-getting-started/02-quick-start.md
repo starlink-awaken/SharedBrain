@@ -305,7 +305,7 @@ daemon already running
 **Diagnosis:**
 ```bash
 bin/bos doctor            # 21-point self-check with fix hints
-tail -50 analysis/logs/bos.log     # inspect last daemon log entries
+tail -50 analysis/analysis/logs/bos.log     # inspect last daemon log entries
 pgrep -a -f uvicorn       # check whether a stale daemon process is alive
 ```
 

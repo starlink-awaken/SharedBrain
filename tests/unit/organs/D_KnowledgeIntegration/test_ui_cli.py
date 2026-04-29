@@ -66,7 +66,7 @@ def test_cmd_add_and_search_delegate_to_services(tmp_path: Path, monkeypatch, ca
             searched_queries.append((query, top_k, search_type))
             return [
                 {
-                    "path": "docs/knowledge/zhihu/agent/sample.md",
+                    "path": "docs/docs/knowledge/zhihu/agent/sample.md",
                     "score": 0.95,
                     "metadata": {"title": "Sample", "tags": ["agent", "cli"]},
                 }

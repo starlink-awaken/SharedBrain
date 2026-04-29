@@ -212,9 +212,9 @@ class TestKnowledgeURIRegistrar:
         register_knowledge_routes(router)
         assert router.register.call_count == 3
         registered = {call.args[0] for call in router.register.call_args_list}
-        assert "bos://knowledge/query" in registered
-        assert "bos://knowledge/freshness" in registered
-        assert "bos://knowledge/context" in registered
+        assert "bos://docs/knowledge/query" in registered
+        assert "bos://docs/knowledge/freshness" in registered
+        assert "bos://docs/knowledge/context" in registered
 
 
 # ──────────────────────────────────────────────────────────────

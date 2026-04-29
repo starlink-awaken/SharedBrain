@@ -414,7 +414,7 @@ bin/bos ask "Harvest status" --target-node=node-beta
 
 ```bash
 # Check logs
-tail -f analysis/logs/bos.log
+tail -f analysis/analysis/logs/bos.log
 
 # Verify port availability
 lsof -i :7420

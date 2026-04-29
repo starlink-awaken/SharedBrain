@@ -11,7 +11,7 @@ Clarification: '@Sage 提炼核心冲突并追问用户。'
 Convergence: '@Sage 输出决策备忘录，@Keeper 归档。'
 Request: 用户提需求。
 Ping-Pong: '''@Worker-Codex 与 @Devil 单轮交锋 (需引用数" 据)。'
-Action: '@Sage 将非结构化对话转化为结构化 Markdown -> @Keeper 存入 `data/organs/memory/knowledge/`。'
+Action: '@Sage 将非结构化对话转化为结构化 Markdown -> @Keeper 存入 `data/organs/memory/docs/knowledge/`。'
 Trigger: 用户输入非结构化知识。
 Communication: 通过**修改主干文件**实现异步协作与任务委派。
 Created: 2026-02-15
@@ -153,7 +153,7 @@ Charter : Constitution
 > 用于：知识沉淀，当有新的发现或学习时。
 
 1. **Trigger**: 用户输入非结构化知识。
-2. **Action**: @Sage 将非结构化对话转化为结构化 Markdown -> @Keeper 存入 `data/organs/memory/knowledge/`。
+2. **Action**: @Sage 将非结构化对话转化为结构化 Markdown -> @Keeper 存入 `data/organs/memory/docs/knowledge/`。
 
 ### Protocol H: Heartbeat Check (状态对齐模式)
 

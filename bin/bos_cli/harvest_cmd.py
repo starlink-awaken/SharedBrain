@@ -75,7 +75,7 @@ def handle_harvest_run(args: argparse.Namespace) -> None:
 
         # 初始化组件
         registry = SourceRegistry()
-        knowledge_root = Path("docs/knowledge/")
+        knowledge_root = Path("docs/docs/knowledge/")
         markdown_storage = get_markdown_storage_adapter(knowledge_root)
 
         if interval:

@@ -194,7 +194,7 @@ async def root():
 # ============================================================================
 
 
-@app.post("/api/v1/knowledge/query", response_model=KnowledgeQueryResponse, tags=["知识查询"])
+@app.post("/api/v1/docs/knowledge/query", response_model=KnowledgeQueryResponse, tags=["知识查询"])
 async def query_knowledge(request: KnowledgeQueryRequest):
     """
     知识查询端点

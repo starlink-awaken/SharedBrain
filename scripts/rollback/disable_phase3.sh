@@ -24,7 +24,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-LOG_DIR="${PROJECT_ROOT}/logs/rollback"
+LOG_DIR="${PROJECT_ROOT}/analysis/logs/rollback"
 TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 LOG_FILE="${LOG_DIR}/rollback_${TIMESTAMP}.log"
 STATE_FILE="${LOG_DIR}/state_${TIMESTAMP}.json"

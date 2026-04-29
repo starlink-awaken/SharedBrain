@@ -4,7 +4,7 @@
 # status: active
 # ---
 """
-D-KnowledgeIntegration URI Registrar — bos://knowledge/* route registration.
+D-KnowledgeIntegration URI Registrar — bos://docs/knowledge/* route registration.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ def register_knowledge_routes(router: Any) -> None:
     reg.register_factory("IBehaviorOptimizer", lambda fg: BehaviorOptimizer(fg))
 
     async def _query_handler(uri: str, params: dict | None = None) -> Any:
-        """Handle bos://knowledge/query/* actions."""
+        """Handle bos://docs/knowledge/query/* actions."""
         try:
             mod = importlib.import_module("organs.D_KnowledgeIntegration.core.interfaces")
             fg_mod = importlib.import_module("organs.D_Memory.organs.fact_graph")
@@ -74,7 +74,7 @@ def register_knowledge_routes(router: Any) -> None:
             return {"status": "error", "detail": str(exc)}
 
     async def _freshness_handler(uri: str, params: dict | None = None) -> Any:
-        """Handle bos://knowledge/freshness/* actions."""
+        """Handle bos://docs/knowledge/freshness/* actions."""
         try:
             mod = importlib.import_module("organs.D_KnowledgeIntegration.core.interfaces")
             fg_mod = importlib.import_module("organs.D_Memory.organs.fact_graph")
@@ -95,7 +95,7 @@ def register_knowledge_routes(router: Any) -> None:
             return {"status": "error", "detail": str(exc)}
 
     async def _context_handler(uri: str, params: dict | None = None) -> Any:
-        """Handle bos://knowledge/context/* actions — inject knowledge into prompts."""
+        """Handle bos://docs/knowledge/context/* actions — inject knowledge into prompts."""
         try:
             mod = importlib.import_module("organs.D_KnowledgeIntegration.services.context_injector")
             injector = mod.get_context_injector()
@@ -116,7 +116,7 @@ def register_knowledge_routes(router: Any) -> None:
             return {"status": "error", "detail": str(exc)}
 
     # Register routes
-    router.register("bos://knowledge/query", _query_handler)
-    router.register("bos://knowledge/freshness", _freshness_handler)
-    router.register("bos://knowledge/context", _context_handler)
+    router.register("bos://docs/knowledge/query", _query_handler)
+    router.register("bos://docs/knowledge/freshness", _freshness_handler)
+    router.register("bos://docs/knowledge/context", _context_handler)
     _log.debug("[URIRegistrar] D-KnowledgeIntegration: 3 routes registered")

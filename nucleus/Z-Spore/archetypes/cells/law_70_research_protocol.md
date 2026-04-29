@@ -56,7 +56,7 @@ Doc ≝ {Intent, Structure, Constraints}
 | **名称**     | Protocol R: Research (调研协议)                            |
 | **目的**     | 穷尽式调研，为所有决策提供数据基础                         |
 | **触发条件** | 任何 Protocol A (深度决策) 或 Protocol B (快速迭代) 启动前 |
-| **输出**     | 结构化调研报告存入 `data/organs/memory/05-docs/knowledge/`                   |
+| **输出**     | 结构化调研报告存入 `data/organs/memory/05-docs/docs/knowledge/`                   |
 | **强制级别** | **必须执行** - 无数据不做决策                              |
 
 ---
@@ -93,7 +93,7 @@ Doc ≝ {Intent, Structure, Constraints}
 ### 2.3 调研报告标准结构
 
 ```
-data/organs/memory/05-docs/knowledge/research_[主题]_[时间戳].md
+data/organs/memory/05-docs/docs/knowledge/research_[主题]_[时间戳].md
 ```
 
 **必须包含**:
@@ -118,7 +118,7 @@ data/organs/memory/05-docs/knowledge/research_[主题]_[时间戳].md
 │     例: research.sh "AI Agent架构设计" deep                  │
 │                                                             │
 │  2. 生成模板                                                │
-│     → 创建 data/organs/memory/05-docs/knowledge/research_*.md                  │
+│     → 创建 data/organs/memory/05-docs/docs/knowledge/research_*.md                  │
 │     → 填充调研框架                                          │
 │                                                             │
 │  3. 执行调研                                                │
@@ -161,7 +161,7 @@ data/organs/memory/05-docs/knowledge/research_[主题]_[时间戳].md
 
 | 协议 | 输入              | 输出                           |
 | :--- | :---------------- | :----------------------------- |
-| R    | 议题              | 调研报告 (data/organs/memory/05-docs/knowledge/) |
+| R    | 议题              | 调研报告 (data/organs/memory/05-docs/docs/knowledge/) |
 | A    | 调研报告 + 议题   | 决策备忘录 + 任务清单          |
 | B    | 调研报告 + 需求   | CheckList                      |
 | C    | Memory + 调研报告 | Learnings                      |
@@ -191,7 +191,7 @@ research.sh "微服务架构迁移" deep
 在启动 Protocol A 之前，请引用最近执行的 R 协议调研报告：
 
 ---
-**调研报告**: data/organs/memory/05-docs/knowledge/research_ai_agent_20260211.md
+**调研报告**: data/organs/memory/05-docs/docs/knowledge/research_ai_agent_20260211.md
 **核心发现**:
 1. LangGraph 适合复杂状态机
 2. AutoGPT 适合自主任务

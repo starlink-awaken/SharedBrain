@@ -336,7 +336,7 @@ class SecurityManager(IOrgan):
 
         # Build registry URL
         registry_url = urljoin(
-            self.trusted_registry_url, f"/api/v1/artifacts/{name}/versions/{version}"
+            self.trusted_registry_url, f"/api/v1/analysis/artifacts/{name}/versions/{version}"
         )
 
         # Create SSL context with certificate pinning

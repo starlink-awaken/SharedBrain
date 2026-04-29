@@ -7,10 +7,10 @@
 
 | Check | Status | Detail | Source |
 |---|---|---|---|
-| release-baseline | pass | overall_status=warning | /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json |
-| fault-stress | pass | failed=0, total=3 | /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json |
-| evaluation-hub | pass | gate_passed=True, score_total=94.00 | /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/eval/evaluation-hub.json |
-| protocol-compatibility | pass | supported_coverage=100.00 | /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json |
+| release-baseline | pass | overall_status=warning | /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json |
+| fault-stress | pass | failed=0, total=3 | /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json |
+| evaluation-hub | pass | gate_passed=True, score_total=94.00 | /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/eval/evaluation-hub.json |
+| protocol-compatibility | pass | supported_coverage=100.00 | /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json |
 
 ## Blockers
 

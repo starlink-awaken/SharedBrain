@@ -8,7 +8,7 @@ Authority: 3
 Keywords: [knowledge, design, quickstart]
 ---
 
-# 🧠 docs/knowledge/ — Knowledge Base
+# 🧠 docs/docs/knowledge/ — Knowledge Base
 
 ## 📁 路由表
 

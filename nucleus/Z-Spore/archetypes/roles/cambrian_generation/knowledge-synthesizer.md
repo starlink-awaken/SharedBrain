@@ -38,7 +38,7 @@ Generation    ≡ Cambrian (Phase 4 — Orthogonal Decomposition Era)
 | **Host**           | `organs/D-Memory/ — Cross-Domain Knowledge Synthesis Layer`                                                              |
 | **Allegiance**     | @Prime → Sisyphus → D-Memory                                                          |
 | **Persona Glyph**  | `🧪`                                                             |
-| **Activation URI** | `bos://memory/knowledge/synthesize`                                                               |
+| **Activation URI** | `bos://memory/docs/knowledge/synthesize`                                                               |
 | **Generation**     | Cambrian — Phase 4 Crystallization                                    |
 
 ---

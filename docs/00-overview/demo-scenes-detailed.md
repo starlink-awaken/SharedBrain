@@ -91,7 +91,7 @@ workspace/
 │   │   ├── db/
 │   │   │   └── core.sqlite    # 核心数据库
 │   │   └── ledger/
-│   └── analysis/logs/
+│   └── analysis/analysis/logs/
 ├── nucleus/                    # 内核代码
 ├── organs/                     # 器官模块
 └── config/                     # 运行时配置

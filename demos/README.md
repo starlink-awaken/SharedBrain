@@ -163,8 +163,8 @@ python docs/archive/legacy_20260428/demos/tools/governance_cockpit_demo_runner.p
 - bundle 页：`/tmp/cockpit-demo/index.html`
 - task 页：`/tmp/cockpit-demo/task-a.html`
 - 机器可读入口：`/tmp/cockpit-demo/manifest.json`
-- consumer summary：`/tmp/cockpit-demo/consumer-analysis/artifacts/consumer-summary.html`
-- consumer JSON：`/tmp/cockpit-demo/consumer-analysis/artifacts/consumer-summary.json`
+- consumer summary：`/tmp/cockpit-demo/consumer-analysis/analysis/artifacts/consumer-summary.html`
+- consumer JSON：`/tmp/cockpit-demo/consumer-analysis/analysis/artifacts/consumer-summary.json`
 
 ---
 

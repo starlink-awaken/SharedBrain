@@ -176,7 +176,7 @@ class TestUsageTracker:
     def test_record_access(self):
         """测试记录访问"""
         tracker = UsageTracker()
-        uri = "test://knowledge/1"
+        uri = "test://docs/knowledge/1"
 
         tracker.record_access(uri, "view")
         tracker.record_access(uri, "view")
@@ -188,7 +188,7 @@ class TestUsageTracker:
     def test_calculate_usage_score(self):
         """测试使用频率分数计算"""
         tracker = UsageTracker()
-        uri = "test://knowledge/1"
+        uri = "test://docs/knowledge/1"
 
         # 多次访问
         for _ in range(10):
@@ -200,7 +200,7 @@ class TestUsageTracker:
     def test_search_match_tracking(self):
         """测试搜索匹配跟踪"""
         tracker = UsageTracker()
-        uri = "test://knowledge/1"
+        uri = "test://docs/knowledge/1"
 
         tracker.record_access(uri, "search")
         tracker.record_access(uri, "search")
@@ -211,7 +211,7 @@ class TestUsageTracker:
     def test_feedback_tracking(self):
         """测试反馈跟踪"""
         tracker = UsageTracker()
-        uri = "test://knowledge/1"
+        uri = "test://docs/knowledge/1"
 
         tracker.record_feedback(uri, positive=True)
         tracker.record_feedback(uri, positive=True)
@@ -229,7 +229,7 @@ class TestUsageFrequencyRule:
     async def test_frequent_usage_high_score(self):
         """测试频繁使用获得高分"""
         tracker = UsageTracker()
-        uri = "test://knowledge/frequently-used"
+        uri = "test://docs/knowledge/frequently-used"
 
         # 模拟频繁使用
         for _ in range(20):

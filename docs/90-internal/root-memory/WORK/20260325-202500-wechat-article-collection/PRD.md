@@ -11,7 +11,7 @@ updated: 2026-03-25T20:30:00+08:00
 
 ## Context
 
-Continue collecting WeChat public account articles from the resource list. Previous session collected 5 articles (token.md, deep_auto_vs_openevolve.md, metaclaw_dual_timescale_evolution.md, symphony_autonomous_coding.md, claudeception_meta_skill.md). Need to process remaining ~20 articles from lines 84-118 of resource.md, organized by tags: token (2), deep (1), agent (7), model (1), skills (1), harness (4), Ontology (1), novel (1). Note: line 118 duplicate of line 96. Use webReader tool to fetch content and extract core viewpoints, then save categorized to docs/knowledge/wechat/ directory.
+Continue collecting WeChat public account articles from the resource list. Previous session collected 5 articles (token.md, deep_auto_vs_openevolve.md, metaclaw_dual_timescale_evolution.md, symphony_autonomous_coding.md, claudeception_meta_skill.md). Need to process remaining ~20 articles from lines 84-118 of resource.md, organized by tags: token (2), deep (1), agent (7), model (1), skills (1), harness (4), Ontology (1), novel (1). Note: line 118 duplicate of line 96. Use webReader tool to fetch content and extract core viewpoints, then save categorized to docs/docs/knowledge/wechat/ directory.
 
 ### Risks
 
@@ -51,13 +51,13 @@ Continue collecting WeChat public account articles from the resource list. Previ
 - [ ] ISC-15: Extract core viewpoints from Ontology article
 - [ ] ISC-16: Extract core viewpoints from novel article (if not duplicate)
 - [ ] ISC-17: Format all articles with Chinese markdown structure (核心观点, 背景问题, 方法简介, etc.)
-- [ ] ISC-18: Save token articles to docs/knowledge/wechat/token/ directory
-- [ ] ISC-19: Save deep article to docs/knowledge/wechat/deep/ directory
-- [ ] ISC-20: Save agent articles to docs/knowledge/wechat/agent/ directory
-- [ ] ISC-21: Save model article to docs/knowledge/wechat/model/ directory
-- [ ] ISC-22: Save skills article to docs/knowledge/wechat/skills/ directory
-- [ ] ISC-23: Save harness articles to docs/knowledge/wechat/harness/ directory
-- [ ] ISC-24: Save Ontology article to docs/knowledge/wechat/other/ directory
+- [ ] ISC-18: Save token articles to docs/docs/knowledge/wechat/token/ directory
+- [ ] ISC-19: Save deep article to docs/docs/knowledge/wechat/deep/ directory
+- [ ] ISC-20: Save agent articles to docs/docs/knowledge/wechat/agent/ directory
+- [ ] ISC-21: Save model article to docs/docs/knowledge/wechat/model/ directory
+- [ ] ISC-22: Save skills article to docs/docs/knowledge/wechat/skills/ directory
+- [ ] ISC-23: Save harness articles to docs/docs/knowledge/wechat/harness/ directory
+- [ ] ISC-24: Save Ontology article to docs/docs/knowledge/wechat/other/ directory
 - [ ] ISC-25: Add relevant tags to each article markdown file
 - [ ] ISC-26: Verify all articles saved successfully to disk
 - [ ] ISC-27: Handle rate limiting with sequential fetching (delays between requests)

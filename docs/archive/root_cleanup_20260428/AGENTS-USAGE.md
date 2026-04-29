@@ -197,7 +197,7 @@ python3 -m nucleus.Z-Microkernel.infrastructure.bos_daemon logs
 python3 -m nucleus.Z-Microkernel.infrastructure.bos_daemon logs --error
 
 # 导出日志
-python3 -m nucleus.Z-Microkernel.infrastructure.bos_daemon logs --export /tmp/logs/
+python3 -m nucleus.Z-Microkernel.infrastructure.bos_daemon logs --export /tmp/analysis/logs/
 ```
 
 ### 监控指标

@@ -544,7 +544,7 @@ DAEMON_TUTORIAL_STEPS: list[TutorialStep] = [
 
 查看日志:
   bos daemon logs
-  tail -f analysis/logs/bos.log
+  tail -f analysis/analysis/logs/bos.log
 
 查看状态:
   bos daemon status

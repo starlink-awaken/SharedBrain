@@ -83,7 +83,7 @@ def test_analysis_deliverables_do_not_shadow_root_canonical_docs() -> None:
 
 
 def test_dead_log_placeholders_are_removed() -> None:
-    """Empty one-off scan placeholders should not stay in analysis/logs/."""
+    """Empty one-off scan placeholders should not stay in analysis/analysis/logs/."""
     dead_files = [
         PROJECT_ROOT / "logs" / "global_debt_scan.txt",
     ]

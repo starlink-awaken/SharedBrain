@@ -42,7 +42,7 @@ from nucleus.Z_Microkernel.organs.organ_protocol import IOrgan
 _log = logging.getLogger(__name__)
 
 # Default log file path — configurable via BOS_LOG_FILE env var
-_DEFAULT_LOG_FILE = os.environ.get("BOS_LOG_FILE", "data/logs/bos_daemon.log")
+_DEFAULT_LOG_FILE = os.environ.get("BOS_LOG_FILE", "data/analysis/logs/bos_daemon.log")
 # Default rotation: 10 MB per file, keep 5 backups
 _DEFAULT_MAX_BYTES = 10 * 1024 * 1024
 _DEFAULT_BACKUP_COUNT = 5

@@ -6,25 +6,25 @@
       "name": "release-baseline",
       "status": "pass",
       "detail": "overall_status=warning",
-      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json"
+      "source": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json"
     },
     {
       "name": "fault-stress",
       "status": "pass",
       "detail": "failed=0, total=3",
-      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json"
+      "source": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json"
     },
     {
       "name": "evaluation-hub",
       "status": "pass",
       "detail": "gate_passed=True, score_total=94.00",
-      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/eval/evaluation-hub.json"
+      "source": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/eval/evaluation-hub.json"
     },
     {
       "name": "protocol-compatibility",
       "status": "pass",
       "detail": "supported_coverage=100.00",
-      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json"
+      "source": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json"
     }
   ],
   "blockers": [],

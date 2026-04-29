@@ -1,9 +1,9 @@
 {
   "timestamp": "2026-04-25T16:13:53.493578+00:00",
-  "release_baseline": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json",
-  "fault_stress": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json",
+  "release_baseline": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json",
+  "fault_stress": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json",
   "governance_signals": "",
-  "compatibility_matrix": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json",
+  "compatibility_matrix": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json",
   "scorecard": {
     "quality": 90.0,
     "slo": 100.0,
@@ -86,13 +86,13 @@
       "name": "baseline-overall",
       "status": "pass",
       "detail": "overall_status=warning",
-      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json"
+      "source": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/baseline/release-baseline.json"
     },
     {
       "name": "fault-stress",
       "status": "pass",
       "detail": "failed=0, total=3",
-      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json"
+      "source": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/fault-stress-summary.json"
     },
     {
       "name": "evaluation-gate",
@@ -110,7 +110,7 @@
       "name": "compatibility-coverage",
       "status": "pass",
       "detail": "coverage=81.25",
-      "source": "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json"
+      "source": "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-01-day/compat/protocol-compatibility.json"
     }
   ],
   "trend_snapshot": {

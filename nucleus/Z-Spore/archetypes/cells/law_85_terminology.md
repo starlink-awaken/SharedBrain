@@ -99,7 +99,7 @@ Terminology : Standard
   - `ask` 指令: 1.0 EU/次
   - 高负载操作: 动态计费
   - 后台脉冲: 0.1 EU/5min
-- **引用**: ``data/organs/memory/05-docs/knowledge/distilled/active/rfc-034-agent-economy-protocol-20260227.md``
+- **引用**: ``data/organs/memory/05-docs/docs/knowledge/distilled/active/rfc-034-agent-economy-protocol-20260227.md``
 
 #### Nectar (奖励积分)
 - **定义**: 高质量交付的奖励积分，用于能力晋升
@@ -189,7 +189,7 @@ Terminology : Standard
 - **定义**: 提案驱动开发，所有重大变更必须通过 RFC
 - **流程**: 提案 → 审议 → 实施 → 复盘
 - **工具**: `./brain pdd-status`, `./brain propose`, `./brain close`
-- **引用**: ``data/organs/memory/05-docs/knowledge/distilled/active/rfc-020-pdd-engine.md``
+- **引用**: ``data/organs/memory/05-docs/docs/knowledge/distilled/active/rfc-020-pdd-engine.md``
 
 #### HIVE_CORE
 - **定义**: 核心数据库，存储系统状态和元数据
@@ -520,4 +520,4 @@ Terminology : Standard
 _"术语是思想的容器，定义是理解的起点。"_
 
 ---
-*Meta-Mechanism: data/organs/memory/05-docs/knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216**
+*Meta-Mechanism: data/organs/memory/05-docs/docs/knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216**

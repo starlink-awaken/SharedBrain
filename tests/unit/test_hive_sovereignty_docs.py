@@ -188,7 +188,7 @@ def test_demos_readme_includes_copy_paste_governance_cockpit_flow() -> None:
     assert "python docs/archive/legacy_20260428/demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo" in content
     assert "python docs/archive/legacy_20260428/demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo" in content
     assert "local_possession / local_command" in content
-    assert "/tmp/cockpit-demo/consumer-analysis/artifacts/consumer-summary.html" in content
+    assert "/tmp/cockpit-demo/consumer-analysis/analysis/artifacts/consumer-summary.html" in content
 
 
 def test_demos_run_all_shell_mentions_unified_governance_cockpit_runner() -> None:

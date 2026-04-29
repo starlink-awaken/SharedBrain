@@ -377,16 +377,16 @@ class SystemDoctor:
         )
 
     def _check_logs_dir(self) -> CheckResult:
-        """Verify analysis/logs/ directory exists (required for daemon and organ logging)."""
+        """Verify analysis/analysis/logs/ directory exists (required for daemon and organ logging)."""
         p = Path("logs")
         if not p.exists():
             return CheckResult(
                 "logs_dir",
                 CheckStatus.WARN,
-                "analysis/logs/ directory missing",
+                "analysis/analysis/logs/ directory missing",
                 fix_hint="Create it: mkdir -p logs  (the daemon creates it on first start)",
             )
-        return CheckResult("logs_dir", CheckStatus.PASS, "analysis/logs/ present")
+        return CheckResult("logs_dir", CheckStatus.PASS, "analysis/analysis/logs/ present")
 
     def _check_disk_write(self) -> CheckResult:
         """Verify the working directory is writable (disk space / permissions check)."""

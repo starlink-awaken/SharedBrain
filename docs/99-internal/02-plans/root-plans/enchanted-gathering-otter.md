@@ -5,7 +5,7 @@
 用户希望创建一个完整的工作流系统，能够：
 1. **定时或人工触发**：支持 cron 定时任务和手动触发
 2. **从特定网址抓取知识**：支持多个 URL 来源
-3. **存储到 docs/knowledge/ 目录**：以 Markdown 格式持久化
+3. **存储到 docs/docs/knowledge/ 目录**：以 Markdown 格式持久化
 4. **执行下游工作**：自动触发 D_KnowledgeIntegration 处理
 5. **持久化知识存储池**：可持续积累和更新的知识库
 
@@ -14,7 +14,7 @@
 现有 D-Harvest 系统具备完整的收割能力，但存在以下差距：
 - D-Harvest 当前存储到 SQLite (`.omc/store/knowledge.db`)，而非 Markdown 文件
 - 缺少 Markdown 文件写入适配器
-- 缺少与 docs/knowledge/ 目录的集成
+- 缺少与 docs/docs/knowledge/ 目录的集成
 - 缺少自动触发下游处理的机制
 
 ## 架构设计
@@ -67,7 +67,7 @@
 │                 存储层 (Storage - NEW!)                            │
 │  ┌──────────────────────────────────────────────────────────┐     │
 │  │  MarkdownFileStorageAdapter (新建组件)                   │     │
-│  │  - 写入 Markdown 文件到 docs/knowledge/                       │     │
+│  │  - 写入 Markdown 文件到 docs/docs/knowledge/                       │     │
 │  │  - 添加 frontmatter 元数据                               │     │
 │  │  - 自动分类到 12 个主题目录                              │     │
 │  │  - 生成唯一文件名                                        │     │
@@ -96,7 +96,7 @@
 ```python
 """
 Markdown 文件存储适配器
-将收割的知识以 Markdown 格式存储到 docs/knowledge/ 目录
+将收割的知识以 Markdown 格式存储到 docs/docs/knowledge/ 目录
 """
 import frontmatter
 from pathlib import Path
@@ -278,7 +278,7 @@ def run(source, all, interval):
 
     # 初始化组件
     registry = SourceRegistry()
-    markdown_storage = MarkdownFileStorageAdapter(Path("docs/knowledge/"))
+    markdown_storage = MarkdownFileStorageAdapter(Path("docs/docs/knowledge/"))
     scheduler = HarvestScheduler(registry, markdown_storage=markdown_storage)
 
     if interval:
@@ -356,7 +356,7 @@ async def trigger_downstream_processing(md_file_path: Path):
         md_file_path: 新写入的 Markdown 文件路径
     """
     # 1. 重新收割知识文件（更新索引）
-    harvester = KnowledgeHarvester(Path("docs/knowledge/"))
+    harvester = KnowledgeHarvester(Path("docs/docs/knowledge/"))
     articles = harvester.harvest()
 
     # 2. 更新向量索引
@@ -386,7 +386,7 @@ from organs.D_Harvest.orchestrator import HarvestOrchestrator
 async def test_web_to_markdown_workflow():
     """测试从网页抓取到 Markdown 存储的完整流程"""
     # 1. 初始化组件
-    markdown_storage = MarkdownFileStorageAdapter(Path("docs/knowledge/"))
+    markdown_storage = MarkdownFileStorageAdapter(Path("docs/docs/knowledge/"))
     orchestrator = HarvestOrchestrator(
         source_registry=registry,
         content_extractor=extractor,
@@ -402,7 +402,7 @@ async def test_web_to_markdown_workflow():
     assert result.items_count > 0
 
     # 4. 验证文件存在
-    md_files = list(Path("docs/knowledge/").rglob("*.md"))
+    md_files = list(Path("docs/docs/knowledge/").rglob("*.md"))
     assert len(md_files) > 0
 
 @pytest.mark.asyncio
@@ -467,7 +467,7 @@ bos knowledge health
 
 - ✅ 支持 cron 定时任务和手动触发
 - ✅ 从多个 URL/API 来源抓取知识
-- ✅ 自动存储到 docs/knowledge/ 目录的对应分类
+- ✅ 自动存储到 docs/docs/knowledge/ 目录的对应分类
 - ✅ 自动触发下游 D_KnowledgeIntegration 处理
 - ✅ 持久化、可扩展的知识存储池
 - ✅ 完善的错误处理和故障恢复

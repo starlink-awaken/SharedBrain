@@ -312,7 +312,7 @@ class IdentityTransfer(BaseMembrane):
 
         Args:
             source_user_id:  源用户 ID
-            contents:        迁移内容 (memories/preferences/relationships/knowledge/skills)
+            contents:        迁移内容 (memories/preferences/relationships/docs/knowledge/skills)
             target_user_id:   目标用户 ID (可选，apply 时指定)
 
         Returns:

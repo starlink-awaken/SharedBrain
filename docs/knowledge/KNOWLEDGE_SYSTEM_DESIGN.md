@@ -23,7 +23,7 @@ SharedBrain 是一个面向个人和小型团队的 AI 知识管理系统，专�
 - **已收集**: 41篇AI相关文章
 - **覆盖领域**: Agent框架、记忆系统、技能扩展、上下文管理
 - **数据源**: 知乎、微信、GitHub
-- **目录结构**: docs/knowledge/{zhihu,wechat,github}/
+- **目录结构**: docs/docs/knowledge/{zhihu,wechat,github}/
 
 ---
 
@@ -57,7 +57,7 @@ SharedBrain 是一个面向个人和小型团队的 AI 知识管理系统，专�
 
 ```
 SharedBrain/
-├── docs/knowledge/                   # 知识库 (已有)
+├── docs/docs/knowledge/                   # 知识库 (已有)
 │   ├── zhihu/                   # 知乎文章
 │   ├── wechat/                  # 微信文章
 │   ├── github/                  # GitHub仓库

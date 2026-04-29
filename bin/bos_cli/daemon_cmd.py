@@ -617,7 +617,7 @@ def register_daemon_parser(subparsers: argparse._SubParsersAction) -> None:
             "  BOS_API_PORT   Override listen port (default: 7420)\n"
             "  BOS_ROOT       Override project root path\n\n"
             "PID is written to <BOS_ROOT>/.bos_daemon.pid\n"
-            "Logs go to       <BOS_ROOT>/logs/bos_daemon.log\n\n"
+            "Logs go to       <BOS_ROOT>/analysis/logs/bos_daemon.log\n\n"
             "Examples:\n"
             "  bos daemon start\n"
             "  BOS_API_PORT=8080 bos daemon start\n"
@@ -649,7 +649,7 @@ def register_daemon_parser(subparsers: argparse._SubParsersAction) -> None:
     )
     daemon_subparsers.add_parser(
         "logs",
-        help="Tail the last 50 lines from <BOS_ROOT>/logs/bos_daemon.log",
+        help="Tail the last 50 lines from <BOS_ROOT>/analysis/logs/bos_daemon.log",
     )
 
     def _dispatch(args: argparse.Namespace) -> None:

@@ -73,7 +73,7 @@ def test_bos_uri_router_registry_fallback():
     registry.discover.return_value = [mock_record]
 
     router = BosURIRouter(synapse_registry=registry)
-    result = router.resolve_uri("bos://memory/knowledge/query")
+    result = router.resolve_uri("bos://memory/docs/knowledge/query")
     assert result == "registry-worker-99"
 
 

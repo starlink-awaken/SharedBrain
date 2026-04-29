@@ -131,7 +131,7 @@ from .governance.review.user_veto import UserVeto
 8. `federation/` (后移，依赖 p2p)
 9. `mcp/`
 10. `extensions/`
-11. `docs/knowledge/`
+11. `docs/docs/knowledge/`
 
 ---
 
@@ -164,7 +164,7 @@ from .governance.review.user_veto import UserVeto
 7. `learning/`
 8. `lifecycle/`
 9. `cognitive/`
-10. `docs/knowledge/`
+10. `docs/docs/knowledge/`
 
 ---
 
@@ -177,7 +177,7 @@ from .governance.review.user_veto import UserVeto
 2. `indexing/`
 3. `session/`
 4. `role/`
-5. `docs/knowledge/`
+5. `docs/docs/knowledge/`
 6. `learning/`
 7. `memory/`
 8. `harvest/`

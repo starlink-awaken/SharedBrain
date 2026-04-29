@@ -265,7 +265,7 @@ def handle_status(args: argparse.Namespace) -> None:
     except DaemonConnectionError as e:
         print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Ensure the daemon is running: bos daemon start")
-        print_info("Check logs at analysis/logs/bos.log for details")
+        print_info("Check logs at analysis/analysis/logs/bos.log for details")
         print_info("Try: bos doctor — for automated diagnostics and dependency checks")
 
 
@@ -862,7 +862,7 @@ def handle_possess(args: argparse.Namespace) -> None:
     except DaemonConnectionError:
         print_error("Daemon unreachable — possession requires the daemon to be running.")
         print_info("Try: bos daemon start — then retry bos possess")
-        print_info("Check logs at analysis/logs/bos.log for details, or run: bos doctor")
+        print_info("Check logs at analysis/analysis/logs/bos.log for details, or run: bos doctor")
         sys.exit(EXIT_ERROR)
     except (OSError, ValueError) as e:
         print_warning(f"Daemon call failed (non-fatal): {e}")

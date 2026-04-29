@@ -27,7 +27,7 @@ async def trigger_downstream_processing(md_file_path: Path) -> None:
     """
     触发下游处理流程
 
-    当新的Markdown文件写入docs/knowledge/目录后，自动触发：
+    当新的Markdown文件写入docs/docs/knowledge/目录后，自动触发：
     1. D_KnowledgeIntegration重新收割知识文件(更新索引)
     2. 通知系统知识库已更新
 
@@ -59,7 +59,7 @@ async def _process_downstream_async(md_file_path: Path) -> None:
     # try:
     #     # 导入 KnowledgeHarvester 并执行 harvest()
     #
-    #     harvester = KnowledgeHarvester(Path("docs/knowledge/"))
+    #     harvester = KnowledgeHarvester(Path("docs/docs/knowledge/"))
     #     articles = harvester.harvest()
     #     _log.info(f"Updated index with {len(articles)} articles")
     # except ImportError:

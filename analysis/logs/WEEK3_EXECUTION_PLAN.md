@@ -152,7 +152,7 @@ PYTHONPATH=. python3 bin/devtools/governance/batch_auto_fix.py \
   --scan docs/ \
   --min-score 70 \
   --apply \
-  --output analysis/logs/batch_fix_week3.json \
+  --output analysis/analysis/logs/batch_fix_week3.json \
   --verbose
 ```
 
@@ -162,12 +162,12 @@ PYTHONPATH=. python3 bin/devtools/governance/batch_auto_fix.py \
 
 ```bash
 # 查看修复报告
-cat analysis/logs/batch_fix_week3.json | python3 -m json.tool | less
+cat analysis/analysis/logs/batch_fix_week3.json | python3 -m json.tool | less
 
 # 找出仍然低分的文档
 PYTHONPATH=. python3 -c "
 import json
-with open('analysis/logs/batch_fix_week3.json') as f:
+with open('analysis/analysis/logs/batch_fix_week3.json') as f:
     data = json.load(f)
 
 for result in data.get('all_results', []):
@@ -189,14 +189,14 @@ for result in data.get('all_results', []):
 PYTHONPATH=. python3 bin/devtools/governance/benchmark_suite.py \
   --run-all \
   --scan docs/ \
-  --output analysis/logs/benchmark_post_week3.json
+  --output analysis/analysis/logs/benchmark_post_week3.json
 ```
 
 对比修复前后的数据。
 
 ### Step 7: 生成报告 (5 分钟)
 
-创建 `analysis/logs/ITERATION_07_WEEK3_MASS_REPAIR.md` 报告。
+创建 `analysis/analysis/logs/ITERATION_07_WEEK3_MASS_REPAIR.md` 报告。
 
 ---
 
