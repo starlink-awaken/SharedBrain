@@ -1,0 +1,215 @@
+# ---
+# domain: workflows
+# layer: tool
+# status: active
+# ---
+"""Tests for workflows.reflection.bridge."""
+
+from __future__ import annotations
+
+import importlib
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_ROOT))
+
+
+class TestRecordRetrospective:
+    """record_retrospective returns bool and handles None / explicit input."""
+
+    def setup_method(self) -> None:
+        self.module = importlib.import_module("workflows.reflection.bridge")
+
+    def test_with_explicit_data(self) -> None:
+        result = self.module.record_retrospective(
+            {"goal": "test", "results": {"ingest": True, "council": True}}
+        )
+        assert isinstance(result, bool)
+
+    def test_with_last_result_file(self, tmp_path: Path) -> None:
+        result_data = {
+            "goal": "test_goal",
+            "results": {"step_a": True, "step_b": False},
+            "all_passed": False,
+        }
+        original_dir = self.module.REPORT_DIR
+        self.module.REPORT_DIR = tmp_path
+        (tmp_path / "last_result.json").write_text(
+            json.dumps(result_data), encoding="utf-8"
+        )
+        try:
+            result = self.module.record_retrospective()
+            assert isinstance(result, bool)
+        finally:
+            self.module.REPORT_DIR = original_dir
+
+    def test_returns_true_on_success(self) -> None:
+        result = self.module.record_retrospective({"results": {"a": True}})
+        assert result is True
+
+
+class TestExtractLessons:
+    """extract_lessons only produces entries for failed steps."""
+
+    def setup_method(self) -> None:
+        self.module = importlib.import_module("workflows.reflection.bridge")
+
+    def test_extracts_failed_steps_only(self) -> None:
+        pipeline_result = {
+            "results": {"ingest": True, "council": False, "analyze": True}
+        }
+        lessons = self.module.extract_lessons(pipeline_result)
+        assert len(lessons) == 1
+        assert lessons[0]["source"] == "council"
+
+    def test_lesson_structure(self) -> None:
+        lessons = self.module.extract_lessons({"results": {"a": False}})
+        lesson = lessons[0]
+        assert "source" in lesson
+        assert "lesson" in lesson
+        assert "severity" in lesson
+        assert "timestamp" in lesson
+
+    def test_no_failed_steps_returns_empty(self) -> None:
+        lessons = self.module.extract_lessons({"results": {"a": True, "b": True}})
+        assert len(lessons) == 0
+
+    def test_empty_results(self) -> None:
+        lessons = self.module.extract_lessons({"results": {}})
+        assert len(lessons) == 0
+
+
+class TestDetectPatterns:
+    """detect_patterns returns a list (possibly empty) from the fact graph."""
+
+    def setup_method(self) -> None:
+        self.module = importlib.import_module("workflows.reflection.bridge")
+
+    def test_returns_list_from_sql_fallback(self, tmp_path: Path) -> None:
+        """Create a temp SQLite DB with duplicate subs and verify patterns."""
+        db_path = tmp_path / "test_fact_graph.db"
+        conn = sqlite3.connect(str(db_path))
+        conn.execute(
+            """
+            CREATE TABLE fact_triples (
+                id TEXT PRIMARY KEY,
+                sub TEXT NOT NULL,
+                pred TEXT NOT NULL,
+                obj TEXT NOT NULL
+            )
+            """
+        )
+        # Two triples with the same sub to trigger HAVING cnt > 1
+        conn.execute("INSERT INTO fact_triples VALUES ('1', 'entity_a', 'is', 'thing1')")
+        conn.execute("INSERT INTO fact_triples VALUES ('2', 'entity_a', 'has', 'thing2')")
+        conn.commit()
+        conn.close()
+
+        original_db = self.module.DB_PATH
+        self.module.DB_PATH = str(db_path)
+        try:
+            patterns = self.module.detect_patterns()
+            assert isinstance(patterns, list)
+            assert len(patterns) >= 1
+            assert patterns[0]["pattern_type"] == "co_occurrence"
+            assert patterns[0]["frequency"] >= 2
+        finally:
+            self.module.DB_PATH = original_db
+
+    def test_returns_list_when_db_has_no_duplicates(self) -> None:
+        patterns = self.module.detect_patterns()
+        assert isinstance(patterns, list)
+
+
+class TestRunReflect:
+    """run_reflect orchestrates the full cycle and always returns True."""
+
+    def setup_method(self) -> None:
+        self.module = importlib.import_module("workflows.reflection.bridge")
+
+    def test_returns_true_with_empty_goal(self) -> None:
+        original_dir = self.module.REPORT_DIR
+        import tempfile
+
+        tmp = Path(tempfile.mkdtemp())
+        self.module.REPORT_DIR = tmp
+        (tmp / "last_result.json").write_text(
+            json.dumps({"goal": "test", "results": {"a": True, "b": False}}),
+            encoding="utf-8",
+        )
+        try:
+            result = self.module.run_reflect(goal="")
+            assert result is True
+        finally:
+            self.module.REPORT_DIR = original_dir
+
+    def test_returns_true_without_last_result(self) -> None:
+        original_dir = self.module.REPORT_DIR
+        import tempfile
+
+        tmp = Path(tempfile.mkdtemp())
+        self.module.REPORT_DIR = tmp
+        try:
+            result = self.module.run_reflect(goal="test")
+            assert result is True
+        finally:
+            self.module.REPORT_DIR = original_dir
+
+
+class TestDegradedMode:
+    """All functions must work when organs imports are unavailable."""
+
+    def setup_method(self) -> None:
+        self.module = importlib.import_module("workflows.reflection.bridge")
+
+    def test_record_retrospective_fallback(self, tmp_path: Path) -> None:
+        self.module._HAS_RETRO = False
+        original_dir = self.module.REPORT_DIR
+        self.module.REPORT_DIR = tmp_path
+        try:
+            result = self.module.record_retrospective(
+                {"goal": "t", "results": {"a": True}}
+            )
+            assert isinstance(result, bool)
+            # Verify fallback JSON was written
+            fallback_path = tmp_path / "retrospective_fallback.json"
+            assert fallback_path.exists()
+        finally:
+            self.module.REPORT_DIR = original_dir
+
+    def test_extract_lessons_degraded(self) -> None:
+        self.module._HAS_LESSON_CACHE = False
+        lessons = self.module.extract_lessons(
+            {"results": {"a": False, "b": True, "c": False}}
+        )
+        assert len(lessons) == 2
+        assert lessons[0]["source"] == "a"
+        assert lessons[1]["source"] == "c"
+
+    def test_detect_patterns_degraded(self) -> None:
+        self.module._HAS_PATTERN = False
+        patterns = self.module.detect_patterns()
+        assert isinstance(patterns, list)
+
+    def test_everything_degraded(self, tmp_path: Path) -> None:
+        """All three _HAS_* flags off — every function must still work."""
+        self.module._HAS_RETRO = False
+        self.module._HAS_LESSON_CACHE = False
+        self.module._HAS_PATTERN = False
+
+        original_dir = self.module.REPORT_DIR
+        self.module.REPORT_DIR = tmp_path
+        try:
+            assert self.module.record_retrospective(
+                {"results": {"a": True}}
+            ) is True
+            lessons = self.module.extract_lessons({"results": {"x": False}})
+            assert len(lessons) == 1
+            assert lessons[0]["source"] == "x"
+        finally:
+            self.module.REPORT_DIR = original_dir
+
+        assert isinstance(self.module.detect_patterns(), list)
