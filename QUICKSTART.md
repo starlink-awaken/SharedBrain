@@ -1,46 +1,61 @@
-# SharedBrain B-OS — Quick Start
+# B-OS Quick Start Guide
 
-## Prerequisites
-- Python ≥ 3.13
-- macOS / Linux
+## 🚀 Environment Setup
 
-## 1. Install
+### 1. Prerequisites
+- Python 3.10+
+- SQLite 3.38+
+- Git
+
+### 2. Installation
 ```bash
+# Clone the repository
 git clone https://github.com/starlink-awaken/SharedBrain.git
 cd SharedBrain
+
+# Create and activate virtual environment
+python3 -m venv .venv
+source .venv/bin/activate
+
+# Install dependencies (including dev tools)
 pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
-## 2. Initialize
+### 3. Verification
+Run the core architecture and consistency tests:
 ```bash
-bin/bos init
+# Verify import topology and layer isolation
+python3 bin/check_import_topology.py
+
+# Run unit tests
+pytest tests/unit/nucleus
 ```
 
-## 3. System Diagnostics
+## 🧠 Basic Usage
+
+### Initialize the Node
 ```bash
-bin/bos doctor
+bos init
 ```
 
-## 4. Run Demos
+### Start the Daemon
 ```bash
-python3 demos/run_all_demos.py    # 14 categories, ~12s
+bos daemon start
 ```
 
-## 5. Start Daemon (Optional)
+### Submit a Vision
 ```bash
-bin/bos daemon start              # API on :7420, Health on :8080
+bos vision submit "Identify top 3 longevity researchers in 2026"
 ```
 
-## 6. CLI Usage
+### View Live Dashboard
 ```bash
-bin/bos --help                    # 43 subcommands
-bin/bos pulse --limit 10          # Real-time URI monitor
-bin/bos economy balance           # Check EU balance
-bin/bos memory stats              # Memory tier statistics
+bos dashboard
 ```
 
-## Next Steps
-- [Architecture Guide](docs/20-architecture/README.md)
-- [CLI Reference](docs/30-user-guides/README.md)
-- [API Documentation](docs/60-api/README.md)
-- [Full Documentation](docs/README.md)
+## 📜 Developer Commands
+- **Lint**: `make lint`
+- **Format**: `make format`
+- **Audit**: `make audit`
+- **Full Test**: `make test`
