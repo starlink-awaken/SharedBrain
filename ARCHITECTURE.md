@@ -1,5 +1,8 @@
 # B-OS: Product Architecture
 
+This architecture packet routes through the current semantic/physical mapping matrix:
+[`docs/20-architecture/42-semantic-physical-mapping-matrix.md`](docs/20-architecture/42-semantic-physical-mapping-matrix.md).
+
 ## 1. The 7-Chakra Fractal Model
 B-OS architecture is structured as a vertical stack of cognitive and physical layers, inspired by biological consciousness:
 
