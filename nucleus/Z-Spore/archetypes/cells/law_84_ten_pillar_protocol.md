@@ -84,7 +84,7 @@ Protocol-T 在以下输入类型时触发：
 
 | 豁免类型        | 描述                         | 示例                 |
 | :-------------- | :--------------------------- | :------------------- |
-| **简单查询**    | 信息查询类请求               | "SOUL.md 在哪？"     |
+| **简单查询**    | 信息查询类请求               | "docs/archive/root_cleanup_20260428/SOUL.md 在哪？"     |
 | **局部修改**    | 仅影响单个文件的修改         | "修正拼写错误"       |
 | **INT-0/INT-1** | 紧急中断优先执行             | @Prime God Mode      |
 | **已覆盖分析**  | 已通过 Protocol-T 的后续执行 | 正在实施已审批的 RFC |
@@ -206,7 +206,7 @@ complete_analysis ≝
    └── 不满足 → 补充 或 豁免 (§4)
 
 4. 记录分析结果
-   └── 归档至 data/organs/memory/05-knowledge/ 或 RFC 附件
+   └── 归档至 data/organs/memory/05-docs/knowledge/ 或 RFC 附件
 ```
 
 ### 5.2 快速路径

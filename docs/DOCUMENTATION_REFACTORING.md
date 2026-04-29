@@ -81,7 +81,7 @@ docs/
 | `adr/` | `99-internal/03-adrs/` | ADR |
 | `CODEMAPS/` | `codemaps/` | 代码地图 |
 | `comprehensive_analysis_2026/` | `99-internal/01-reports/` | 分析报告 |
-| `knowledge/` | `99-internal/04-archive/` | 知识管理 |
+| `docs/knowledge/` | `99-internal/04-archive/` | 知识管理 |
 | `plans/` | `99-internal/02-plans/` | 计划 |
 | `published/` | `99-internal/04-archive/` | 已发布文章 |
 | `roadmap/` | `04-releases/` | 路线图 |

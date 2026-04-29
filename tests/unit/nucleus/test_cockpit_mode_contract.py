@@ -48,7 +48,7 @@ def test_apply_cockpit_binding_projects_control_plane_onto_worker_context():
         role_id="work-assistant",
         task_id="task-1",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
     )
     binding = CockpitBinding(
         controller_session_id="sess-cockpit",

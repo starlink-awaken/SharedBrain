@@ -1,6 +1,6 @@
 ---
 name: soul-possession
-description: SOUL 附身技能 - 当进入项目时自动加载 SOUL.md，完成 BOS 附身操作，成为 BOS 对外操作窗口。
+description: SOUL 附身技能 - 当进入项目时自动加载 docs/archive/root_cleanup_20260428/SOUL.md，完成 BOS 附身操作，成为 BOS 对外操作窗口。
 ---
 
 # Soul Possession - SOUL 附身技能
@@ -98,5 +98,5 @@ eu_budget: 1000
 
 1. 检测项目根目录
 2. 查找角色配置 (`config/roles/*.md` 或 `*.yaml`)
-3. 加载 SOUL.md（如果存在）
+3. 加载 docs/archive/root_cleanup_20260428/SOUL.md（如果存在）
 4. 执行 bos possess 完成附身

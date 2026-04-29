@@ -13,7 +13,7 @@ Updated: 2025-01-01
 
 MetacognitionScheduler — Rule-S (Recursive Self-Reflection) runtime implementation.
 
-Physical Law from SOUL.md / docs/00-overview/:
+Physical Law from docs/archive/root_cleanup_20260428/SOUL.md / docs/00-overview/:
   "Periodic backprop: L3/L4 experience crystallizes into L2+ meta-rules.
    System must periodically sense its own state, reflect, and update its
    behavioral rules."

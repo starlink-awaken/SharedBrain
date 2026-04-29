@@ -65,5 +65,5 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 - **预算耗尽**: 强制降级至 L1，直到令牌随时间（1/day）缓慢恢复。
 
 ## 4. 冲突博弈与回滚
-1. **内部冲突**: 蜂后根据 `SOUL.md` 公理与“共振预算”剩余量进行加权裁决。
+1. **内部冲突**: 蜂后根据 `docs/archive/root_cleanup_20260428/SOUL.md` 公理与“共振预算”剩余量进行加权裁决。
 2. **认知回滚 (Cognitive Rollback)**: 触发安全阈值时，不进行物理重置，而是回滚到上一个高采纳率的“认知快照点”。

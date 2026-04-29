@@ -113,7 +113,7 @@ Summary: SharedBrain 数字分身从"AI工作台"到"第二生命"的体系化�
 │                                                                │
 │  ┌──────────────────────────────────────────────────────┐      │
 │  │              Governance (治理层)                       │      │
-│  │   SOUL.md / RBAC / XAI / 审批流 / Kill Switch        │      │
+│  │   docs/archive/root_cleanup_20260428/SOUL.md / RBAC / XAI / 审批流 / Kill Switch        │      │
 │  └──────────────────────────────────────────────────────┘      │
 └─────────────────────────────────────────────────────────────────┘
 ```
@@ -189,7 +189,7 @@ Step 4: 语音交互状态机
 #### 缺口 C：用户控制机制是哲学幻觉
 
 **现状：**
-- SOUL.md 声称 "loyalty > autonomy"
+- docs/archive/root_cleanup_20260428/SOUL.md 声称 "loyalty > autonomy"
 - 无用户否决机制
 - 无审批工作流
 - 无紧急停止
@@ -197,7 +197,7 @@ Step 4: 语音交互状态机
 **为什么致命：**
 - 数字分身拥有高度自主权
 - 没有控制机制 = 可能失控
-- 违背 SOUL.md S5 公理
+- 违背 docs/archive/root_cleanup_20260428/SOUL.md S5 公理
 
 **解决路径：**
 ```
@@ -590,7 +590,7 @@ SharedBrain 的**基础架构是数字分身的最优解之一**：
 | 事实图谱 | `organs/D-Memory/organs/fact_graph.py` |
 | MCP服务 | `organs/D-Gateway/mcp_server/server.py` |
 | 自我修复 | `organs/D-Genesis/organs/self_healing_engine.py` |
-| 宪法 | `SOUL.md` |
+| 宪法 | `docs/archive/root_cleanup_20260428/SOUL.md` |
 
 ### B. 参考文档
 

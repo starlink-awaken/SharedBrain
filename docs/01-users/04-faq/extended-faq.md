@@ -80,7 +80,7 @@ export BOS_LOG_LEVEL=debug
 4. Register in system
 5. Write tests
 
-See `examples/04-plugin-development/` for template.
+See `docs/archive/legacy_20260428/examples/04-plugin-development/` for template.
 
 ### Q: What's the difference between an organ and a plugin?
 
@@ -143,7 +143,7 @@ tar czf bos-backup-$(date +%Y%m%d).tar.gz ~/.bos/
 1. Check if B-OS is running: `./bin/bos status`
 2. Verify ports are not in use: `lsof -i :7420`
 3. Check firewall rules
-4. Review logs: `tail -f logs/bos.log`
+4. Review logs: `tail -f analysis/logs/bos.log`
 
 ### Q: High memory usage
 

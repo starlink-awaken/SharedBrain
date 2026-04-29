@@ -15,7 +15,7 @@ SharedBrain 不应该另起炉灶，而应在现有 B-OS 架构之上，增加�
 
 ### 双轨方案
 
-- 兼容轨：最大化兼容现有 `SOUL.md`、`nucleus/`、`organs/D-*`、`role/worker/swarm/eventbus`
+- 兼容轨：最大化兼容现有 `docs/archive/root_cleanup_20260428/SOUL.md`、`nucleus/`、`organs/D-*`、`role/worker/swarm/eventbus`
 - 终局轨：定义未来标准对象模型，包括 `HiveNode`、`SovereigntyTree`、`AssemblyTemplate`、`MountSet`、`RunModeBinding`
 
 ### 三种运行模式
@@ -32,7 +32,7 @@ Prime 通过附身模式进入系统，并以高权限视角操控群体模式�
 
 项目已经有真实骨架，不是纯概念：
 
-- `SOUL.md` 已支持主权和数字生命叙事
+- `docs/archive/root_cleanup_20260428/SOUL.md` 已支持主权和数字生命叙事
 - PRD 已明确附身模式、蜂群任务模式、MCP、角色、记忆、能量、审计
 - `PossessionManager / WorkerContext / Hatcher / EventBus / DomainCapabilityCatalog / MemoryExcretionBridge` 已构成基础运行链
 

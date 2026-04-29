@@ -47,7 +47,7 @@ jobs:
 
       - name: Run fault stress suite
         run: |
-          python3 scripts/run_fault_stress_checks.py > artifacts/fault-stress-summary.json
+          python3 scripts/run_fault_stress_checks.py > analysis/artifacts/fault-stress-summary.json
 
       - name: Generate protocol compatibility matrix
         run: |
@@ -56,20 +56,20 @@ jobs:
       - name: Evaluate phase5 quality gate
         run: |
           python3 scripts/generate_evaluation_hub.py \
-            --release-baseline artifacts/release-baseline.json \
-            --fault-stress artifacts/fault-stress-summary.json \
-            --compatibility-matrix artifacts/protocol-compatibility.json \
+            --release-baseline analysis/artifacts/release-baseline.json \
+            --fault-stress analysis/artifacts/fault-stress-summary.json \
+            --compatibility-matrix analysis/artifacts/protocol-compatibility.json \
             --output-dir artifacts \
-            --history-file artifacts/evaluation-history.json \
-            --governance-signals artifacts/governance-signals.json
+            --history-file analysis/artifacts/evaluation-history.json \
+            --governance-signals analysis/artifacts/governance-signals.json
 
       - name: Generate phase6 release gate plan
         run: |
           python3 scripts/generate_phase6_release_plan.py \
-            --release-baseline artifacts/release-baseline.json \
-            --fault-stress artifacts/fault-stress-summary.json \
-            --evaluation-hub artifacts/evaluation-hub.json \
-            --protocol-compatibility artifacts/protocol-compatibility.json \
+            --release-baseline analysis/artifacts/release-baseline.json \
+            --fault-stress analysis/artifacts/fault-stress-summary.json \
+            --evaluation-hub analysis/artifacts/evaluation-hub.json \
+            --protocol-compatibility analysis/artifacts/protocol-compatibility.json \
             --output-dir artifacts \
             --fail-on-hold
 
@@ -78,14 +78,14 @@ jobs:
         with:
           name: phase5-evaluation-gate-${{ github.run_id }}
           path: |
-            artifacts/release-baseline.json
-            artifacts/release-baseline.md
-            artifacts/fault-stress-summary.json
-            artifacts/protocol-compatibility.json
-            artifacts/protocol-compatibility.md
-            artifacts/evaluation-hub.json
-            artifacts/evaluation-hub.md
-            artifacts/evaluation-history.json
-            artifacts/phase6-release-plan.json
-            artifacts/phase6-release-plan.md
+            analysis/artifacts/release-baseline.json
+            analysis/artifacts/release-baseline.md
+            analysis/artifacts/fault-stress-summary.json
+            analysis/artifacts/protocol-compatibility.json
+            analysis/artifacts/protocol-compatibility.md
+            analysis/artifacts/evaluation-hub.json
+            analysis/artifacts/evaluation-hub.md
+            analysis/artifacts/evaluation-history.json
+            analysis/artifacts/phase6-release-plan.json
+            analysis/artifacts/phase6-release-plan.md
           if-no-files-found: error

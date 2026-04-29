@@ -321,9 +321,9 @@ class TestSoulConstitutionConstraints:
 
     def test_prime_axiom_respected(self):
         """@Prime 公理被尊重"""
-        # 检查关键文件是否引用 SOUL.md 或 Prime Axiom
-        soul_file = get_project_root() / "SOUL.md"
-        assert soul_file.exists(), "SOUL.md 必须存在"
+        # 检查关键文件是否引用 docs/archive/root_cleanup_20260428/SOUL.md 或 Prime Axiom
+        soul_file = get_project_root() / "docs/archive/root_cleanup_20260428/SOUL.md"
+        assert soul_file.exists(), "docs/archive/root_cleanup_20260428/SOUL.md 必须存在"
 
         # 检查是否有文件引用 SOUL
         referencing_files = []

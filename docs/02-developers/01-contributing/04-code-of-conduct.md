@@ -45,7 +45,7 @@ We as members, contributors, and leaders pledge to make participation in our com
 ## Our Standards
 
 **1. Intellectual Rigor over Ego**
-We value architectural elegance, adherence to the `SOUL.md` physical laws, and low-entropy code over personal opinions. Critiques should be directed at the code and the architecture, never at the person.
+We value architectural elegance, adherence to the `docs/archive/root_cleanup_20260428/SOUL.md` physical laws, and low-entropy code over personal opinions. Critiques should be directed at the code and the architecture, never at the person.
 
 **2. Constructive Empathy**
 Demonstrate empathy and kindness toward other people. Be respectful of differing viewpoints and experiences. Give and gracefully accept constructive feedback.

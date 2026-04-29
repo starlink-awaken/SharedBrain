@@ -83,7 +83,7 @@ REPO_ROOT_REFERENCE_PREFIXES = {
     "ARCHITECTURE.md",
     "CHANGELOG.md",
     "README.md",
-    "SOUL.md",
+    "docs/archive/root_cleanup_20260428/SOUL.md",
     "api",
     "bin",
     "config",

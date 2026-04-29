@@ -1541,12 +1541,12 @@ _DEMO_SCRIPT = Path(__file__).resolve().parents[2] / "demos" / "examples" / "cli
 class TestBosCliMockHelloWorldDemo(CLITestBase):
     @pytest.mark.skipif(
         not _DEMO_SCRIPT.exists(),
-        reason="demos/examples/cli_mock_hello_world.py not present in tree",
+        reason="docs/archive/legacy_20260428/demos/examples/cli_mock_hello_world.py not present in tree",
     )
     def test_mock_hello_world_demo_runs_end_to_end(self) -> None:
         repo_root = Path(__file__).resolve().parents[2]
         result = subprocess.run(
-            [sys.executable, "demos/examples/cli_mock_hello_world.py"],
+            [sys.executable, "docs/archive/legacy_20260428/demos/examples/cli_mock_hello_world.py"],
             cwd=str(repo_root),
             env={**os.environ, "PYTHONPATH": str(repo_root), "TERM": "dumb"},
             capture_output=True,

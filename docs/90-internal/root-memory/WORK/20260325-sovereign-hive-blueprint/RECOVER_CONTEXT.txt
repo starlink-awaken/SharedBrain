@@ -1,13 +1,13 @@
 SharedBrain Sovereign Hive Recovery
 
 Read these files first:
-1. SOUL.md
+1. docs/archive/root_cleanup_20260428/SOUL.md
 2. docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md
 3. docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/PRD.md
 4. AGENTS.md
 
 Recovery prompt:
-请先阅读 SOUL.md、docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md、docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/PRD.md、docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/RECOVER_CONTEXT.txt 与 AGENTS.md，并基于这些文件恢复我们关于 SharedBrain 数字生命蜂巢架构、三种运行模式、主权分层记忆、蜂后体系与战略路线图的上下文，然后继续推进下一阶段。
+请先阅读 docs/archive/root_cleanup_20260428/SOUL.md、docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md、docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/PRD.md、docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/RECOVER_CONTEXT.txt 与 AGENTS.md，并基于这些文件恢复我们关于 SharedBrain 数字生命蜂巢架构、三种运行模式、主权分层记忆、蜂后体系与战略路线图的上下文，然后继续推进下一阶段。
 
 Current design summary:
 - Goal: evolve SharedBrain into a sovereign, fractal, continuously evolving digital-life hive.

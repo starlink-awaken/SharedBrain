@@ -38,7 +38,7 @@
 ## Phase 5: Final Validation & Integration
 - [x] Task: System-Wide Regression Testing ($SHA)
     - [x] Sub-task: Verified system boot (blocked only by environment deps) suite and verify >80% coverage on new/refactored code.
-    - [ ] Sub-task: Execute `demos/reproduce_zeta_3.py` (Zeta+3 Proof of Life Demo) and ensure it passes completely.
+    - [ ] Sub-task: Execute `docs/archive/legacy_20260428/demos/reproduce_zeta_3.py` (Zeta+3 Proof of Life Demo) and ensure it passes completely.
 - [x] Task: Technical Audit Verification ($SHA)
     - [x] Sub-task: Verified zero dangerous dynamic exec manually or safety checks return clean results.
     - [ ] Sub-task: Verify `mypy` strict checks pass for the targeted core modules.

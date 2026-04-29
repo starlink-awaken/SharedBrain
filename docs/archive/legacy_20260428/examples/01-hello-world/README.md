@@ -14,7 +14,7 @@ Basic examples to get started with SharedBrain B-OS.
 
 ```bash
 # Navigate to example directory
-cd examples/01-hello-world
+cd docs/archive/legacy_20260428/examples/01-hello-world
 
 # Run an example
 python3 hello.py

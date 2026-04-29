@@ -12,7 +12,7 @@ Address the user's "Crisis of Faith" by providing empirical evidence that Shared
     - **Problem Solved**: High-latency human intervention, brittle automation, and knowledge silos.
     - **Value Produced**: Zero-downtime self-healing, collective swarm intelligence, and economic accountability for AI agents.
 - **Reproduction Script**:
-    - Create `demos/reproduce_zeta_3.py` which runs all scenarios in a single command.
+    - Create `docs/archive/legacy_20260428/demos/reproduce_zeta_3.py` which runs all scenarios in a single command.
 - **Value Report**: 
     - Generate `docs/reports/value_proposition_zeta_3.md` mapping functions to real-world impact.
 

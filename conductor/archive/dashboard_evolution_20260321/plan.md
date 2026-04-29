@@ -16,7 +16,7 @@
 ## Phase 2: CLI 极客美学重塑 (Biological Aesthetics)
 ### 任务 2.1: 注入 ASCII 艺术与公理
 - [x] Task: 修改 `bin/bos_cli/status.py`，设计并注入 3 种以上的仿生 ASCII 头图。
-- [x] Sub-task: 实现读取 `SOUL.md` 进行每日公理展示逻辑。
+- [x] Sub-task: 实现读取 `docs/archive/root_cleanup_20260428/SOUL.md` 进行每日公理展示逻辑。
 
 ### 任务 2.2: 器官热力图 (Domain Heatmap)
 - [x] Task: 将 `status.py` 中的 Maturity 进度条升级为带 Rich 渐变色彩的 `[Heatmap]` 矩阵。

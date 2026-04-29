@@ -48,7 +48,7 @@ structure = index.get_code_structure()
 
 ```
 SharedBrain/
-├── SOUL.md                    # 数字生命宪法
+├── docs/archive/root_cleanup_20260428/SOUL.md                    # 数字生命宪法
 ├── README.md                  # 系统入口
 ├── CLAUDE.md                  # AI 编程规范
 ├── nucleus/                   # 细胞核（核心）
@@ -70,7 +70,7 @@ SharedBrain/
 │   ├── 00-overview/          # 项目概览
 │   ├── 20-architecture/      # 系统架构
 │   └── tools/                # 文档对齐工具（已迁移到 D-Logos）
-└── MEMORY/                    # 记忆存储
+└── docs/archive/root_cleanup_20260428/MEMORY/                    # 记忆存储
 ```
 
 ---

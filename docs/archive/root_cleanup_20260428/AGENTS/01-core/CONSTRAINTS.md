@@ -93,10 +93,10 @@ def main(): ...
 | Action | Approval | Why |
 |--------|----------|-----|
 | Delete any file in `nucleus/` | @Prime | Core system |
-| Modify `SOUL.md` | @Prime | Constitution |
+| Modify `docs/archive/root_cleanup_20260428/SOUL.md` | @Prime | Constitution |
 | Change layer architecture | @Prime + RFC | Structural |
 | Add new domain (D-*) | @Prime | Extension |
-| Modify `AGENTS/` | @Prime | Agent context |
+| Modify `docs/archive/root_cleanup_20260428/AGENTS/` | @Prime | Agent context |
 | Database schema change | @SRE | Data integrity |
 | API breaking change | @Prime | Compatibility |
 

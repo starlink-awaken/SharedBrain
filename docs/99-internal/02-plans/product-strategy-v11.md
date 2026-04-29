@@ -236,7 +236,7 @@
 **优势**:
 - 17个内置 D-Domains 提供丰富功能
 - 开源协议 (推测) 有利于社区贡献
-- AGENTS/ 设计吸引 AI 开发者
+- docs/archive/root_cleanup_20260428/AGENTS/ 设计吸引 AI 开发者
 
 **生态缺口**:
 - 缺少第三方插件市场

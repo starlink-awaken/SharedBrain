@@ -15,11 +15,11 @@
 
 ### 新用户
 1. 阅读 [02-quick-start.md](02-quick-start.md) - 15分钟上手
-2. 运行演示: `python3 demos/quickstart.py`
+2. 运行演示: `python3 docs/archive/legacy_20260428/demos/quickstart.py`
 
 ### 销售人员/培训师
 1. 阅读 [DEMO_GUIDE.md](../../demos/DEMO_GUIDE.md) - 演示场景指南
-2. 运行完整演示: `python3 demos/full_system_demo.py --fast`
+2. 运行完整演示: `python3 docs/archive/legacy_20260428/demos/full_system_demo.py --fast`
 
 ### 开发者
 1. 查看 [开发文档](../30-user-guides/)
@@ -29,16 +29,16 @@
 
 ```bash
 # 快速演示（3分钟）
-python3 demos/quickstart.py
+python3 docs/archive/legacy_20260428/demos/quickstart.py
 
 # 完整演示（10个场景）
-python3 demos/full_system_demo.py --fast
+python3 docs/archive/legacy_20260428/demos/full_system_demo.py --fast
 
 # 交互式演示（每步暂停）
-python3 demos/full_system_demo.py --interactive
+python3 docs/archive/legacy_20260428/demos/full_system_demo.py --interactive
 
 # 单独演示某个场景
-python3 demos/full_system_demo.py --scene 3  # 扩展管理场景
+python3 docs/archive/legacy_20260428/demos/full_system_demo.py --scene 3  # 扩展管理场景
 ```
 
 ## 演示场景概览

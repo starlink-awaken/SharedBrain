@@ -138,10 +138,10 @@ $ ./bin/bos pulse --limit 5
 
 | File | Purpose |
 |------|---------|
-| `SOUL.md` | System constitution |
+| `docs/archive/root_cleanup_20260428/SOUL.md` | System constitution |
 | `AGENTS.md` | Agent protocol |
 | `README.md` | Human entry point |
-| `AGENTS/README.md` | **Your entry point** |
+| `docs/archive/root_cleanup_20260428/AGENTS/README.md` | **Your entry point** |
 | `docs/README.md` | Human docs |
 | `bin/bos` | Main CLI |
 | `pyproject.toml` | Dependencies |

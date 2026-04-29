@@ -281,7 +281,7 @@ Impact:
 
 Test: All 58 new unit tests passing (0.66s execution time)
 Simplify: New utilities validated and working
-Docs: See MEMORY/WORK/20260323-210300-sharedbrain-deep-review/
+Docs: See docs/archive/root_cleanup_20260428/MEMORY/WORK/20260323-210300-sharedbrain-deep-review/
 ```
 
 ### PR Title

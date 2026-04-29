@@ -148,7 +148,7 @@ updated: 2026-03-25T00:00:00Z
 
 新电脑或新会话恢复时，先读：
 
-1. `/Volumes/Workspace/SharedBrain/SOUL.md`
+1. `/Volumes/Workspace/SharedBrain/docs/archive/root_cleanup_20260428/SOUL.md`
 2. `/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
 3. 本文件
 4. `/Volumes/Workspace/SharedBrain/AGENTS.md`

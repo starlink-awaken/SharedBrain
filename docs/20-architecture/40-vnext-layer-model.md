@@ -205,7 +205,7 @@ flowchart TB
 The stable architecture stack remains:
 
 1. **Primal Substrate Layer** — `nucleus/Z-Spore`
-2. **Constitution & Law Layer** — `SOUL.md`, `nucleus/Z-Core`
+2. **Constitution & Law Layer** — `docs/archive/root_cleanup_20260428/SOUL.md`, `nucleus/Z-Core`
 3. **Kernel Substrate Layer** — `nucleus/Z-Microkernel`
 4. **Capability Domains Layer** — `organs/D-*`
 5. **Coordination Layer** — workflow, orchestration, scheduler, control plane

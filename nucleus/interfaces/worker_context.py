@@ -56,7 +56,7 @@ class WorkerContext:
         role_id:        Spore / role template ID (e.g. "role-coder-v1").
         task_id:        The specific task this worker is executing.
         mcp_endpoint:   Full URL of the BOS MCP Server (e.g. "http://localhost:7421/mcp").
-        soul_md_path:   Absolute path to the SOUL.md file that defines the worker's persona.
+        soul_md_path:   Absolute path to the docs/archive/root_cleanup_20260428/SOUL.md file that defines the worker's persona.
         task_payload:   Arbitrary task-specific data (goals, constraints, inputs).
     """
 
@@ -102,7 +102,7 @@ class WorkerContext:
     knowledge_context: list = field(default_factory=list)
 
     # FIX 5-STAR: Soul possession confirmation - external agent must write back
-    # after reading SOUL.md to confirm "possession" is complete.
+    # after reading docs/archive/root_cleanup_20260428/SOUL.md to confirm "possession" is complete.
     # This enables tracking whether the agent has actually loaded the project constitution.
     soul_loaded: bool = False
 
@@ -355,7 +355,7 @@ class WorkerIdentity:
         role_id:      Spore / role template ID (e.g. ``"analyst"``).
         task_id:      The specific task this worker is executing.
         session_id:   Orchestration session identifier.
-        soul_path:    Absolute path to the SOUL.md governing this worker.
+        soul_path:    Absolute path to the docs/archive/root_cleanup_20260428/SOUL.md governing this worker.
         mcp_endpoint: Full URL of the BOS MCP Server (``agent_cli`` only).
         context_file: Path to the ``.bos_worker_*.json`` context file (``agent_cli`` only).
     """
@@ -487,7 +487,7 @@ This file defines:
 - Success criteria and quality standards
 
 ## Step 2: Confirm Possession
-After reading SOUL.md, confirm your possession by writing to your context file:
+After reading docs/archive/root_cleanup_20260428/SOUL.md, confirm your possession by writing to your context file:
 ```python
 import json
 ctx = json.load(open("{context_file}"))
@@ -520,12 +520,12 @@ def generate_possession_prompt(
     """Generate a standardized soul possession prompt for external agents.
 
     This prompt instructs external agents (Claude Code, Codex, Gemini) to:
-    1. Read the project's SOUL.md
+    1. Read the project's docs/archive/root_cleanup_20260428/SOUL.md
     2. Confirm possession by updating the context file
     3. Execute the task with project values
 
     Args:
-        soul_path: Absolute path to the SOUL.md file.
+        soul_path: Absolute path to the docs/archive/root_cleanup_20260428/SOUL.md file.
         context_file: Path to the worker's context JSON file.
         worker_id: Unique worker identifier.
         role_id: Role/spore identifier.
@@ -555,16 +555,16 @@ def track_soul_read(
     soul_path: str,
     read_timestamp: float | None = None,
 ) -> dict[str, Any]:
-    """Track when an external agent reads SOUL.md for possession.
+    """Track when an external agent reads docs/archive/root_cleanup_20260428/SOUL.md for possession.
 
     This function logs telemetry about the soul possession workflow,
-    enabling analysis of whether agents are actually reading SOUL.md
+    enabling analysis of whether agents are actually reading docs/archive/root_cleanup_20260428/SOUL.md
     and how it affects task quality.
 
     Args:
         worker_id: Unique worker identifier.
-        soul_path: Path to the SOUL.md file that was read.
-        read_timestamp: Optional timestamp when SOUL.md was read.
+        soul_path: Path to the docs/archive/root_cleanup_20260428/SOUL.md file that was read.
+        read_timestamp: Optional timestamp when docs/archive/root_cleanup_20260428/SOUL.md was read.
                       Defaults to current time.
 
     Returns:
@@ -583,7 +583,7 @@ def track_soul_read(
     }
 
     # Log for analytics
-    logger.info(f"[SoulPossession] {worker_id} loaded SOUL.md from {soul_path}")
+    logger.info(f"[SoulPossession] {worker_id} loaded docs/archive/root_cleanup_20260428/SOUL.md from {soul_path}")
 
     return telemetry
 

@@ -260,7 +260,7 @@ Pass Rate Change: -52.6% ← 下降（同上）
 
 ### 数据产物
 
-- `logs/benchmark_report_20260313.json` - 首份完整基准报告
+- `analysis/logs/benchmark_report_20260313.json` - 首份完整基准报告
 - `.runtime/workspaces/` - 历史工作空间保留
 
 ---

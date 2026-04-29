@@ -21,6 +21,6 @@
 
 ## Phase 4: Full Omega Prototype & Synthesis
 - [x] Task: Integrate `LeadAgent` (Created HiveLeadAgent) (Centralized Breakdown) -> `TaskAuctioneer` -> Swarm Sub-Agents -> `SynthesisEngine`.
-- [x] Task: Create prototype script (Verified Scenario D) `demos/scenarios/scenario_d_omega_auction.py` simulating 3 nodes (1 Lead, 2 Bidders) successfully executing a distributed task.
+- [x] Task: Create prototype script (Verified Scenario D) `docs/archive/legacy_20260428/demos/scenarios/scenario_d_omega_auction.py` simulating 3 nodes (1 Lead, 2 Bidders) successfully executing a distributed task.
 - [ ] Task: Run full regression and document final status.
 - [ ] Task: Conductor - User Manual Verification 'Phase 4: Prototype' (Protocol in workflow.md)

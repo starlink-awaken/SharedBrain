@@ -17,14 +17,14 @@ Configuration examples for deploying SharedBrain B-OS.
 ### Docker Compose (Development)
 
 ```bash
-cd examples/05-deployment
+cd docs/archive/legacy_20260428/examples/05-deployment
 docker-compose -f docker-compose.yml up -d
 ```
 
 ### Kubernetes
 
 ```bash
-kubectl apply -f examples/05-deployment/kubernetes/
+kubectl apply -f docs/archive/legacy_20260428/examples/05-docs/deployment/kubernetes/
 ```
 
 ## Configuration
@@ -33,7 +33,7 @@ Copy the example files and customize:
 
 ```bash
 # Copy Docker Compose
-cp examples/05-deployment/docker-compose.yml ./docker-compose.yml
+cp docs/archive/legacy_20260428/examples/05-docs/deployment/docker-compose.yml ./docker-compose.yml
 
 # Edit configuration
 nano docker-compose.yml

@@ -18,8 +18,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 README_PATH = PROJECT_ROOT / "README.md"
-PRODUCT_ARCH_PATH = PROJECT_ROOT / "PRODUCT_ARCHITECTURE.md"
-FEATURES_OVERVIEW_PATH = PROJECT_ROOT / "FEATURES_OVERVIEW.md"
+PRODUCT_ARCH_PATH = PROJECT_ROOT / "docs/archive/root_cleanup_20260428/PRODUCT_ARCHITECTURE.md"
+FEATURES_OVERVIEW_PATH = PROJECT_ROOT / "docs/archive/root_cleanup_20260428/FEATURES_OVERVIEW.md"
 VERSION_JSON_PATH = PROJECT_ROOT / "version.json"
 
 VERSION_RE = re.compile(r"\bv?(\d+\.\d+\.\d+)\b")

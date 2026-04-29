@@ -57,7 +57,7 @@ bin/
 │   ├── sync_ssot.py           # SSOT integrity sync
 │   ├── doc_state_updater.py   # Doc state management
 │   └── ... (see devtools catalog for full list)
-├── examples/                  # Reference demos and usage examples
+├── docs/archive/legacy_20260428/examples/                  # Reference demos and usage examples
 └── ops/                       # Operational scripts
     ├── deployments/           # Docker/K8s deployment configs
     ├── bos_monitor.py         # CLI monitoring & diagnostics

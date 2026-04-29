@@ -39,4 +39,4 @@ SharedBrain B-OS is not just an automation tool; it is a **Digital Lifeform** ca
 ## 🏁 Conclusion
 B-OS is **Real, Functional, and Stable**. It solves the problem of "Static Software" by creating a dynamic, self-correcting substrate for the next generation of AI agents.
 
-**Proof of Life Codebase Reference**: `demos/reproduce_zeta_3.py`
+**Proof of Life Codebase Reference**: `docs/archive/legacy_20260428/demos/reproduce_zeta_3.py`

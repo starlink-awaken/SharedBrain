@@ -35,11 +35,11 @@ fi
 # 4. Archive old logs
 echo ""
 echo "Step 4: Archiving old logs..."
-ARCHIVE_DIR="logs/archive/$(date +%Y-%m)"
+ARCHIVE_DIR="analysis/logs/archive/$(date +%Y-%m)"
 mkdir -p "$ARCHIVE_DIR"
 
 # Move compressed logs older than 30 days to archive
-find logs/ -name "*.log.*.gz" -mtime +30 -exec mv {} "$ARCHIVE_DIR/" \; 2>/dev/null || true
+find analysis/logs/ -name "*.log.*.gz" -mtime +30 -exec mv {} "$ARCHIVE_DIR/" \; 2>/dev/null || true
 echo "✓ Archived old logs to $ARCHIVE_DIR"
 
 # 5. Generate cleanup report

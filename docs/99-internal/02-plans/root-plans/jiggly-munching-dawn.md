@@ -68,6 +68,6 @@
 1. 单元测试: `pytest tests/unit/organs/ -v`
 2. 集成测试: `pytest tests/integration/ -v`
 3. 场景Demo验证:
-   - `python demos/scenarios/scenario_f_swarm_rca.py`
-   - `python demos/scenarios/scenario_d_omega_auction.py`
+   - `python docs/archive/legacy_20260428/demos/scenarios/scenario_f_swarm_rca.py`
+   - `python docs/archive/legacy_20260428/demos/scenarios/scenario_d_omega_auction.py`
 4. 代码质量: `ruff check organs/`

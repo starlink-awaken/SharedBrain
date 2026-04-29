@@ -24,7 +24,7 @@ def test_plist_uses_correct_daemon_path():
 
 def test_install_script_exists():
     assert (DEPLOYMENT_DIR / "install-launchd.sh").exists(), (
-        "deployment/install-launchd.sh must exist"
+        "docs/deployment/install-launchd.sh must exist"
     )
 
 

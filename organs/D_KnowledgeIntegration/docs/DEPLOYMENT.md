@@ -303,10 +303,10 @@ spec:
 
 ```bash
 # View logs
-kubectl logs -f deployment/dki-api
+kubectl logs -f docs/deployment/dki-api
 
 # Search logs
-kubectl logs deployment/dki-api | grep ERROR
+kubectl logs docs/deployment/dki-api | grep ERROR
 ```
 
 ### 9.3 Health Check
@@ -327,15 +327,15 @@ kubectl get endpoints dki-api
 
 ```bash
 # Update image
-kubectl set image deployment/dki-api api=dki-api:v1.1.0
+kubectl set image docs/deployment/dki-api api=dki-api:v1.1.0
 
 # Check rollout status
-kubectl rollout status deployment/dki-api
+kubectl rollout status docs/deployment/dki-api
 ```
 
 ### 10.2 Rollback
 
 ```bash
 # Rollback to previous version
-kubectl rollout undo deployment/dki-api
+kubectl rollout undo docs/deployment/dki-api
 ```

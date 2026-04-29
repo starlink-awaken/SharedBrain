@@ -19,7 +19,7 @@ services:
   bos-daemon:
     build:
       context: .
-      dockerfile: deployment/Dockerfile
+      dockerfile: docs/deployment/Dockerfile
     image: sharedbrain-bos:dev
     container_name: bos-daemon-dev
     restart: unless-stopped

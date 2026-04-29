@@ -101,7 +101,7 @@ class TaskDecomposer:
                 "vision_id": vision_id,
                 "vision_text": vision_text,
                 "status": "SCAFFOLDING_COMPLETE",
-                "instructions": "Follow the architectural guidelines in SOUL.md.",
+                "instructions": "Follow the architectural guidelines in docs/archive/root_cleanup_20260428/SOUL.md.",
             },
             indent=2,
         )

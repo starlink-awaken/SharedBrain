@@ -576,4 +576,4 @@ Every `.py` file in this repo must begin with:
 
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) — full contributor guidelines, PR checklist, and governance rules
 - [`docs/20-architecture/`](20-architecture/) — architectural decision records
-- [`SOUL.md`](../SOUL.md) — guiding principles and vision
+- [`docs/archive/root_cleanup_20260428/SOUL.md`](../docs/archive/root_cleanup_20260428/SOUL.md) — guiding principles and vision

@@ -53,7 +53,7 @@ Tags:
 - [ ] 没有新增未经批准的新 root runtime domain
 - [ ] 没有新增直接跨域硬耦合
 - [ ] 新能力优先复用了现有 organs、EventBus、kernel substrate 与接口层
-- [ ] 对现有 `SOUL.md`、`nucleus/`、`organs/D-*` 的兼容影响已评估
+- [ ] 对现有 `docs/archive/root_cleanup_20260428/SOUL.md`、`nucleus/`、`organs/D-*` 的兼容影响已评估
 - [ ] 显式回答 `surface != truth`
 - [ ] 显式回答 `ingress != ownership`
 
@@ -114,7 +114,7 @@ Tags:
 - [ ] 文档入口已建立，不依赖口头约定
 - [ ] 如果涉及 `Multimodal Surface Mesh × Continuity Plane` first runtime slice，success criteria、owner domain 与 validation commands 已冻结
 - [ ] 如果涉及演示面，已同步 demo / guide / runbook 入口
-- [ ] 如果涉及 Governance Cockpit 演示面，已同步 `demos/README.md`、`demos/tools/DEMO_PACKAGE.md` 与 unified demo runner 入口
+- [ ] 如果涉及 Governance Cockpit 演示面，已同步 `docs/archive/legacy_20260428/demos/README.md`、`docs/archive/legacy_20260428/demos/tools/DEMO_PACKAGE.md` 与 unified demo runner 入口
 
 ## 7. Verification Gate
 
@@ -124,7 +124,7 @@ Tags:
 - [ ] `python3 bin/metadata_audit.py --strict` 已通过
 - [ ] 相关 `context_compiler --validate` 已通过
 - [ ] 剩余风险和未覆盖面已明确记录
-- [ ] 如果涉及 Governance Cockpit 演示面，已验证 `python demos/tools/run_all_demos.py --list` 与 `python demos/tools/run_all_demos.py --only governance-cockpit`
+- [ ] 如果涉及 Governance Cockpit 演示面，已验证 `python docs/archive/legacy_20260428/demos/tools/run_all_demos.py --list` 与 `python docs/archive/legacy_20260428/demos/tools/run_all_demos.py --only governance-cockpit`
 - [ ] 如果涉及第一运行时 slice，已验证 `python3 -m pytest tests/unit/test_voice_session_continuity_join.py tests/unit/test_voice_session_manager_context_projection.py -q --override-ini="addopts=" --timeout=60`
 - [ ] 如果涉及 dashboard observability surface，已验证 `python3 -m pytest tests/unit/test_dashboard.py -q --override-ini="addopts=" --timeout=60 -k "voice_session"`
 
@@ -167,8 +167,8 @@ Blocked — integration-candidate only
 - 冻结术语：`docs/99-internal/05-wip/active/glossary.md`
 - 季度复盘模板：`docs/99-internal/05-wip/active/quarterly-review-template.md`
 - HIVE-CONTINUUM contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
-- Demo 总览：`demos/README.md`
-- Demo 包说明：`demos/tools/DEMO_PACKAGE.md`
+- Demo 总览：`docs/archive/legacy_20260428/demos/README.md`
+- Demo 包说明：`docs/archive/legacy_20260428/demos/tools/DEMO_PACKAGE.md`
 
 ## ✍️ 操作规范
 
@@ -179,9 +179,9 @@ Blocked — integration-candidate only
 
 ## 🔗 依赖关系
 
-- 依赖 `SOUL.md`、`nucleus/`、`organs/D-*`、`docs/40-operations/`
+- 依赖 `docs/archive/root_cleanup_20260428/SOUL.md`、`nucleus/`、`organs/D-*`、`docs/40-operations/`
 - 依赖蓝图、contract map、任务清单、验证结果与运行手册的一致性
-- 与 `governance cockpit` 演示面强相关时，依赖 `demos/README.md` 和 `run_all_demos.py`
+- 与 `governance cockpit` 演示面强相关时，依赖 `docs/archive/legacy_20260428/demos/README.md` 和 `run_all_demos.py`
 
 ## ✅ 验证与测试
 
@@ -198,8 +198,8 @@ Blocked — integration-candidate only
 - 当前清单：本文件
 - 当前 active docs：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - 冻结术语：`docs/99-internal/05-wip/active/glossary.md`
-- Demo 总览：`demos/README.md`
-- Demo 包说明：`demos/tools/DEMO_PACKAGE.md`
+- Demo 总览：`docs/archive/legacy_20260428/demos/README.md`
+- Demo 包说明：`docs/archive/legacy_20260428/demos/tools/DEMO_PACKAGE.md`
 - contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
 
 ## 🔄 如何更新本文件

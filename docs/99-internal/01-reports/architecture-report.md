@@ -519,7 +519,7 @@ D-Excretion 是 B-OS 的废物管理与熵减系统，负责：
 ```
 归档保留期:     7 天（可配置）
 压缩算法:       gzip
-GC 目标目录:    tmp/, cache/, logs/, quarantine/
+GC 目标目录:    tmp/, cache/, analysis/logs/, quarantine/
 知识价值阈值:   Value(history) > Threshold → ExtractKnowledge()
 ```
 

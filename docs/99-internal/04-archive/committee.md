@@ -115,7 +115,7 @@ PENDING ──→ KICKOFF ──→ IN_PROGRESS ──→ GATE_REVIEW ──→ 
 
 1. **What Went Well** — 复利机制（什么可以固化/复制）
 2. **What Needs Improvement** — 摩擦点（下阶段改进）
-3. **Learnings → Principles** — 提炼可沉淀的原则（更新 SOUL.md 或 ADR）
+3. **Learnings → Principles** — 提炼可沉淀的原则（更新 docs/archive/root_cleanup_20260428/SOUL.md 或 ADR）
 4. **Tech Debt Register** — 新增技术债录入 `tech-debt-tracker.md`
 5. **Next Phase Calibration** — 基于实际进度调整下阶段计划
 *本章程 v1.0.0 由 @Prime 于 2026-03-07 建立。章程修订须经委员会 3:2 多数通过。*

@@ -28,7 +28,7 @@ ensure_project_root_on_sys_path()
 #
 # 1. roles_path  — config/roles/ present with ≥1 role, RoleRegistry loads them
 # 2. doctor_roles_check — SystemDoctor._check_roles_path returns PASS
-# 3. axiom_footer  — _daily_axiom() returns a non-empty SOUL.md axiom
+# 3. axiom_footer  — _daily_axiom() returns a non-empty docs/archive/root_cleanup_20260428/SOUL.md axiom
 # =============================================================================
 from pathlib import Path
 
@@ -161,7 +161,7 @@ class TestAxiomFooter:
         from bin.bos_cli.status import _SOUL_AXIOMS
 
         assert len(_SOUL_AXIOMS) >= 5, (
-            f"_SOUL_AXIOMS has only {len(_SOUL_AXIOMS)} entries — add more SOUL.md axioms"
+            f"_SOUL_AXIOMS has only {len(_SOUL_AXIOMS)} entries — add more docs/archive/root_cleanup_20260428/SOUL.md axioms"
         )
 
     def test_all_axioms_are_nonempty_strings(self) -> None:

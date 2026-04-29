@@ -132,7 +132,7 @@ Think of it like a living organism - each organ has a specific function, and the
 "Let's try a practical example. B-OS comes with several examples:"
 
 ```bash
-cd examples/01-hello-world
+cd docs/archive/legacy_20260428/examples/01-hello-world
 python3 hello.py
 ```
 

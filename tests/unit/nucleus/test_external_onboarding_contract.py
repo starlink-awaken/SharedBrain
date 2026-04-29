@@ -19,7 +19,7 @@ def test_onboarding_from_worker_context_preserves_governance_and_cockpit_surface
         role_id="researcher",
         task_id="task-onboard",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
         owner_id="@Prime",
         parent_node_id="cockpit-root",
         hive_id="work-hive",
@@ -92,7 +92,7 @@ def test_onboarding_payload_roundtrips_through_worker_context_file(tmp_path):
         role_id="analyst",
         task_id="task-ctx",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
         bootstrap_payload={"hello": "world"},
     )
     ctx = WorkerContext(
@@ -100,7 +100,7 @@ def test_onboarding_payload_roundtrips_through_worker_context_file(tmp_path):
         role_id="analyst",
         task_id="task-ctx",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
         onboarding_channel=onboarding.channel,
         onboarding_target=onboarding.target,
         onboarding_payload=onboarding.to_dict(),

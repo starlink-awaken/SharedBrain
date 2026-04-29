@@ -2,7 +2,7 @@
 
 **分析日期:** 2026-03-21  
 **文档版本:** B-OS v10.0.0  
-**分析范围:** docs/ + AGENTS/ 全量文档
+**分析范围:** docs/ + docs/archive/root_cleanup_20260428/AGENTS/ 全量文档
 
 ---
 
@@ -14,7 +14,7 @@
 | **结构化** | 9/10 | 🟢 优秀，YAML Frontmatter + 分层清晰 |
 | **可维护性** | 8/10 | 🟢 良好，有明确的维护流程 |
 | **用户体验** | 7/10 | 🟡 中等，用户文档略显不足 |
-| **AI友好性** | 9/10 | 🟢 优秀，AGENTS/ 设计精良 |
+| **AI友好性** | 9/10 | 🟢 优秀，docs/archive/root_cleanup_20260428/AGENTS/ 设计精良 |
 | **总体评分** | **8.1/10** | 🟢 良好，具备企业级文档标准 |
 
 ---
@@ -39,7 +39,7 @@
 | 05-agents (Agent指南) | ~5 | 1.5% | ⚠️ 待扩充 |
 | 99-internal (内部) | 121 | 37.5% | ✅ 详细 |
 | codemaps (代码地图) | 4+ | 1.2% | ✅ 实用 |
-| AGENTS/ (AI上下文) | 12 | 3.7% | ✅ 精良 |
+| docs/archive/root_cleanup_20260428/AGENTS/ (AI上下文) | 12 | 3.7% | ✅ 精良 |
 | 其他/未分类 | ~100+ | 31% | 🟡 需整理 |
 
 ---
@@ -72,7 +72,7 @@ Tags:
 
 ### 2. 双轨文档体系 (评分: 9/10)
 
-独特的 `docs/` + `AGENTS/` 双轨设计：
+独特的 `docs/` + `docs/archive/root_cleanup_20260428/AGENTS/` 双轨设计：
 
 ```
 docs/           → 面向人类用户
@@ -80,8 +80,8 @@ docs/           → 面向人类用户
 ├── 02-developers/ → 开发者文档
 └── 03-operations/ → 运维文档
 
-AGENTS/         → 面向AI Agent
-├── 01-core/    → 核心原则 (SOUL.md)
+docs/archive/root_cleanup_20260428/AGENTS/         → 面向AI Agent
+├── 01-core/    → 核心原则 (docs/archive/root_cleanup_20260428/SOUL.md)
 ├── 02-context/ → 项目状态
 ├── 03-instructions/ → 行为指南
 └── 04-memory/  → 共享记忆
@@ -89,7 +89,7 @@ AGENTS/         → 面向AI Agent
 
 **优势:**
 - 人类和AI有各自优化的阅读路径
-- AGENTS/SOUL.md 的"数字生命宪法"概念独特
+- docs/archive/root_cleanup_20260428/AGENTS/docs/archive/root_cleanup_20260428/SOUL.md 的"数字生命宪法"概念独特
 - 形式化约束表达式 (如 `loyalty(@Prime) > autonomy(Self)`)
 
 ### 3. 形式化表达 (评分: 8/10)
@@ -150,7 +150,7 @@ Constraint:
 │   ├── what-is-sharedbrain.md  (新增)
 │   ├── key-concepts.md         (新增)
 │   └── architecture-intro.md   (新增)
-└── 01-users/03-tutorials/
+└── 01-users/03-docs/archive/root_cleanup_20260428/tutorials/
     ├── tutorial-01-basic.md    (新增)
     ├── tutorial-02-swarm.md    (新增)
     └── tutorial-03-custom.md   (新增)
@@ -340,7 +340,7 @@ docs/_assets/
 - [DOCUMENTATION_COMPLETE.md](DOCUMENTATION_COMPLETE.md) - 文档重构完成报告
 - [DOCUMENTATION_OPTIMIZATION_REPORT.md](DOCUMENTATION_OPTIMIZATION_REPORT.md) - 优化建议
 - [docs/README.md](docs/README.md) - 文档总入口
-- [AGENTS/README.md](AGENTS/README.md) - Agent 上下文入口
+- [docs/archive/root_cleanup_20260428/AGENTS/README.md](docs/archive/root_cleanup_20260428/AGENTS/README.md) - Agent 上下文入口
 
 ---
 

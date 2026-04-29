@@ -214,7 +214,7 @@ python3 bin/metadata_audit.py --strict
 
 If you learn something useful:
 
-1. Document in `AGENTS/04-memory/`
+1. Document in `docs/archive/root_cleanup_20260428/AGENTS/04-memory/`
 2. Share pattern with other agents
 3. Update relevant docs
 

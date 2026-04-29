@@ -69,7 +69,7 @@ for field in required_fields:
 |------|-----------|----------|------|
 | docs/README.md | 70/100 ❌ | 95/100 ✅ | +25 |
 | docs/00-overview/README.md | 85/100 ✅ | 85/100 ✅ | - |
-| SOUL.md | 85/100 ✅ | 85/100 ✅ | - |
+| docs/archive/root_cleanup_20260428/SOUL.md | 85/100 ✅ | 85/100 ✅ | - |
 
 ### Test Suite 2: 误报率
 

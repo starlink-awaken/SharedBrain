@@ -257,7 +257,7 @@ def terminate_child_instance(self, child_pid: int) -> bool:
 ```
 
 **Example Usage**:
-**File**: `examples/spawn_child_instance.py`
+**File**: `docs/archive/legacy_20260428/examples/spawn_child_instance.py`
 ```python
 # Complete demonstration showing:
 incubator = OrganIncubator()
@@ -1485,7 +1485,7 @@ return True
 
 ### Summary
 
-**SharedBrain B-OS is 83% feature-complete** with respect to its vision documents (SOUL.md, ARCHITECTURE.md, product-vision.md). The core "operating system" capabilities (memory, scheduling, governance, immunity, roles) are **production-ready**. The critical gaps are in the **self-evolution loop** (genome writeback) and **distributed coordination** (cross-node task execution).
+**SharedBrain B-OS is 83% feature-complete** with respect to its vision documents (docs/archive/root_cleanup_20260428/SOUL.md, ARCHITECTURE.md, product-vision.md). The core "operating system" capabilities (memory, scheduling, governance, immunity, roles) are **production-ready**. The critical gaps are in the **self-evolution loop** (genome writeback) and **distributed coordination** (cross-node task execution).
 
 ### Key Strengths
 
@@ -1506,7 +1506,7 @@ return True
 
 ### Overall Assessment
 
-**SharedBrain B-OS is a working OS for single-node agent orchestration** with excellent governance, memory, and immunity systems. It is **NOT YET** a self-evolving, federated digital organism as described in SOUL.md's "Epoch Omega" vision.
+**SharedBrain B-OS is a working OS for single-node agent orchestration** with excellent governance, memory, and immunity systems. It is **NOT YET** a self-evolving, federated digital organism as described in docs/archive/root_cleanup_20260428/SOUL.md's "Epoch Omega" vision.
 
 **To achieve "Epoch Omega" status**, complete the **6 critical gaps**:
 1. Genome writeback (evolution)

@@ -2,12 +2,12 @@
 
 ## 概述
 
-将新整理的 `knowledge/` 目录作为 D_KnowledgeIntegration 的数据上游，实现知识文件的自动收割、索引和注入。
+将新整理的 `docs/knowledge/` 目录作为 D_KnowledgeIntegration 的数据上游，实现知识文件的自动收割、索引和注入。
 
 ## 数据流向
 
 ```
-knowledge/ (Markdown文件)
+docs/knowledge/ (Markdown文件)
     ↓
 KnowledgeHarvester (新增)
     ↓ 解析、提取、向量化
@@ -342,7 +342,7 @@ def inject_knowledge_context(
 ### Phase 4: 实时更新 (3-5 天)
 
 1. **文件监控**
-   - 使用 watchdog 监控 knowledge/ 目录
+   - 使用 watchdog 监控 docs/knowledge/ 目录
    - 自动触发重新索引
 
 2. **增量更新**
@@ -429,7 +429,7 @@ from pathlib import Path
 
 def test_harvester_loads_all_articles():
     """测试收割器加载所有文章"""
-    harvester = KnowledgeHarvester(Path("knowledge/"))
+    harvester = KnowledgeHarvester(Path("docs/knowledge/"))
     articles = harvester.harvest()
     assert len(articles) > 50  # 至少50篇文章
     assert all("content" in a for a in articles)
@@ -464,7 +464,7 @@ def test_context_injection():
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    knowledge/ Directory                      │
+│                    docs/knowledge/ Directory                      │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐        │
 │  │ 01-agent/    │  │ 02-skills/   │  │ 03-harness/  │  ...   │
 │  │ (Markdown)   │  │ (Markdown)   │  │ (Markdown)   │        │

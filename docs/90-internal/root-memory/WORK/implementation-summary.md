@@ -15,7 +15,7 @@
 
 ### 任务 1：配置参数审查与优化 ✅
 
-**交付文件**：`MEMORY/WORK/config-optimization-report.md`
+**交付文件**：`docs/archive/root_cleanup_20260428/MEMORY/WORK/config-optimization-report.md`
 
 **核心发现**：
 - ✅ **当前配置合理，无需修改**
@@ -35,7 +35,7 @@
 
 ### 任务 2：测试覆盖完善 ✅
 
-**交付文件**：`MEMORY/WORK/test-coverage-enhancement.md`
+**交付文件**：`docs/archive/root_cleanup_20260428/MEMORY/WORK/test-coverage-enhancement.md`
 
 **当前覆盖分析**：
 - D-Harvest: 159 个测试用例（29个文件）
@@ -64,7 +64,7 @@
 
 ### 任务 3：性能监控指标增强 ✅
 
-**交付文件**：`MEMORY/WORK/monitoring-enhancement.md`
+**交付文件**：`docs/archive/root_cleanup_20260428/MEMORY/WORK/monitoring-enhancement.md`
 
 **关键发现**：
 - ✅ **已有完善的监控基础设施**
@@ -118,10 +118,10 @@ Week 3: 可视化 + 收尾
 
 | 文件 | 路径 | 状态 | 用途 |
 |------|------|------|------|
-| 配置优化报告 | `MEMORY/WORK/config-optimization-report.md` | ✅ | 配置分析和建议 |
-| 测试覆盖增强方案 | `MEMORY/WORK/test-coverage-enhancement.md` | ✅ | 测试实施计划 |
-| 监控增强方案 | `MEMORY/WORK/monitoring-enhancement.md` | ✅ | 监控集成设计 |
-| 综合分析报告 | `MEMORY/WORK/phase1-final-analysis.md` | ✅ | Phase 1 分析结论 |
+| 配置优化报告 | `docs/archive/root_cleanup_20260428/MEMORY/WORK/config-optimization-report.md` | ✅ | 配置分析和建议 |
+| 测试覆盖增强方案 | `docs/archive/root_cleanup_20260428/MEMORY/WORK/test-coverage-enhancement.md` | ✅ | 测试实施计划 |
+| 监控增强方案 | `docs/archive/root_cleanup_20260428/MEMORY/WORK/monitoring-enhancement.md` | ✅ | 监控集成设计 |
+| 综合分析报告 | `docs/archive/root_cleanup_20260428/MEMORY/WORK/phase1-final-analysis.md` | ✅ | Phase 1 分析结论 |
 
 ---
 

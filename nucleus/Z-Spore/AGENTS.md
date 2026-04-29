@@ -124,7 +124,7 @@ python3 -m pytest tests/ -q --override-ini="addopts=" --timeout=60 -k "genesis"
 | 类型 | 路径 |
 |------|------|
 | Z-Spore 完整门户 | `nucleus/Z-Spore/README.md` |
-| 系统宪法 | `SOUL.md` |
+| 系统宪法 | `docs/archive/root_cleanup_20260428/SOUL.md` |
 | 架构文档 | `docs/20-architecture/` |
 | DNA 规则列表 | `nucleus/Z-Spore/dna/` |
 | 原型库 | `nucleus/Z-Spore/archetypes/` |

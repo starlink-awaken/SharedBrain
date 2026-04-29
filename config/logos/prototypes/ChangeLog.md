@@ -124,7 +124,7 @@ changelog = index.get_change_log()
 - 项目结构重组为 nucleus/organs 两层
 
 **相关文件**:
-- `SOUL.md`
+- `docs/archive/root_cleanup_20260428/SOUL.md`
 - `README.md`
 - `nucleus/Z-Spore/dna/*.md`
 - `docs/20-architecture/`
@@ -159,7 +159,7 @@ changelog = index.get_change_log()
 
 | 阶段 | 日期 | 说明 |
 |------|------|------|
-| Genesis | 2026-02 | 项目创立，SOUL.md 确立 |
+| Genesis | 2026-02 | 项目创立，docs/archive/root_cleanup_20260428/SOUL.md 确立 |
 | Architecture | 2026-03-01 | 微内核分形架构确立 |
 | Execution | 2026-03-01 | D-Execution 生产就绪 |
 | Economy | 2026-03-02 | D-Economy 生产就绪 |

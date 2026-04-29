@@ -61,7 +61,7 @@
 **目标:** 完善 API 文档，建立可维护的文档体系
 
 #### 当前问题
-- SOUL.md, AGENTS.md 部分过时
+- docs/archive/root_cleanup_20260428/SOUL.md, AGENTS.md 部分过时
 - API 文档与实现不同步
 - 缺少架构决策记录 (ADR)
 
@@ -69,7 +69,7 @@
 
 | 任务 | 优先级 | 预期工时 |
 |------|--------|----------|
-| 更新 SOUL.md governance axioms | P1 | 1天 |
+| 更新 docs/archive/root_cleanup_20260428/SOUL.md governance axioms | P1 | 1天 |
 | 更新 AGENTS.md 角色定义 | P1 | 1天 |
 | 建立 docs/adr/ 目录，记录关键决策 | P2 | 持续 |
 | API 文档自动生成脚本 | P2 | 2天 |

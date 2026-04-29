@@ -254,8 +254,8 @@ class FaultTolerancePolicy(BaseMembrane):
 
         return decision
 
-    def load_soul_overrides(self, soul_path: str = "SOUL.md") -> int:
-        """Parse *SOUL.md* for fault-tolerance axioms.
+    def load_soul_overrides(self, soul_path: str = "docs/archive/root_cleanup_20260428/SOUL.md") -> int:
+        """Parse *docs/archive/root_cleanup_20260428/SOUL.md* for fault-tolerance axioms.
 
         Looks for lines containing ``fault_mode:``, ``tolerance:``, or
         ``resilience:`` and extracts operation→mode mappings.
@@ -264,7 +264,7 @@ class FaultTolerancePolicy(BaseMembrane):
         """
         path = Path(soul_path)
         if not path.exists():
-            _log.debug("SOUL.md not found at %s – no overrides loaded", soul_path)
+            _log.debug("docs/archive/root_cleanup_20260428/SOUL.md not found at %s – no overrides loaded", soul_path)
             return 0
 
         loaded = 0
@@ -288,7 +288,7 @@ class FaultTolerancePolicy(BaseMembrane):
                     self._config.soul_overrides[operation] = mode_map[raw_mode]
                     loaded += 1
         except OSError:
-            _log.debug("Failed to read SOUL.md at %s", soul_path)
+            _log.debug("Failed to read docs/archive/root_cleanup_20260428/SOUL.md at %s", soul_path)
         return loaded
 
     def update_system_health(self, health: float) -> None:

@@ -92,7 +92,7 @@ class AccessDecision:
 
 
 class SOULParser(BaseMembrane):
-    """Parser for SOUL.md and related policy files."""
+    """Parser for docs/archive/root_cleanup_20260428/SOUL.md and related policy files."""
 
     def __init__(self):
         """Initialize SOUL Parser."""
@@ -208,7 +208,7 @@ class PolicyEngine(BaseMembrane):
     PolicyEngine - Layer P of NKS
 
     Provides access control and constraint enforcement for the NKS system.
-    Parses SOUL.md to generate executable rules and evaluates access requests.
+    Parses docs/archive/root_cleanup_20260428/SOUL.md to generate executable rules and evaluates access requests.
     """
 
     def __init__(self, soul_path: str | None = None):
@@ -216,7 +216,7 @@ class PolicyEngine(BaseMembrane):
         Initialize PolicyEngine.
 
         Args:
-            soul_path: Path to SOUL.md file (default: ../../../../SOUL.md)
+            soul_path: Path to docs/archive/root_cleanup_20260428/SOUL.md file (default: ../../../../docs/archive/root_cleanup_20260428/SOUL.md)
         """
         metadata_path = "organs/D-Memory/organs/nks/policy_parser.py"
         super().__init__(metadata_path=metadata_path)
@@ -226,8 +226,8 @@ class PolicyEngine(BaseMembrane):
         self.roles: dict[str, Role] = {}
 
         if soul_path is None:
-            # Default to project root SOUL.md
-            soul_path = str(Path(__file__).parent.parent.parent.parent.parent / "SOUL.md")
+            # Default to project root docs/archive/root_cleanup_20260428/SOUL.md
+            soul_path = str(Path(__file__).parent.parent.parent.parent.parent / "docs/archive/root_cleanup_20260428/SOUL.md")
 
         self.soul_path = Path(soul_path)
 
@@ -235,9 +235,9 @@ class PolicyEngine(BaseMembrane):
         self._deduct_metabolic_tax(amount=5.0)
 
     def _load_policies(self):
-        """Load and parse policies from SOUL.md."""
+        """Load and parse policies from docs/archive/root_cleanup_20260428/SOUL.md."""
         if not self.soul_path.exists():
-            # Use default policies if SOUL.md not found
+            # Use default policies if docs/archive/root_cleanup_20260428/SOUL.md not found
             self._load_default_policies()
             return
 

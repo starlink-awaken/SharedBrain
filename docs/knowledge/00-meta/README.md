@@ -5,7 +5,7 @@ AI Agent、Skills、Harness Engineering 等核心技术的知识库。
 ## 目录结构
 
 ```
-knowledge/
+docs/knowledge/
 ├── 00-meta/              # 元数据和索引
 ├── 01-agent/             # Agent 框架与编排 (2篇)
 ├── 02-skills/            # Skills 系统 (7篇)

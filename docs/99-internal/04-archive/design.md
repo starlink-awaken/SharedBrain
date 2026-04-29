@@ -67,7 +67,7 @@ SharedBrain B-OS 架构
 
 ```
 SharedBrain/
-├── knowledge/              # 知识库 (新增)
+├── docs/knowledge/              # 知识库 (新增)
 │   ├── zhihu/             # 知乎文章
 │   ├── wechat/            # 微信文章
 │   ├── github/            # GitHub仓库
@@ -75,7 +75,7 @@ SharedBrain/
 │   └── _raw/              # 原始数据
 │
 ├── config/                 # 配置 (新增子目录)
-│   ├── knowledge/         # 知识管理配置
+│   ├── docs/knowledge/         # 知识管理配置
 │   │   ├── sources.yaml   # 数据源
 │   │   ├── tags.yaml      # 标签体系
 │   │   └── ai_models.yaml # AI模型

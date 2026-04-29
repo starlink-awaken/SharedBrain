@@ -67,7 +67,7 @@ BOS_HEALTH_PORT=8080
 
 ```bash
 # Copy example deployment files
-cp -r examples/05-deployment ./deployment
+cp -r docs/archive/legacy_20260428/examples/05-deployment ./deployment
 cd deployment
 ```
 

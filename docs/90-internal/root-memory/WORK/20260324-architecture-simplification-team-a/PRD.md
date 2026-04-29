@@ -159,7 +159,7 @@ This is part of a 6-team parallel strategic initiative. Team A focuses on P0 cri
 - [ ] ISC-P0-01.9: Complexity hotspot #9 documented with file count and LOC metrics
 - [ ] ISC-P0-01.10: Complexity hotspot #10 documented with file count and LOC metrics
 - [ ] ISC-P0-02: Complexity hotspots ranked by coupling density score
-- [ ] ISC-P0-03: Complexity report saved to MEMORY/WORK/ with timestamp
+- [ ] ISC-P0-03: Complexity report saved to docs/archive/root_cleanup_20260428/MEMORY/WORK/ with timestamp
 
 ### Circular Dependency Resolution (ISC-P0-04 to ISC-P0-12)
 
@@ -329,7 +329,7 @@ This is part of a 6-team parallel strategic initiative. Team A focuses on P0 cri
 #### ISC-P0-01: System Complexity Analysis
 **Status**: ✅ COMPLETE
 **Evidence**:
-- Report saved to `MEMORY/WORK/20260324-architecture-simplification-team-a/complexity_analysis_report.md`
+- Report saved to `docs/archive/root_cleanup_20260428/MEMORY/WORK/20260324-architecture-simplification-team-a/complexity_analysis_report.md`
 - Top 10 complexity hotspots documented with metrics
 - 12 domains analyzed, 7,140+ Python files catalogued
 - 375 D_XXX imports, 51 cross-domain violations, 332+ connection leaks identified
@@ -365,7 +365,7 @@ This is part of a 6-team parallel strategic initiative. Team A focuses on P0 cri
 **Status**: ✅ COMPLETE
 **Evidence**:
 - Report saved with timestamp: 2026-03-24
-- Location: `MEMORY/WORK/20260324-architecture-simplification-team-a/complexity_analysis_report.md`
+- Location: `docs/archive/root_cleanup_20260428/MEMORY/WORK/20260324-architecture-simplification-team-a/complexity_analysis_report.md`
 - Includes executive summary, system scale, top 10 hotspots, key findings, recommendations
 
 ### Pending Criteria (63/66)

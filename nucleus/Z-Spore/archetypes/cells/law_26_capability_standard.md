@@ -52,7 +52,7 @@ CapabilityStandard : Protocol
     (CAP1) ∀agent: has_capabilities(agent, capability-level)
     (CAP2) ∀capability: guarded_by(capability, in-situ-governor)
     (CAP3) escalation(capability) ↔ authorization(escalation-request)
-前置  ⊣ {SOUL.md § 1.2 (God Mode), § 2.1 (In-situ Governance)}
+前置  ⊣ {docs/archive/root_cleanup_20260428/SOUL.md § 1.2 (God Mode), § 2.1 (In-situ Governance)}
 状态  🟢 EPOCH ALPHA
 ```
 
@@ -93,7 +93,7 @@ PUBLIC (INT4) — Public Queries / Observers
 
 | Capability | GOD_MODE | ADMIN | BOARD | AGENT | PUBLIC |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Read SOUL.md | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Read docs/archive/root_cleanup_20260428/SOUL.md | ✅ | ✅ | ✅ | ✅ | ✅ |
 | Read config files | ✅ | ✅ | ✅ | ✅ | ❌ |
 | Read memory logs | ✅ | ✅ | ✅ | ❌ | ❌ |
 | Read RFC drafts | ✅ | ✅ | ✅ | ✅ | ❌ |
@@ -275,7 +275,7 @@ DEPRECATED (If obsolete)
 1. **RFC Proposal**: Must be formally proposed via RFC process
 2. **Security Review**: Must pass security impact analysis
 3. **Reversibility Check**: Must confirm reversibility constraints
-4. **Documentation**: Must update this standard + SOUL.md
+4. **Documentation**: Must update this standard + docs/archive/root_cleanup_20260428/SOUL.md
 5. **Testing**: Must have unit + integration tests
 6. **Governor Implementation**: Must implement in `in_situ_governor.py`
 
@@ -367,7 +367,7 @@ AGENT wants to modify system_config.yaml
 - **Status**: ACTIVE as of 2026-02-19
 - **Review Cycle**: Every 30 days or on new threat detection
 - **Supersedes**: Previous informal capability grants
-- **Authority**: SOUL.md § 1.2 (God Mode), § 2.1 (Governance)
+- **Authority**: docs/archive/root_cleanup_20260428/SOUL.md § 1.2 (God Mode), § 2.1 (Governance)
 
 ---
 
@@ -390,7 +390,7 @@ AGENT wants to modify system_config.yaml
 ---
 
 **Last Updated**: 2026-02-19
-**Authority**: SOUL.md § 1.2, § 2.1
+**Authority**: docs/archive/root_cleanup_20260428/SOUL.md § 1.2, § 2.1
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 战略权限扩展
@@ -402,4 +402,4 @@ AGENT wants to modify system_config.yaml
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

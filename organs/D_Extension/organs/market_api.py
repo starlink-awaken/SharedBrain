@@ -98,7 +98,7 @@ _BUILTIN_CATALOG: dict[str, MarketExtension] = {
         rating=92.0,
         install_count=1240,
         source_type="local",
-        manifest_path="examples/07-markdown-processor/manifest.json",
+        manifest_path="docs/archive/legacy_20260428/examples/07-markdown-processor/manifest.json",
     ),
     "hello-world": MarketExtension(
         extension_id="hello-world",
@@ -112,7 +112,7 @@ _BUILTIN_CATALOG: dict[str, MarketExtension] = {
         rating=88.0,
         install_count=3420,
         source_type="local",
-        manifest_path="examples/01-hello-world/README.md",
+        manifest_path="docs/archive/legacy_20260428/examples/01-hello-world/README.md",
     ),
     "bos-uri-cli": MarketExtension(
         extension_id="bos-uri-cli",
@@ -126,7 +126,7 @@ _BUILTIN_CATALOG: dict[str, MarketExtension] = {
         rating=85.0,
         install_count=890,
         source_type="local",
-        manifest_path="examples/02-cli-usage/README.md",
+        manifest_path="docs/archive/legacy_20260428/examples/02-cli-usage/README.md",
     ),
     "text-summarizer": MarketExtension(
         extension_id="text-summarizer",
@@ -140,7 +140,7 @@ _BUILTIN_CATALOG: dict[str, MarketExtension] = {
         rating=78.0,
         install_count=456,
         source_type="local",
-        manifest_path="examples/03-api-integration/README.md",
+        manifest_path="docs/archive/legacy_20260428/examples/03-api-integration/README.md",
     ),
     "my-first-plugin": MarketExtension(
         extension_id="my-first-plugin",
@@ -154,7 +154,7 @@ _BUILTIN_CATALOG: dict[str, MarketExtension] = {
         rating=95.0,
         install_count=5670,
         source_type="local",
-        manifest_path="examples/04-plugin-development/README.md",
+        manifest_path="docs/archive/legacy_20260428/examples/04-plugin-development/README.md",
     ),
 }
 

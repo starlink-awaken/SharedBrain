@@ -1,7 +1,7 @@
 ---
 Type: Standard
 Status: ACTIVE
-Authority: SOUL.md
+Authority: docs/archive/root_cleanup_20260428/SOUL.md
 Layer: L2
 Constraint: '[!]'
 Protection: SACRED

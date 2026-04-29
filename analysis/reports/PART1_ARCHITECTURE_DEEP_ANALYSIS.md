@@ -418,7 +418,7 @@ Nectar奖励 = task_value × quality_score × reputation_boost
 
 | 原则 | 实现方式 | 验证点 |
 |------|----------|--------|
-| **宪法优先于能力** | SOUL.md/Z-Core定义硬边界 | 所有Domain必须遵守 |
+| **宪法优先于能力** | docs/archive/root_cleanup_20260428/SOUL.md/Z-Core定义硬边界 | 所有Domain必须遵守 |
 | **内核保持精简** | Z-Microkernel仅提供路由/会话 | 不吸收业务逻辑 |
 | **契约先于实现** | BOS-URI协议、RFC流程 | 跨域通信规范 |
 | **控制映射** | 42-semantic-physical-mapping-matrix.md | 语义到物理映射 |

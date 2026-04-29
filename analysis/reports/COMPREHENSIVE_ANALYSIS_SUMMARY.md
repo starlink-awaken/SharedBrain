@@ -44,7 +44,7 @@
 | 亮点 | 说明 | 价值 |
 |------|------|------|
 | **生物启发设计** | 细胞-器官-生命体的层次类比 | 自然的可扩展模式 |
-| **宪法级治理** | SOUL.md + Z-Core 法律体系 | 可预测、可审计 |
+| **宪法级治理** | docs/archive/root_cleanup_20260428/SOUL.md + Z-Core 法律体系 | 可预测、可审计 |
 | **联邦自治** | 节点主权 + 联邦协作 | 平衡独立与协同 |
 | **经济驱动** | AMM + EU/Nectar双币制 | 可持续激励机制 |
 | **免疫自愈** | 90%故障自动恢复 | 降低运维成本 |
@@ -235,8 +235,8 @@
 | 文档 | 路径 | 说明 |
 |------|------|------|
 | 系统架构 | ARCHITECTURE.md | 根架构文档 |
-| 系统宪法 | SOUL.md | 核心公理 |
-| 功能概览 | FEATURES_OVERVIEW.md | 功能全景 |
+| 系统宪法 | docs/archive/root_cleanup_20260428/SOUL.md | 核心公理 |
+| 功能概览 | docs/archive/root_cleanup_20260428/FEATURES_OVERVIEW.md | 功能全景 |
 | 快速入门 | QUICKSTART.md | 入门指南 |
 
 ---

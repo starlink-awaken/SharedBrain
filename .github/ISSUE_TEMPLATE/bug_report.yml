@@ -16,7 +16,7 @@ body:
     attributes:
       value: |
         Thanks for taking the time to fill out this bug report.
-        **CRITICAL**: Please ensure your bug report considers the physical laws defined in `SOUL.md` (e.g., Rule-R Energy Conservation, Rule-A Aesthetics).
+        **CRITICAL**: Please ensure your bug report considers the physical laws defined in `docs/archive/root_cleanup_20260428/SOUL.md` (e.g., Rule-R Energy Conservation, Rule-A Aesthetics).
   - type: textarea
     id: description
     attributes:

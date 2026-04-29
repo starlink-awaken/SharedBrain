@@ -265,7 +265,7 @@ def handle_status(args: argparse.Namespace) -> None:
     except DaemonConnectionError as e:
         print_error_payload(e.to_payload(), "Daemon unreachable")
         print_info("Ensure the daemon is running: bos daemon start")
-        print_info("Check logs at logs/bos.log for details")
+        print_info("Check logs at analysis/logs/bos.log for details")
         print_info("Try: bos doctor — for automated diagnostics and dependency checks")
 
 
@@ -775,8 +775,8 @@ def handle_possess(args: argparse.Namespace) -> None:
             "name": soul_data.get("role_id", "").replace("_", " ").title(),
         }
 
-    # --- Load SOUL.md (Digital Life Constitution) ---
-    soul_md_path = os.path.join(os.path.dirname(args.soul_path), "..", "SOUL.md")
+    # --- Load docs/archive/root_cleanup_20260428/SOUL.md (Digital Life Constitution) ---
+    soul_md_path = os.path.join(os.path.dirname(args.soul_path), "..", "docs/archive/root_cleanup_20260428/SOUL.md")
     if not os.path.isabs(soul_md_path):
         soul_md_path = os.path.normpath(soul_md_path)
 
@@ -785,21 +785,21 @@ def handle_possess(args: argparse.Namespace) -> None:
         try:
             with open(soul_md_path, encoding="utf-8") as f:
                 soul_md_content = f.read()
-            print_info(f"📜 Loaded SOUL.md: {os.path.basename(soul_md_path)}")
+            print_info(f"📜 Loaded docs/archive/root_cleanup_20260428/SOUL.md: {os.path.basename(soul_md_path)}")
         except OSError as e:
-            print_warning(f"Could not load SOUL.md: {e}")
+            print_warning(f"Could not load docs/archive/root_cleanup_20260428/SOUL.md: {e}")
     else:
         # Try project root
         project_root = os.path.dirname(os.path.dirname(args.soul_path))
         for candidate in [
-            os.path.join(project_root, "SOUL.md"),
-            os.path.join(project_root, "..", "SOUL.md"),
+            os.path.join(project_root, "docs/archive/root_cleanup_20260428/SOUL.md"),
+            os.path.join(project_root, "..", "docs/archive/root_cleanup_20260428/SOUL.md"),
         ]:
             if os.path.isfile(candidate):
                 try:
                     with open(candidate, encoding="utf-8") as f:
                         soul_md_content = f.read()
-                    print_info(f"📜 Loaded SOUL.md: {os.path.basename(candidate)}")
+                    print_info(f"📜 Loaded docs/archive/root_cleanup_20260428/SOUL.md: {os.path.basename(candidate)}")
                     soul_md_path = candidate
                     break
                 except OSError:
@@ -862,7 +862,7 @@ def handle_possess(args: argparse.Namespace) -> None:
     except DaemonConnectionError:
         print_error("Daemon unreachable — possession requires the daemon to be running.")
         print_info("Try: bos daemon start — then retry bos possess")
-        print_info("Check logs at logs/bos.log for details, or run: bos doctor")
+        print_info("Check logs at analysis/logs/bos.log for details, or run: bos doctor")
         sys.exit(EXIT_ERROR)
     except (OSError, ValueError) as e:
         print_warning(f"Daemon call failed (non-fatal): {e}")

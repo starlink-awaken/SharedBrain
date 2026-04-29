@@ -370,11 +370,11 @@ class TestBosDoctorPythonEntryPoint:
 
 
 def test_prometheus_alert_rules_exist():
-    """deployment/alert_rules.yaml must exist with at least 3 alert rules."""
+    """docs/deployment/alert_rules.yaml must exist with at least 3 alert rules."""
     import yaml
 
     rules_file = Path(__file__).parents[3] / "deployment" / "alert_rules.yaml"
-    assert rules_file.exists(), "deployment/alert_rules.yaml is required for Ops SLO"
+    assert rules_file.exists(), "docs/deployment/alert_rules.yaml is required for Ops SLO"
     content = yaml.safe_load(rules_file.read_text())
     alerts = [r for g in content.get("groups", []) for r in g.get("rules", [])]
     assert len(alerts) >= 3, f"Expected ≥3 alert rules, got {len(alerts)}"

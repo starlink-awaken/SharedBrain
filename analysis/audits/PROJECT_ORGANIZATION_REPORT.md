@@ -12,9 +12,9 @@
 |------|------|
 | README.md | 项目主文档 |
 | AGENTS.md | Agent 使用指南 |
-| AGENTS-USAGE.md | Agent 使用详细说明 |
+| docs/archive/root_cleanup_20260428/AGENTS-USAGE.md | Agent 使用详细说明 |
 | ARCHITECTURE.md | 架构文档 |
-| SOUL.md | 系统核心设计理念 |
+| docs/archive/root_cleanup_20260428/SOUL.md | 系统核心设计理念 |
 | CHANGELOG.md | 变更日志 |
 | CONTRIBUTING.md | 贡献指南 |
 | SECURITY.md | 安全政策 |
@@ -51,8 +51,8 @@
 - DOCUMENTATION_CHECKLIST.md
 - DOCUMENTATION_COMPLETE.md
 - DOCUMENTATION_OPTIMIZATION_REPORT.md
-- FEATURES_OVERVIEW.md
-- PRODUCT_ARCHITECTURE.md
+- docs/archive/root_cleanup_20260428/FEATURES_OVERVIEW.md
+- docs/archive/root_cleanup_20260428/PRODUCT_ARCHITECTURE.md
 - ITERATION_OPTIMIZATION_REPORT.md
 - REFLECTION_ITERATION.md
 - SCENE_07_10_COMPLETION_REPORT.md
@@ -109,7 +109,7 @@ SharedBrain/
 ├── README.md                 # 项目主文档
 ├── AGENTS.md                 # Agent 指南
 ├── ARCHITECTURE.md           # 架构文档
-├── SOUL.md                   # 核心理念
+├── docs/archive/root_cleanup_20260428/SOUL.md                   # 核心理念
 ├── CHANGELOG.md              # 变更日志
 ├── ...                       # 其他核心文档
 │
@@ -127,8 +127,8 @@ SharedBrain/
 ├── tests/                    # 测试代码
 ├── bin/                      # 工具脚本
 ├── config/                   # 配置文件
-├── demos/                    # 演示代码
-├── deployment/               # 部署配置
+├── docs/archive/legacy_20260428/demos/                    # 演示代码
+├── docs/deployment/               # 部署配置
 └── ...                       # 其他标准目录
 ```
 

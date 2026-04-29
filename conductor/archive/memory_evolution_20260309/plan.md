@@ -14,7 +14,7 @@
     - [x] Write unit tests for `forget`, `update`, and `consolidate` actions
     - [x] Implement tool handlers in `organs/D_Memory/organs/unified_memory_api.py`
 - [x] Task: Update Agent System Prompt & Soul Templates 72d3199
-    - [x] Inject memory management instructions into core Agent personas (Updated SOUL.md & AGENTS.md)
+    - [x] Inject memory management instructions into core Agent personas (Updated docs/archive/root_cleanup_20260428/SOUL.md & AGENTS.md)
     - [x] Create Agentic Memory Lifecycle standard (Law 91)
     - [x] Verify Agent can successfully trigger a `forget` action during conflict resolution 66159a
 - [x] Task: Conductor - User Manual Verification 'Phase 2: Agentic Control & Unified API Extension' (Protocol in workflow.md) 226725e

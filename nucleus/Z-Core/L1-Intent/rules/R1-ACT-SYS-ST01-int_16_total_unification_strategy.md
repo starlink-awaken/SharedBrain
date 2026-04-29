@@ -166,7 +166,7 @@ EXPRESSION   → Feedback/Adaptation (04-governance, 00-origin)
 - Automated hourly audits verify each pillar's compliance chain
 - Drift detected → automatic alert to In-situ Governor
 - Governor determines: auto-correct or escalate to @Prime
-- All corrections logged in `/data/organs/memory/05-knowledge/audit-trail/`
+- All corrections logged in `/data/organs/memory/05-docs/knowledge/audit-trail/`
 
 ---
 
@@ -224,7 +224,7 @@ EXPRESSION   → Feedback/Adaptation (04-governance, 00-origin)
 ```yaml
 PropertyChecks:
   Faithfulness:
-    - Rule: Output must cite sources from data/organs/memory/05-knowledge/
+    - Rule: Output must cite sources from data/organs/memory/05-docs/knowledge/
     - Check: No hallucinated references
     - Action: Reject if citation unverifiable
 
@@ -512,32 +512,32 @@ MetricsCollected:
   TaskSuccessRate:
     Target: >= 98%
     Trigger: Falls below → investigate
-    Tracking: /data/organs/memory/05-knowledge/metrics/daily.md
+    Tracking: /data/organs/memory/05-docs/knowledge/metrics/daily.md
 
   HallucinationRate:
     Target: < 0.5%
     Trigger: Exceeds → active-zero recalibration
-    Tracking: /data/organs/memory/05-knowledge/metrics/hallucinations.md
+    Tracking: /data/organs/memory/05-docs/knowledge/metrics/hallucinations.md
 
   MemoryDriftRate:
     Target: < 0.1% per day
     Trigger: Exceeds → state compression refresh
-    Tracking: /data/organs/memory/05-knowledge/metrics/drift.md
+    Tracking: /data/organs/memory/05-docs/knowledge/metrics/drift.md
 
   DecisionLatency:
     Target: < 50ms per cycle
     Trigger: Exceeds → resource scaling alert
-    Tracking: /data/organs/memory/05-knowledge/metrics/latency.md
+    Tracking: /data/organs/memory/05-docs/knowledge/metrics/latency.md
 
   L0ComplianceScore:
     Target: 100%
     Trigger: Falls below → Governor escalation
-    Tracking: /data/organs/memory/05-knowledge/metrics/compliance.md
+    Tracking: /data/organs/memory/05-docs/knowledge/metrics/compliance.md
 
   SelfHealingAttempts:
     Target: Log all
     Trigger: > 3 fails for same issue → escalate
-    Tracking: /data/organs/memory/05-knowledge/metrics/self-healing.md
+    Tracking: /data/organs/memory/05-docs/knowledge/metrics/self-healing.md
 
   # Recovery Metrics
   MeanTimeToDetect (MTTD):
@@ -683,7 +683,7 @@ LARProtocol:
 ### 5.3 LAR Integration Points
 
 **Automated Triggers:**
-- Daily audit report → `/data/organs/memory/05-knowledge/audit/daily-lar.md`
+- Daily audit report → `/data/organs/memory/05-docs/knowledge/audit/daily-lar.md`
 - Drift detected → Governor review → correction or escalation
 - RFC approval → includes LAR impact assessment
 - Quarterly review → comprehensive realignment if needed
@@ -869,7 +869,7 @@ Week 15: Autonomous Stabilization
 Week 16: Genesis Complete
   ├─ Full post-transition audit
   ├─ Document lessons learned
-  ├─ Update AGENTS.md / SOUL.md for new era
+  ├─ Update AGENTS.md / docs/archive/root_cleanup_20260428/SOUL.md for new era
   ├─ Establish human-AI collaboration protocols
   └─ Target: 100/100 maturity score
 
@@ -923,7 +923,7 @@ Risk: PAO engine makes catastrophic decisions
 2. **LayerMap Remediation System**
    - File: `02-Law/03-standards/lar-protocol.md` (spec)
    - File: `03-Organs/02-systems/lar-engine.py` (implementation)
-   - Audit schedule: Hourly, logged to `/data/organs/memory/05-knowledge/audit/`
+   - Audit schedule: Hourly, logged to `/data/organs/memory/05-docs/knowledge/audit/`
    - Validation: First audit run successfully
 
 3. **Active-Zero Memory System**
@@ -948,7 +948,7 @@ Risk: PAO engine makes catastrophic decisions
 
 6. **AWQA System**
    - File: `02-Law/03-standards/awqa-protocol.md`
-   - Metrics dashboard: `/data/organs/memory/05-knowledge/metrics/`
+   - Metrics dashboard: `/data/organs/memory/05-docs/knowledge/metrics/`
    - Alert system: Integrate with Governor escalation
    - Validation: Self-healing workflow restored after failure
 
@@ -960,9 +960,9 @@ Risk: PAO engine makes catastrophic decisions
 
 ### 7.3 Documentation & Standards (Ongoing)
 
-- Update: `SOUL.md` with Epoch Alpha protocols
+- Update: `docs/archive/root_cleanup_20260428/SOUL.md` with Epoch Alpha protocols
 - Update: `AGENTS.md` with new autonomous structures
-- Create: `/data/organs/memory/05-knowledge/playbooks/` for common scenarios
+- Create: `/data/organs/memory/05-docs/knowledge/playbooks/` for common scenarios
 - Create: Troubleshooting guides for escalation paths
 
 ---
@@ -971,7 +971,7 @@ Risk: PAO engine makes catastrophic decisions
 
 ### 8.1 Weekly Dashboard (Real-Time Monitoring)
 
-**Location:** `/data/organs/memory/05-knowledge/dashboards/weekly-scorecard.md`
+**Location:** `/data/organs/memory/05-docs/knowledge/dashboards/weekly-scorecard.md`
 
 ```markdown
 ---
@@ -1087,7 +1087,7 @@ Recovery Time: <10 min
 
 ### 10.2 Post-Incident Learning
 
-All incidents logged to `/data/organs/memory/05-knowledge/incidents/` with:
+All incidents logged to `/data/organs/memory/05-docs/knowledge/incidents/` with:
 - Timeline & root cause
 - Detection method & response time
 - Recovery procedure
@@ -1174,7 +1174,7 @@ SharedBrain/
 │   └── architecture-singularity-map.md
 │
 ├── data/organs/memory/
-│   ├── 02-knowledge/
+│   ├── 02-docs/knowledge/
 │   │   ├── audit/
 │   │   │   └── daily-lar.md (auto-generated)
 │   │   ├── metrics/

@@ -2,7 +2,7 @@
 
 ## Phase 1: Bootstrapping the Proof
 - [~] Task: Create `bin/ops/clean_boot.py` to reset all SQLite databases and purge `Z-Spore` cell drafts.
-- [ ] Task: Update `demos/full_system_demo.py` to include the new Swarm-Reputation and State-Persistence checks.
+- [ ] Task: Update `docs/archive/legacy_20260428/demos/full_system_demo.py` to include the new Swarm-Reputation and State-Persistence checks.
 - [ ] Task: Conductor - User Manual Verification 'Phase 1: Readiness' (Protocol in workflow.md)
 
 ## Phase 2: Scenario Implementation (The Proof)
@@ -16,7 +16,7 @@
     - [ ] List all 11 core features from `product.md`.
     - [ ] Map each feature to a business/operational problem it solves.
     - [ ] Provide concrete examples from the scenarios in Phase 2.
-- [ ] Task: Create `demos/reproduce_zeta_3.py` as a polished, user-facing wrapper.
+- [ ] Task: Create `docs/archive/legacy_20260428/demos/reproduce_zeta_3.py` as a polished, user-facing wrapper.
 - [ ] Task: Conductor - User Manual Verification 'Phase 3: Value' (Protocol in workflow.md)
 
 ## Phase 4: Final Verification & Commitment

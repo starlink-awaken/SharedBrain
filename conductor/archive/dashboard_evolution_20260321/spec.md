@@ -13,7 +13,7 @@
 ### 2. 终端仿生美学 (Biological CLI Aesthetics)
 - **Anatomical Art**: 在 `bos status` 顶部注入随机的仿生 ASCII 艺术（如分形大脑、细胞分裂）。
 - **Domain Heatmap**: 将原有的文字列表升级为带颜色的 `[器官热力图]`，通过颜色渐变（绿-黄-红）直观反映各 Domain 的健康度与负载。
-- **Axiom Scroller**: 在面板底部动态摘取并展示 `SOUL.md` 中的架构公理。
+- **Axiom Scroller**: 在面板底部动态摘取并展示 `docs/archive/root_cleanup_20260428/SOUL.md` 中的架构公理。
 
 ## Non-Functional Requirements
 - **Performance**: Metrics 收集必须是异步且非阻塞的，收集过程对系统核心吞吐的影响应小于 5%。

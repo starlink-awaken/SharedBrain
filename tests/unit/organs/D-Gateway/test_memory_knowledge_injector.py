@@ -401,7 +401,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
         )
         assert hasattr(ctx, "memory_context")
 
@@ -413,7 +413,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
         )
         assert hasattr(ctx, "knowledge_context")
 
@@ -425,7 +425,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
         )
         assert ctx.memory_context == []
 
@@ -437,7 +437,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
         )
         assert ctx.knowledge_context == []
 
@@ -449,7 +449,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
             memory_context=[{"key": "tip", "value": "use retry"}],
         )
         dest = str(tmp_path / ".bos_worker_context.json")
@@ -466,7 +466,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
             knowledge_context=[{"concept": "retry", "definition": "retry pattern"}],
         )
         dest = str(tmp_path / ".bos_worker_context.json")
@@ -487,7 +487,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
             memory_context=[{"key": "m", "value": "v"}],
         )
         dest = str(tmp_path / ".bos_worker_context.json")
@@ -507,7 +507,7 @@ class TestWorkerContextWithNewFields:
             role_id="coder",
             task_id="t1",
             mcp_endpoint="http://localhost:7433/mcp",
-            soul_md_path="/path/SOUL.md",
+            soul_md_path="/path/docs/archive/root_cleanup_20260428/SOUL.md",
             knowledge_context=[{"concept": "c", "definition": "d"}],
         )
         dest = str(tmp_path / ".bos_worker_context.json")

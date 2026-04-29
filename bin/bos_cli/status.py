@@ -83,7 +83,7 @@ _MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
 
 # ---------------------------------------------------------------------------
-# SOUL.md constitutional axioms — rotated daily in the Axiom Footer
+# docs/archive/root_cleanup_20260428/SOUL.md constitutional axioms — rotated daily in the Axiom Footer
 # ---------------------------------------------------------------------------
 _SOUL_AXIOMS: list[str] = [
     "(S0) ∃!Self: Self.name = 'SharedBrain' ∧ Self.type = DigitalLife",
@@ -100,12 +100,12 @@ _SOUL_AXIOMS: list[str] = [
 
 
 def _daily_axiom() -> str:
-    """[RFC-034] Dynamically parse and return an axiom from SOUL.md."""
+    """[RFC-034] Dynamically parse and return an axiom from docs/archive/root_cleanup_20260428/SOUL.md."""
     date_cls = _get_date()
     hashlib_mod = _get_hashlib()
 
-    # 动态读取 SOUL.md 中的公理
-    soul_file = PROJECT_ROOT / "SOUL.md"
+    # 动态读取 docs/archive/root_cleanup_20260428/SOUL.md 中的公理
+    soul_file = PROJECT_ROOT / "docs/archive/root_cleanup_20260428/SOUL.md"
     axioms = []
     if soul_file.exists():
         try:

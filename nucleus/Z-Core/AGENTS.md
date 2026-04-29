@@ -119,7 +119,7 @@ python3 nucleus/Z-Core/L2-Law/rfc_pipeline.py --check
 | 类型 | 路径 |
 |------|------|
 | Z-Core 门户 | `nucleus/Z-Core/README.md` |
-| 系统宪法 | `SOUL.md` |
+| 系统宪法 | `docs/archive/root_cleanup_20260428/SOUL.md` |
 | 架构文档 | `docs/20-architecture/` |
 | 决策记录 | `docs/90-internal/governance/adr/` |
 | L2 治理规则 | `nucleus/Z-Core/L2-Law/rules/` |

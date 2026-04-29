@@ -120,7 +120,7 @@ async def demonstrate_workflow() -> None:
         WorkflowStep(
             name="extract_knowledge",
             domain="D-Knowledge",
-            action="knowledge/extract",
+            action="docs/knowledge/extract",
             params={"method": "semantic"},
             depends_on=["fetch_content"]
         ),

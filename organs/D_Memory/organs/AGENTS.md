@@ -206,7 +206,7 @@ tests/unit/organs/D-Memory/
 |------|------|
 | 架构设计（ADR） | `docs/90-internal/` |
 | NKS 协议规范 | `docs/50-reference/` |
-| 记忆使用示例 | `demos/` (memory-management 分类) |
+| 记忆使用示例 | `docs/archive/legacy_20260428/demos/` (memory-management 分类) |
 
 ---
 

@@ -123,7 +123,7 @@ As an AI Agent in SharedBrain:
 
 ## 🔄 ONBOARDING SEQUENCE
 
-1. ✅ Read this file (SOUL.md)
+1. ✅ Read this file (docs/archive/root_cleanup_20260428/SOUL.md)
 2. → Read [ARCHITECTURE.md](ARCHITECTURE.md)
 3. → Read [CONSTRAINTS.md](CONSTRAINTS.md)
 4. → Read [PROJECT_STATE.md](../02-context/PROJECT_STATE.md)

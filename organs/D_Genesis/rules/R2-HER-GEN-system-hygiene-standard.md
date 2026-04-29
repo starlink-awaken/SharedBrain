@@ -38,7 +38,7 @@ Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 - **角色前缀**: 角色 Profile 文件必须以 `@` 开头。
   - ✅ `@worker-claude.md`
 - **系统文件**: 根目录下的核心系统文件使用全大写。
-  - ✅ `SOUL.md`, `metax.md`, `AGENTS.md`
+  - ✅ `docs/archive/root_cleanup_20260428/SOUL.md`, `metax.md`, `AGENTS.md`
 
 ## 3. 目录与位置规范 (Location & Structure)
 - **语义归位**: 文件必须存放在与其 `SemanticLayer` 对应的支柱目录中。
@@ -74,4 +74,4 @@ Authority ≡ nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

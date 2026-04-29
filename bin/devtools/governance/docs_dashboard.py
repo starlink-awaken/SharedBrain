@@ -75,7 +75,7 @@ class DocMetrics:
 class DocsDashboard:
     """文档仪表盘"""
 
-    def __init__(self, docs_dir: str = "docs/", output_dir: str = "logs/dashboard"):
+    def __init__(self, docs_dir: str = "docs/", output_dir: str = "analysis/logs/dashboard"):
         self.docs_dir = Path(docs_dir)
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)

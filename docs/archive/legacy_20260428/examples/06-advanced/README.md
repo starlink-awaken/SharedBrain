@@ -19,6 +19,6 @@ Advanced usage patterns and complex scenarios.
 ## Running Examples
 
 ```bash
-cd examples/06-advanced
+cd docs/archive/legacy_20260428/examples/06-advanced
 python3 custom_organ.py
 ```

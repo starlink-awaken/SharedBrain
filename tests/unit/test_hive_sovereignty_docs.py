@@ -8,10 +8,10 @@ CHECKLIST_PATH = ACTIVE_HIVE_DOCS_PATH / "release-readiness-checklist.md"
 NEXT_PHASE_PLAN_PATH = ACTIVE_HIVE_DOCS_PATH / "20260327-hive-next-phase-plan.md"
 REVIEW_TEMPLATE_PATH = ACTIVE_HIVE_DOCS_PATH / "quarterly-review-template.md"
 GLOSSARY_PATH = ACTIVE_HIVE_DOCS_PATH / "glossary.md"
-DEMOS_README_PATH = PROJECT_ROOT / "demos/README.md"
-DEMOS_RUN_ALL_PATH = PROJECT_ROOT / "demos/RUN_ALL.sh"
-DEMO_PACKAGE_PATH = PROJECT_ROOT / "demos/tools/DEMO_PACKAGE.md"
-DEMO_TOOLS_AGENTS_PATH = PROJECT_ROOT / "demos/tools/AGENTS.md"
+DEMOS_README_PATH = PROJECT_ROOT / "docs/archive/legacy_20260428/demos/README.md"
+DEMOS_RUN_ALL_PATH = PROJECT_ROOT / "docs/archive/legacy_20260428/demos/RUN_ALL.sh"
+DEMO_PACKAGE_PATH = PROJECT_ROOT / "docs/archive/legacy_20260428/demos/tools/DEMO_PACKAGE.md"
+DEMO_TOOLS_AGENTS_PATH = PROJECT_ROOT / "docs/archive/legacy_20260428/demos/tools/AGENTS.md"
 GOVERNANCE_WORKFLOW_PATH = PROJECT_ROOT / ".github/workflows/architecture-governance.yml"
 ROOT_README_PATH = PROJECT_ROOT / "README.md"
 
@@ -24,9 +24,9 @@ def test_release_readiness_checklist_covers_all_five_gates() -> None:
     assert "Implementation Readiness Gate" in content
     assert "Verification Gate" in content
     assert "Operational Readiness Gate" in content
-    assert "demos/README.md" in content
-    assert "python demos/tools/run_all_demos.py --list" in content
-    assert "python demos/tools/run_all_demos.py --only governance-cockpit" in content
+    assert "docs/archive/legacy_20260428/demos/README.md" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/run_all_demos.py --list" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/run_all_demos.py --only governance-cockpit" in content
 
 
 def test_release_readiness_checklist_records_explicit_blocked_release_state() -> None:
@@ -47,8 +47,8 @@ def test_release_readiness_checklist_routes_to_current_hive_docs_and_acceptance_
     required_snippets = (
         "docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md",
         "docs/99-internal/05-wip/active/release-readiness-checklist.md",
-        "demos/README.md",
-        "demos/tools/DEMO_PACKAGE.md",
+        "docs/archive/legacy_20260428/demos/README.md",
+        "docs/archive/legacy_20260428/demos/tools/DEMO_PACKAGE.md",
         "tests/integration/test_e2e_pipeline.py",
         "test_full_pipeline_possess_classify_swarm_aggregate",
         "tests/integration/test_acceptance_matrix.py",
@@ -185,17 +185,17 @@ def test_demos_readme_includes_copy_paste_governance_cockpit_flow() -> None:
 
     assert "Governance Cockpit Copy-Paste Flow" in content
     assert "bos governance cockpit \\" in content
-    assert "python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo" in content
-    assert "python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo" in content
     assert "local_possession / local_command" in content
-    assert "/tmp/cockpit-demo/consumer-artifacts/consumer-summary.html" in content
+    assert "/tmp/cockpit-demo/consumer-analysis/artifacts/consumer-summary.html" in content
 
 
 def test_demos_run_all_shell_mentions_unified_governance_cockpit_runner() -> None:
     content = DEMOS_RUN_ALL_PATH.read_text(encoding="utf-8")
 
     assert "governance cockpit 内置验证 step" in content
-    assert "python demos/tools/run_all_demos.py" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/run_all_demos.py" in content
     assert "--list" in content
     assert "--only <step>" in content
 
@@ -203,11 +203,11 @@ def test_demos_run_all_shell_mentions_unified_governance_cockpit_runner() -> Non
 def test_demos_tools_agents_routes_governance_cockpit_runner_entrypoints_without_dead_docs_links() -> None:
     content = DEMO_TOOLS_AGENTS_PATH.read_text(encoding="utf-8")
 
-    assert "python3 demos/tools/run_all_demos.py --list" in content
-    assert "python3 demos/tools/run_all_demos.py --only governance-cockpit" in content
-    assert "python demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo" in content
-    assert "python demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo" in content
-    assert "demos/README.md" in content
+    assert "python3 docs/archive/legacy_20260428/demos/tools/run_all_demos.py --list" in content
+    assert "python3 docs/archive/legacy_20260428/demos/tools/run_all_demos.py --only governance-cockpit" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/governance_cockpit_demo_flow.py /tmp/cockpit-demo" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/governance_cockpit_demo_runner.py /tmp/cockpit-demo" in content
+    assert "docs/archive/legacy_20260428/demos/README.md" in content
     assert "docs/30-user-guides/36-governance-cockpit-demo.md" not in content
 
 
@@ -215,11 +215,11 @@ def test_demo_package_mentions_governance_cockpit_step_and_artifacts() -> None:
     content = DEMO_PACKAGE_PATH.read_text(encoding="utf-8")
 
     assert "Unified runner" in content
-    assert "python demos/tools/run_all_demos.py" in content
-    assert "python demos/tools/run_all_demos.py --list" in content
-    assert "python demos/tools/run_all_demos.py --only governance-cockpit" in content
-    assert "bash demos/RUN_ALL.sh --list" in content
-    assert "bash demos/RUN_ALL.sh --only governance-cockpit" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/run_all_demos.py" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/run_all_demos.py --list" in content
+    assert "python docs/archive/legacy_20260428/demos/tools/run_all_demos.py --only governance-cockpit" in content
+    assert "bash docs/archive/legacy_20260428/demos/RUN_ALL.sh --list" in content
+    assert "bash docs/archive/legacy_20260428/demos/RUN_ALL.sh --only governance-cockpit" in content
     assert "governance-cockpit" in content
     assert "consumer-summary.html" in content
     assert "consumer-summary.json" in content

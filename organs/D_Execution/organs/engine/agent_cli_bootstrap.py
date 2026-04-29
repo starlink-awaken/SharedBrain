@@ -142,7 +142,7 @@ def prepare_agent_cli_bootstrap(
         context_dir_path = Path(context_dir)
     context_dir_path.mkdir(parents=True, exist_ok=True)
     context_file = str(context_dir_path / f".bos_worker_{worker_id}.json")
-    soul_md_path = str(Path(project_root) / "SOUL.md") if project_root else "SOUL.md"
+    soul_md_path = str(Path(project_root) / "docs/archive/root_cleanup_20260428/SOUL.md") if project_root else "docs/archive/root_cleanup_20260428/SOUL.md"
 
     worker_context = WorkerContext(
         worker_id=worker_id,

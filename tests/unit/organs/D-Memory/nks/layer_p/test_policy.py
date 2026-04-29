@@ -47,12 +47,12 @@ class TestPolicyEngine:
         cls.temp_dir = tempfile.mkdtemp(prefix="nks_policy_test_")
         cls.soul_path = Path(cls.temp_dir) / "test_soul.md"
 
-        # Create test SOUL.md
+        # Create test docs/archive/root_cleanup_20260428/SOUL.md
         cls._create_test_soul(cls.soul_path)
 
     @staticmethod
     def _create_test_soul(path: Path):
-        """Create a test SOUL.md file."""
+        """Create a test docs/archive/root_cleanup_20260428/SOUL.md file."""
         soul_content = """
 # Test SOUL
 

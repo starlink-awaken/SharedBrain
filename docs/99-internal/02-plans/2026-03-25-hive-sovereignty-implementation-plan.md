@@ -14,7 +14,7 @@
 
 **Files:**
 - Create: `docs/plans/2026-03-25-hive-sovereignty-blueprint-design.md`
-- Create: `MEMORY/WORK/20260325-hive-sovereignty-blueprint/README.md`
+- Create: `docs/archive/root_cleanup_20260428/MEMORY/WORK/20260325-hive-sovereignty-blueprint/README.md`
 - Modify: `docs/10-strategy/11-product-requirements.md`
 
 **Step 1: Write the failing test**
@@ -47,7 +47,7 @@ Expected: PASS
 
 ```bash
 git add docs/plans/2026-03-25-hive-sovereignty-blueprint-design.md \
-  MEMORY/WORK/20260325-hive-sovereignty-blueprint/README.md \
+  docs/archive/root_cleanup_20260428/MEMORY/WORK/20260325-hive-sovereignty-blueprint/README.md \
   docs/10-strategy/11-product-requirements.md \
   tests/unit/test_hive_blueprint_docs.py
 git commit -m "docs: add hive sovereignty blueprint baseline"

@@ -203,7 +203,7 @@ tests/unit/organs/D-Execution/
 |------|------|
 | 架构设计文档 | `docs/90-internal/` (ADR 格式) |
 | API 参考 | `docs/50-reference/` |
-| 使用示例 | `demos/` (对应场景分类) |
+| 使用示例 | `docs/archive/legacy_20260428/demos/` (对应场景分类) |
 | 代码注释 | 仅复杂算法处加注释，避免噪音 |
 
 ---

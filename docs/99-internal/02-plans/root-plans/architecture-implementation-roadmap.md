@@ -552,10 +552,10 @@ pytest tests/integration/test_federation.py -v  # 需2 family
 pytest tests/unit/organs/D-Economy/ -v
 
 # L6: Voucher 调度
-python demos/scenarios/scenario_d_omega_auction.py
+python docs/archive/legacy_20260428/demos/scenarios/scenario_d_omega_auction.py
 
 # L7: no_bids fallback
-python demos/scenarios/scenario_e_local_fallback.py
+python docs/archive/legacy_20260428/demos/scenarios/scenario_e_local_fallback.py
 
 # L8: BidValidator 集成
 pytest tests/unit/organs/D-Execution/test_bid_validator.py -v
