@@ -20,6 +20,7 @@ Usage:
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import sys
 import time
@@ -103,13 +104,17 @@ def _run_ingest(auto: bool = True) -> bool:
 
 @retry()
 def _run_council(auto: bool = True) -> bool:
+    import asyncio
     import sqlite3
 
     from scripts.scenario2.apply_weighted_merge import apply_weights, load_and_weight
     from scripts.scenario2.detect_conflicts import get_conflict_via_definitions
     from scripts.scenario2.inject_personal_conflicts import inject_conflicts
     from scripts.scenario2.recall_verification import run_verification
-    from scripts.scenario2.run_council_deliberation import run_deterministic_council
+    from scripts.scenario2.run_council_deliberation import (
+        run_deterministic_council,
+        run_llm_council,
+    )
 
     DB_PATH = str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db")
 
@@ -126,7 +131,9 @@ def _run_council(auto: bool = True) -> bool:
     for c in conflicts:
         try:
             result = asyncio.run(run_llm_council(c))
-        except Exception:
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError):
+            result = run_deterministic_council(c)
+        if result is None:
             result = run_deterministic_council(c)
         print(f"    {result['sub']}: {result['method']}")
     print("  ▶ [加权合并]")
@@ -156,6 +163,43 @@ def _run_analyze(goal: str, auto: bool = True) -> bool:
     print(f"    {len(result.tasks)} tasks, method={result.method}")
     print("  ▶ [知识检索]")
     retrieval = retrieve(goal)
+
+    # — 回退链：LIKE检索 -> n-gram排序 -> 全局扫描
+    facts = retrieval.get("graph_results", [])
+    if not facts:
+        try:
+            from scripts.scenario3.knowledge_retriever import ranked_query
+
+            conn = sqlite3.connect(
+                str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db")
+            )
+            facts = ranked_query(conn, goal, limit=20, min_score=0.05)
+            conn.close()
+            if facts:
+                retrieval["graph_results"] = facts
+                print(f"    Fallback ranked: {len(facts)} hits")
+        except Exception:
+            pass
+
+    if not facts:
+        try:
+            conn = sqlite3.connect(
+                str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db")
+            )
+            rows = conn.execute(
+                "SELECT id, sub, pred, obj FROM fact_triples ORDER BY id DESC LIMIT 30"
+            ).fetchall()
+            facts = [
+                {"id": r[0], "sub": r[1], "pred": r[2], "obj": r[3], "source": "global", "confidence": 0.5}
+                for r in rows
+            ]
+            conn.close()
+            retrieval["graph_results"] = facts
+            if facts:
+                print(f"    Fallback broad: {len(facts)} hits")
+        except Exception:
+            pass
+
     print(
         f"    FactGraph: {retrieval['total_graph_hits']} hits, Raw: {retrieval['total_raw_hits']} hits"
     )
@@ -182,6 +226,31 @@ def _run_analyze(goal: str, auto: bool = True) -> bool:
     return True
 
 
+# ── 并发执行辅助 ──
+
+
+def _execute_step(
+    step_name: str,
+    goal: str,
+    auto: bool,
+) -> tuple[str, bool]:
+    """执行单个步骤，返回 (步骤名, 成功/失败)。供并发执行器调用。"""
+    step = STEPS.get(step_name)
+    if not step:
+        print(f"  ❌ 未知步骤: {step_name}")
+        return step_name, False
+
+    print(f"\n--- [{step['name']}] {step['desc']} ---")
+    try:
+        ok = step["run"](goal, auto)
+        status = "✅" if ok else "❌"
+        print(f"  {status} {step['name']}")
+        return step_name, ok
+    except (OSError, KeyError, TypeError, ValueError) as exc:
+        print(f"  ❌ {step['name']}: {exc}")
+        return step_name, False
+
+
 # ── 公共 API ──
 
 
@@ -189,6 +258,7 @@ def plan_and_execute(
     goal: str,
     steps: list[str] | None = None,
     auto: bool = True,
+    concurrent: bool = False,
 ) -> dict[str, Any]:
     """执行自主规划流水线。
 
@@ -196,6 +266,7 @@ def plan_and_execute(
         goal: 目标描述
         steps: 要执行的步骤，None=全链路
         auto: 是否跳过 HITL
+        concurrent: 是否并发执行独立步骤（ingest+council 并行，analyze 在之后执行）
 
     Returns:
         执行结果统计。
@@ -207,28 +278,66 @@ def plan_and_execute(
     print("  自主规划器 v1.0")
     print(f"  目标: {goal}")
     print(f"  步骤: {', '.join(steps)}")
+    print(f"  并发: {'开启' if concurrent else '关闭'}")
     print(f"  时间: {datetime.now(UTC).isoformat()}")
     print(f"{'=' * 60}")
 
     results: dict[str, bool] = {}
-    for step_name in steps:
-        step = STEPS.get(step_name)
-        if not step:
-            print(f"  ❌ 未知步骤: {step_name}")
-            results[step_name] = False
-            continue
 
-        print(f"\n--- [{step['name']}] {step['desc']} ---")
-        try:
-            ok = step["run"](goal, auto)
-            results[step_name] = ok
-            status = "✅" if ok else "❌"
-            print(f"  {status} {step['name']}")
-        except (OSError, KeyError, TypeError, ValueError) as exc:
-            print(f"  ❌ {step['name']}: {exc}")
-            results[step_name] = False
-            if not auto:
-                break
+    if concurrent:
+        # 将步骤分为两组：
+        #   组A：不依赖 goal 的步骤（ingest, council）——可并发
+        #   组B：依赖 goal 的步骤（analyze）——等待组A完成后顺序执行
+        no_goal_steps = [
+            sn for sn in steps
+            if STEPS.get(sn, {}).get("requires_goal") is False
+        ]
+        goal_steps = [
+            sn for sn in steps
+            if STEPS.get(sn, {}).get("requires_goal") is not False
+        ]
+
+        # 组A：并发执行
+        if no_goal_steps:
+            max_workers = min(len(no_goal_steps), 4)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=max_workers) as executor:
+                future_map = {
+                    executor.submit(_execute_step, sn, goal, auto): sn
+                    for sn in no_goal_steps
+                }
+                for future in concurrent.futures.as_completed(future_map):
+                    try:
+                        sn, ok = future.result()
+                        results[sn] = ok
+                    except Exception as exc:
+                        sn = future_map[future]
+                        print(f"  ❌ {sn}: {exc}")
+                        results[sn] = False
+
+        # 组B：顺序执行（需要等组A完成）
+        for sn in goal_steps:
+            sn_name, ok = _execute_step(sn, goal, auto)
+            results[sn_name] = ok
+    else:
+        # 顺序执行（原逻辑）
+        for step_name in steps:
+            step = STEPS.get(step_name)
+            if not step:
+                print(f"  ❌ 未知步骤: {step_name}")
+                results[step_name] = False
+                continue
+
+            print(f"\n--- [{step['name']}] {step['desc']} ---")
+            try:
+                ok = step["run"](goal, auto)
+                results[step_name] = ok
+                status = "✅" if ok else "❌"
+                print(f"  {status} {step['name']}")
+            except (OSError, KeyError, TypeError, ValueError) as exc:
+                print(f"  ❌ {step['name']}: {exc}")
+                results[step_name] = False
+                if not auto:
+                    break
 
     summary = {
         "goal": goal,

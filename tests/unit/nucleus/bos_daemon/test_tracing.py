@@ -156,9 +156,11 @@ class TestGetTracerSingleton:
     def test_get_tracer_singleton_is_reset_per_module_reload(self):
         """After resetting _tracer to None a new instance is created."""
         mod = _load_tracing_fresh()
-        first = mod.get_tracer()
+        with _no_otel():
+            first = mod.get_tracer()
         mod._tracer = None
-        second = mod.get_tracer()
+        with _no_otel():
+            second = mod.get_tracer()
         # Both are _NoOpTracer; they are different instances
         assert type(first) is type(second)
         assert first is not second
