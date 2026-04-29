@@ -1,13 +1,13 @@
 # Checkpoint 3: 检索验证报告
 
-**时间:** 2026-04-28T02:12:48.058609+00:00
+**时间:** 2026-04-29T01:31:28.708605+00:00
 
 ## 查询结果
 
 | 查询词 | 命中数 | Top命中 |
 |--------|--------|---------|
-| Rust | 10 | Rust Magazine, Rust Programming Language - Official Site |
-| Go | 10 | Go by Example, Go 并发编程 |
+| Rust | 10 | Rust, Rust |
+| Go | 10 | Go, Go |
 | Python | 10 | Python 数据处理 2026-Q1 总结, Python 数据处理 2026-Q1 总结 |
 | TypeScript | 2 | TypeScript Handbook, 老王 |
 | 分布式系统 | 6 | 分布式系统学习, 分布式系统学习 |
