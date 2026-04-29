@@ -30,7 +30,7 @@ class SearchService:
     def __init__(
         self,
         knowledge_dir: str = "knowledge",
-        vector_db_path: str = "knowledge/_meta/vectors"
+        vector_db_path: str = "docs/knowledge/_meta/vectors"
     ):
         self.knowledge_dir = Path(knowledge_dir)
         self.meta_dir = self.knowledge_dir / "_meta"

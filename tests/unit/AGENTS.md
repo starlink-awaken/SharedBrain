@@ -52,7 +52,7 @@ Keywords: [unit-tests, pytest, mirror, test-file, naming, coverage]
 | `test_version_consistency.py` | 版本一致性检查 | 版本号变更后 |
 | `test_bos_dev.py` | B-OS 开发工具测试 | bos_dev 工具变更 |
 | `test_dashboard_enhancement.py` | 仪表板增强测试 | 仪表板功能变更 |
-| `test_role_soul.py` | 角色灵魂测试 | SOUL.md / 角色系统变更 |
+| `test_role_soul.py` | 角色灵魂测试 | docs/archive/root_cleanup_20260428/SOUL.md / 角色系统变更 |
 | `test_session_manager.py` | 会话管理测试 | 会话管理器变更 |
 | `test_fact_graph.py` | 事实图测试 | FactGraph 变更 |
 | `test_holo_memory_graph.py` | Holo 记忆图测试 | Holo 记忆系统变更 |

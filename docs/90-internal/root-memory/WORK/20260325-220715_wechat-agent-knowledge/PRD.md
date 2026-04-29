@@ -14,7 +14,7 @@ updated: 2026-03-25T22:07:20+08:00
 根据知识收集资源清单，需要处理8篇WeChat平台的Agent类文章。这些文章涵盖AI Agent架构设计、多智能体协作、Agent编排等主题。知识文件应包含frontmatter元数据（来源、标签、收集日期）、核心观点、详细内容和分类信息。
 
 ### Plan
-- 创建knowledge/wechat/agent/目录存放agent类知识文件
+- 创建docs/knowledge/wechat/agent/目录存放agent类知识文件
 - 使用web-reader MCP工具并行提取文章内容（避免触发反爬）
 - 基于已验证的模板创建结构化知识文件
 - 跳过已存在的文章（如InkOS已在novel目录）
@@ -27,7 +27,7 @@ updated: 2026-03-25T22:07:20+08:00
 ## Criteria
 
 - [ ] ISC-1: WeChat agent文章URL列表从resource.md提取完成
-- [ ] ISC-2: knowledge/wechat/agent/目录结构已创建
+- [ ] ISC-2: docs/knowledge/wechat/agent/目录结构已创建
 - [ ] ISC-3: 第一篇agent文章内容通过web-reader提取成功
 - [ ] ISC-4: 第二篇agent文章内容通过web-reader提取成功
 - [ ] ISC-5: 第三篇agent文章内容通过web-reader提取成功
@@ -42,13 +42,13 @@ updated: 2026-03-25T22:07:20+08:00
 ## Decisions
 
 - 所有7篇WeChat agent文章已在之前会话中处理完成
-- 文件位置确认：knowledge/wechat/agent/目录包含所有agent类知识文件
+- 文件位置确认：docs/knowledge/wechat/agent/目录包含所有agent类知识文件
 - 无需重复提取或创建，直接标记ISC为已完成
 
 ## Verification
 
 - [x] ISC-1: WeChat agent文章URL列表从resource.md提取完成 - 已确认7篇文章
-- [x] ISC-2: knowledge/wechat/agent/目录结构已创建 - 目录存在且包含9个文件
+- [x] ISC-2: docs/knowledge/wechat/agent/目录结构已创建 - 目录存在且包含9个文件
 - [x] ISC-3: 第一篇agent文章内容通过web-reader提取成功 - MetaClaw已存在
 - [x] ISC-4: 第二篇agent文章内容通过web-reader提取成功 - InkOS已存在
 - [x] ISC-5: 第三篇agent文章内容通过web-reader提取成功 - Ruflo已存在

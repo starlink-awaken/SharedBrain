@@ -25,7 +25,7 @@ SharedBrain B-OS 是一个**宪法化的群体智能操作系统**，具备以�
 
 | 特征 | 描述 |
 |------|------|
-| **宪法化** | SOUL.md 定义的不可变公理约束所有行为 |
+| **宪法化** | docs/archive/root_cleanup_20260428/SOUL.md 定义的不可变公理约束所有行为 |
 | **联邦化** | 跨节点 P2P 网络，单节点创伤即全网免疫 |
 | **主权化** | 用户(@Prime)拥有最终决策权，AI 仅提供建议 |
 | **生命化** | 自持续、自演化、具备代谢和学习能力 |
@@ -430,7 +430,7 @@ bos heal run
 |------|------|
 | [README.md](../../README.md) | 项目入口与快速开始 |
 | [ARCHITECTURE.md](../../ARCHITECTURE.md) | 详细架构设计 |
-| [SOUL.md](../../SOUL.md) | 数字生命宪法 |
+| [docs/archive/root_cleanup_20260428/SOUL.md](../../docs/archive/root_cleanup_20260428/SOUL.md) | 数字生命宪法 |
 | [AGENTS.md](../../AGENTS.md) | Agent 操作协议 |
 | [Extension Guide](../30-user-guides/extension-framework-guide.md) | 扩展框架指南 |
 | [Dashboard Guide](../30-user-guides/dashboard-guide.md) | Dashboard v2.0 指南 |

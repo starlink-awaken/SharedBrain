@@ -349,7 +349,7 @@ class ImmunityGuard(BaseMembrane):
 
 ### MatrixModels
 
-威胁等级状态机（TL0-TL5），实现 SOUL.md 公理要求的分级安全响应。
+威胁等级状态机（TL0-TL5），实现 docs/archive/root_cleanup_20260428/SOUL.md 公理要求的分级安全响应。
 
 ```python
 class MatrixModels:

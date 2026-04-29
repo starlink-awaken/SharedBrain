@@ -12,7 +12,7 @@ def test_worker_context_to_node_identity_exposes_minimum_surface():
         role_id="coder",
         task_id="task-1",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
         owner_id="@Prime",
         parent_node_id="cockpit-root",
         run_mode="collective",
@@ -38,7 +38,7 @@ def test_worker_identity_from_env_reads_extended_identity_fields(monkeypatch):
     monkeypatch.setenv("BOS_ROLE_ID", "architect")
     monkeypatch.setenv("BOS_TASK_ID", "task-env")
     monkeypatch.setenv("BOS_SESSION_ID", "sess-env")
-    monkeypatch.setenv("BOS_SOUL_PATH", "/tmp/SOUL.md")
+    monkeypatch.setenv("BOS_SOUL_PATH", "/tmp/docs/archive/root_cleanup_20260428/SOUL.md")
     monkeypatch.setenv("BOS_OWNER_ID", "@Prime")
     monkeypatch.setenv("BOS_PARENT_NODE_ID", "root-cockpit")
     monkeypatch.setenv("BOS_RUN_MODE", "collective")

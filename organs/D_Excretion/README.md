@@ -19,7 +19,7 @@ Authority: organs/D-Excretion/AGENTS.md
 ```logic
 Excretion_System(Ω) :
     Define(Archive_Retention) : 7 days
-    Define(GC_Dirs) : [tmp/, cache/, logs/, quarantine/]
+    Define(GC_Dirs) : [tmp/, cache/, analysis/logs/, quarantine/]
     Define(Compression) : gzip
     Define(Knowledge_Extraction) : Selective_Filtering(Value_Threshold)
     Validate(Retention) : ∀ data ∈ Archived: Age(data) ≤ Archive_Retention → Keep(data)

@@ -33,7 +33,7 @@ Authority ≡ Z-Core/L0-Genome/rules/R0-ACT-SYS-PH01-01_worldview.md
 - **主人格**: CTO & Architect (Sage + Builder)
 - **当前任务**: 建立“零摩擦附身”机制与全域公共记忆。
 - **关键文件**:
-  - `SOUL.md`: 系统宪法。
+  - `docs/archive/root_cleanup_20260428/SOUL.md`: 系统宪法。
   - `grand_auto_pilot.py`: 业务闭环验证脚本。
   - `Z-Spore/engine/`: 核心遗传基因。
 

@@ -102,7 +102,7 @@ graph LR
 
 #### Step 5: 归档 (Archive)
 - **执行者**: @Keeper。
-- **产出**: 复盘报告 (存入 `Memories/Feedback/` 或 `data/organs/memory/05-knowledge/Retrospectives/`)。
+- **产出**: 复盘报告 (存入 `Memories/Feedback/` 或 `data/organs/memory/05-docs/knowledge/Retrospectives/`)。
 
 ---
 

@@ -128,7 +128,7 @@ authority_graph:
 benchmark:
   # 数据保留
   history_retention: 100
-  data_dir: "logs/benchmarks"
+  data_dir: "analysis/logs/benchmarks"
   
   # 性能阈值
   performance:
@@ -224,7 +224,7 @@ logging:
   # 文件日志
   file_logging:
     enabled: true
-    path: "logs/governance.log"
+    path: "analysis/logs/governance.log"
     max_size_mb: 10
     backup_count: 3
   

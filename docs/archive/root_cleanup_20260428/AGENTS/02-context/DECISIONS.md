@@ -39,7 +39,7 @@ docs/
 
 ---
 
-### 2026-03-29: Create AGENTS/ Directory
+### 2026-03-29: Create docs/archive/root_cleanup_20260428/AGENTS/ Directory
 
 **Decision:** Create dedicated directory for AI Agent context
 
@@ -50,7 +50,7 @@ docs/
 
 **Solution:**
 ```
-AGENTS/
+docs/archive/root_cleanup_20260428/AGENTS/
 ├── 01-core/         # SOUL, ARCHITECTURE, CONSTRAINTS
 ├── 02-context/      # PROJECT_STATE, ACTIVE_WORK
 ├── 03-instructions/ # Role-specific guidance

@@ -22,7 +22,7 @@ def test_run_all_demos_governance_cockpit_honors_bos_demo_tmpdir(tmp_path: Path)
     env["NO_COLOR"] = "1"
 
     result = subprocess.run(
-        [sys.executable, "demos/tools/run_all_demos.py", "--only", "governance-cockpit"],
+        [sys.executable, "docs/archive/legacy_20260428/demos/tools/run_all_demos.py", "--only", "governance-cockpit"],
         cwd=PROJECT_ROOT,
         env=env,
         capture_output=True,

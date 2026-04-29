@@ -26,7 +26,7 @@ Tags:
 - 发布准备：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
 - 下一阶段计划：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - 冻结术语：`docs/99-internal/05-wip/active/glossary.md`
-- Demo 总览：`demos/README.md`
+- Demo 总览：`docs/archive/legacy_20260428/demos/README.md`
 
 ## ✍️ 操作规范
 

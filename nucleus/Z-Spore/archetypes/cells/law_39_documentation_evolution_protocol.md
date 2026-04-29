@@ -8,7 +8,7 @@ Created: 2026-02-28
 Layer: L2
 Maturity: 80
 Constraint: REQUIRED
-Meta-Mechanism: data/organs/memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
+Meta-Mechanism: data/organs/memory/05-docs/knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
 Protection: SACRED
 Membrane:
   Protocol: Constitutional_Contract_v1
@@ -176,7 +176,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ### 4. 知识文档 (Knowledge Documentation)
 **类型**: Knowledge
-**位置**: `data/organs/memory/01-knowledge/`
+**位置**: `data/organs/memory/01-docs/knowledge/`
 **标准**:
 - 结构化
 - 可检索

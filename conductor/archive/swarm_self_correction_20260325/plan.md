@@ -22,7 +22,7 @@
 
 ## Phase 4: Observability - Neural Red Alert [checkpoint: 483a89e]
 - [x] Task: Update `bin/bos_cli/tui/app.py` to add `AlertManager` and full-screen red tint effect. 6ac631a
-- [x] Task: Create `demos/scenarios/scenario_f_swarm_rca.py` simulating a hard crash and collective recovery. 6ac631a
+- [x] Task: Create `docs/archive/legacy_20260428/demos/scenarios/scenario_f_swarm_rca.py` simulating a hard crash and collective recovery. 6ac631a
 - [x] Task: Run full regression and update `ARCHITECTURE.md` with the \"Hive Immune Response\" model. 6ac631a
 - [x] Task: Conductor - User Manual Verification 'Phase 4: Synthesis' (Protocol in workflow.md) 483a89e
 

@@ -12,7 +12,7 @@
 按**技术主题**而非**来源**重新分类：
 
 ```
-knowledge/
+docs/knowledge/
 ├── 00-meta/              # 元数据和索引
 │   ├── README.md         # 知识库说明
 │   ├── INDEX.md          # 总索引

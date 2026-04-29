@@ -16,7 +16,7 @@ Completed comprehensive documentation optimization according to open source stan
 
 ### ✅ High Priority
 
-#### 1. Code Examples (`examples/`)
+#### 1. Code Examples (`docs/archive/legacy_20260428/examples/`)
 
 | Directory | Files | Description |
 |-----------|-------|-------------|
@@ -24,7 +24,7 @@ Completed comprehensive documentation optimization according to open source stan
 | `02-cli-usage/` | 3 | Shell script examples |
 | `03-api-integration/` | 2 | HTTP/WebSocket clients |
 | `04-plugin-development/` | 2 | Plugin templates |
-| `05-deployment/` | 3 | Docker Compose configs |
+| `05-docs/deployment/` | 3 | Docker Compose configs |
 
 **Key Examples Created:**
 - `hello.py` - Basic system interaction
@@ -34,7 +34,7 @@ Completed comprehensive documentation optimization according to open source stan
 - `my_first_plugin.py` - Plugin template
 - `docker-compose.yml` - Production deployment
 
-#### 2. Tutorials (`tutorials/`)
+#### 2. Tutorials (`docs/archive/root_cleanup_20260428/tutorials/`)
 
 | Tutorial | Duration | Level | Status |
 |----------|----------|-------|--------|
@@ -83,7 +83,7 @@ All diagrams use Mermaid syntax for rendering in:
 - MkDocs Material
 - Markdown viewers
 
-#### 5. Video Tutorial Scripts (`tutorials/video-scripts/`)
+#### 5. Video Tutorial Scripts (`docs/archive/root_cleanup_20260428/tutorials/video-scripts/`)
 
 | Script | Duration | Status |
 |--------|----------|--------|
@@ -136,8 +136,8 @@ All diagrams use Mermaid syntax for rendering in:
 | SECURITY.md | ✅ | Security policy |
 | CHANGELOG.md | ✅ | Version history |
 | docs/ | ✅ | Restructured |
-| examples/ | ✅ | 16 examples |
-| tutorials/ | ✅ | 3 tutorials |
+| docs/archive/legacy_20260428/examples/ | ✅ | 16 examples |
+| docs/archive/root_cleanup_20260428/tutorials/ | ✅ | 3 tutorials |
 | MkDocs site | ✅ | Updated config |
 | CI/CD | ✅ | GitHub Actions |
 
@@ -173,11 +173,11 @@ All diagrams use Mermaid syntax for rendering in:
 ### For Users
 ```bash
 # Start with tutorials
-cd tutorials/01-getting-started
+cd docs/archive/root_cleanup_20260428/tutorials/01-getting-started
 # Follow README.md
 
 # Try examples
-cd examples/01-hello-world
+cd docs/archive/legacy_20260428/examples/01-hello-world
 python3 hello.py
 ```
 
@@ -187,16 +187,16 @@ python3 hello.py
 cat docs/codemaps/D-Execution.md
 
 # Try plugin example
-python3 examples/04-plugin-development/my_first_plugin.py
+python3 docs/archive/legacy_20260428/examples/04-plugin-development/my_first_plugin.py
 ```
 
 ### For Operators
 ```bash
 # Follow operations tutorial
-cat tutorials/03-operations/README.md
+cat docs/archive/root_cleanup_20260428/tutorials/03-operations/README.md
 
 # Use deployment example
-cd examples/05-deployment
+cd docs/archive/legacy_20260428/examples/05-deployment
 docker-compose up -d
 ```
 

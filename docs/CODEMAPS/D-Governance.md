@@ -231,7 +231,7 @@ print(explanation.reasoning)
 
 ## Related Architecture
 
-- [S5 Human Oversight](../AGENTS/01-core/SOUL.md) - Human authority principle
+- [S5 Human Oversight](../AGENTS/01-core/docs/archive/root_cleanup_20260428/SOUL.md) - Human authority principle
 - [Ethical AI](../20-architecture/) - Ethics framework
 
 ---

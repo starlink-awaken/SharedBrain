@@ -10,14 +10,14 @@ Practical examples demonstrating how to use SharedBrain B-OS.
 | `02-cli-usage/` | CLI command examples | 2 Shell |
 | `03-api-integration/` | API integration examples | 1 Python |
 | `04-plugin-development/` | Plugin development examples | 1 Python |
-| `05-deployment/` | Deployment configurations | Docker, K8s |
+| `05-docs/deployment/` | Deployment configurations | Docker, K8s |
 
 ## 🚀 Quick Start
 
 ### 1. Hello World (Python)
 
 ```bash
-cd examples/01-hello-world
+cd docs/archive/legacy_20260428/examples/01-hello-world
 python3 hello.py
 ```
 
@@ -45,7 +45,7 @@ Output:
 ### 3. API Integration
 
 ```bash
-cd examples/03-api-integration
+cd docs/archive/legacy_20260428/examples/03-api-integration
 pip install httpx
 python3 http_client.py
 ```
@@ -54,13 +54,13 @@ python3 http_client.py
 
 ```bash
 # Test the example plugin
-python3 examples/04-plugin-development/my_first_plugin.py
+python3 docs/archive/legacy_20260428/examples/04-plugin-development/my_first_plugin.py
 ```
 
 ### 5. Deployment
 
 ```bash
-cd examples/05-deployment
+cd docs/archive/legacy_20260428/examples/05-deployment
 docker-compose up -d
 ```
 
@@ -82,7 +82,7 @@ docker-compose up -d
 - `02-cli-usage/system_monitoring.sh`
 
 ### 🔴 Advanced
-- `05-deployment/` - Production setups
+- `05-docs/deployment/` - Production setups
 - `04-plugin-development/` - Full organ implementation
 
 ## 🤝 Contributing

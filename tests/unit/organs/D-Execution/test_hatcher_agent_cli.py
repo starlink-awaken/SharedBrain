@@ -132,13 +132,13 @@ class TestWorkerIdentity:
             role_id="analyst",
             task_id="task-001",
             session_id="sess-abc",
-            soul_path="/project/SOUL.md",
+            soul_path="/project/docs/archive/root_cleanup_20260428/SOUL.md",
         )
         assert identity.worker_id == "w-001"
         assert identity.role_id == "analyst"
         assert identity.task_id == "task-001"
         assert identity.session_id == "sess-abc"
-        assert identity.soul_path == "/project/SOUL.md"
+        assert identity.soul_path == "/project/docs/archive/root_cleanup_20260428/SOUL.md"
 
     def test_mcp_endpoint_defaults_empty(self):
         identity = WorkerIdentity(
@@ -146,7 +146,7 @@ class TestWorkerIdentity:
             role_id="r",
             task_id="t",
             session_id="s",
-            soul_path="/SOUL.md",
+            soul_path="/docs/archive/root_cleanup_20260428/SOUL.md",
         )
         assert identity.mcp_endpoint == ""
 
@@ -156,7 +156,7 @@ class TestWorkerIdentity:
             role_id="r",
             task_id="t",
             session_id="s",
-            soul_path="/SOUL.md",
+            soul_path="/docs/archive/root_cleanup_20260428/SOUL.md",
         )
         assert identity.context_file == ""
 
@@ -165,7 +165,7 @@ class TestWorkerIdentity:
         os.environ["BOS_ROLE_ID"] = "analyst"
         os.environ["BOS_TASK_ID"] = "task-env-001"
         os.environ["BOS_SESSION_ID"] = "sess-env"
-        os.environ["BOS_SOUL_PATH"] = "/tmp/SOUL.md"
+        os.environ["BOS_SOUL_PATH"] = "/tmp/docs/archive/root_cleanup_20260428/SOUL.md"
 
         identity = WorkerIdentity.from_env()
 
@@ -173,7 +173,7 @@ class TestWorkerIdentity:
         assert identity.role_id == "analyst"
         assert identity.task_id == "task-env-001"
         assert identity.session_id == "sess-env"
-        assert identity.soul_path == "/tmp/SOUL.md"
+        assert identity.soul_path == "/tmp/docs/archive/root_cleanup_20260428/SOUL.md"
 
     def test_from_env_reads_mcp_endpoint(self):
         os.environ["BOS_MCP_ENDPOINT"] = "http://localhost:9999/mcp"
@@ -241,7 +241,7 @@ class TestInjectIdentity:
         env: dict = {}
         hatcher._inject_identity("w-1", {"id": "s"}, env, soul_context={"role_id": "test-role"})
         assert "BOS_SOUL_PATH" in env
-        assert env["BOS_SOUL_PATH"].endswith("SOUL.md")
+        assert env["BOS_SOUL_PATH"].endswith("docs/archive/root_cleanup_20260428/SOUL.md")
 
     def test_does_not_inject_mcp_endpoint_by_default(self, hatcher):
         env: dict = {}
@@ -673,7 +673,7 @@ class TestHatchDispatch:
         ctx_data = json.loads(Path(ctx_path).read_text())
         assert ctx_data["worker_id"] == handle.worker_id
         assert ctx_data["mcp_endpoint"].startswith("http://")
-        assert ctx_data["soul_md_path"].endswith("SOUL.md")
+        assert ctx_data["soul_md_path"].endswith("docs/archive/root_cleanup_20260428/SOUL.md")
 
         # Verify context can be read via read_worker_context
         wc = read_worker_context(ctx_path)

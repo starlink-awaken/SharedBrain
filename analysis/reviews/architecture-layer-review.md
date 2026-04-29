@@ -2,7 +2,7 @@
 
 **Review Date:** 2026-03-26
 **Reviewer:** Architect (architect-1)
-**Scope:** SharedBrain B-OS Z-Spore, Z-Core, Z-Microkernel layers + AGENTS.md + SOUL.md consistency
+**Scope:** SharedBrain B-OS Z-Spore, Z-Core, Z-Microkernel layers + AGENTS.md + docs/archive/root_cleanup_20260428/SOUL.md consistency
 
 ---
 
@@ -366,7 +366,7 @@ But `bin/bos_daemon/main.py` likely uses different ports. Verify port consistenc
 | ISC-4 | organs/D-* only import Z-Microkernel | ❌ FAIL | Multiple organs directly import `nucleus.interfaces.*` and `nucleus.Z_Core.*` |
 | ISC-5 | No circular dependencies | ⚠️ PARTIAL | No hard circular deps, but the nucleus.interfaces → Z-Microkernel → organs → nucleus.interfaces path creates logical coupling |
 | ISC-6 | AGENTS.md routes match directories | ⚠️ PARTIAL | D-KnowledgeIntegration and D-Logos use underscore in filesystem, hyphen in docs |
-| ISC-7 | SOUL.md principles in code | ✅ PASS | SOUL.md core principles (layer separation intent) exist but are violated in practice |
+| ISC-7 | docs/archive/root_cleanup_20260428/SOUL.md principles in code | ✅ PASS | docs/archive/root_cleanup_20260428/SOUL.md core principles (layer separation intent) exist but are violated in practice |
 | ISC-8 | Layer dependency rule | ❌ FAIL | Violated by CR-1, CR-2, CR-3 |
 | ISC-9 | Z-Spore BaseMembrane | ✅ PASS | Full implementation in `nucleus/Z-Spore/init/base_membrane.py` |
 | ISC-10 | Z-Spore BaseEvent | ⚠️ MISSING | No `BaseEvent` class found — task referenced "BaseMembrane, BaseEvent" but BaseEvent doesn't exist |

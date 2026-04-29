@@ -41,15 +41,15 @@ Learn the fundamentals:
 | [key-concepts.md](02-core-concepts/key-concepts.md) | Essential terminology | Everyone |
 | [architecture-intro.md](02-core-concepts/architecture-intro.md) | How it works | Curious users |
 
-### [03-tutorials/](03-tutorials/) - Learn by Doing
+### [03-docs/archive/root_cleanup_20260428/tutorials/](03-docs/archive/root_cleanup_20260428/tutorials/) - Learn by Doing
 
 Hands-on tutorials:
 
 | Tutorial | Level | Time | Topic |
 |----------|-------|------|-------|
-| [tutorial-01-basic.md](03-tutorials/tutorial-01-basic.md) | Beginner | 10 min | CLI basics |
-| [tutorial-02-swarm.md](03-tutorials/tutorial-02-swarm.md) | Beginner | 15 min | Distributed execution |
-| [tutorial-03-custom.md](03-tutorials/tutorial-03-custom.md) | Intermediate | 20 min | Custom roles |
+| [tutorial-01-basic.md](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-01-basic.md) | Beginner | 10 min | CLI basics |
+| [tutorial-02-swarm.md](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-02-swarm.md) | Beginner | 15 min | Distributed execution |
+| [tutorial-03-custom.md](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-03-custom.md) | Intermediate | 20 min | Custom roles |
 
 ### [04-faq/](04-faq/) - Common Questions
 
@@ -80,7 +80,7 @@ Installation → Core Concepts → Tutorials → User Manual
 1. [Install B-OS](01-getting-started/01-installation.md)
 2. [What is SharedBrain?](02-core-concepts/what-is-sharedbrain.md)
 3. [Key Concepts](02-core-concepts/key-concepts.md)
-4. [Tutorials](03-tutorials/)
+4. [Tutorials](03-docs/archive/root_cleanup_20260428/tutorials/)
 5. [User Manual](02-user-manual/user-manual.md)
 
 **Time**: 2-3 hours
@@ -111,13 +111,13 @@ Installation → Quick Start → CLI Guide → Operations
 ### Should Read (Regular Users)
 
 - 📖 [Key Concepts](02-core-concepts/key-concepts.md)
-- 📖 [Basic CLI Tutorial](03-tutorials/tutorial-01-basic.md)
+- 📖 [Basic CLI Tutorial](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-01-basic.md)
 - 📖 [CLI Guide](../03-guides/cli-guide.md)
 
 ### Nice to Have (Power Users)
 
 - 📚 [Architecture Intro](02-core-concepts/architecture-intro.md)
-- 📚 [Swarm Tutorial](03-tutorials/tutorial-02-swarm.md)
+- 📚 [Swarm Tutorial](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-02-swarm.md)
 - 📚 [User Manual](02-user-manual/user-manual.md)
 
 ---
@@ -149,7 +149,7 @@ Installation → Quick Start → CLI Guide → Operations
 - 🆕 [Installation Guide](01-getting-started/01-installation.md) - Complete setup instructions
 - 🆕 [First Task Tutorial](01-getting-started/03-first-task.md) - Step-by-step first task
 - 🆕 [Core Concepts](02-core-concepts/) - Understand B-OS fundamentals
-- 🆕 [Tutorials](03-tutorials/) - Hands-on learning
+- 🆕 [Tutorials](03-docs/archive/root_cleanup_20260428/tutorials/) - Hands-on learning
 
 ---
 

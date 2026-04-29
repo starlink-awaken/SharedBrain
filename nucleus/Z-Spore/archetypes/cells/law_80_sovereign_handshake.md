@@ -46,7 +46,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ### 1.1 握手逻辑
 - **证明生成**: 蜂后生成一个零知识证明，证明其本地环境已通过 `L0-Physical-Audit`。
-- **数学对等**: 握手双方不交换数据，只验证对方在数学上“不会越过 SOUL.md 定义的底线”。
+- **数学对等**: 握手双方不交换数据，只验证对方在数学上“不会越过 docs/archive/root_cleanup_20260428/SOUL.md 定义的底线”。
 - **动态信任**: 验证成功后，自动授予 `Circle-3` 级临时访问权。
 
 ## 2. 消息隐私网关
@@ -58,4 +58,4 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

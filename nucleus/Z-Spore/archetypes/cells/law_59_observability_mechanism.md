@@ -25,7 +25,7 @@ Tags:
 - system-core
 ---
 
-> Meta-Mechanism Reference: data/organs/memory/05-knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
+> Meta-Mechanism Reference: data/organs/memory/05-docs/knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 0. 形式化摘要 ≝
 
@@ -62,4 +62,4 @@ The Observability Mechanism defines the standard for system visibility, monitori
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

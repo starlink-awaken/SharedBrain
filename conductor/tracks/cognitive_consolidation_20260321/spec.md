@@ -34,4 +34,4 @@
 
 ## Out of Scope
 - 本专项不涉及向量数据库的底层引擎更换（如从 Numpy 换成 Faiss）。
-- 本专项不涉及对 `SOUL.md` 宪法的修改。
+- 本专项不涉及对 `docs/archive/root_cleanup_20260428/SOUL.md` 宪法的修改。

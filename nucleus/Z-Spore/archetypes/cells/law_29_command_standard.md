@@ -52,7 +52,7 @@ CommandStandard : Protocol
     (C1) ∀command ∈ System: executes_via(command, ./brain)
     (C2) ∀command: authorized(command, capability-standard.md)
     (C3) ∀command: governs(command, in-situ-governor)
-前置  ⊣ {SOUL.md § 4.2}
+前置  ⊣ {docs/archive/root_cleanup_20260428/SOUL.md § 4.2}
 状态  🟢 EPOCH ALPHA
 ```
 
@@ -147,7 +147,7 @@ GOD_MODE (INT0)        ← @Prime only
 
 ## 3. 执行流程 (Execution Flow)
 
-### 3.1 5-Stage Validation (From SOUL.md § 2.1)
+### 3.1 5-Stage Validation (From docs/archive/root_cleanup_20260428/SOUL.md § 2.1)
 
 Every command must pass:
 
@@ -155,7 +155,7 @@ Every command must pass:
 2. **物理审计** (Physical Audit): Violates R/T/I rules? Check against Rule-R/T/I in `in_situ_governor.py`
 3. **可逆性评估** (Reversibility Assessment): Destructive actions controlled? Check `reversibility-matrix.md`
 4. **层级对齐** (Layer Alignment): No privilege escalation? Check `layer-hierarchy.md`
-5. **先例比对** (Precedent Comparison): Repeated known errors? Check `data/organs/memory/03-knowledge/failure-cases.md`
+5. **先例比对** (Precedent Comparison): Repeated known errors? Check `data/organs/memory/03-docs/knowledge/failure-cases.md`
 
 ### 3.2 Execution State Machine
 
@@ -257,7 +257,7 @@ All new commands must:
 - **Status**: ACTIVE as of 2026-02-19
 - **Review Cycle**: Every 30 days or on major system change
 - **Supersedes**: Any informal command conventions
-- **Authority**: SOUL.md § 4.2
+- **Authority**: docs/archive/root_cleanup_20260428/SOUL.md § 4.2
 
 ---
 
@@ -280,7 +280,7 @@ All new commands must:
 ---
 
 **Last Updated**: 2026-02-19
-**Authority**: SOUL.md § 4.2 (Operational Protocols)
+**Authority**: docs/archive/root_cleanup_20260428/SOUL.md § 4.2 (Operational Protocols)
 **Constraint**: NON-NEGOTIABLE (Constitutional requirement)
 
 ### V5.2 扩展指令 (Implementation Phase)
@@ -290,7 +290,7 @@ All new commands must:
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
 
 #### ./brain gcpp
 - **作用**: 触发全域相干性传播引擎 (GCPP)。

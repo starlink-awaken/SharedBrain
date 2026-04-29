@@ -12,7 +12,7 @@
 
 本蓝图采用“双轨方案”：
 
-- 兼容轨：不推翻现有 `SOUL.md`、`nucleus/`、`organs/D-*`、`Role/Worker/Swarm/EventBus` 实现，优先建立统一解释框架和稳定演进路径。
+- 兼容轨：不推翻现有 `docs/archive/root_cleanup_20260428/SOUL.md`、`nucleus/`、`organs/D-*`、`Role/Worker/Swarm/EventBus` 实现，优先建立统一解释框架和稳定演进路径。
 - 终局轨：定义未来标准对象模型，包括 `HiveNode`、`SovereigntyTree`、`AssemblyTemplate`、`MountSet`、`RunModeBinding`、`LineageRecord`、`GovernanceEnvelope`。
 
 蓝图目标不是新造一套平行系统，而是把当前已经存在但分散的能力，收束成一套：
@@ -33,7 +33,7 @@
 当前仓库已经具备承接蜂巢数字生命协议的基础设施条件：
 
 - 宪法层：
-  - `SOUL.md` 已明确主权、人格一致性、分布式生命、资源法则、审美法则。
+  - `docs/archive/root_cleanup_20260428/SOUL.md` 已明确主权、人格一致性、分布式生命、资源法则、审美法则。
 - 需求层：
   - `docs/10-strategy/11-product-requirements.md` 已明示附身模式、蜂群任务模式、MCP、角色、记忆、能量、审计。
 - 身份与附身：
@@ -76,7 +76,7 @@
 
 核心原则：
 
-- 不替换 `SOUL.md`，而是以上层协议继承其权威。
+- 不替换 `docs/archive/root_cleanup_20260428/SOUL.md`，而是以上层协议继承其权威。
 - 不重写 `D-*` 器官，而是对器官职责做新的统一映射。
 - 不推倒现有 `role-worker-swarm-eventbus`，而是赋予其统一对象语义。
 - 不把愿景能力直接表述成默认可用能力，保留“现状”和“终局”边界。
@@ -99,7 +99,7 @@
 ### 3.3 四层统一架构
 
 1. `Constitution Layer`
-   - 权威源：`SOUL.md`
+   - 权威源：`docs/archive/root_cleanup_20260428/SOUL.md`
    - 负责主权、公理、边界、物理法则、人格一致性
 
 2. `Kernel & Organs Layer`
@@ -388,7 +388,7 @@
 ### 9.1 四层文档治理
 
 1. `Constitution`
-   - `SOUL.md`
+   - `docs/archive/root_cleanup_20260428/SOUL.md`
    - 回答系统为何存在、什么不能违背
 
 2. `Strategy`

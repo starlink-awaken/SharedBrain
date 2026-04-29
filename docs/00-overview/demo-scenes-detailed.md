@@ -91,7 +91,7 @@ workspace/
 │   │   ├── db/
 │   │   │   └── core.sqlite    # 核心数据库
 │   │   └── ledger/
-│   └── logs/
+│   └── analysis/logs/
 ├── nucleus/                    # 内核代码
 ├── organs/                     # 器官模块
 └── config/                     # 运行时配置
@@ -725,11 +725,11 @@ Update Check → Backup Creation → Update Application → Rollback Support
 
 ```bash
 # 完整演示（适合POC展示）
-python3 demos/full_system_demo.py --fast
+python3 docs/archive/legacy_20260428/demos/full_system_demo.py --fast
 
 # 安全重点演示
-python3 demos/full_system_demo.py --skip-to security
+python3 docs/archive/legacy_20260428/demos/full_system_demo.py --skip-to security
 
 # 扩展生态演示
-python3 demos/full_system_demo.py --scene 3 --scene 4 --scene 7
+python3 docs/archive/legacy_20260428/demos/full_system_demo.py --scene 3 --scene 4 --scene 7
 ```

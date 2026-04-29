@@ -20,7 +20,7 @@ repos:
         entry: bin/devtools/hooks/check_no_logs.sh
         language: script
         files: '\.log$'
-        exclude: '^logs/'
+        exclude: '^analysis/logs/'
         
       # Prevent committing temporary files
       - id: no-temp-files

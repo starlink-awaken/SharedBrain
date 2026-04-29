@@ -41,7 +41,7 @@
 | `organs/D-*/` | L2 | Business logic | Domain owners |
 | `bin/` | L2 | CLI tools | @Builder |
 | `docs/` | - | Human documentation | @Prime |
-| `AGENTS/` | - | **Agent context (you are here)** | @Prime |
+| `docs/archive/root_cleanup_20260428/AGENTS/` | - | **Agent context (you are here)** | @Prime |
 
 ---
 
@@ -188,7 +188,7 @@ organs/           ← Business logic (L2)
 bin/              ← CLI tools
 config/           ← Static configuration
 docs/             ← Human documentation
-AGENTS/           ← **Agent context**
+docs/archive/root_cleanup_20260428/AGENTS/           ← **Agent context**
 ```
 
 ---

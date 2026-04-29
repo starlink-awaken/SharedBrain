@@ -20,7 +20,7 @@ Practical examples of using the `bos` CLI.
 
 ```bash
 # Make scripts executable
-chmod +x examples/02-cli-usage/*.sh
+chmod +x docs/archive/legacy_20260428/examples/02-cli-usage/*.sh
 
 # Run an example
 ./examples/02-cli-usage/basic_commands.sh

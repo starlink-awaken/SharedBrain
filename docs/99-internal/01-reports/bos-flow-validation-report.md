@@ -565,7 +565,7 @@ $ sqlite3 organs/D-Execution/data/tasks.db "SELECT * FROM visions WHERE id LIKE 
 - [B-OS 用户手册](../30-user-guides/31-holo-swarm-manual.md)
 - [系统架构文档](../10-architecture/)
 - [API 文档](../50-api-reference/)
-- [部署指南](../70-deployment/)
+- [部署指南](../70-docs/deployment/)
 
 ### C. 联系信息
 

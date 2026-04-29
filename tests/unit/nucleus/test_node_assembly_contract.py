@@ -68,7 +68,7 @@ def test_assemble_node_from_agent_role_builds_runtime_ready_spec():
         worker_id="worker-assembly",
         task_id="task-assembly",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
         task_payload={"goal": "Draft governance plan", "target": "work-assistant"},
     )
     lineage = spec.instantiate_lineage("worker-assembly")

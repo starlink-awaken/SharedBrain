@@ -30,5 +30,5 @@ The OpenAPI spec is available at:
 pip install httpx websockets
 
 # Run HTTP example
-python3 examples/03-api-integration/http_client.py
+python3 docs/archive/legacy_20260428/examples/03-api-integration/http_client.py
 ```

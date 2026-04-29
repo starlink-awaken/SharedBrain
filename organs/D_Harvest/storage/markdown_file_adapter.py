@@ -5,7 +5,7 @@
 # -*-
 """
 Markdown 文件存储适配器
-将收割的知识以 Markdown 格式存储到 knowledge/ 目录
+将收割的知识以 Markdown 格式存储到 docs/knowledge/ 目录
 """
 from __future__ import annotations
 

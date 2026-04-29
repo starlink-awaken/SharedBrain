@@ -46,7 +46,7 @@ config = index.get_config_ref()
 | 配置 | 位置 | 格式 | 说明 |
 |------|------|------|------|
 | 项目配置 | `CLAUDE.md` | Markdown | AI 编程规范（必读） |
-| 数字生命宪法 | `SOUL.md` | Markdown | 存在本质、核心价值、演化承诺 |
+| 数字生命宪法 | `docs/archive/root_cleanup_20260428/SOUL.md` | Markdown | 存在本质、核心价值、演化承诺 |
 
 ### 细胞核配置
 

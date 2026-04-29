@@ -32,7 +32,7 @@
 
 #### Helm Chart
 ```
-deployment/helm/bos-cloud/
+docs/deployment/helm/bos-cloud/
 ├── Chart.yaml              # Chart 元数据
 ├── values.yaml             # 默认配置
 ├── templates/
@@ -45,7 +45,7 @@ deployment/helm/bos-cloud/
 
 #### Terraform
 ```
-deployment/terraform/
+docs/deployment/terraform/
 ├── modules/eks/            # EKS 集群模块
 ├── environments/
 │   ├── staging/            # 预发环境
@@ -95,10 +95,10 @@ deployment/terraform/
 
 ```bash
 # 验证 Helm Chart
-helm lint deployment/helm/bos-cloud
+helm lint docs/deployment/helm/bos-cloud
 
 # 验证 Terraform
-terraform -chdir=deployment/terraform/environments/staging validate
+terraform -chdir=docs/deployment/terraform/environments/staging validate
 
 # 运行单元测试
 pytest tests/unit/cloud/ -v

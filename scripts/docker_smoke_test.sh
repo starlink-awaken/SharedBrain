@@ -23,10 +23,10 @@ cleanup() {
 trap cleanup EXIT
 
 # ── Step 1: Build ─────────────────────────────────────────────────────────────
-echo "🔨  Building image ($IMAGE_NAME) from deployment/Dockerfile..."
+echo "🔨  Building image ($IMAGE_NAME) from docs/deployment/Dockerfile..."
 docker build \
     -t "$IMAGE_NAME" \
-    -f deployment/Dockerfile \
+    -f docs/deployment/Dockerfile \
     . \
     --quiet
 

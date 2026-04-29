@@ -10,7 +10,7 @@ This directory contains all log files for SharedBrain B-OS.
 ## Structure
 
 ```
-logs/
+analysis/logs/
 ├── app/            # Application logs
 ├── access/         # Access logs
 ├── error/          # Error logs

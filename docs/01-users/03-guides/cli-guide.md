@@ -210,7 +210,7 @@ bin/bos task submit [--intent <text>] [--file <path>]
 bin/bos task submit --intent "Refactor the URI router for better error handling"
 
 # From a YAML intent file
-bin/bos task submit --file examples/intent_refactor.yaml
+bin/bos task submit --file docs/archive/legacy_20260428/examples/intent_refactor.yaml
 
 # Short form
 bin/bos task submit -i "Add docstrings to all public functions in organs/"

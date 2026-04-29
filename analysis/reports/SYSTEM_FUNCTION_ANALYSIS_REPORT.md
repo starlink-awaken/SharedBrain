@@ -67,7 +67,7 @@
 
 | 特性 | 描述 | 状态 |
 |------|------|------|
-| Constitutional AI | SOUL.md宪法治理，不可变公理 | ✅ 已上线 |
+| Constitutional AI | docs/archive/root_cleanup_20260428/SOUL.md宪法治理，不可变公理 | ✅ 已上线 |
 | 联邦自愈 | 跨节点故障感知与补丁广播 | ✅ OMEGA |
 | 多角色审议 | @Builder/@Devil/@Sage共识机制 | ✅ OMEGA |
 | 神经拓扑视觉 | 实时能量流向可视化 | ✅ OMEGA |

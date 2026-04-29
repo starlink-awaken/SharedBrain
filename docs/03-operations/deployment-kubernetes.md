@@ -439,15 +439,15 @@ curl https://api.yourdomain.com/health
 
 ```bash
 # Update image
-kubectl set image deployment/bos-api \
+kubectl set image docs/deployment/bos-api \
   bos=ghcr.io/starlink-awaken/sharedbrain:v1.1.0 \
   -n sharedbrain
 
 # Monitor rollout
-kubectl rollout status deployment/bos-api -n sharedbrain
+kubectl rollout status docs/deployment/bos-api -n sharedbrain
 
 # Rollback if needed
-kubectl rollout undo deployment/bos-api -n sharedbrain
+kubectl rollout undo docs/deployment/bos-api -n sharedbrain
 ```
 
 ### Backup

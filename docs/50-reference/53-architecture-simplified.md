@@ -80,7 +80,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/50-reference/5
 - [../20-architecture/40-vnext-layer-model.md](../20-architecture/40-vnext-layer-model.md) — formal current-state layer model
 - [../20-architecture/41-hive-continuum-contract-map.md](../20-architecture/41-hive-continuum-contract-map.md) — control-plane and federation contract map
 - [../20-architecture/42-semantic-physical-mapping-matrix.md](../20-architecture/42-semantic-physical-mapping-matrix.md) — semantic / physical concern registry
-- [../../SOUL.md](../../SOUL.md) — constitutional source
+- [../../docs/archive/root_cleanup_20260428/SOUL.md](../../docs/archive/root_cleanup_20260428/SOUL.md) — constitutional source
 
 ## 🔄 如何更新本文件
 
@@ -123,7 +123,7 @@ It tells you who can depend on whom.
 This part explains what the system *means*:
 
 - **Primal Substrate** — the base primitives (`Z-Spore`)
-- **Constitution & Law** — axioms, intent, rules (`SOUL.md`, `Z-Core`)
+- **Constitution & Law** — axioms, intent, rules (`docs/archive/root_cleanup_20260428/SOUL.md`, `Z-Core`)
 - **Kernel Substrate** — routing, session, events, transport (`Z-Microkernel`)
 - **Capability Domains** — actual organs that do work (`D-*`)
 - **Coordination Layer** — workflow, conductor, orchestration, scheduler
@@ -235,7 +235,7 @@ So the updated mental model is:
 | Sovereign Lifeform Layer | `nucleus/interfaces/`, `organs/D-Genesis/`, `organs/D-Memory/`, `organs/D-Gateway/` |
 | Capability Domains | `organs/D-*` |
 | Kernel Substrate | `nucleus/Z-Microkernel/` |
-| Constitution & Law | `SOUL.md`, `nucleus/Z-Core/` |
+| Constitution & Law | `docs/archive/root_cleanup_20260428/SOUL.md`, `nucleus/Z-Core/` |
 | Primal Substrate | `nucleus/Z-Spore/` |
 
 ## Wave-2 seam guide
@@ -266,4 +266,4 @@ So the updated mental model is:
 - [`docs/20-architecture/README.md`](../20-architecture/README.md) — architecture navigator
 - [`docs/20-architecture/40-vnext-layer-model.md`](../20-architecture/40-vnext-layer-model.md) — formal current-state layer model
 - [`docs/20-architecture/41-hive-continuum-contract-map.md`](../20-architecture/41-hive-continuum-contract-map.md) — control-plane and federation contract map
-- [`SOUL.md`](../../SOUL.md) — constitutional source
+- [`docs/archive/root_cleanup_20260428/SOUL.md`](../../docs/archive/root_cleanup_20260428/SOUL.md) — constitutional source

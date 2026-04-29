@@ -11,7 +11,7 @@ updated: 2026-03-25T12:05:00Z
 
 ## Context
 
-Extract WeChat article links from resource.md (approximately 25 URLs), fetch content using web reader, extract title/core viewpoints/key technologies, and categorize by tags into knowledge/wechat/ directory.
+Extract WeChat article links from resource.md (approximately 25 URLs), fetch content using web reader, extract title/core viewpoints/key technologies, and categorize by tags into docs/knowledge/wechat/ directory.
 
 ### Categories Identified
 - token (2 articles)
@@ -31,7 +31,7 @@ Extract WeChat article links from resource.md (approximately 25 URLs), fetch con
 
 ## Criteria
 
-- [ ] ISC-1: knowledge/wechat/ directory exists and is writable
+- [ ] ISC-1: docs/knowledge/wechat/ directory exists and is writable
 - [ ] ISC-2: All 25 WeChat URLs extracted from resource.md wechat section
 - [ ] ISC-3: Content fetched successfully for all 25 WeChat articles
 - [ ] ISC-4: token.md created with 2 articles with complete extraction
@@ -48,4 +48,4 @@ Extract WeChat article links from resource.md (approximately 25 URLs), fetch con
 - [ ] ISC-15: All markdown files have valid YAML frontmatter
 - [ ] ISC-16: All markdown files use consistent formatting structure
 - [ ] ISC-17: Total extracted article count equals 25
-- [ ] ISC-18: All category files saved to knowledge/wechat/ directory
+- [ ] ISC-18: All category files saved to docs/knowledge/wechat/ directory

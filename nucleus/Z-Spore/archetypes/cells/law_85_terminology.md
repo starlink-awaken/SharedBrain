@@ -44,7 +44,7 @@ Terminology : Standard
     (T1) ∀term ∈ System: hasCanonicalDefinition(term)
     (T2) ∀usage ∈ Docs: references(usage, Terminology)
     (T3) evolves(Terminology) → maintains(Terminology, BackwardCompatibility)
-前置 ⊣ {SOUL.md, L2: Governance Standards}
+前置 ⊣ {docs/archive/root_cleanup_20260428/SOUL.md, L2: Governance Standards}
 状态 🟢 ACTIVE — 术语标准已激活
 ```
 
@@ -99,7 +99,7 @@ Terminology : Standard
   - `ask` 指令: 1.0 EU/次
   - 高负载操作: 动态计费
   - 后台脉冲: 0.1 EU/5min
-- **引用**: ``data/organs/memory/05-knowledge/distilled/active/rfc-034-agent-economy-protocol-20260227.md``
+- **引用**: ``data/organs/memory/05-docs/knowledge/distilled/active/rfc-034-agent-economy-protocol-20260227.md``
 
 #### Nectar (奖励积分)
 - **定义**: 高质量交付的奖励积分，用于能力晋升
@@ -189,7 +189,7 @@ Terminology : Standard
 - **定义**: 提案驱动开发，所有重大变更必须通过 RFC
 - **流程**: 提案 → 审议 → 实施 → 复盘
 - **工具**: `./brain pdd-status`, `./brain propose`, `./brain close`
-- **引用**: ``data/organs/memory/05-knowledge/distilled/active/rfc-020-pdd-engine.md``
+- **引用**: ``data/organs/memory/05-docs/knowledge/distilled/active/rfc-020-pdd-engine.md``
 
 #### HIVE_CORE
 - **定义**: 核心数据库，存储系统状态和元数据
@@ -485,7 +485,7 @@ Terminology : Standard
 ## Part IV: 参考索引 (Reference Index)
 
 ### 4.1 核心文档
-- **数字生命宪法**: [`SOUL.md`](../../SOUL.md)
+- **数字生命宪法**: [`docs/archive/root_cleanup_20260428/SOUL.md`](../../docs/archive/root_cleanup_20260428/SOUL.md)
 - **系统矩阵**: [`AGENTS.md`](../../AGENTS.md)
 - **操作手册**: [`02-Law/03-standards/operator-manual.md`](./operator-manual.md)
 - **命令标准**: [`02-Law/03-standards/command-standard.md`](./command-standard.md)
@@ -520,4 +520,4 @@ Terminology : Standard
 _"术语是思想的容器，定义是理解的起点。"_
 
 ---
-*Meta-Mechanism: data/organs/memory/05-knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216**
+*Meta-Mechanism: data/organs/memory/05-docs/knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216**

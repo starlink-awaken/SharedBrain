@@ -54,7 +54,7 @@ class ResourceQuota:
 
 ### 2.2 配置文件
 ```yaml
-# deployment/cloud/api-gateway.yaml
+# docs/deployment/cloud/api-gateway.yaml
 gateway:
   port: 443
   tls: true
@@ -76,7 +76,7 @@ gateway:
 
 ### 3.1 Helm Chart
 ```
-deployment/helm/bos-cloud/
+docs/deployment/helm/bos-cloud/
 ├── Chart.yaml
 ├── values.yaml
 ├── values-production.yaml
@@ -92,7 +92,7 @@ deployment/helm/bos-cloud/
 
 ### 3.2 Terraform 基础设施
 ```
-deployment/terraform/
+docs/deployment/terraform/
 ├── modules/
 │   ├── vpc/
 │   ├── eks/

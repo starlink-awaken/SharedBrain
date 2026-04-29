@@ -6,12 +6,12 @@ Layer: L0
 Domain: AGENTS
 Status: ACTIVE
 Updated: 2026-03-29
-Authority: SOUL.md
+Authority: docs/archive/root_cleanup_20260428/SOUL.md
 Keywords: [agent, ai, context, onboarding, instructions]
 Summary: Governance and navigation for AI Agent context directory
 ---
 
-# 🤖 AGENTS/ Directory Governance
+# 🤖 docs/archive/root_cleanup_20260428/AGENTS/ Directory Governance
 
 > **FOR AI AGENTS** — Rules for this directory
 
@@ -28,12 +28,12 @@ This directory contains **AI Agent context** — information specifically for AI
 ## 📁 STRUCTURE
 
 ```
-AGENTS/
+docs/archive/root_cleanup_20260428/AGENTS/
 ├── AGENTS.md              # This file - governance
 ├── README.md              # Agent entry point
 │
 ├── 01-core/               # Immutable principles
-│   ├── SOUL.md           # System constitution (MUST READ)
+│   ├── docs/archive/root_cleanup_20260428/SOUL.md           # System constitution (MUST READ)
 │   ├── ARCHITECTURE.md   # 7-Chakra architecture
 │   └── CONSTRAINTS.md    # Hard rules
 │
@@ -60,7 +60,7 @@ AGENTS/
 Every agent MUST read in this order:
 
 1. **[README.md](README.md)** — Entry point
-2. **[01-core/SOUL.md](01-core/SOUL.md)** — Constitution
+2. **[01-core/docs/archive/root_cleanup_20260428/SOUL.md](01-core/docs/archive/root_cleanup_20260428/SOUL.md)** — Constitution
 3. **[01-core/ARCHITECTURE.md](01-core/ARCHITECTURE.md)** — Architecture
 4. **[01-core/CONSTRAINTS.md](01-core/CONSTRAINTS.md)** — Rules
 5. **[02-context/PROJECT_STATE.md](02-context/PROJECT_STATE.md)** — Current state
@@ -99,7 +99,7 @@ Every agent MUST read in this order:
 
 ### Never Delete
 - Never delete this directory
-- Never delete `01-core/SOUL.md`
+- Never delete `01-core/docs/archive/root_cleanup_20260428/SOUL.md`
 - Never delete `README.md`
 
 ### Never Modify Without Approval
@@ -118,7 +118,7 @@ Every agent MUST read in this order:
 | What | Where |
 |------|-------|
 | Human documentation | `docs/` |
-| System constitution | `SOUL.md` (root) |
+| System constitution | `docs/archive/root_cleanup_20260428/SOUL.md` (root) |
 | Agent protocol | `AGENTS.md` (root) |
 | Technical debt | `TECHNICAL_DEBT.md` |
 | Full ADRs | `docs/99-internal/03-adrs/` |

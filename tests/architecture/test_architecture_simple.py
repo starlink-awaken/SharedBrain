@@ -51,9 +51,9 @@ class TestFractalArchitecture:
     """分形架构测试"""
 
     def test_soul_exists(self):
-        """SOUL.md 必须存在"""
-        soul_file = get_project_root() / "SOUL.md"
-        assert soul_file.exists(), "SOUL.md 必须存在"
+        """docs/archive/root_cleanup_20260428/SOUL.md 必须存在"""
+        soul_file = get_project_root() / "docs/archive/root_cleanup_20260428/SOUL.md"
+        assert soul_file.exists(), "docs/archive/root_cleanup_20260428/SOUL.md 必须存在"
 
     def test_readme_exists(self):
         """README.md 必须存在"""

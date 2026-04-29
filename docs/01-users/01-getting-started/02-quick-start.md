@@ -241,7 +241,7 @@ print(f"\n🧹 Disposed. Final state: {final_state}")   # OrganState.DISPOSED
 | Architecture diagrams | [Architecture](../20-architecture/) |
 | CLI tool reference | [CLI Guide](../30-user-guides/33-cli-guide.md) |
 | Contributing guidelines | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
-| System soul / mission | [`SOUL.md`](../SOUL.md) |
+| System soul / mission | [`docs/archive/root_cleanup_20260428/SOUL.md`](../docs/archive/root_cleanup_20260428/SOUL.md) |
 
 ## New in v5.5.0 — Try Dashboard 2.0 & Smart Assistant
 
@@ -283,7 +283,7 @@ Try these commands:
 
 ### Suggested Exploration Order
 
-1. **Read** `SOUL.md` — understand what B-OS is trying to become.
+1. **Read** `docs/archive/root_cleanup_20260428/SOUL.md` — understand what B-OS is trying to become.
 2. **Study** `docs/20-architecture/` — see how the Seven Chakras fit together.
 3. **Implement** a real organ that solves a problem you have.
 4. **Write tests first** — TDD is non-negotiable in B-OS.
@@ -305,7 +305,7 @@ daemon already running
 **Diagnosis:**
 ```bash
 bin/bos doctor            # 21-point self-check with fix hints
-tail -50 logs/bos.log     # inspect last daemon log entries
+tail -50 analysis/logs/bos.log     # inspect last daemon log entries
 pgrep -a -f uvicorn       # check whether a stale daemon process is alive
 ```
 

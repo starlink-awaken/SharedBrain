@@ -235,7 +235,7 @@ def test_worker_context_bootstrap_roundtrip(tmp_path):
         role_id="analyst",
         task_id="task-context-roundtrip",
         mcp_endpoint="http://localhost:7433/mcp",
-        soul_md_path="/opt/bos/SOUL.md",
+        soul_md_path="/opt/bos/docs/archive/root_cleanup_20260428/SOUL.md",
         task_payload={"goal": "analyze competitors", "depth": "deep"},
         memory_context=[{"key": "mem1", "value": "revenue data"}],
         knowledge_context=[{"concept": "data_analysis", "definition": "analysis def"}],

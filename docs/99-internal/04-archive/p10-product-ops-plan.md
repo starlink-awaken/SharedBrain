@@ -35,7 +35,7 @@ Tags:
 |----|-----------|-------------------|-------|
 | A1 | **Sub-5-minute boot** | `./bos boot` gets daemon running and passes `./bos doctor` in ≤5 min from clean clone | @Nyx |
 | A2 | **First result in 2 min** | After boot, `./bos quickstart` returns a visible, formatted result in ≤2 min | @Nyx |
-| A3 | **Demo suite green** | `demos/RUN_ALL.sh` passes all 14 scenario bundles with no manual intervention | @Omega |
+| A3 | **Demo suite green** | `docs/archive/legacy_20260428/demos/RUN_ALL.sh` passes all 14 scenario bundles with no manual intervention | @Omega |
 | A4 | **Docs cover every CLI command** | `docs/30-user-guides/33-cli-guide.md` has a working example for every `./bos` subcommand | @Nyx |
 | A5 | **One-line health signal** | `./bos status` renders a single-line "System OK / degraded / down" verdict before the full report | @Prime |
 ### 1.4 Seven Operations Tracks for P10
@@ -72,7 +72,7 @@ Priority gaps (from Phase-10 maturity matrix):
 
 #### Track OPS-4 — Example Hardening
 
-The `demos/` tree has 14 bundles but many are illustrative examples. P10 target:
+The `docs/archive/legacy_20260428/demos/` tree has 14 bundles but many are illustrative examples. P10 target:
 
 | Bundle | Current State | P10 Action |
 |--------|--------------|-----------|
@@ -82,7 +82,7 @@ The `demos/` tree has 14 bundles but many are illustrative examples. P10 target:
 | `06-business-scenarios` | Realistic | Add LLM-key detection + graceful no-key path |
 | `08-troubleshooting` | Docs only | Convert to runnable repair scripts |
 
-**New example target**: `demos/examples/feedback_loop_demo.py` — shows EU consumption,
+**New example target**: `docs/archive/legacy_20260428/demos/examples/feedback_loop_demo.py` — shows EU consumption,
 task trace, NKS memory write, and committee trigger in one 50-line script.
 
 #### Track OPS-5 — D-Monitoring Activation
@@ -216,7 +216,7 @@ To stay lean:
 | Time to boot | ~8 min | ≤5 min | `bos_first_task_latency_seconds` |
 | Time to first result | ~12 min | ≤7 min | time from `./bos boot` to first DONE task |
 | CLI error clarity | 3/10 | 7/10 | 0 raw stack traces shown to user |
-| Demo suite pass rate | ~60% | 100% | `demos/RUN_ALL.sh` exit code |
+| Demo suite pass rate | ~60% | 100% | `docs/archive/legacy_20260428/demos/RUN_ALL.sh` exit code |
 | Docs coverage | 70% of commands | 100% | Every `./bos <cmd>` has a guide entry |
 | EU visibility | Hidden | Prominent | EU delta shown in 3+ CLI commands |
 | Feedback signal | None | Weekly digest | `./bos committee evolution-report` works |
@@ -276,7 +276,7 @@ Files that need to change for P10 ops (not counting new files):
 | `bin/bos_cli/task.py` | Format submit response as task card | OPS-2 |
 | `bin/bos_cli/doctor.py` | Add `--fix` auto-remediation flag | OPS-1 |
 | `bin/ops/bos_monitor.py` | Write to `data/db/core/metrics.db` every 30s | OPS-5 |
-| `demos/RUN_ALL.sh` | Pre-flight, per-bundle pass/fail, EU summary | OPS-4 |
+| `docs/archive/legacy_20260428/demos/RUN_ALL.sh` | Pre-flight, per-bundle pass/fail, EU summary | OPS-4 |
 | `version.json` | Bump to 5.5.0 at P10 release | Release |
 | `CHANGELOG.md` | Create with P10 entry (new file) | Release |
 

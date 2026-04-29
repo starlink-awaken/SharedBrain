@@ -40,7 +40,7 @@ class DecisionMode(StrEnum):
     CONSENSUS = "consensus"  # Everyone must approve
     VOTING = "voting"  # Weighted majority
     SIMULATION = "simulation"  # Compare sandbox results
-    STATIC_RULE = "static_rule"  # Rule-based validation (SOUL.md)
+    STATIC_RULE = "static_rule"  # Rule-based validation (docs/archive/root_cleanup_20260428/SOUL.md)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -114,7 +114,7 @@ class CommitteeHall:
                 name="@Sage",
                 archetype="Architect",
                 role_type=RoleType.CTO,
-                responsibilities=["Architectural alignment", "SOUL.md consistency"],
+                responsibilities=["Architectural alignment", "docs/archive/root_cleanup_20260428/SOUL.md consistency"],
                 decision_weight=1.2,
                 authority=DecisionAuthority.CONSENSUS,
                 agent_prompt_hint="You are @Sage.",

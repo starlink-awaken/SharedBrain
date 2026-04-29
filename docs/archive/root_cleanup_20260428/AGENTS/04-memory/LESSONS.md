@@ -74,7 +74,7 @@ Magic numbers scattered across codebase (timeouts, sizes, thresholds).
 ### Lesson 4: Agent Context Needs Structure
 
 **What happened:**
-Agent instructions scattered across `SOUL.md`, `AGENTS.md`, various notes.
+Agent instructions scattered across `docs/archive/root_cleanup_20260428/SOUL.md`, `AGENTS.md`, various notes.
 
 **Impact:**
 - Agents had incomplete context
@@ -82,7 +82,7 @@ Agent instructions scattered across `SOUL.md`, `AGENTS.md`, various notes.
 - Inconsistent behavior
 
 **Resolution:**
-- Created `AGENTS/` directory
+- Created `docs/archive/root_cleanup_20260428/AGENTS/` directory
 - Structured onboarding path
 - Clear role definitions
 

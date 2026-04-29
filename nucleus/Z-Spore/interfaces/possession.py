@@ -129,7 +129,7 @@ class PossessionSession:
                 identity.get("capabilities", self.soul_data.get("capabilities", []))
             ),
             "constraints": _filter_non_json(self.soul_data.get("constraints", [])),
-            # SOUL.md content for full identity
+            # docs/archive/root_cleanup_20260428/SOUL.md content for full identity
             "soul_md": self.soul_data.get("_soul_md", ""),
             "soul_path": self.soul_data.get("_soul_path", ""),
             # Level system

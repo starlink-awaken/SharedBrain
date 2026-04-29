@@ -2,7 +2,7 @@
 
 ## 📋 概述
 
-新整理的 `knowledge/` 目录可以作为 D_KnowledgeIntegration 的数据上游，实现：
+新整理的 `docs/knowledge/` 目录可以作为 D_KnowledgeIntegration 的数据上游，实现：
 
 - **自动收割**: 解析 Markdown 文件，提取元数据和内容
 - **向量索引**: 语义搜索相关知识
@@ -15,8 +15,8 @@
 
 ```bash
 cd /Volumes/Work/Workspace/SharedBrain
-ls -la knowledge/00-meta/README.md
-ls -la knowledge/02-skills/theory/
+ls -la docs/knowledge/00-meta/README.md
+ls -la docs/knowledge/02-skills/theory/
 ```
 
 ### Step 2: 运行测试
@@ -34,7 +34,7 @@ from pathlib import Path
 import frontmatter
 
 # 加载知识文件
-knowledge_root = Path("knowledge/")
+knowledge_root = Path("docs/knowledge/")
 sample_file = knowledge_root / "02-skills/theory/anthropic_skills_essence.md"
 
 # 解析文章
@@ -62,7 +62,7 @@ for r in results:
 ## 📊 数据流图
 
 ```
-knowledge/ (本地 Markdown 文件)
+docs/knowledge/ (本地 Markdown 文件)
     ↓ KnowledgeHarvester (解析)
 FactGraph (三元组 + 向量)
     ↓ KnowledgeQueryService (搜索)

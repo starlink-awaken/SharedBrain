@@ -26,26 +26,26 @@ Comprehensive documentation optimization has been completed. All high, medium, a
 - `99-internal/` - Internal docs (124 files)
 - `codemaps/` - Code maps (6 files)
 
-**AI Agent Context (`AGENTS/`):**
+**AI Agent Context (`docs/archive/root_cleanup_20260428/AGENTS/`):**
 - `01-core/` - Core principles (3 files)
 - `02-context/` - Current state (3 files)
 - `03-instructions/` - How-to guides (2 files)
 - `04-memory/` - Shared learning (3 files)
 
-**Examples (`examples/`):**
+**Examples (`docs/archive/legacy_20260428/examples/`):**
 - `01-hello-world/` - Basic Python examples
 - `02-cli-usage/` - Shell script examples
 - `03-api-integration/` - HTTP/WebSocket clients
 - `04-plugin-development/` - Plugin templates
-- `05-deployment/` - Docker configurations
+- `05-docs/deployment/` - Docker configurations
 - `06-advanced/` - Advanced patterns
 
-**Tutorials (`tutorials/`):**
+**Tutorials (`docs/archive/root_cleanup_20260428/tutorials/`):**
 - `01-getting-started/` - 15-minute tutorial
 - `02-developer-guide/` - 30-minute tutorial
 - `03-operations/` - 45-minute tutorial
 
-**Video Scripts (`tutorials/video-scripts/`):**
+**Video Scripts (`docs/archive/root_cleanup_20260428/tutorials/video-scripts/`):**
 - `01-getting-started.md` - 10-minute script
 - `02-cli-deep-dive.md` - 15-minute script
 
@@ -160,8 +160,8 @@ Comprehensive documentation optimization has been completed. All high, medium, a
 | SECURITY.md | ✅ | Security policy |
 | CHANGELOG.md | ✅ | Version history |
 | docs/ | ✅ | Comprehensive |
-| examples/ | ✅ | 16 examples |
-| tutorials/ | ✅ | 3 tutorials |
+| docs/archive/legacy_20260428/examples/ | ✅ | 16 examples |
+| docs/archive/root_cleanup_20260428/tutorials/ | ✅ | 3 tutorials |
 | MkDocs | ✅ | Updated config |
 | CI/CD | ✅ | GitHub Actions |
 
@@ -172,24 +172,24 @@ Comprehensive documentation optimization has been completed. All high, medium, a
 ## User Experience
 
 ### For Beginners
-1. Start with `tutorials/01-getting-started/`
-2. Try `examples/01-hello-world/`
+1. Start with `docs/archive/root_cleanup_20260428/tutorials/01-getting-started/`
+2. Try `docs/archive/legacy_20260428/examples/01-hello-world/`
 3. Read `docs/01-users/`
 
 ### For Developers
-1. Read `tutorials/02-developer-guide/`
+1. Read `docs/archive/root_cleanup_20260428/tutorials/02-developer-guide/`
 2. Study `docs/02-developers/`
 3. Review `docs/codemaps/`
 
 ### For Operators
-1. Follow `tutorials/03-operations/`
+1. Follow `docs/archive/root_cleanup_20260428/tutorials/03-operations/`
 2. Reference `docs/03-operations/`
-3. Use `examples/05-deployment/`
+3. Use `docs/archive/legacy_20260428/examples/05-docs/deployment/`
 
 ### For AI Agents
-1. Read `AGENTS/README.md`
-2. Study `AGENTS/01-core/SOUL.md`
-3. Check `AGENTS/02-context/`
+1. Read `docs/archive/root_cleanup_20260428/AGENTS/README.md`
+2. Study `docs/archive/root_cleanup_20260428/AGENTS/01-core/docs/archive/root_cleanup_20260428/SOUL.md`
+3. Check `docs/archive/root_cleanup_20260428/AGENTS/02-context/`
 
 ---
 
@@ -268,7 +268,7 @@ This documentation optimization was completed as part of the Phase 9 documentati
 
 **Key Contributors:**
 - AI Agent: Documentation restructuring and content creation
-- System: Architecture guidance from `SOUL.md`
+- System: Architecture guidance from `docs/archive/root_cleanup_20260428/SOUL.md`
 
 ---
 

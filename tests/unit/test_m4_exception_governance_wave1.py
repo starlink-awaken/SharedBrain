@@ -49,7 +49,7 @@ WAVE4_TARGETS = (
     "tests/chaos/__init__.py",
     "organs/D_Harvest/tests/integration_test.py",
     "organs/D_Harvest/scheduler/bridge.py",
-    "demos/examples/demos/feedback_loop_demo.py",
+    "docs/archive/legacy_20260428/demos/examples/demos/feedback_loop_demo.py",
 )
 
 WAVE5_TARGETS = (
@@ -65,7 +65,7 @@ WAVE6_TARGETS = ("organs/D_Harvest/cli.py",)
 WAVE7_TARGETS = (
     "organs/D-Genesis/organs/organ_incubator.py",
     "nucleus/Z-Microkernel/infrastructure/bos_daemon/health_controller.py",
-    "demos/examples/demos/activation_demo.py",
+    "docs/archive/legacy_20260428/demos/examples/demos/activation_demo.py",
 )
 
 # Round15 addition: /immunity/threat-scores endpoint graceful degradation boundary
@@ -73,7 +73,7 @@ WAVE7_ALLOWED_BOUNDARIES: set[tuple[str, int]] = {
     ("nucleus/Z-Microkernel/infrastructure/bos_daemon/health_controller.py", 688),
 }
 
-WAVE8_TARGETS = ("demos/examples/demos/committee_flow_demo.py",)
+WAVE8_TARGETS = ("docs/archive/legacy_20260428/demos/examples/demos/committee_flow_demo.py",)
 
 WAVE9_TARGETS = ("nucleus/Z-Microkernel/organs/domain/di_container.py",)
 

@@ -167,13 +167,13 @@ Constraint: "[!!]" (关键约束)
 **当前状态**:
 ```
 旧位置: .crush/logs/crush.log
-新位置: logs/app/crush.log (已迁移)
+新位置: analysis/logs/app/crush.log (已迁移)
 ```
 
 **评估结果**:
 - ✅ **已完成** - 日志文件已在 Phase 2 迁移
 - ✅ 只有 1 个日志文件，已成功迁移
-- ✅ 新的日志系统使用 `logs/` 目录
+- ✅ 新的日志系统使用 `analysis/logs/` 目录
 
 **执行建议**: ✅ **无需执行**
 

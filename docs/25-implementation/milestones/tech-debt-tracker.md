@@ -33,7 +33,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-013 | MCP `/synapse/hello` 未在真实环境端对端测试 | Phase 3 回顾 | P1 | 系统稳定性 | ✅ RESOLVED |
 | TD-014 | Calculator plugin `eval()` 安全性需 fuzzing 测试 | Phase 3 回顾 | P2 | 安全性 | ✅ RESOLVED (commit 4f3b575dd) |
 | TD-015 | `bos health --verbose` SLO 数据尚无真实 recording 调用 | Phase 3 回顾 | P2 | 可观测性 | ✅ RESOLVED (commit b2de755dc) |
-| TD-016 | Python 版本口径在 AGENTS/README/pyproject 中不一致 | 架构审查 2026-03-10 | P0 | 环境一致性 / CI / onboarding | ✅ RESOLVED |
+| TD-016 | Python 版本口径在 docs/archive/root_cleanup_20260428/AGENTS/README/pyproject 中不一致 | 架构审查 2026-03-10 | P0 | 环境一致性 / CI / onboarding | ✅ RESOLVED |
 | TD-017 | 打包元数据与实际运行模型不一致 | 架构审查 2026-03-10 | P0 | 构建/发布/安装语义 | ✅ RESOLVED |
 | TD-018 | `conductor/` 文档边界与实际代码内容冲突 | 架构审查 2026-03-10 | P1 | 治理一致性 / 目录边界 | ✅ RESOLVED |
 | TD-019 | 根目录辅助 agent/workflow 目录边界不清 | 架构审查 2026-03-10 | P1 | 上手成本 / 维护复杂度 | ✅ RESOLVED |
@@ -81,7 +81,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | Runtime Core | 保持 CLI / daemon / BOS-URI / execution 主链稳定，所有新增能力先证明 surface != truth | 单元测试、daemon/API focused tests、BOS-URI contract checks |
 | Architecture Hygiene | 消除文档与实现位置矛盾，持续收束 layer / facade / import topology | `bin/validate_layer_isolation.py`、metadata audit、文档导航校验 |
 | Test Purity | 继续偿还 TD-021 / TD-024，降低测试收集环境副作用 | `bin/check_import_topology.py` + focused pytest + full unit suite |
-| Emerging Domains | D-Continuity、D-Extension、D-Cloud、D-Intelligence 以 contract + focused validation 推进成熟度 | 每域最小 contract test + AGENTS/README 同步；首批 MUP-005 regression 已落地 |
+| Emerging Domains | D-Continuity、D-Extension、D-Cloud、D-Intelligence 以 contract + focused validation 推进成熟度 | 每域最小 contract test + docs/archive/root_cleanup_20260428/AGENTS/README 同步；首批 MUP-005 regression 已落地 |
 
 ## 2026-03-26 剩余高价值 TODO 落盘
 

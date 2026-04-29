@@ -305,7 +305,7 @@ Beta版本当前存在以下已知限制：
 完成入门后，您可以探索：
 
 - 📚 [常见问题解答](./faq.md) - 深入了解功能细节
-- 🎯 [高级教程](../01-users/03-tutorials/) - 学习进阶用法
+- 🎯 [高级教程](../01-users/03-docs/archive/root_cleanup_20260428/tutorials/) - 学习进阶用法
 - 💡 [反馈模板](./feedback-template.md) - 提交有价值的反馈
 
 ---

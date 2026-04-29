@@ -23,9 +23,9 @@ async def test_trigger_downstream_processing_logs_supported_errors(caplog: pytes
         "_process_downstream_async",
         AsyncMock(side_effect=RuntimeError("planned failure")),
     ):
-        await downstream_trigger.trigger_downstream_processing(Path("knowledge/test.md"))
+        await downstream_trigger.trigger_downstream_processing(Path("docs/knowledge/test.md"))
 
-    assert "Downstream processing failed for knowledge/test.md: planned failure" in caplog.text
+    assert "Downstream processing failed for docs/knowledge/test.md: planned failure" in caplog.text
 
 
 @pytest.mark.asyncio
@@ -36,4 +36,4 @@ async def test_trigger_downstream_processing_propagates_unexpected_errors() -> N
         AsyncMock(side_effect=LookupError("unexpected failure")),
     ):
         with pytest.raises(LookupError, match="unexpected failure"):
-            await downstream_trigger.trigger_downstream_processing(Path("knowledge/test.md"))
+            await downstream_trigger.trigger_downstream_processing(Path("docs/knowledge/test.md"))

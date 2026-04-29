@@ -106,7 +106,7 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
             "commands are scoped to the role's capabilities.\n\n"
             "Use 'bos unpossess' to exit the session.\n\n"
             "Examples:\n"
-            "  bos possess SOUL.md                  # load from explicit path\n"
+            "  bos possess docs/archive/root_cleanup_20260428/SOUL.md                  # load from explicit path\n"
             "  bos possess roles/engineer.yaml       # load a specific role\n"
             "  bos possess --list                    # interactive role browser\n"
         ),

@@ -45,10 +45,10 @@ quickstart = index.get_quick_start()
 
 | 文档 | 位置 | 阅读时间 | 关键收获 |
 |------|------|----------|----------|
-| SOUL.md | `SOUL.md` | 30 秒 | 理解项目的存在本质和核心价值 |
+| docs/archive/root_cleanup_20260428/SOUL.md | `docs/archive/root_cleanup_20260428/SOUL.md` | 30 秒 | 理解项目的存在本质和核心价值 |
 | README.md | `README.md` | 30 秒 | 理解微内核分形架构和 BOS-URI |
 
-**Agent 提示**: 先读 SOUL.md 理解"为什么"，再读 README.md 理解"是什么"。
+**Agent 提示**: 先读 docs/archive/root_cleanup_20260428/SOUL.md 理解"为什么"，再读 README.md 理解"是什么"。
 
 ---
 
@@ -215,7 +215,7 @@ print(api.line_number)  # 输出行号
 
 ### Q: 我从哪里开始？
 
-**A**: 先读 SOUL.md（30 秒），再读 README.md（30 秒），然后看 QuickStart（本文档）。
+**A**: 先读 docs/archive/root_cleanup_20260428/SOUL.md（30 秒），再读 README.md（30 秒），然后看 QuickStart（本文档）。
 
 ### Q: 什么是 BOS-URI？
 

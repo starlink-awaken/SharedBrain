@@ -75,7 +75,7 @@ SharedBrain B-OS 是一个创新的**联邦主权数字生命操作系统**，�
 
 ### 2.1 三大核心竞争力
 
-#### 🏆 1. 宪法层治理 (SOUL.md)
+#### 🏆 1. 宪法层治理 (docs/archive/root_cleanup_20260428/SOUL.md)
 
 **业界唯一**具备不可变价值观约束的Agent OS
 
@@ -339,7 +339,7 @@ bos economy balance --tenant engineering-team --reset-cycle monthly
 
 **三种宣传话术**:
 
-1. **面向研究者**: "不要让你的AI系统成为'黑盒'。SharedBrain的SOUL.md宪法层确保每一个Agent决策都符合你的价值观，且100%可追溯。"
+1. **面向研究者**: "不要让你的AI系统成为'黑盒'。SharedBrain的docs/archive/root_cleanup_20260428/SOUL.md宪法层确保每一个Agent决策都符合你的价值观，且100%可追溯。"
 
 2. **面向企业**: "厌倦了手工管理数百个Agent？SharedBrain的EU经济系统自动激励高质量Agent，声誉系统+熔断器自动隔离劣质节点，让AI运维真正实现自愈。"
 
@@ -394,7 +394,7 @@ bos economy balance --tenant engineering-team --reset-cycle monthly
 
 SharedBrain B-OS在以下维度具有**明显差异化优势**:
 
-1. **宪法层治理(SOUL.md)**: 业界唯一具备不可变价值观约束的Agent OS
+1. **宪法层治理(docs/archive/root_cleanup_20260428/SOUL.md)**: 业界唯一具备不可变价值观约束的Agent OS
 2. **生物代谢经济(EU/Nectar)**: 资源激励内置于OS层，非应用层补丁
 3. **联邦自愈免疫**: 跨节点故障感知+补丁广播，全网共同进化
 4. **量子安全加密**: ML-KEM-768+SLH-DSA-256S，面向未来

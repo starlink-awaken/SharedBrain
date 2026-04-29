@@ -61,7 +61,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 - **L0 → L-2**: 将安全防线提炼为“公理声明”。（例如：从 ZK-PoA 提炼出“主权二元论”）。
 
 ### Step 3: 溯源映射 (Trace Mapping)
-- 更新 `data/organs/memory/05-knowledge/back-propagation-tracing-matrix.md`。
+- 更新 `data/organs/memory/05-docs/knowledge/back-propagation-tracing-matrix.md`。
 - 确保每一条新增的高层公理都能在 L4 代码中找到对应的 `Implementation Trace`。
 
 ### Step 4: 董事会裁定 (Board Consensus)
@@ -70,7 +70,7 @@ Authority ≡ Z-Spore/dna/R0-ACT-SYS-AX01-01_prime_axiom.md
 
 ## 4. 交付物 (Deliverables)
 - 更新后的各层级 `README.md`。
-- 修订后的 `SOUL.md` 或 `manifesto` 文档。
+- 修订后的 `docs/archive/root_cleanup_20260428/SOUL.md` 或 `manifesto` 文档。
 - 记录在 `audit_logs` 中的元建模事件。
 
 ---

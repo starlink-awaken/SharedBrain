@@ -197,7 +197,7 @@ deploy_k8s() {
 
     # 等待部署就绪
     log_info "等待部署就绪..."
-    kubectl rollout status deployment/harness-v2 -n ${NAMESPACE} --timeout=300s
+    kubectl rollout status docs/deployment/harness-v2 -n ${NAMESPACE} --timeout=300s
 
     log_success "部署成功!"
     echo ""
@@ -229,12 +229,12 @@ rollback_docker_compose() {
 
 # K8s 回滚
 rollback_k8s() {
-    log_info "使用 Kubernetes 回滚 deployment/harness-v2..."
+    log_info "使用 Kubernetes 回滚 docs/deployment/harness-v2..."
     cd "${SCRIPT_DIR}/k8s"
     kubectl get namespace "${NAMESPACE}" &>/dev/null || kubectl create namespace "${NAMESPACE}"
-    kubectl rollout undo deployment/harness-v2 -n "${NAMESPACE}"
+    kubectl rollout undo docs/deployment/harness-v2 -n "${NAMESPACE}"
     log_info "等待回滚完成..."
-    kubectl rollout status deployment/harness-v2 -n "${NAMESPACE}" --timeout=300s
+    kubectl rollout status docs/deployment/harness-v2 -n "${NAMESPACE}" --timeout=300s
     log_success "回滚完成"
 }
 

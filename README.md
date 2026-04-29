@@ -18,7 +18,7 @@ The system is built on a **7-Chakra Layered Model**, enforced by the **Z-Microke
     -   **D_Genesis**: Neural growth circuit for autonomous tool synthesis and hot-reloading.
 
 ## 🚀 Key Capabilities
-- 🧭 **Constitutional AI**: `SOUL.md` records the system constitution and governance guardrails.
+- 🧭 **Constitutional AI**: `docs/archive/root_cleanup_20260428/SOUL.md` records the system constitution and governance guardrails.
 - 🧩 **Domain Organs**: `organs/` contains independently governed capability domains.
 - 🔗 **URI-based Routing**: `nucleus/Z-Microkernel/` routes cross-domain calls through BOS-URI seams.
 - 🛡️ **Immune System**: `organs/D_Immunity/` handles semantic auditing, risk review, and quarantine.

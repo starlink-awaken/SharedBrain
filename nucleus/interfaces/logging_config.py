@@ -338,7 +338,7 @@ def setup_logging(
         file_handler.setFormatter(BOSJsonFormatter(component=component))
         logger.addHandler(file_handler)
     except OSError:
-        # Gracefully degrade when logs/ is not writable (e.g. in some CI envs)
+        # Gracefully degrade when analysis/logs/ is not writable (e.g. in some CI envs)
         pass
 
     _configured_loggers.add(logger_name)

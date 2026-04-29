@@ -60,7 +60,7 @@ meta = index.get_meta_doc()
 SharedBrain 文档体系 (Documentation Genome)
 │
 ├── 【位置 1】根级文档
-│   ├── SOUL.md                    # 数字生命宪法（必读）
+│   ├── docs/archive/root_cleanup_20260428/SOUL.md                    # 数字生命宪法（必读）
 │   ├── README.md                  # 系统入口（必读）
 │   └── CLAUDE.md                  # AI 编程规范（必读，如果你是 AI）
 │

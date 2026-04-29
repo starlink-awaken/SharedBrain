@@ -355,7 +355,7 @@ class MetaProtocolService:
             context: Optional context information
             dry_run: If True, skip ApprovalQueue submission (report only).
                      If False, high-impact suggestions (impact > 0.3) are routed
-                     through the ApprovalQueue per SOUL.md S6 requirements.
+                     through the ApprovalQueue per docs/archive/root_cleanup_20260428/SOUL.md S6 requirements.
 
         Returns:
             CognitiveResult containing:

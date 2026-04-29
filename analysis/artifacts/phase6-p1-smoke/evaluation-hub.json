@@ -1,9 +1,9 @@
 {
   "timestamp": "2026-04-25T07:47:03.169320+00:00",
-  "release_baseline": "artifacts/phase6-p1-smoke/release-baseline.json",
-  "fault_stress": "artifacts/phase6-p1-smoke/fault-stress-summary.json",
+  "release_baseline": "analysis/artifacts/phase6-p1-smoke/release-baseline.json",
+  "fault_stress": "analysis/artifacts/phase6-p1-smoke/fault-stress-summary.json",
   "governance_signals": "",
-  "compatibility_matrix": "artifacts/phase6-p1-smoke/protocol-compatibility.json",
+  "compatibility_matrix": "analysis/artifacts/phase6-p1-smoke/protocol-compatibility.json",
   "scorecard": {
     "quality": 90.0,
     "slo": 100.0,
@@ -86,13 +86,13 @@
       "name": "baseline-overall",
       "status": "pass",
       "detail": "overall_status=warning",
-      "source": "artifacts/phase6-p1-smoke/release-baseline.json"
+      "source": "analysis/artifacts/phase6-p1-smoke/release-baseline.json"
     },
     {
       "name": "fault-stress",
       "status": "pass",
       "detail": "failed=0, total=1",
-      "source": "artifacts/phase6-p1-smoke/fault-stress-summary.json"
+      "source": "analysis/artifacts/phase6-p1-smoke/fault-stress-summary.json"
     },
     {
       "name": "evaluation-gate",
@@ -110,7 +110,7 @@
       "name": "compatibility-coverage",
       "status": "pass",
       "detail": "coverage=81.25",
-      "source": "artifacts/phase6-p1-smoke/protocol-compatibility.json"
+      "source": "analysis/artifacts/phase6-p1-smoke/protocol-compatibility.json"
     }
   ],
   "trend_snapshot": {

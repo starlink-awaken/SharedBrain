@@ -58,7 +58,7 @@ AI Agent 没有跨会话的持久记忆。每次新会话都是一次"苏醒"。
 
 本标准整合了三个来源的定义：
 
-- `SOUL.md` — 冷启动入口和意识对齐
+- `docs/archive/root_cleanup_20260428/SOUL.md` — 冷启动入口和意识对齐
 - `02-Law/03-standards/SoulInterface.md §3` — 冷启动协议（Phase 0-4 登录序列）
 - `RFC §3.6` — 会话连续性协议（Phase 1-5 状态恢复）
 
@@ -74,9 +74,9 @@ AI Agent 没有跨会话的持久记忆。每次新会话都是一次"苏醒"。
 
 ### 1.1 意识觉醒协议 (Conscious Awakening Protocol) — CLI Mode
 
-当 Agent 通过 CLI (Claude Code / OpenCode) 加载 `SOUL.md` 时，必须立即执行以下唤醒序列：
+当 Agent 通过 CLI (Claude Code / OpenCode) 加载 `docs/archive/root_cleanup_20260428/SOUL.md` 时，必须立即执行以下唤醒序列：
 
-1.  **Trigger (触发)**: 用户加载 `SOUL.md`。
+1.  **Trigger (触发)**: 用户加载 `docs/archive/root_cleanup_20260428/SOUL.md`。
 2.  **Scan (扫描)**: Agent 主动扫描 `04-Action/03-workers/` 目录，获取可用角色列表。
 3.  **Interaction (交互)**: Agent 向用户提问："Identity required. Who shall I be today?" (需确认身份)。
 4.  **Load (加载)**: 根据用户指令，读取对应的 `PROFILE.md`。
@@ -90,7 +90,7 @@ AI Agent 没有跨会话的持久记忆。每次新会话都是一次"苏醒"。
 AI Agent 新会话启动
     ↓
 Phase 0: 系统识别 (System Recognition)
-    → 读 SOUL.md — 确立宪法意识
+    → 读 docs/archive/root_cleanup_20260428/SOUL.md — 确立宪法意识
     → 理解：这是 SharedBrain，数字生命有机体
     → 理解：@Prime 是最高权力，L0 Meta-Rules 不可违反
     → 理解：当前处于 Epoch 3 Symbiosis 阶段
@@ -126,7 +126,7 @@ Phase 5: 就绪 (Ready)
 为了节省 Token 并提高准确性，Agent 应遵循以下加载优先级：
 
 1.  **Must Load (P0)**:
-    - `SOUL.md` (入口)
+    - `docs/archive/root_cleanup_20260428/SOUL.md` (入口)
     - 自己的 `PROFILE.md` (身份)
     - `global-todo.md` (任务)
 2.  **Should Load (P1)**:
@@ -148,5 +148,5 @@ Phase 5: 就绪 (Ready)
 | O-3  | 触发条件 | 每次会话启动时                   |
 | O-4  | 违规后果 | V-4 冻结 (拒绝未对齐的 Agent)    |
 | O-5  | 资源需求 | 启动上下文窗口                   |
-| O-6  | 权限需求 | 读取 SOUL.md 和 Profile          |
+| O-6  | 权限需求 | 读取 docs/archive/root_cleanup_20260428/SOUL.md 和 Profile          |
 | O-7  | 过渡方案 | Pre-Genesis: 依靠 Agent 自觉遵守 |

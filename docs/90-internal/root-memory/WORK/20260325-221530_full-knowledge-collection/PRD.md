@@ -41,15 +41,15 @@ updated: 2026-03-25T22:15:35+08:00
 
 ### Zhihu Harness类 (11篇)
 - [ ] ISC-1: Zhihu harness类文章（11篇）内容提取完成
-- [ ] ISC-2: Zhihu harness知识文件创建于knowledge/zhihu/harness/
+- [ ] ISC-2: Zhihu harness知识文件创建于docs/knowledge/zhihu/harness/
 
 ### Zhihu Skills类 (7篇)
 - [ ] ISC-3: Zhihu skills类文章（7篇）内容提取完成
-- [ ] ISC-4: Zhihu skills知识文件创建于knowledge/zhihu/skills/
+- [ ] ISC-4: Zhihu skills知识文件创建于docs/knowledge/zhihu/skills/
 
 ### GitHub Skills补充 (2个)
 - [ ] ISC-5: GitHub skills缺失仓库（2个）文档提取完成
-- [ ] ISC-6: GitHub skills知识文件补充到knowledge/github/skills/
+- [ ] ISC-6: GitHub skills知识文件补充到docs/knowledge/github/skills/
 
 ### WeChat Ontology (1篇)
 - [ ] ISC-7: WeChat Ontology文章提取或记录失败原因

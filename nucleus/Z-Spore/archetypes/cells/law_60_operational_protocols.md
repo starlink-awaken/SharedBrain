@@ -53,7 +53,7 @@ OperationalProtocols : SOP
     (OP2) syncs(Workflow, Governance) ↔ maintains(Coherence)
     (OP3) finds(Information) ↔ uses(ContextSketching)
     (OP4) persists(Logic) ↔ executes(MindSync)
-前置  ⊣ {SOUL.md § 4.2}
+前置  ⊣ {docs/archive/root_cleanup_20260428/SOUL.md § 4.2}
 状态  🟢 EPOCH ALPHA
 ```
 
@@ -172,7 +172,7 @@ Before executing any action, perform three levels of self-checks:
 ### 6.1 Level 1: Axiom Check (5 seconds)
 
 ```
-Does my action align with SOUL.md core axioms?
+Does my action align with docs/archive/root_cleanup_20260428/SOUL.md core axioms?
 
 ☐ S1: Does this action comply with SOUL?
 ☐ S2: Does this action bypass In-situ Governor?
@@ -232,14 +232,14 @@ When finishing work:
 
 - **Status**: ACTIVE as of 2026-02-21
 - **Review Cycle**: Every 2 weeks based on operational feedback
-- **Authority**: SOUL.md § 4.2 (Operational Protocols)
+- **Authority**: docs/archive/root_cleanup_20260428/SOUL.md § 4.2 (Operational Protocols)
 
 ---
 
 **Last Updated**: 2026-02-21
-**Authority**: SOUL.md § 4.2
+**Authority**: docs/archive/root_cleanup_20260428/SOUL.md § 4.2
 **Constraint**: RECOMMENDED (Process optimization)
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

@@ -4,7 +4,7 @@
 
 **Version:** B-OS v10.0.0  
 **Last Updated:** 2026-03-29  
-**Authority:** SOUL.md > AGENTS.md > This file
+**Authority:** docs/archive/root_cleanup_20260428/SOUL.md > AGENTS.md > This file
 
 ---
 
@@ -22,7 +22,7 @@ You have entered **SharedBrain B-OS** - A distributed, organ-inspired AI operati
 
 Read these in sequence before taking action:
 
-1. **[01-core/SOUL.md](01-core/SOUL.md)** - System constitution (5 min)
+1. **[01-core/docs/archive/root_cleanup_20260428/SOUL.md](01-core/docs/archive/root_cleanup_20260428/SOUL.md)** - System constitution (5 min)
 2. **[01-core/ARCHITECTURE.md](01-core/ARCHITECTURE.md)** - 7-Chakra architecture (3 min)
 3. **[02-context/PROJECT_STATE.md](02-context/PROJECT_STATE.md)** - Current state (2 min)
 4. **[03-instructions/YOUR_ROLE.md](03-instructions/YOUR_ROLE.md)** - Role-specific guidance (1 min)
@@ -49,10 +49,10 @@ python3 bin/validate_layer_isolation.py
 ## 🗺️ DIRECTORY STRUCTURE
 
 ```
-AGENTS/
+docs/archive/root_cleanup_20260428/AGENTS/
 ├── README.md              # You are here
 ├── 01-core/               # Immutable core principles
-│   ├── SOUL.md           # System constitution
+│   ├── docs/archive/root_cleanup_20260428/SOUL.md           # System constitution
 │   ├── ARCHITECTURE.md   # Architecture overview
 │   └── CONSTRAINTS.md    # Hard constraints
 ├── 02-context/            # Current project state
@@ -103,7 +103,7 @@ AGENTS/
 
 ## ✅ START HERE
 
-**Click → [01-core/SOUL.md](01-core/SOUL.md)**
+**Click → [01-core/docs/archive/root_cleanup_20260428/SOUL.md](01-core/docs/archive/root_cleanup_20260428/SOUL.md)**
 
 ---
 

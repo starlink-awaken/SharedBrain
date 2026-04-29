@@ -113,7 +113,7 @@ class BenchmarkConfig:
     """Benchmark Suite 配置"""
 
     history_retention: int = 100
-    data_dir: str = "logs/benchmarks"
+    data_dir: str = "analysis/logs/benchmarks"
     performance: dict[str, float] = field(
         default_factory=lambda: {"min_scan_speed": 1000.0, "max_scan_time": 500.0}
     )

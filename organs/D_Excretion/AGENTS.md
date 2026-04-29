@@ -17,7 +17,7 @@ Keywords: [excretion, cleanup, archive, garbage-collection, lysosome, retention,
 - 触发清理任务 → `organs/lysosome.py` 或 `bos://excretion/cleanup`
 - 修改保留策略（7d规则等） → `organs/retention_policy.py`
 - 归档历史数据 → `organs/archiver.py`
-- 查看清理日志 → `logs/` 或 D-Memory 审计链
+- 查看清理日志 → `analysis/logs/` 或 D-Memory 审计链
 
 ## 🗺️ 位置与职责
 
@@ -34,7 +34,7 @@ Keywords: [excretion, cleanup, archive, garbage-collection, lysosome, retention,
 | 路径 | 职责 | 何时进入 |
 |------|------|---------|
 | `archive_manager.py` | 归档管理器，将过期数据 gzip 压缩到冷存储 | 数据超过保留期（默认 7 天）时触发归档 |
-| `garbage_collector.py` | 垃圾回收器，清理 tmp/、cache/、logs/、quarantine/ | 目录大小超过阈值时触发 GC |
+| `garbage_collector.py` | 垃圾回收器，清理 tmp/、cache/、analysis/logs/、quarantine/ | 目录大小超过阈值时触发 GC |
 | `lysosome.py` | 溶酶体，系统内核级资源消化和降解 | 系统需要主动降解无用资源时 |
 | `lysosome_protocol.py` | 溶酶体协议，定义降解规则和接口规范 | 实现自定义资源降解策略时 |
 | `knowledge_distiller.py` | 知识蒸馏器，从历史数据提炼有价值知识 | 定期从归档数据中提取优质知识时 |
@@ -55,7 +55,7 @@ Keywords: [excretion, cleanup, archive, garbage-collection, lysosome, retention,
 ```
 归档保留期:     7 天（可配置）
 压缩算法:       gzip
-GC 目标目录:    tmp/, cache/, logs/, quarantine/
+GC 目标目录:    tmp/, cache/, analysis/logs/, quarantine/
 知识价值阈值:   Value(history) > Threshold → ExtractKnowledge()
 触发条件:       ∀ dir ∈ GC_Dirs: Size(dir) > Threshold → TriggerGC(dir)
 健康不变式:     ∀ resource: IsFresh(resource) ∨ IsArchived(resource) ∨ IsDistilled(resource)
@@ -135,7 +135,7 @@ python3 -m pytest tests/unit/organs/D-Excretion/ -q --override-ini="addopts=" --
 
 **关键测试场景**:
 - 超过 7 天的数据触发自动归档（gzip 压缩正确）
-- GC 清理目标目录（tmp/, cache/, logs/, quarantine/），不越界
+- GC 清理目标目录（tmp/, cache/, analysis/logs/, quarantine/），不越界
 - 知识蒸馏：高价值历史记录提取正确，低价值数据被过滤
 - 幂等性：重复触发归档不产生重复文件
 - `lysosome.py` 降解操作须经权限验证（未授权调用被拒绝）

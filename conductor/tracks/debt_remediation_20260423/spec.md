@@ -30,7 +30,7 @@ This track defines a comprehensive iteration project for SharedBrain B-OS aimed 
 - [ ] Automated security scanners (e.g., Bandit) confirm **Zero** `eval()` or `exec()` usages in the codebase.
 - [ ] Custom layer validation script (`validate_layer_isolation.py`) reports **Zero** layer violations.
 - [ ] Strict Typing (`mypy --strict`) passes for all refactored core modules.
-- [ ] All integration tests and the Zeta+3 Proof of Life demo (`demos/reproduce_zeta_3.py`) run successfully.
+- [ ] All integration tests and the Zeta+3 Proof of Life demo (`docs/archive/legacy_20260428/demos/reproduce_zeta_3.py`) run successfully.
 
 ## 6. Out of Scope
 - Adding new product features or creating new `D_Organs`.

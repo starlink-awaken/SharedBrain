@@ -271,7 +271,7 @@ D_Memory/organs/
   - fact_graph_index.py
   - fact_query_engine.py
 
-新子目录 knowledge/
+新子目录 docs/knowledge/
   - knowledge_graph_engine.py
   - knowledge_distiller.py
   - knowledge_linker.py
@@ -344,7 +344,7 @@ D_Memory/organs/
 **执行顺序建议:**
 1. 创建fact_graph/ (核心依赖)
 2. 创建session/ + role/
-3. 创建knowledge/ + learning/ + harvest/
+3. 创建docs/knowledge/ + learning/ + harvest/
 4. 创建quality/ + indexing/
 5. 创建memory/ + lifecycle/
 6. 更新main_controller.py
@@ -523,7 +523,7 @@ D_Genesis/organs/
   - exploration_engine.py
   - cognitive_feedback_bridge.py
 
-新子目录 knowledge/
+新子目录 docs/knowledge/
   - knowledge_archetype_bridge.py
   - learning_evolution_bridge.py
   - harvest_trigger.py
@@ -552,7 +552,7 @@ D_Genesis/organs/
 2. 创建mutation/ + genome/ (核心生成)
 3. 创建evolution/ (依赖archetype)
 4. 创建learning/ + healing/ + lifecycle/
-5. 创建cognitive/ + knowledge/
+5. 创建cognitive/ + docs/knowledge/
 6. 更新main_controller.py
 
 ---
@@ -706,7 +706,7 @@ D_Gateway/organs/
   - extension_git_integration.py
   - plugin_market_api.py
 
-新子目录 knowledge/
+新子目录 docs/knowledge/
   - knowledge_injector.py
   - holo_memory_injector.py
   - memory_sync.py
@@ -729,7 +729,7 @@ D_Gateway/organs/
 2. 创建federation/ (依赖p2p)
 3. 创建mcp/ (依赖api)
 4. 创建transport/ + api/ + auth/
-5. 创建security/ + extensions/ + knowledge/
+5. 创建security/ + extensions/ + docs/knowledge/
 6. 保留根目录入口
 
 ---

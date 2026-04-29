@@ -108,7 +108,7 @@ git clone https://github.com/starlink-awaken/sharedbrain.git
 cd sharedbrain
 
 # 构建镜像（首次约 3-5 分钟）
-docker build -f deployment/Dockerfile . -t sharedbrain:local
+docker build -f docs/deployment/Dockerfile . -t sharedbrain:local
 
 # 运行
 docker run -d \

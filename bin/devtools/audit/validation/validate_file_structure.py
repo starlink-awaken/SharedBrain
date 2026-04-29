@@ -175,7 +175,7 @@ class FileStructureValidator:
 
             # Test log path
             log_path = ProjectPaths.get_log_path("app", "test.log")
-            if "logs/app" in str(log_path):
+            if "analysis/logs/app" in str(log_path):
                 self.passed.append("✓ get_log_path() works correctly")
             else:
                 self.errors.append("✗ get_log_path() returns incorrect path")

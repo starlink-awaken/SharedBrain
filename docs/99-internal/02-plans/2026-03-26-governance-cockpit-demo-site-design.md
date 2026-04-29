@@ -57,7 +57,7 @@
 
 - 交互能力有限
 
-### Option B: `demos/` 下单独 consumer
+### Option B: `docs/archive/legacy_20260428/demos/` 下单独 consumer
 
 优点：
 

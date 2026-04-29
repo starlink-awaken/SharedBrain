@@ -69,7 +69,7 @@ _METRIC_META: dict[str, tuple[str, str]] = {
 |--------|------|-----------|------|
 | `bos_activation_step_total` | `bin/bos_cli/main.py` | After each activation command succeeds | `metrics.inc("bos_activation_step_total", labels={"step": "boot"})` |
 | `bos_first_task_latency_seconds` | `bos_daemon/api.py` | When first task transitions to DONE | `metrics.set("bos_first_task_latency_seconds", time.time() - _daemon_start_time)` |
-| `bos_demo_run_total` | `demos/RUN_ALL.sh` | Before each bundle run via Python wrapper | `metrics.inc("bos_demo_run_total", labels={"bundle": bundle_name})` |
+| `bos_demo_run_total` | `docs/archive/legacy_20260428/demos/RUN_ALL.sh` | Before each bundle run via Python wrapper | `metrics.inc("bos_demo_run_total", labels={"bundle": bundle_name})` |
 | `bos_cli_command_total` | `bin/bos_cli/main.py` | Wrap `main()` router | `metrics.inc("bos_cli_command_total", labels={"command": cmd, "outcome": outcome})` |
 | `bos_feedback_score` | `bin/bos_cli/feedback.py` | On each `./bos feedback` write | `metrics.set("bos_feedback_score", rolling_avg)` |
 | `bos_wow_event_total` | Various organs | On wow event emission | `metrics.inc("bos_wow_event_total", labels={"type": "self_heal"})` |

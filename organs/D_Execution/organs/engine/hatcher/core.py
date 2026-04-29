@@ -571,7 +571,7 @@ class Hatcher(BaseMembrane):
         env["BOS_SESSION_ID"] = session_id
 
         if soul_context is not None:
-            soul_path = str(Path(_project_root) / "SOUL.md") if _project_root else "SOUL.md"
+            soul_path = str(Path(_project_root) / "docs/archive/root_cleanup_20260428/SOUL.md") if _project_root else "docs/archive/root_cleanup_20260428/SOUL.md"
             env["BOS_SOUL_PATH"] = soul_path
             control_plane = str(
                 soul_context.get(

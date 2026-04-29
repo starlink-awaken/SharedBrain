@@ -14,7 +14,7 @@ Keywords: [config, environment, env, settings, secrets, feature-flags, deploymen
 ## ⚡ 快查
 
 - 读取环境变量 → `.env`（不提交 secrets，用 `.env.example` 为模板）
-- 修改部署配置 → `deployment/` 或 `*.yaml`
+- 修改部署配置 → `docs/deployment/` 或 `*.yaml`
 - 修改 Feature Flag → `features.yaml` 或对应配置文件
 - ⚠️ secrets 不可提交 git，必须在 `.gitignore` 中排除
 
@@ -34,7 +34,7 @@ Keywords: [config, environment, env, settings, secrets, feature-flags, deploymen
 | `env/` | 环境特定配置（**不入库**）| 本地 / 部署环境配置 |
 | `schemas/` | JSON/YAML 校验模式 | 验证配置合法性 / 新增配置项时同步更新 |
 | `roles/` | 角色定义文件（Markdown/YAML）— 原 `roles/` 根目录 P9 迁入 | 新增角色 / 修改现有角色约束 |
-| `plugins/` | 插件实现示例（`examples/calculator/`, `examples/file_reader/`）— 原 `plugins/` 根目录 P9 迁入 | 新增插件示例 / 调试插件加载 |
+| `plugins/` | 插件实现示例（`docs/archive/legacy_20260428/examples/calculator/`, `docs/archive/legacy_20260428/examples/file_reader/`）— 原 `plugins/` 根目录 P9 迁入 | 新增插件示例 / 调试插件加载 |
 | `cluster/` | 集群/多实例配置（`multi-instance.yaml`, `instances/`）— 原 `conf/` 目录合并至此 | 多实例部署配置 |
 | `README.md` | 目录说明 | 配置使用入门 |
 

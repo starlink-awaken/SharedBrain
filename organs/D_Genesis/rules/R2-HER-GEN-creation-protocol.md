@@ -83,7 +83,7 @@ CreationProtocol : Protocol ⊂ Fabrication
 
 ## 3. 命名空间管理 (Namespace Management)
 
-- **Root Level**: 仅限系统入口（`SOUL.md`, `metax.md`）。
+- **Root Level**: 仅限系统入口（`docs/archive/root_cleanup_20260428/SOUL.md`, `metax.md`）。
 - **Pillar Level**: 必须位于 00-10 的文件夹内。
 - **Worker Space**: `@Worker-Name/` 目录下可有较宽松的草稿权限，但跨出该空间进入治理层必须符合本协议。
 

@@ -41,8 +41,8 @@
 
 | Component | Status | Notes |
 |-----------|--------|-------|
-| examples/ directory | ✅ | Created |
-| tutorials/ directory | ✅ | Created |
+| docs/archive/legacy_20260428/examples/ directory | ✅ | Created |
+| docs/archive/root_cleanup_20260428/tutorials/ directory | ✅ | Created |
 | Code Examples | 🟡 | Basic structure only |
 | Video Tutorials | ❌ | Not available |
 
@@ -130,7 +130,7 @@ nav:
 ## 🚀 Improvement Opportunities
 
 ### High Priority
-- [ ] Add more code examples to examples/
+- [ ] Add more code examples to docs/archive/legacy_20260428/examples/
 - [ ] Create video tutorial series
 - [ ] Add interactive tutorials
 - [ ] Improve English documentation coverage
@@ -164,7 +164,7 @@ Before release:
 
 - Documentation was completely restructured on 2026-03-29
 - Old directories cleaned up
-- New structure: 5 main categories + AGENTS/
+- New structure: 5 main categories + docs/archive/root_cleanup_20260428/AGENTS/
 - MkDocs site configuration updated
 - All links verified
 

@@ -345,7 +345,7 @@ Congratulations! You've successfully run your first B-OS task. 🎉
 Now explore:
 
 1. **[CLI Guide](../03-guides/cli-guide.md)** - Learn all available commands
-2. **[Tutorial 2: Using Swarm](../03-tutorials/tutorial-02-swarm.md)** - Distributed task execution
+2. **[Tutorial 2: Using Swarm](../03-docs/archive/root_cleanup_20260428/tutorials/tutorial-02-swarm.md)** - Distributed task execution
 3. **[User Manual](../02-user-manual/user-manual.md)** - Comprehensive feature guide
 4. **[Core Concepts](../02-core-concepts/key-concepts.md)** - Understand B-OS architecture
 

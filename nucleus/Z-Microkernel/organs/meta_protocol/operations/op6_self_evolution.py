@@ -60,7 +60,7 @@ class ExternalGovernanceRuntimeError(RuntimeError):
     pass
 
 
-# SOUL.md S6 — Human-in-the-loop approval threshold
+# docs/archive/root_cleanup_20260428/SOUL.md S6 — Human-in-the-loop approval threshold
 _IMPACT_APPROVAL_THRESHOLD = 0.3
 
 # Default thresholds (used when GovernanceEngine policy not present)
@@ -71,7 +71,7 @@ _THRESHOLD_FALLBACK_ERRORS = (Exception,)
 
 @dataclass
 class OptimizationProposal:
-    """优化建议数据结构，对应 SOUL.md S6 审批门要求。
+    """优化建议数据结构，对应 docs/archive/root_cleanup_20260428/SOUL.md S6 审批门要求。
 
     Attributes:
         suggestion_id:    唯一标识符
@@ -183,7 +183,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
             context: Additional context information
             dry_run: If True, report suggestions without submitting to ApprovalQueue.
                      If False (default), high-impact suggestions (impact > 0.3) are
-                     routed through ApprovalQueue per SOUL.md S6 requirements.
+                     routed through ApprovalQueue per docs/archive/root_cleanup_20260428/SOUL.md S6 requirements.
 
         Returns:
             CognitiveResult with evolution suggestions
@@ -208,7 +208,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
                 historical_data, pattern_analysis, optimization_goals
             )
 
-            # SOUL.md S6 — route high-impact suggestions through ApprovalQueue
+            # docs/archive/root_cleanup_20260428/SOUL.md S6 — route high-impact suggestions through ApprovalQueue
             submitted_ids: list[str] = []
             if not dry_run:
                 submitted_ids = self._route_to_approval_queue(optimization_suggestions)
@@ -265,7 +265,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
                             [s for s in optimization_suggestions if s.get("priority") == "high"]
                         ),
                     },
-                    # SOUL.md S6 — report submitted proposals
+                    # docs/archive/root_cleanup_20260428/SOUL.md S6 — report submitted proposals
                     "approval_submitted_ids": submitted_ids,
                     "approval_gate_active": not dry_run,
                 },
@@ -430,7 +430,7 @@ class SelfEvolutionOperation(ICognitiveOperation):
     def _route_to_approval_queue(self, suggestions: list[dict]) -> list[str]:
         """Submit high-impact optimization suggestions to ApprovalQueue.
 
-        Per SOUL.md S6, suggestions with estimated_impact > _IMPACT_APPROVAL_THRESHOLD
+        Per docs/archive/root_cleanup_20260428/SOUL.md S6, suggestions with estimated_impact > _IMPACT_APPROVAL_THRESHOLD
         (0.3) must pass through human review before execution.
 
         Args:

@@ -203,7 +203,7 @@ python3 -m pytest organs/D-MyPlugin/tests/ -v
 
 See the complete example:
 ```bash
-cat examples/04-plugin-development/my_first_plugin.py
+cat docs/archive/legacy_20260428/examples/04-plugin-development/my_first_plugin.py
 ```
 
 ## 🎯 Next Steps

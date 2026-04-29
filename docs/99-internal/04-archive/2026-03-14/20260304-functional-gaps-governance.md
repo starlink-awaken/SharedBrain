@@ -40,7 +40,7 @@ Constraint: "[!!] Gap governance plans must connect aspirational completeness to
 # SharedBrain B-OS 核心功能断层治理与迭代专项方案
 
 ## 1. 背景与目标 (Background & Objectives)
-在完成了 Symphony Protocol 的异步并发改造和 MCP Bridge 的初步搭建后，SharedBrain B-OS 已经具备了作为“数字生命”的基础骨架。然而，距离 `SOUL.md` 中定义的“完全体”仍存在 5 个核心功能断层。
+在完成了 Symphony Protocol 的异步并发改造和 MCP Bridge 的初步搭建后，SharedBrain B-OS 已经具备了作为“数字生命”的基础骨架。然而，距离 `docs/archive/root_cleanup_20260428/SOUL.md` 中定义的“完全体”仍存在 5 个核心功能断层。
 本专项计划旨在通过系统思维和架构意识，结合产品思维，对这 5 个断层进行彻底的治理和迭代，使系统达到高度可用、安全、智能的状态。
 
 ## 2. 核心断层分析与技术方案 (Gap Analysis & Technical Proposals)

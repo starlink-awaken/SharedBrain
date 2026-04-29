@@ -39,7 +39,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 > 3. 需要制定分阶段架构落地路线图时
 >
 > **禁止行为**:
-> - 不要绕开 `SOUL.md` 另起一套价值体系
+> - 不要绕开 `docs/archive/root_cleanup_20260428/SOUL.md` 另起一套价值体系
 > - 不要把蜂巢节点实现成与现有器官层割裂的平行系统
 > - 不要把“角色/记忆/技能/工具/权限”继续散落为孤立配置
 
@@ -51,7 +51,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 ## 📁 路由表
 
-- 宪法与主权边界：`/Volumes/Workspace/SharedBrain/SOUL.md`
+- 宪法与主权边界：`/Volumes/Workspace/SharedBrain/docs/archive/root_cleanup_20260428/SOUL.md`
 - 现有架构权威：`/Volumes/Workspace/SharedBrain/docs/20-architecture/`
 - 当前蓝图：`/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md`
 - 用户操作与未来运行方式：`/Volumes/Workspace/SharedBrain/docs/30-user-guides/`
@@ -79,7 +79,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 当前仓库已经拥有实现该目标的关键器官雏形：
 
-- `SOUL.md` 提供主权宪法
+- `docs/archive/root_cleanup_20260428/SOUL.md` 提供主权宪法
 - `Z-Core` 提供法则与治理上位约束
 - `Z-Microkernel` 提供路由、会话、事件、worker 协调骨架
 - `D-Memory` 提供多层记忆、角色记忆、FactGraph 与联邦同步基础
@@ -106,7 +106,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 ## ✍️ 操作规范
 
 - 当任务涉及数字生命蜂巢、三模式运行、蜂后体系、主权分层记忆时，先阅读本文件，再落到对应 `nucleus/` 与 `organs/` 代码域。
-- 所有实现必须保持与 `SOUL.md`、现有分层架构、SSOT 原则一致，不得另起一套平行哲学体系。
+- 所有实现必须保持与 `docs/archive/root_cleanup_20260428/SOUL.md`、现有分层架构、SSOT 原则一致，不得另起一套平行哲学体系。
 - 新增节点、模板、记忆和治理协议时，优先先补协议与对象模型，再补具体角色。
 - 若与现有实现冲突，优先融合改造现有模块，而不是复制出并行实现。
 
@@ -179,7 +179,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 权威源：
 
-- `SOUL.md`
+- `docs/archive/root_cleanup_20260428/SOUL.md`
 - `Z-Core/L0-Genome`
 - `Z-Core/L1-Intent`
 - `Z-Core/L2-Law`
@@ -241,7 +241,7 @@ Constraint: "[!!] Blueprint must preserve SOUL consistency, SSOT, and existing l
 
 目标：
 
-- 通过加载 `SOUL.md`
+- 通过加载 `docs/archive/root_cleanup_20260428/SOUL.md`
 - 装载角色、记忆、权限、技能、工具
 - 让外部 agent 在有限时间内成为项目的一个“被授权化身”
 
@@ -719,7 +719,7 @@ HiveNode
 
 ### 12.1 What to Keep
 
-- `SOUL.md` 不改定位
+- `docs/archive/root_cleanup_20260428/SOUL.md` 不改定位
 - `Z-Core / Z-Microkernel / D-*` 分层不改
 - `RoleRegistry`, `RoleProfile`, `RoleStorage`, `RoleMemoryManager`, `PossessionManager`, `WorkerContext`, `Extension*` 等现有能力尽量升级而不废弃
 
@@ -953,7 +953,7 @@ HiveNode
 
 未来在新电脑或新会话中恢复时，应先阅读：
 
-1. `SOUL.md`
+1. `docs/archive/root_cleanup_20260428/SOUL.md`
 2. 本蓝图
 3. 恢复记忆文件
 4. `AGENTS.md`
@@ -962,7 +962,7 @@ HiveNode
 
 ## 🔗 依赖关系
 
-- 上位依赖：`/Volumes/Workspace/SharedBrain/SOUL.md`
+- 上位依赖：`/Volumes/Workspace/SharedBrain/docs/archive/root_cleanup_20260428/SOUL.md`
 - 文档域依赖：`/Volumes/Workspace/SharedBrain/docs/AGENTS.md`
 - 架构域依赖：`/Volumes/Workspace/SharedBrain/nucleus/AGENTS.md`、`/Volumes/Workspace/SharedBrain/organs/AGENTS.md`
 - 关键实现映射：

@@ -148,7 +148,7 @@ docker-compose logs harness
 
 # K8s
 kubectl get pods -n harness-v2
-kubectl logs -f deployment/harness-v2 -n harness-v2
+kubectl logs -f docs/deployment/harness-v2 -n harness-v2
 ```
 
 ### 健康检查
@@ -193,4 +193,4 @@ curl http://localhost:7420/health
 
 - [Harness V2 技术规格](../../harness-v2-revised-specification.md)
 - [AGENTS.md](../../AGENTS.md) - 开发指南
-- [SOUL.md](../../SOUL.md) - 系统宪法
+- [docs/archive/root_cleanup_20260428/SOUL.md](../../docs/archive/root_cleanup_20260428/SOUL.md) - 系统宪法

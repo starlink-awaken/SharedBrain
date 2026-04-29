@@ -386,7 +386,7 @@ docs/
 │   ├── README.md
 │   ├── 01-getting-started/
 │   ├── 02-core-concepts/
-│   ├── 03-tutorials/
+│   ├── 03-docs/archive/root_cleanup_20260428/tutorials/
 │   └── 04-faq/
 ├── 02-developers/            # Developer docs
 ├── 03-operations/            # Operations docs

@@ -29,7 +29,7 @@
 |------|----------|-----------|
 | Docs refactoring | AI Agent | 2026-03-29 |
 | CLI tool improvements | AI Agent | 2026-03-29 |
-| Create AGENTS/ directory | AI Agent | 2026-03-29 |
+| Create docs/archive/root_cleanup_20260428/AGENTS/ directory | AI Agent | 2026-03-29 |
 
 ### 🟡 IN PROGRESS
 

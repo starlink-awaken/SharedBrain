@@ -29,7 +29,7 @@ def test_worker_context_roundtrip_preserves_collective_runtime_metadata(tmp_path
         role_id="researcher",
         task_id="task-collective",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
         owner_id="@Prime",
         parent_node_id="cockpit-root",
         hive_id="work-hive",

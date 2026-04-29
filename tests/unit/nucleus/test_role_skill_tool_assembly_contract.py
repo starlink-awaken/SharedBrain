@@ -84,7 +84,7 @@ def test_template_assembly_projects_to_runtime_and_lineage_views() -> None:
         worker_id="queen-worker",
         task_id="task-queen",
         mcp_endpoint="http://localhost:7421/mcp",
-        soul_md_path="/repo/SOUL.md",
+        soul_md_path="/repo/docs/archive/root_cleanup_20260428/SOUL.md",
         task_payload={"goal": "Spawn a family assistant", "target": "family"},
     )
     hive_node = spec.to_hive_node(node_id="queen-worker")

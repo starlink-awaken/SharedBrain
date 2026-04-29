@@ -73,7 +73,7 @@ AUTHORITY_MAP: dict[str, str] = {
     "bin": "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md",
     "tests": "nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md",
     "config": "config/AGENTS.md",
-    "demos": "demos/AGENTS.md",
+    "demos": "docs/archive/legacy_20260428/demos/AGENTS.md",
     "docs": "docs/AGENTS.md",
 }
 

@@ -225,7 +225,7 @@ Impact:
 - Security: 1 medium-risk issue eliminated
 
 Test: All 58 new unit tests passing (0.83s execution time)
-Docs: See MEMORY/WORK/20260323-210300-sharedbrain-deep-review/
+Docs: See docs/archive/root_cleanup_20260428/MEMORY/WORK/20260323-210300-sharedbrain-deep-review/
 ```
 
 ### PR Title
@@ -296,7 +296,7 @@ pytest tests/unit/organs/D_Harvest/test_evolution_bridge.py -v
 
 ## 文档
 
-- 详细报告: `MEMORY/WORK/20260323-210300-sharedbrain-deep-review/`
+- 详细报告: `docs/archive/root_cleanup_20260428/MEMORY/WORK/20260323-210300-sharedbrain-deep-review/`
 - 测试验证: `TEST_VALIDATION_REPORT.md`
 - 进度报告: `P0_P1_PROGRESS_REPORT.md`
 - 完成报告: `P0_P1_COMPLETION_REPORT.md`

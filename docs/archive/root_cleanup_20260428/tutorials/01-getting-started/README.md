@@ -100,7 +100,7 @@ cat README.md | head -50
 
 ```bash
 # Try hello world
-cd examples/01-hello-world
+cd docs/archive/legacy_20260428/examples/01-hello-world
 python3 hello.py
 
 # Try CLI examples
@@ -121,7 +121,7 @@ cd ../02-cli-usage
 
 1. **B-OS is a CLI-first system** — Everything starts with `./bin/bos`
 2. **Modular architecture** — Different organs handle different tasks
-3. **Example-driven** — Check `examples/` for patterns
+3. **Example-driven** — Check `docs/archive/legacy_20260428/examples/` for patterns
 4. **Documentation-rich** — Comprehensive docs in `docs/`
 
 ## 🚨 Troubleshooting
@@ -165,7 +165,7 @@ pip install -r requirements.txt
 ## 💡 Tips
 
 1. **Use tab completion** — `./bin/bos <TAB>` shows available commands
-2. **Check logs** — `tail -f logs/bos.log` for debugging
+2. **Check logs** — `tail -f analysis/logs/bos.log` for debugging
 3. **Start small** — Run examples before building your own
 4. **Read errors** — Error messages are usually descriptive
 

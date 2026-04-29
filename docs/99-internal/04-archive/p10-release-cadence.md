@@ -64,7 +64,7 @@ Monthly Product Review (last Friday of each month, 60 min synchronous)
 **Decision rules**:
 - Feature scope: majority (2/3)
 - Architecture changes: @Prime sole decision (CTO veto)
-- SOUL.md amendments: unanimous + RFC
+- docs/archive/root_cleanup_20260428/SOUL.md amendments: unanimous + RFC
 - Hotfixes during POLISH/RELEASE week: @Prime unilateral (time-critical)
 
 ### 2.2 Execution Committee
@@ -113,7 +113,7 @@ python3 bin/metadata_audit.py --strict
 # Expected: "All files pass"
 
 # Gate 4 — Demo Suite
-bash demos/RUN_ALL.sh 2>&1 | tail -3
+bash docs/archive/legacy_20260428/demos/RUN_ALL.sh 2>&1 | tail -3
 # Expected: "14/14 passed"
 
 # Gate 5 — Health Check

@@ -141,10 +141,10 @@ ipython -c "import sys; sys.path.insert(0, '.')"
 
 ```bash
 # View recent logs
-tail -f logs/bos.log
+tail -f analysis/logs/bos.log
 
 # View specific component
-grep "D-Execution" logs/bos.log
+grep "D-Execution" analysis/logs/bos.log
 ```
 
 ### Database

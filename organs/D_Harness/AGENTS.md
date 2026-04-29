@@ -36,7 +36,7 @@ Keywords: [harness, testing, arena, validation, snapshot, benchmark]
 ## 🔗 依赖关系
 
 - **依赖于**: `nucleus/`, `organs/D-Execution/`, `organs/D-Memory/`
-- **被依赖于**: `tests/`, `demos/`
+- **被依赖于**: `tests/`, `docs/archive/legacy_20260428/demos/`
 
 ## ✅ 验证
 

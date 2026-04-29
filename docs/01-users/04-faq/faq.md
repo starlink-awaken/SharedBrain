@@ -17,7 +17,7 @@ SharedBrain B-OS 是一个 **多域数字生命操作系统**，基于宪法化 
 
 | 特性 | SharedBrain B-OS | LangChain | AutoGen |
 |------|-----------------|-----------|---------|
-| 宪法化治理 | ✅ SOUL.md | ❌ | ❌ |
+| 宪法化治理 | ✅ docs/archive/root_cleanup_20260428/SOUL.md | ❌ | ❌ |
 | 自愈能力 | ✅ Immune System | ❌ | ❌ |
 | URI 路由 | ✅ bos:// | ❌ | ❌ |
 | 12 域架构 | ✅ | ❌ | ❌ |

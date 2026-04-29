@@ -98,7 +98,7 @@ data/
 │   │   ├── immunity/     # ✅ 已统一
 │   │   └── memory/
 │   └── tasks.db          # 任务数据库
-├── logs/                 # 日志目录
+├── analysis/logs/                 # 日志目录
 ├── cache/                # 缓存目录
 └── core/                 # 核心数据
 ```

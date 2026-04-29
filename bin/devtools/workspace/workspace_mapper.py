@@ -70,7 +70,7 @@ class WorkspaceMapper:
             ".git",
             "README.md",
             "Makefile",
-            "SOUL.md",
+            "docs/archive/root_cleanup_20260428/SOUL.md",
             "INDEX.md",
         ]
         return any((p / m).exists() for m in markers)

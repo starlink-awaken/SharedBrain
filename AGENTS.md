@@ -16,7 +16,7 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 
 | Task | Path |
 |------|------|
-| **🤖 AI Agent Entry** | **`AGENTS/`** ← **Start here if you're an AI Agent** |
+| **🤖 AI Agent Entry** | **`docs/archive/root_cleanup_20260428/AGENTS/`** ← **Start here if you're an AI Agent** |
 | Core routing / law rules | `nucleus/` |
 | Business logic / workers | `organs/` |
 | Governance / workflow | `organs/D-Governance/` |
@@ -27,7 +27,7 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 | Plugins | `config/plugins/` |
 | MCP Server | `organs/D-Gateway/mcp_server/` |
 | Architecture deep-dive | `docs/20-architecture/` |
-| System constitution | `SOUL.md` |
+| System constitution | `docs/archive/root_cleanup_20260428/SOUL.md` |
 | **🆕 Phase 4 Components** | |
 | LLM Assistant | `organs/D-Logos/organs/llm_intelligent_assistant.py` |
 | Quantum-Safe Crypto | `organs/D-Immunity/organs/quantum_safe_crypto.py` |
@@ -71,10 +71,10 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 
 ## 🧭 Top-level boundary classes
 
-- Core runtime: `nucleus/`, `organs/`, `bin/`, `config/`, `data/`, `tests/`, `deployment/`, `demos/`
-- Governance/docs: `docs/`, `SOUL.md`, `AGENTS.md`, `README.md`, `conductor/`
+- Core runtime: `nucleus/`, `organs/`, `bin/`, `config/`, `data/`, `tests/`, `docs/deployment/`, `docs/archive/legacy_20260428/demos/`
+- Governance/docs: `docs/`, `docs/archive/root_cleanup_20260428/SOUL.md`, `AGENTS.md`, `README.md`, `conductor/`
 - Local agent state: `.agent/`, `.claude/`, `.gemini/`, `.kiro/`, `.omc/`, `.serena/`, `.sisyphus/`, `.plan/`
-- Ephemeral machine-local: `.venv/`, `.pytest_cache/`, `.ruff_cache/`, `.hypothesis/`, `logs/`, `tmp*/`, `__pycache__/`
+- Ephemeral machine-local: `.venv/`, `.pytest_cache/`, `.ruff_cache/`, `.hypothesis/`, `analysis/logs/`, `tmp*/`, `__pycache__/`
 
 Rules:
 - Do not add product/runtime code under local agent state.
@@ -146,11 +146,11 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 - `P-10-02`: store significant milestones with `bos://D-Memory/store`.
 - `P-11-01`: E2E full-chain tests in `tests/integration/test_e2e_fullchain_scenarios.py`.
 - `P-11-02`: CLI journey tests in `tests/integration/test_cli_journey.py`.
-- `P-11-03`: unified demo runner at `demos/run_all_demos.py`.
+- `P-11-03`: unified demo runner at `docs/archive/legacy_20260428/demos/run_all_demos.py`.
 
 ## 🔗 依赖关系
 
-- 依赖于：`SOUL.md`、`docs/`、各目录 `AGENTS.md`
+- 依赖于：`docs/archive/root_cleanup_20260428/SOUL.md`、`docs/`、各目录 `AGENTS.md`
 - 被依赖于：CLI、daemon、tests、conductor、外部 agent workflow
 - 对外接口：顶层目录边界、层级箭头、端口与验证命令
 

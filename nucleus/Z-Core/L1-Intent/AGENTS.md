@@ -106,7 +106,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate nucleus/Z-Core/L1-I
 | 类型 | 位置 |
 |------|------|
 | RFC 草稿 | `nucleus/Z-Core/L2-Law/` |
-| 意图解析使用示例 | `demos/` |
+| 意图解析使用示例 | `docs/archive/legacy_20260428/demos/` |
 
 ---
 

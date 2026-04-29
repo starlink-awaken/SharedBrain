@@ -49,7 +49,7 @@ Tags:
 
 ## 🔗 依赖关系
 
-- 依赖于 `SOUL.md`
+- 依赖于 `docs/archive/root_cleanup_20260428/SOUL.md`
 - 依赖于 `docs/20-architecture/40-vnext-layer-model.md`
 - 依赖于 `docs/20-architecture/41-hive-continuum-contract-map.md`
 - 依赖于 `docs/90-internal/governance/adr/ADR-021-hive-continuum-extension.md`

@@ -114,13 +114,13 @@ After verifying unit tests, run the integration and demo suites:
 
 ```bash
 python3 -m pytest tests/integration/ -v --timeout=120   # E2E and CLI journey tests
-python3 demos/run_all_demos.py                           # unified demo runner
+python3 docs/archive/legacy_20260428/demos/run_all_demos.py                           # unified demo runner
 ```
 
 ## Where to go next
 
 - `README.md` for the product overview and quick start
 - `AGENTS.md` for repository rules and validation commands
-- `SOUL.md` for system constitution and non-negotiable constraints
+- `docs/archive/root_cleanup_20260428/SOUL.md` for system constitution and non-negotiable constraints
 - `docs/20-architecture/` for deep architecture context
 - `docs/30-user-guides/README.md` for CLI behavior and user workflows

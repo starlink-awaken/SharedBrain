@@ -20,7 +20,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 # ── Feature → implementation mapping ────────────────────────────
 # Each tuple: (claim_keyword, expected_file_or_dir)
 FEATURE_CLAIMS: list[tuple[str, str]] = [
-    ("Constitutional AI", "SOUL.md"),
+    ("Constitutional AI", "docs/archive/root_cleanup_20260428/SOUL.md"),
     ("Domain Organs", "organs/"),
     ("URI-based Routing", "nucleus/Z-Microkernel/"),
     ("Immune System", "organs/D_Immunity/"),

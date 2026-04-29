@@ -1,7 +1,7 @@
 # Track: SharedBrain Omni-Blueprint Realization & Arch Optimization (TRK-019-OMEGA)
 
 ## Overview
-本 Track 旨在执行 SharedBrain B-OS 的全方位架构迭代。我们将基于 `SOUL.md` 的“数字生命”蓝图，彻底解决现有技术债，实装内核级的资源盾、统一推理引擎、自动化自愈闭环以及强一致性的分布式记忆。
+本 Track 旨在执行 SharedBrain B-OS 的全方位架构迭代。我们将基于 `docs/archive/root_cleanup_20260428/SOUL.md` 的“数字生命”蓝图，彻底解决现有技术债，实装内核级的资源盾、统一推理引擎、自动化自愈闭环以及强一致性的分布式记忆。
 
 ## Functional Requirements
 ### 1. 物理层：硬核隔离 (Metabolic Shield)

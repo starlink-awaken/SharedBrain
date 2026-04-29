@@ -12,7 +12,7 @@ status: active
 | 术语 | 英文 | 定义 |
 |------|------|------|
 | **B-OS** | Bio-inspired Operating System | SharedBrain 的核心操作系统，模拟生物有机体 |
-| **SOUL.md** | System Operating Universal Law | 系统宪法，定义不可违反的物理法则 |
+| **docs/archive/root_cleanup_20260428/SOUL.md** | System Operating Universal Law | 系统宪法，定义不可违反的物理法则 |
 | **Epoch** | — | 系统演化纪元（当前：Omega） |
 | **Phase** | — | 当前阶段（Federated Sovereignty） |
 | **Domain Organ** | — | 业务域，系统的功能器官（共 12 个） |

@@ -73,8 +73,8 @@ def test_analysis_root_only_contains_domain_index_reports() -> None:
 def test_analysis_deliverables_do_not_shadow_root_canonical_docs() -> None:
     """Root canonical docs should not be duplicated under analysis/deliverables."""
     shadow_copies = [
-        PROJECT_ROOT / "analysis" / "deliverables" / "FEATURES_OVERVIEW.md",
-        PROJECT_ROOT / "analysis" / "deliverables" / "PRODUCT_ARCHITECTURE.md",
+        PROJECT_ROOT / "analysis" / "deliverables" / "docs/archive/root_cleanup_20260428/FEATURES_OVERVIEW.md",
+        PROJECT_ROOT / "analysis" / "deliverables" / "docs/archive/root_cleanup_20260428/PRODUCT_ARCHITECTURE.md",
     ]
 
     present = [path.as_posix() for path in shadow_copies if path.exists()]
@@ -83,7 +83,7 @@ def test_analysis_deliverables_do_not_shadow_root_canonical_docs() -> None:
 
 
 def test_dead_log_placeholders_are_removed() -> None:
-    """Empty one-off scan placeholders should not stay in logs/."""
+    """Empty one-off scan placeholders should not stay in analysis/logs/."""
     dead_files = [
         PROJECT_ROOT / "logs" / "global_debt_scan.txt",
     ]

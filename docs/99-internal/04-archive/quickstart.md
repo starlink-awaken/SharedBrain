@@ -91,7 +91,7 @@ Streamlit / FastAPI 前端，不再复用旧的旧版 web UI 方案。
 ## 目录结构
 
 ```
-knowledge/
+docs/knowledge/
 ├── zhihu/           # 知乎文章
 ├── wechat/          # 微信文章
 ├── github/          # GitHub仓库

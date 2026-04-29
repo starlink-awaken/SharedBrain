@@ -293,7 +293,7 @@ def _render_markdown(report: LongCycleReport) -> str:
 
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run Round11 long-cycle complex scenario validation.")
-    parser.add_argument("--output-dir", default="artifacts/round11-longcycle", help="Output directory")
+    parser.add_argument("--output-dir", default="analysis/artifacts/round11-longcycle", help="Output directory")
     parser.add_argument("--scenario", default="composite-longcycle-drill", help="Scenario identifier")
     parser.add_argument(
         "--go-hold-mode",

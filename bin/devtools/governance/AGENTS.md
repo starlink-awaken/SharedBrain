@@ -21,7 +21,7 @@ Keywords: [governance, validate, check, compliance, frontmatter, naming, scripts
 
 ## 🗺️ 位置与职责
 
-> `bin/devtools/governance/` 是 B-OS 所有**架构合规检查、ADR 管理、技术债追踪和权威审计**工具的叶级目录。所有工具均可通过 `bin/bos-dev` 或直接执行调用，结果输出到 stdout 或写入 `logs/`。
+> `bin/devtools/governance/` 是 B-OS 所有**架构合规检查、ADR 管理、技术债追踪和权威审计**工具的叶级目录。所有工具均可通过 `bin/bos-dev` 或直接执行调用，结果输出到 stdout 或写入 `analysis/logs/`。
 
 ## 📁 路由表
 
@@ -148,7 +148,7 @@ if __name__ == "__main__":
 |---------|---------|
 | 实时检查结果 | stdout |
 | 审计日志 | `bin/devtools/governance/data/audit_log.json` |
-| 长期治理报告 | `logs/governance/` |
+| 长期治理报告 | `analysis/logs/governance/` |
 | 仪表板数据 | `dashboard/` Web 服务消费 |
 
 ### 通过 bos-dev 调用

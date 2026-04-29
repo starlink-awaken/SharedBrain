@@ -92,7 +92,7 @@ class ClosedLoopOrchestrator:
             "retry_delay_seconds": 60,
             "task_timeout_seconds": 3600,
             "progress_report_interval_minutes": 15,
-            "output_dir": "logs/closed-loop-orchestrator",
+            "output_dir": "analysis/logs/closed-loop-orchestrator",
         }
 
         if config_path and Path(config_path).exists():

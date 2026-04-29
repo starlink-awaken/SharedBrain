@@ -191,14 +191,14 @@ git commit -m "ci: Add regression test workflow"
 
 ## Phase 2: Documentation (Weeks 2-5)
 
-### Task 2.1: Update SOUL.md Governance Axioms
+### Task 2.1: Update docs/archive/root_cleanup_20260428/SOUL.md Governance Axioms
 
 **Files:**
-- Modify: `nucleus/SOUL.md`
+- Modify: `nucleus/docs/archive/root_cleanup_20260428/SOUL.md`
 
-**Step 1: Read current SOUL.md**
+**Step 1: Read current docs/archive/root_cleanup_20260428/SOUL.md**
 
-Read `nucleus/SOUL.md` to understand current governance structure.
+Read `nucleus/docs/archive/root_cleanup_20260428/SOUL.md` to understand current governance structure.
 
 **Step 2: Add missing axioms for v10 features**
 
@@ -214,8 +214,8 @@ Run: `python3 -c "import markdown; print('OK')"` (or use any markdown linter)
 **Step 4: Commit**
 
 ```bash
-git add nucleus/SOUL.md
-git commit -m "docs: Update SOUL.md with v10 governance axioms"
+git add nucleus/docs/archive/root_cleanup_20260428/SOUL.md
+git commit -m "docs: Update docs/archive/root_cleanup_20260428/SOUL.md with v10 governance axioms"
 ```
 
 ---

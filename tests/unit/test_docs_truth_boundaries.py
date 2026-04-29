@@ -58,7 +58,7 @@ def test_historical_reports_are_not_duplicated_at_repository_root() -> None:
 
 
 def test_feature_overview_links_to_archived_m6_release_notes() -> None:
-    root_overview = (PROJECT_ROOT / "FEATURES_OVERVIEW.md").read_text(encoding="utf-8")
+    root_overview = (PROJECT_ROOT / "docs/archive/root_cleanup_20260428/FEATURES_OVERVIEW.md").read_text(encoding="utf-8")
 
     assert "(analysis/milestones/M6_RELEASE_NOTES.md)" in root_overview
 

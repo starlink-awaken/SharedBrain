@@ -25,7 +25,7 @@ This track initiates the "Epoch Omega" phase, realizing true "Hive Consciousness
 
 ## Acceptance Criteria
 - [ ] `epoch_omega_hive_routing.md` is authored, reviewed, and integrated into the documentation.
-- [ ] A functional prototype script `demos/scenarios/scenario_d_omega_auction.py` successfully runs a multi-node task bidding simulation.
+- [ ] A functional prototype script `docs/archive/legacy_20260428/demos/scenarios/scenario_d_omega_auction.py` successfully runs a multi-node task bidding simulation.
 - [ ] Distributed DHT locks can successfully prevent double-spending in a simulated concurrent transaction.
 
 ## Out of Scope

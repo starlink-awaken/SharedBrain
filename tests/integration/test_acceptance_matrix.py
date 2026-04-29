@@ -199,7 +199,7 @@ def test_ac5_worker_context_serialization(tmp_path):
         role_id="coder",
         task_id="ac5-task",
         mcp_endpoint="http://localhost:9999/mcp",
-        soul_md_path="/bos/SOUL.md",
+        soul_md_path="/bos/docs/archive/root_cleanup_20260428/SOUL.md",
         task_payload={"priority": "high", "languages": ["python", "typescript"]},
         memory_context=[{"key": "m1", "value": "important context"}],
         knowledge_context=[{"concept": "clean_code", "definition": "readable maintainable"}],

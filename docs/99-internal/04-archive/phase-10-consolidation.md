@@ -38,7 +38,7 @@ Constraint: "[!!]" (关键约束)
 # SharedBrain B-OS Phase 10 — 产品委员会报告
 ## Executive Summary（执行摘要）
 
-SharedBrain B-OS 已历经 9 个迭代阶段，从宪法定义（SOUL.md）到微内核路由、10个业务域器官、突触生态、治理体系，构建了一套完整的数字生命体操作系统。当前系统拥有 **~122,000 行生产代码、391+ Python 模块、300 个单元测试文件（5036 passed）、10 个业务域、23+ ABC 接口合约、167 个 BOS-URI 集成文件、27 个 CognitiveBus 集成文件**。
+SharedBrain B-OS 已历经 9 个迭代阶段，从宪法定义（docs/archive/root_cleanup_20260428/SOUL.md）到微内核路由、10个业务域器官、突触生态、治理体系，构建了一套完整的数字生命体操作系统。当前系统拥有 **~122,000 行生产代码、391+ Python 模块、300 个单元测试文件（5036 passed）、10 个业务域、23+ ABC 接口合约、167 个 BOS-URI 集成文件、27 个 CognitiveBus 集成文件**。
 
 **核心成就**：
 - 微内核（Z-Microkernel）成熟度达 85%+，SynapseRegistry/Router 具备智能路由与断路器
