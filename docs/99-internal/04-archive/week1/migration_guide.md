@@ -11,7 +11,7 @@
 ## 迁移前检查清单
 
 - [ ] 阅读本指南
-- [ ] 检查目标文件在 `week1/audit_raw.json` 中的违规详情
+- [ ] 检查目标文件在 `docs/99-internal/04-archive/week1/audit_raw.json` 中的违规详情
 - [ ] 确认Facade可用
 - [ ] 准备回归测试
 

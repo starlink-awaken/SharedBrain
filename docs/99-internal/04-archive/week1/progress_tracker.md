@@ -134,7 +134,7 @@ Week 1已提前完成所有架构违规修复，Week 2可以专注于：
 ## 关键交付物
 
 ```
-week1/
+docs/99-internal/04-archive/week1/
 ├── audit_raw.json              # 原始扫描数据
 ├── violation_analysis.md       # 详细分析报告
 ├── facade_design.md            # Facade接口设计

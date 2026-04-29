@@ -2,7 +2,7 @@
 
 > **当前性说明**: 这是一份 2026-04-01 的执行计划快照。文中的 `46` 个架构违规、未完成 checklist 和部分草案命名，已经与当前仓库 `HEAD` 不完全一致。
 >
-> **使用方式**: 仅作为历史计划与目标背景使用；判断当前状态时，请结合 `week1/progress_tracker.md`、`week2-completion-report.md`、`python3 bin/validate_layer_isolation.py --strict` 和实际代码树。
+> **使用方式**: 仅作为历史计划与目标背景使用；判断当前状态时，请结合 `docs/99-internal/04-archive/week1/progress_tracker.md`、`week2-completion-report.md`、`python3 bin/validate_layer_isolation.py --strict` 和实际代码树。
 
 **版本**: v11.0-alpha  
 **周期**: 2026-04-01 至 2026-05-31 (8周)  
@@ -42,15 +42,15 @@
 
 ```bash
 # 执行完整架构扫描
-python3 bin/validate_layer_isolation.py --format json > week1/audit_raw.json
+python3 bin/validate_layer_isolation.py --format json > docs/99-internal/04-archive/week1/audit_raw.json
 
 # 分类违规类型
-python3 tools/architecture/check_imports.py --categorize > week1/violations_by_type.md
+python3 tools/architecture/check_imports.py --categorize > docs/99-internal/04-archive/week1/violations_by_type.md
 
 # 生成违规热力图
 python3 -c "
 import json
-with open('week1/audit_raw.json') as f:
+with open('docs/99-internal/04-archive/week1/audit_raw.json') as f:
     data = json.load(f)
 # 按目录统计
 by_dir = {}
@@ -58,13 +58,13 @@ for v in data.get('violations', []):
     dir = v['file'].split('/')[0]
     by_dir[dir] = by_dir.get(dir, 0) + 1
 print(json.dumps(by_dir, indent=2))
-" > week1/violations_by_directory.json
+" > docs/99-internal/04-archive/week1/violations_by_directory.json
 ```
 
 **交付物**:
-- `week1/architecture_violations_detailed.md` - 每个违规的详细说明
-- `week1/violations_by_severity.md` - 按严重程度分类
-- `week1/fix_priority_matrix.md` - 修复优先级矩阵
+- `docs/99-internal/04-archive/week1/architecture_violations_detailed.md` - 每个违规的详细说明
+- `docs/99-internal/04-archive/week1/violations_by_severity.md` - 按严重程度分类
+- `docs/99-internal/04-archive/week1/fix_priority_matrix.md` - 修复优先级矩阵
 
 #### 任务 1.2: Facade 缺口分析
 **负责人**: 架构师  

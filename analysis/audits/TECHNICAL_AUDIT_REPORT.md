@@ -1,5 +1,10 @@
 # Technical Audit Report - Geek Perspective
 
+> **Historical audit snapshot only**: This report preserves a March 2026 technical audit
+> perspective and does not define current architecture or active debt status. For the
+> current debt source of truth, use
+> `docs/25-implementation/milestones/tech-debt-tracker.md`.
+
 **Project:** SharedBrain B-OS  
 **Date:** 2026-03-29  
 **Auditor:** AI Technical Reviewer  

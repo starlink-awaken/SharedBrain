@@ -204,12 +204,18 @@ def retrieve(question: str, topics: list[str] | None = None) -> dict[str, Any]:
     if topics is None:
         import re
         stop_words = {"分析", "总结", "生成", "查询", "检索", "比较", "我的", "什么", "如何",
-                      "哪些", "这个", "那个", "一个", "可以", "进行", "使用", "需要"}
-        # Pre-split Chinese compound words on common delimiters
-        text = re.sub(r"([一-鿿])([和与的在了是对有对把被让从到])([一-鿿])", r"\1 \2 \3", question)
-        # Split CJK and Latin tokens separately to handle mixed queries like "Rust和Go的学习对比"
+                      "哪些", "这个", "那个", "一个", "可以", "进行", "使用", "需要",
+                      "对", "的", "了"}
+        text = re.sub(r"([一-鿿])([和与的在了是对有把被让从到])", r"\1 \2", question)
         words = re.findall(r"[一-鿿]+|[a-zA-Z0-9_]+", text)
-        topics = list({w for w in words if w not in stop_words and len(w) >= 2}) or [question]
+        words = [w for w in words if w not in stop_words and len(w) >= 2]
+        extra = []
+        for w in list(words):
+            if len(w) > 4:
+                extra.extend(w[i : i + 2] for i in range(len(w) - 1))
+                extra.extend(w[i : i + 3] for i in range(len(w) - 2))
+        words += extra
+        topics = list(dict.fromkeys(words)) or [question]
 
     print(f"检索主题: {topics}")
 

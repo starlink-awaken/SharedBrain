@@ -109,7 +109,7 @@
 ### ✅ M-D2: cognitive-functions-ops.md verified (RESOLVED 2026-03-26)
 - **File:** `docs/30-user-guides/cognitive-functions-ops.md`
 - **Status:** Confirmed NOT EXISTS — file does not exist
-- **Action:** Updated `reviews/docs-consistency-review.md` to reflect verified absence (M-2 → RESOLVED)
+- **Action:** Updated `docs-consistency-review.md` to reflect verified absence (M-2 → RESOLVED)
 
 ---
 

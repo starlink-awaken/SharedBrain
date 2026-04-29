@@ -124,7 +124,10 @@ def _run_council(auto: bool = True) -> bool:
         conn.close()
     print(f"  ▶ [Council审议] ({len(conflicts)} conflicts)")
     for c in conflicts:
-        result = run_deterministic_council(c)
+        try:
+            result = asyncio.run(run_llm_council(c))
+        except Exception:
+            result = run_deterministic_council(c)
         print(f"    {result['sub']}: {result['method']}")
     print("  ▶ [加权合并]")
     results = load_and_weight(DB_PATH)

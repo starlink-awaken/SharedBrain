@@ -619,4 +619,4 @@ bos status --watch             # 实时状态
 - [SOUL.md](SOUL.md) — 数字生命宪法
 - [AGENTS.md](AGENTS.md) — Agent 操作协议
 - [ARCHITECTURE.md](ARCHITECTURE.md) — 架构详述
-- [M6_RELEASE_NOTES.md](M6_RELEASE_NOTES.md) — M6 发布说明
+- [M6_RELEASE_NOTES.md](analysis/milestones/M6_RELEASE_NOTES.md) — M6 发布说明
