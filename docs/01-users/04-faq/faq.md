@@ -71,7 +71,7 @@ organs/D-*  →  Z-Microkernel  →  Z-Core  →  Z-Spore
 
 B-OS 统一资源标识符，用于跨域通信：
 ```
-bos://D-Memory/knowledge/query?topic=AI
+bos://D-Memory/docs/knowledge/query?topic=AI
 bos://D-Execution/task/submit
 bos://D-Gateway/federation/discover
 ```

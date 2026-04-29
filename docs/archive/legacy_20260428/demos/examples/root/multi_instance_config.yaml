@@ -1,0 +1,176 @@
+# =============================================================================
+# SharedBrain B-OS 多实例配置示例
+# =============================================================================
+# 此文件展示如何配置多实例部署场景
+# =============================================================================
+
+# 父实例配置
+parent:
+  instance_id: "parent-001"
+  port: 7420
+  mcp_port: 7421
+  health_port: 8080
+  memory_limit: "1G"
+  cpu_limit: 2
+
+  # 父实例特有配置
+  log_level: INFO
+  environment: production
+
+# 子实例模板配置
+child_template:
+  # 端口范围：子实例从 base_port 开始递增
+  base_port: 8081
+
+  # 最大子实例数量
+  max_instances: 10
+
+  # 默认资源配置
+  default_memory: "512M"
+  default_cpu: 1
+
+  # 默认激活的器官
+  default_organs:
+    - swarm              # 分布式任务执行
+    - knowledge_graph    # 知识图谱
+    - metabolic_monitor  # 代谢监控
+
+  # 自动重启配置
+  auto_restart: true
+  max_restart_attempts: 3
+  restart_delay_seconds: 5
+
+  # 心跳检测
+  heartbeat_interval_seconds: 10
+  heartbeat_timeout_seconds: 30
+
+# 自动伸缩配置
+orchestration:
+  # 负载均衡策略
+  load_balance_strategy: "round_robin"  # 或 "least_connections"
+
+  # 健康检查
+  health_check:
+    enabled: true
+    interval_seconds: 30
+    timeout_seconds: 5
+    endpoint: "/health"
+
+  # 自动伸缩
+  auto_scaling:
+    enabled: true
+    min_instances: 1
+    max_instances: 10
+    scale_up_threshold_cpu: 80      # CPU > 80% 时扩容
+    scale_down_threshold_cpu: 20    # CPU < 20% 时缩容
+    cooldown_seconds: 300           # 扩缩容冷却时间
+
+# 脐带协议配置
+umbilical:
+  # 通信方式
+  method: "websocket"  # 或 "pipe"
+
+  # WebSocket 配置
+  websocket:
+    host: "0.0.0.0"
+    port: 7422
+    auth_enabled: true
+
+  # 消息序列化
+  serialization: "json"  # 或 "msgpack"
+
+  # 重连配置
+  reconnect:
+    max_attempts: 5
+    base_delay_seconds: 1
+    max_delay_seconds: 32
+
+# 监控配置
+monitoring:
+  enabled: true
+  prometheus_port: 9090
+  metrics_path: "/metrics"
+
+  # 收集的指标
+  collect_metrics:
+    - cpu_usage
+    - memory_usage
+    - request_count
+    - response_time
+    - error_rate
+
+# 日志配置
+logging:
+  level: INFO
+  format: "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
+
+  # 实例日志
+  instance_logs_dir: "logs"
+  per_instance_log: true
+  retain_logs_days: 7
+
+# 安全配置
+security:
+  # 认证令牌
+  auth_token: "${BOS_AUTH_TOKEN}"
+
+  # TLS 配置
+  tls:
+    enabled: false
+    cert_file: "${BOS_TLS_CERT}"
+    key_file: "${BOS_TLS_KEY}"
+
+  # 允许的来源
+  allowed_origins:
+    - "localhost"
+    - "127.0.0.1"
+    - "*.sharedbrain.local"
+
+# =============================================================================
+# 场景配置示例
+# =============================================================================
+
+# 场景 1: 开发环境
+development:
+  child_template:
+    max_instances: 3
+    default_memory: "256M"
+
+  orchestration:
+    auto_scaling:
+      enabled: false
+
+  logging:
+    level: DEBUG
+
+# 场景 2: 生产环境
+production:
+  child_template:
+    max_instances: 20
+    default_memory: "1G"
+
+  orchestration:
+    auto_scaling:
+      enabled: true
+      min_instances: 3
+      max_instances: 20
+
+  logging:
+    level: WARNING
+
+# 场景 3: 高性能计算
+high_performance:
+  child_template:
+    max_instances: 50
+    default_memory: "2G"
+    default_cpu: 4
+
+  orchestration:
+    load_balance_strategy: "least_connections"
+
+  monitoring:
+    collect_metrics:
+      - cpu_usage
+      - memory_usage
+      - gpu_usage      # GPU 使用率
+      - io_throughput  # IO 吞吐量

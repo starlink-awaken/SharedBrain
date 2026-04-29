@@ -101,7 +101,7 @@ tests/
 │       │   ├── memory/
 │       │   │   ├── test_holo_memory.py
 │       │   │   └── test_role_memory_manager.py
-│       │   ├── docs/knowledge/
+│       │   ├── docs/docs/knowledge/
 │       │   │   └── test_knowledge_extractor.py
 │       │   ├── roles/
 │       │   │   ├── test_role_manager.py

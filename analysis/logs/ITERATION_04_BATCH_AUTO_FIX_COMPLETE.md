@@ -166,7 +166,7 @@ Authority: docs/AGENTS.md
    - 可配置最低分数阈值
    - 生成 JSON 报告
 
-2. **Iteration Report Template** (`analysis/logs/ITERATION_*.md`)
+2. **Iteration Report Template** (`analysis/analysis/logs/ITERATION_*.md`)
    - 记录每次迭代的目标、方法、结果
    - 包含详细的度量和经验教训
    - 便于追溯和审计

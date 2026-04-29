@@ -7,10 +7,10 @@
 
 | Check | Status | Detail | Source |
 |---|---|---|---|
-| release-baseline | pass | overall_status=warning | analysis/artifacts/phase6-p1-smoke/release-baseline.json |
-| fault-stress | pass | failed=0, total=1 | analysis/artifacts/phase6-p1-smoke/fault-stress-summary.json |
-| evaluation-hub | pass | gate_passed=True, score_total=94.00 | analysis/artifacts/phase6-p1-smoke/evaluation-hub.json |
-| protocol-compatibility | pass | supported_coverage=100.00 | analysis/artifacts/phase6-p1-smoke/protocol-compatibility.json |
+| release-baseline | pass | overall_status=warning | analysis/analysis/artifacts/phase6-p1-smoke/release-baseline.json |
+| fault-stress | pass | failed=0, total=1 | analysis/analysis/artifacts/phase6-p1-smoke/fault-stress-summary.json |
+| evaluation-hub | pass | gate_passed=True, score_total=94.00 | analysis/analysis/artifacts/phase6-p1-smoke/evaluation-hub.json |
+| protocol-compatibility | pass | supported_coverage=100.00 | analysis/analysis/artifacts/phase6-p1-smoke/protocol-compatibility.json |
 
 ## Blockers
 

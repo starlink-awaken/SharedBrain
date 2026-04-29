@@ -35,11 +35,11 @@
 
 ## Release Gate Evidence
 
-- [PASS] baseline-overall: overall_status=warning (analysis/artifacts/phase6-p1-smoke/release-baseline.json)
-- [PASS] fault-stress: failed=0, total=1 (analysis/artifacts/phase6-p1-smoke/fault-stress-summary.json)
+- [PASS] baseline-overall: overall_status=warning (analysis/analysis/artifacts/phase6-p1-smoke/release-baseline.json)
+- [PASS] fault-stress: failed=0, total=1 (analysis/analysis/artifacts/phase6-p1-smoke/fault-stress-summary.json)
 - [PASS] evaluation-gate: score_total=94.00 (evaluation-hub)
 - [PASS] governance-decision: decision=auto_approved, risk=low (governance-observability-bridge)
-- [PASS] compatibility-coverage: coverage=81.25 (analysis/artifacts/phase6-p1-smoke/protocol-compatibility.json)
+- [PASS] compatibility-coverage: coverage=81.25 (analysis/analysis/artifacts/phase6-p1-smoke/protocol-compatibility.json)
 
 ## Governance Decision
 

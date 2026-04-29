@@ -74,7 +74,7 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 - Core runtime: `nucleus/`, `organs/`, `bin/`, `config/`, `data/`, `tests/`, `docs/deployment/`, `docs/archive/legacy_20260428/demos/`
 - Governance/docs: `docs/`, `docs/archive/root_cleanup_20260428/SOUL.md`, `AGENTS.md`, `README.md`, `conductor/`
 - Local agent state: `.agent/`, `.claude/`, `.gemini/`, `.kiro/`, `.omc/`, `.serena/`, `.sisyphus/`, `.plan/`
-- Ephemeral machine-local: `.venv/`, `.pytest_cache/`, `.ruff_cache/`, `.hypothesis/`, `analysis/logs/`, `tmp*/`, `__pycache__/`
+- Ephemeral machine-local: `.venv/`, `.pytest_cache/`, `.ruff_cache/`, `.hypothesis/`, `analysis/analysis/logs/`, `tmp*/`, `__pycache__/`
 
 Rules:
 - Do not add product/runtime code under local agent state.

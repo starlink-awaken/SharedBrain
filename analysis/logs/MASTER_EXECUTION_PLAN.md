@@ -402,7 +402,7 @@ if __name__ == '__main__':
     checklist = generate_fix_checklist(docs)
     
     # 保存检查清单
-    output_path = Path('analysis/logs/MANUAL_FIX_CHECKLIST.md')
+    output_path = Path('analysis/analysis/logs/MANUAL_FIX_CHECKLIST.md')
     output_path.write_text(checklist)
     print(f"Checklist saved to: {output_path}")
     
@@ -426,7 +426,7 @@ if __name__ == '__main__':
     
     script_lines.append("echo 'Batch complete!'")
     
-    script_path = Path('analysis/logs/manual_fix_batch.sh')
+    script_path = Path('analysis/analysis/logs/manual_fix_batch.sh')
     script_path.write_text('\n'.join(script_lines))
     script_path.chmod(0o755)
     print(f"Batch script saved to: {script_path}")
@@ -584,7 +584,7 @@ if __name__ == '__main__':
         
         # 生成报告
         report = validator.generate_report()
-        report_path = Path('analysis/logs/CI_CD_VALIDATION_REPORT.md')
+        report_path = Path('analysis/analysis/logs/CI_CD_VALIDATION_REPORT.md')
         report_path.write_text(report)
         print(f"\nReport saved to: {report_path}")
         

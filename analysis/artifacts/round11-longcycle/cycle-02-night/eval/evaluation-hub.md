@@ -35,11 +35,11 @@
 
 ## Release Gate Evidence
 
-- [PASS] baseline-overall: overall_status=warning (/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json)
-- [PASS] fault-stress: failed=0, total=3 (/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json)
+- [PASS] baseline-overall: overall_status=warning (/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json)
+- [PASS] fault-stress: failed=0, total=3 (/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json)
 - [PASS] evaluation-gate: score_total=94.00 (evaluation-hub)
 - [PASS] governance-decision: decision=auto_approved, risk=low (governance-observability-bridge)
-- [PASS] compatibility-coverage: coverage=81.25 (/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json)
+- [PASS] compatibility-coverage: coverage=81.25 (/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json)
 
 ## Governance Decision
 

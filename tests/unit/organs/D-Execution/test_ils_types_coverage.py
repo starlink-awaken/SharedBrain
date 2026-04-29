@@ -246,7 +246,7 @@ class TestEvent(unittest.TestCase):
             event_type=EventType.GOVERNANCE,
             actor="@Sage",
             action="batch_delete",
-            target="/logs/old/",
+            target="/analysis/logs/old/",
             status="denied",
             details={"policy": "RETENTION_POLICY"},
             timestamp=1234567890.0,

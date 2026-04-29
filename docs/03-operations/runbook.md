@@ -167,8 +167,8 @@ for line in sys.stdin:
 
 **Log files on pod** (PVC mount at `/app/logs`):
 ```bash
-kubectl exec -n sharedbrain bos-daemon-xxx -- ls -lh /app/logs/
-kubectl exec -n sharedbrain bos-daemon-xxx -- tail -50 /app/logs/bos_bos_daemon.jsonl
+kubectl exec -n sharedbrain bos-daemon-xxx -- ls -lh /app/analysis/logs/
+kubectl exec -n sharedbrain bos-daemon-xxx -- tail -50 /app/analysis/logs/bos_bos_daemon.jsonl
 ```
 
 Override log directory:

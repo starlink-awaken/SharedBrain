@@ -100,7 +100,7 @@ def _make_item(item_id: int, *, quality_score: float = 0.9) -> dict[str, Any]:
         "id": item_id,
         "title": f"Title {item_id}",
         "body": f"Body {item_id}",
-        "uri": f"bos://knowledge/{item_id}",
+        "uri": f"bos://docs/knowledge/{item_id}",
         "quality_score": quality_score,
         "harvested_at": "2025-01-01T00:00:00Z",
     }

@@ -78,7 +78,7 @@ def main():
         ],
     }
 
-    output_file = Path("analysis/logs/sample-baseline-report.json")
+    output_file = Path("analysis/analysis/logs/sample-baseline-report.json")
     output_file.parent.mkdir(parents=True, exist_ok=True)
     with open(output_file, "w") as f:
         json.dump(report_data, f, indent=2)

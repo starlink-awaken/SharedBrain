@@ -301,18 +301,18 @@ def _fix_frontmatter(self, path: Path, issue: QualityIssue, content: str) -> str
 - `organs/D-Logos/organs/document.py` (400+ 行)
 - `organs/D-Logos/organs/config_manager.py` (350+ 行)
 - `.governance-config.yaml` (200+ 行)
-- `analysis/logs/ARCHITECTURE_REVIEW_20260313.md` (架构评审报告)
+- `analysis/analysis/logs/ARCHITECTURE_REVIEW_20260313.md` (架构评审报告)
 
 ### 执行工具
 
 - `bin/devtools/governance/batch_auto_fix.py` (已优化，支持配置)
 - `bin/devtools/governance/benchmark_suite.py` (已优化)
-- `analysis/logs/WEEK3_EXECUTION_PLAN.md` (执行计划)
+- `analysis/analysis/logs/WEEK3_EXECUTION_PLAN.md` (执行计划)
 
 ### 数据产物
 
-- `analysis/logs/batch_fix_week3.json` (修复报告)
-- `analysis/logs/benchmark_post_week3.json` (基准报告)
+- `analysis/analysis/logs/batch_fix_week3.json` (修复报告)
+- `analysis/analysis/logs/benchmark_post_week3.json` (基准报告)
 
 ---
 

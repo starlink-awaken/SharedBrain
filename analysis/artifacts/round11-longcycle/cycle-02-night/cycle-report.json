@@ -9,31 +9,31 @@
     {
       "name": "baseline",
       "category": "core",
-      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_release_baseline.py --output-dir /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline",
+      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_release_baseline.py --output-dir /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline",
       "returncode": 0,
       "success": true,
       "started_at": "2026-04-25T16:13:53.612808+00:00",
       "ended_at": "2026-04-25T16:13:53.675973+00:00",
-      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.md\nOverall status: warning",
+      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.md\nOverall status: warning",
       "stderr_tail": "",
       "output_paths": [
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json",
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.md"
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json",
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.md"
       ]
     },
     {
       "name": "protocol-compatibility",
       "category": "secondary",
-      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_protocol_compatibility.py --output-dir /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat",
+      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_protocol_compatibility.py --output-dir /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat",
       "returncode": 0,
       "success": true,
       "started_at": "2026-04-25T16:13:53.676064+00:00",
       "ended_at": "2026-04-25T16:13:53.860943+00:00",
-      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.md",
+      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.md",
       "stderr_tail": "",
       "output_paths": [
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json",
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.md"
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json",
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.md"
       ]
     },
     {
@@ -47,51 +47,51 @@
       "stdout_tail": "{\n  \"results\": [\n    {\n      \"name\": \"端口占用 => daemon 启动失败语义\",\n      \"status\": \"PASS\",\n      \"detail\": \"Port 57713 is already in use by another process.\\n   Set BOS_API_PORT=<other_port> to use a different port.\"\n    },\n    {\n      \"name\": \"DB 缺失( clean_boot ) => 初始化与 health 语义\",\n      \"status\": \"PASS\",\n      \"detail\": \"pre_missing=True, post_db_exists=True, overall=healthy, database=healthy\"\n    },\n    {\n      \"name\": \"daemon stop/start 重启稳定性\",\n      \"status\": \"PASS\",\n      \"detail\": \"start→stop→start health checks all passed\"\n    }\n  ],\n  \"summary\": {\n    \"total\": 3,\n    \"passed\": 3,\n    \"failed\": 0\n  }\n}",
       "stderr_tail": "",
       "output_paths": [
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json"
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json"
       ]
     },
     {
       "name": "evaluation-hub",
       "category": "core",
-      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_evaluation_hub.py --release-baseline /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json --fault-stress /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json --compatibility-matrix /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json --output-dir /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/eval --history-file /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/evaluation-history.json --audit-db /Volumes/Workspace/SharedBrain/data/db/organs/governance/audit.db",
+      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_evaluation_hub.py --release-baseline /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json --fault-stress /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json --compatibility-matrix /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json --output-dir /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/eval --history-file /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/evaluation-history.json --audit-db /Volumes/Workspace/SharedBrain/data/db/organs/governance/audit.db",
       "returncode": 0,
       "success": true,
       "started_at": "2026-04-25T16:14:16.126119+00:00",
       "ended_at": "2026-04-25T16:14:16.298994+00:00",
-      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.md\nGate passed: True\nGovernance decision: auto_approved",
+      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.md\nGate passed: True\nGovernance decision: auto_approved",
       "stderr_tail": "",
       "output_paths": [
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.json",
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.md"
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.json",
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.md"
       ]
     },
     {
       "name": "release-plan",
       "category": "core",
-      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_phase6_release_plan.py --release-baseline /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json --fault-stress /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json --evaluation-hub /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.json --protocol-compatibility /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json --output-dir /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/release",
+      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_phase6_release_plan.py --release-baseline /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/baseline/release-baseline.json --fault-stress /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/fault-stress-summary.json --evaluation-hub /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/eval/evaluation-hub.json --protocol-compatibility /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/compat/protocol-compatibility.json --output-dir /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/release",
       "returncode": 0,
       "success": true,
       "started_at": "2026-04-25T16:14:16.299116+00:00",
       "ended_at": "2026-04-25T16:14:16.332287+00:00",
-      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.md\nDecision: go",
+      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.md\nDecision: go",
       "stderr_tail": "",
       "output_paths": [
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.json",
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.md"
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.json",
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/release/phase6-release-plan.md"
       ]
     },
     {
       "name": "rollback-verification",
       "category": "secondary",
-      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_release_baseline.py --output-dir /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/rollback-baseline",
+      "command": "/Volumes/Workspace/SharedBrain/.venv/bin/python scripts/generate_release_baseline.py --output-dir /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/rollback-baseline",
       "returncode": 0,
       "success": true,
       "started_at": "2026-04-25T16:14:16.332394+00:00",
       "ended_at": "2026-04-25T16:14:16.405565+00:00",
-      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/rollback-baseline/release-baseline.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/rollback-baseline/release-baseline.md\nOverall status: warning",
+      "stdout_tail": "Generated JSON: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/rollback-baseline/release-baseline.json\nGenerated Markdown: /Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/rollback-baseline/release-baseline.md\nOverall status: warning",
       "stderr_tail": "",
       "output_paths": [
-        "/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/cycle-02-night/rollback-baseline/release-baseline.json"
+        "/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/cycle-02-night/rollback-baseline/release-baseline.json"
       ]
     }
   ]

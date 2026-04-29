@@ -189,7 +189,7 @@ Total: ~19 hours (约 2.5 个工作日)
 ## 📁 相关文件和报告
 
 - [Baseline Scan 脚本](../bin/devtools/governance/run_baseline_scan.py)
-- [Scan 结果 JSON](../logs/sample-baseline-report.json)
+- [Scan 结果 JSON](../analysis/logs/sample-baseline-report.json)
 - [Quality Probe 源码](../organs/D-Logos/organs/quality_probe.py)
 - [Phase 1 计划](../.qoder/PHASE1_DETAILED_ACTION_PLAN.md)
 

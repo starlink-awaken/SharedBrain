@@ -19,7 +19,7 @@ Authority: organs/D-Excretion/AGENTS.md
 ```logic
 Excretion_System(Ω) :
     Define(Archive_Retention) : 7 days
-    Define(GC_Dirs) : [tmp/, cache/, analysis/logs/, quarantine/]
+    Define(GC_Dirs) : [tmp/, cache/, analysis/analysis/logs/, quarantine/]
     Define(Compression) : gzip
     Define(Knowledge_Extraction) : Selective_Filtering(Value_Threshold)
     Validate(Retention) : ∀ data ∈ Archived: Age(data) ≤ Archive_Retention → Keep(data)
@@ -286,13 +286,13 @@ bos://excretion/archive/execute?days=7
 bos://excretion/gc/run
 
 # 知识蒸馏
-bos://excretion/knowledge/distill
+bos://excretion/docs/knowledge/distill
 POST Body: {
-    "log_file": "data/logs/system.log"
+    "log_file": "data/analysis/logs/system.log"
 }
 
 # 日志轮转
-bos://excretion/logs/rotate
+bos://excretion/analysis/logs/rotate
 ```
 
 ---

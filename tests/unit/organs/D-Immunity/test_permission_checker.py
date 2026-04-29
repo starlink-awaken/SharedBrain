@@ -200,7 +200,7 @@ def test_save_policy_overwrites(permission_manager):
     policy2 = RolePolicy(role_id="@test_role")
     policy2.add_permission("read", "data/*", Effect.ALLOW)
     policy2.add_permission("write", "data/*", Effect.ALLOW)
-    policy2.add_permission("delete", "analysis/logs/*", Effect.ALLOW)
+    policy2.add_permission("delete", "analysis/analysis/logs/*", Effect.ALLOW)
     permission_manager.save_policy(policy2)
 
     # 验证更新

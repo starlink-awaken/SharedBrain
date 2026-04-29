@@ -16,10 +16,10 @@ updated: 2026-03-25T22:04:25+08:00
 
 ## Criteria
 
-- [x] ISC-1: PUA Skills知识文件创建于docs/knowledge/wechat/skills/目录
-- [x] ISC-2: Agent Harness知识文件已存在于docs/knowledge/wechat/harness/目录
-- [x] ISC-3: Harness Engineering知识文件创建于docs/knowledge/wechat/harness/目录
-- [x] ISC-4: InkOS知识文件创建于docs/knowledge/wechat/novel/目录
+- [x] ISC-1: PUA Skills知识文件创建于docs/docs/knowledge/wechat/skills/目录
+- [x] ISC-2: Agent Harness知识文件已存在于docs/docs/knowledge/wechat/harness/目录
+- [x] ISC-3: Harness Engineering知识文件创建于docs/docs/knowledge/wechat/harness/目录
+- [x] ISC-4: InkOS知识文件创建于docs/docs/knowledge/wechat/novel/目录
 - [ ] ISC-5: ODSD知识文件跳过（web fetch失败）
 - [x] ISC-6: 所有知识文件包含标准frontmatter元数据（来源、标签、收集日期）
 - [x] ISC-7: 所有知识文件包含核心观点引用块
@@ -35,10 +35,10 @@ updated: 2026-03-25T22:04:25+08:00
 
 ## Verification
 
-- [x] ISC-1: PUA Skills文件已创建于docs/knowledge/wechat/skills/，包含三大铁律和行为策略
-- [x] ISC-2: Agent Harness文件已存在于docs/knowledge/wechat/harness/，包含Context Engineering四大杠杆
+- [x] ISC-1: PUA Skills文件已创建于docs/docs/knowledge/wechat/skills/，包含三大铁律和行为策略
+- [x] ISC-2: Agent Harness文件已存在于docs/docs/knowledge/wechat/harness/，包含Context Engineering四大杠杆
 - [x] ISC-3: Harness Engineering文件已创建，包含能力模型和三大能力（可读性、防御、反馈）
-- [x] ISC-4: InkOS文件已创建于docs/knowledge/wechat/novel，包含五智能体和真相文件矩阵
+- [x] ISC-4: InkOS文件已创建于docs/docs/knowledge/wechat/novel，包含五智能体和真相文件矩阵
 - [x] ISC-5: ODSD文件跳过（web fetch失败，记录为已知限制）
 - [x] ISC-6: 所有文件包含标准frontmatter（来源、标签、收集日期：2026-03-25）
 - [x] ISC-7: 所有文件包含"> 核心观点引用块

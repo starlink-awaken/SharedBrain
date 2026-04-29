@@ -36,31 +36,31 @@ ROOT = Path(__file__).parent.parent.parent.parent
 
 # Log rotation rules
 ROTATION_RULES = {
-    "analysis/logs/app": {
+    "analysis/analysis/logs/app": {
         "max_size_mb": 100,
         "max_age_days": 30,
         "max_backups": 10,
         "compress": True,
     },
-    "analysis/logs/access": {
+    "analysis/analysis/logs/access": {
         "max_size_mb": 50,
         "max_age_days": 7,
         "max_backups": 7,
         "compress": True,
     },
-    "analysis/logs/error": {
+    "analysis/analysis/logs/error": {
         "max_size_mb": 100,
         "max_age_days": 90,
         "max_backups": 30,
         "compress": True,
     },
-    "analysis/logs/audit": {
+    "analysis/analysis/logs/audit": {
         "max_size_mb": 500,
         "max_age_days": 365,
         "max_backups": 365,
         "compress": True,
     },
-    "analysis/logs/performance": {
+    "analysis/analysis/logs/performance": {
         "max_size_mb": 100,
         "max_age_days": 30,
         "max_backups": 10,

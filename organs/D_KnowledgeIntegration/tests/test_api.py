@@ -37,7 +37,7 @@ class TestAPIFramework:
         """测试知识查询端点（占位符）"""
         client = TestClient(app)
         response = client.post(
-            "/api/v1/knowledge/query",
+            "/api/v1/docs/knowledge/query",
             json={
                 "query": "test",
                 "query_type": "semantic",

@@ -143,7 +143,7 @@ tar czf bos-backup-$(date +%Y%m%d).tar.gz ~/.bos/
 1. Check if B-OS is running: `./bin/bos status`
 2. Verify ports are not in use: `lsof -i :7420`
 3. Check firewall rules
-4. Review logs: `tail -f analysis/logs/bos.log`
+4. Review logs: `tail -f analysis/analysis/logs/bos.log`
 
 ### Q: High memory usage
 

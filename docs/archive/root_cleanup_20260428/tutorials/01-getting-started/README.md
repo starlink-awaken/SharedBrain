@@ -165,7 +165,7 @@ pip install -r requirements.txt
 ## 💡 Tips
 
 1. **Use tab completion** — `./bin/bos <TAB>` shows available commands
-2. **Check logs** — `tail -f analysis/logs/bos.log` for debugging
+2. **Check logs** — `tail -f analysis/analysis/logs/bos.log` for debugging
 3. **Start small** — Run examples before building your own
 4. **Read errors** — Error messages are usually descriptive
 

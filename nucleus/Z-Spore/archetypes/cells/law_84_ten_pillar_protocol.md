@@ -206,7 +206,7 @@ complete_analysis ≝
    └── 不满足 → 补充 或 豁免 (§4)
 
 4. 记录分析结果
-   └── 归档至 data/organs/memory/05-docs/knowledge/ 或 RFC 附件
+   └── 归档至 data/organs/memory/05-docs/docs/knowledge/ 或 RFC 附件
 ```
 
 ### 5.2 快速路径

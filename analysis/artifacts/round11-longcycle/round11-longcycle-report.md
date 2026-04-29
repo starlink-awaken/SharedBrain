@@ -19,4 +19,4 @@
 - Passed Steps: `12`
 - Failed Steps: `0`
 - Hold Cycles: `0`
-- Timeline: `/Volumes/Workspace/SharedBrain/artifacts/round11-longcycle/timeline/events.jsonl`
+- Timeline: `/Volumes/Workspace/SharedBrain/analysis/artifacts/round11-longcycle/timeline/events.jsonl`

@@ -8,7 +8,7 @@ Created: 2026-02-28
 Layer: L2
 Maturity: 80
 Constraint: REQUIRED
-Meta-Mechanism: data/organs/memory/05-docs/knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
+Meta-Mechanism: data/organs/memory/05-docs/docs/knowledge/distilled/sealed/pack--egmp-meta-mechanisms--20260216
 Protection: SACRED
 Membrane:
   Protocol: Constitutional_Contract_v1

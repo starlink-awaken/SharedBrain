@@ -28,11 +28,11 @@ mkdir -p support/logs
 echo "🌪️ 正在启动算力风暴 (解剖分层模式)..."
 
 # 启动 Worker (指向 nucleus 内部的实际位置)
-python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/claude_worker.py" > "support/logs/claude_worker_1.log" 2>&1 &
-python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/claude_worker.py" > "support/logs/claude_worker_2.log" 2>&1 &
-python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/kiro_adapter.py" > "support/logs/kiro_worker_1.log" 2>&1 &
-python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/opencode_worker.py" > "support/logs/opencode_worker_1.log" 2>&1 &
-python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/gemini_worker.py" > "support/logs/gemini_worker_1.log" 2>&1 &
-python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/copilot_worker.py" > "support/logs/copilot_worker_1.log" 2>&1 &
+python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/claude_worker.py" > "support/analysis/logs/claude_worker_1.log" 2>&1 &
+python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/claude_worker.py" > "support/analysis/logs/claude_worker_2.log" 2>&1 &
+python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/kiro_adapter.py" > "support/analysis/logs/kiro_worker_1.log" 2>&1 &
+python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/opencode_worker.py" > "support/analysis/logs/opencode_worker_1.log" 2>&1 &
+python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/gemini_worker.py" > "support/analysis/logs/gemini_worker_1.log" 2>&1 &
+python3 -u "$WORKSPACE/nucleus/Z-Microkernel/organs/copilot_worker.py" > "support/analysis/logs/copilot_worker_1.log" 2>&1 &
 
 echo -e "\n✨ 利维坦集群已在 [Nucleus] 层上线。日志记录于 [Support/Logs]。"

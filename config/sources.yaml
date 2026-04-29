@@ -90,5 +90,5 @@ storage:
   # 向量库
   vector_db:
     type: "chroma"
-    path: "docs/knowledge/_meta/vectors"
+    path: "docs/docs/knowledge/_meta/vectors"
     collection_name: "sharedbrain"

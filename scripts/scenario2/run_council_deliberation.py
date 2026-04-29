@@ -28,17 +28,21 @@ def _call_lmstudio(prompt: str, timeout: int = 180) -> str | None:
             "model": LMSTUDIO_MODEL,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.7,
-            "max_tokens": 2048,
+            "max_tokens": 8192,
         }
         for attempt in range(2):
             resp = httpx.post(LMSTUDIO_URL, json=payload, timeout=timeout)
             if resp.status_code == 200:
                 data = resp.json()
-                content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
-                if content:
+                msg = data.get("choices", [{}])[0].get("message", {})
+                content = msg.get("content", "")
+                # 空 content 时尝试从 reasoning_content 尾部提取 JSON（推理吃光token预算）
+                if (not content or not content.strip()) and msg.get("reasoning_content"):
+                    content = msg.get("reasoning_content", "")
+                if content and content.strip():
                     return content
             if attempt == 0:
-                _time.sleep(2)  # 等一秒再重试
+                _time.sleep(2)
         return None
     except (ImportError, ValueError, httpx.HTTPError):
         return None

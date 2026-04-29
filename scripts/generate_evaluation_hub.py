@@ -480,7 +480,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", default="artifacts", help="Output directory for evaluation artifacts")
     parser.add_argument(
         "--history-file",
-        default="analysis/artifacts/evaluation-history.json",
+        default="analysis/analysis/artifacts/evaluation-history.json",
         help="JSON file used for score trend tracking",
     )
     parser.add_argument("--evaluation-id", default="", help="Optional explicit evaluation id")

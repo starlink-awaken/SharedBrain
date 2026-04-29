@@ -60,10 +60,10 @@ curl http://localhost:8000/metrics
 
 ```bash
 # 查看服务日志
-tail -f analysis/logs/service.log
+tail -f analysis/analysis/logs/service.log
 
 # 查看错误日志
-grep ERROR analysis/logs/service.log
+grep ERROR analysis/analysis/logs/service.log
 ```
 
 ---

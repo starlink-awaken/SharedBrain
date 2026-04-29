@@ -38,7 +38,7 @@ async def test_decompose_vision_complex(lead_agent):
 
     # Mock structured JSON output from LLM
     decomposition = [
-        {"id": "task-1", "action": "FILE_SCAN", "params": {"path": "analysis/logs/"}},
+        {"id": "task-1", "action": "FILE_SCAN", "params": {"path": "analysis/analysis/logs/"}},
         {"id": "task-2", "action": "DASHBOARD_ALERT", "params": {"message": "Scan complete"}, "depends_on": ["task-1"]}
     ]
 

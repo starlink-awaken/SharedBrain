@@ -383,7 +383,7 @@ def main():
     parser.add_argument("--performance", action="store_true", help="Run performance benchmark only")
     parser.add_argument("--quality", action="store_true", help="Run quality benchmark only")
     parser.add_argument("--scan", type=str, default="docs/", help="Directory to scan")
-    parser.add_argument("--data-dir", type=str, default="analysis/logs/benchmarks", help="Data directory")
+    parser.add_argument("--data-dir", type=str, default="analysis/analysis/logs/benchmarks", help="Data directory")
     parser.add_argument("--output", type=str, help="Output JSON file")
 
     args = parser.parse_args()

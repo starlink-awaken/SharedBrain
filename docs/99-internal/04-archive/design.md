@@ -67,7 +67,7 @@ SharedBrain B-OS 架构
 
 ```
 SharedBrain/
-├── docs/knowledge/              # 知识库 (新增)
+├── docs/docs/knowledge/              # 知识库 (新增)
 │   ├── zhihu/             # 知乎文章
 │   ├── wechat/            # 微信文章
 │   ├── github/            # GitHub仓库
@@ -75,7 +75,7 @@ SharedBrain/
 │   └── _raw/              # 原始数据
 │
 ├── config/                 # 配置 (新增子目录)
-│   ├── docs/knowledge/         # 知识管理配置
+│   ├── docs/docs/knowledge/         # 知识管理配置
 │   │   ├── sources.yaml   # 数据源
 │   │   ├── tags.yaml      # 标签体系
 │   │   └── ai_models.yaml # AI模型
@@ -96,7 +96,7 @@ SharedBrain/
 ├── ui/                   # 兼容包装层
 │   └── cli.py            # 旧入口保留，逐步废弃
 │
-└── docs/knowledge/        # 文档入口
+└── docs/docs/knowledge/        # 文档入口
     ├── README.md
     ├── design.md
     └── quickstart.md
@@ -119,10 +119,10 @@ SharedBrain/
 
 ```bash
 # 知识管理 URI 规范
-bos://knowledge/search?query="多智能体"
-bos://knowledge/add?source="https://..."
-bos://knowledge/stats
-bos://knowledge/rag?query="..."
+bos://docs/knowledge/search?query="多智能体"
+bos://docs/knowledge/add?source="https://..."
+bos://docs/knowledge/stats
+bos://docs/knowledge/rag?query="..."
 ```
 
 ### CLI 扩展
@@ -174,7 +174,7 @@ bin/bos knowledge stats
 
 ## 配置示例
 
-### config/knowledge/sources.yaml
+### config/docs/knowledge/sources.yaml
 ```yaml
 rss_feeds:
   zhihu_ai:
@@ -188,7 +188,7 @@ github_repos:
     - "modelscope/sirchmunk"
 ```
 
-### config/knowledge/tags.yaml
+### config/docs/knowledge/tags.yaml
 ```yaml
 tag_hierarchy:
   agent:

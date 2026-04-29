@@ -94,7 +94,7 @@ ARCHIVED (Historical reference)
 
 ```bash
 # Read RFC file
-cat data/organs/memory/05-docs/knowledge/distilled/review/RFC-20260219-001.md
+cat data/organs/memory/05-docs/docs/knowledge/distilled/review/RFC-20260219-001.md
 
 # Key sections to review:
 # 1. Title & Summary (1 paragraph max)
@@ -186,7 +186,7 @@ Review against **Governance Validation Framework**:
 ./brain create-rfc --title "Implement feature X"
 
 # 2. Edit the file
-# data/organs/memory/05-docs/knowledge/distilled/draft/RFC-20260219-001.md
+# data/organs/memory/05-docs/docs/knowledge/distilled/draft/RFC-20260219-001.md
 # (Fill in all required sections)
 
 # 3. Self-check against framework
@@ -350,7 +350,7 @@ Feature X has been approved by the governance board.
 **Expected Completion**: 2026-03-15
 **Lead**: @Prime
 
-Questions? See RFC-001 in data/organs/memory/05-docs/knowledge/distilled/active/
+Questions? See RFC-001 in data/organs/memory/05-docs/docs/knowledge/distilled/active/
 EOF
 
 # 2. Publish (requires ADMIN or BOARD)
@@ -363,7 +363,7 @@ EOF
 ./brain 提问 "最新的公告有哪些？"
 
 # 4. Log publication (automatic)
-# Entry created in data/organs/memory/03-docs/knowledge/announcements/
+# Entry created in data/organs/memory/03-docs/docs/knowledge/announcements/
 ```
 
 ### 3.3 Announcement Best Practices
@@ -395,7 +395,7 @@ When an agent completes a task:
 ./brain 提问 "RFC-001 完成了吗？"
 
 # 2. Review deliverables
-ls -la data/organs/memory/05-docs/knowledge/distilled/active/RFC-20260219-001-implementation/
+ls -la data/organs/memory/05-docs/docs/knowledge/distilled/active/RFC-20260219-001-implementation/
 
 # 3. Verify against success criteria
 # (Check RFC § Success Criteria)
@@ -631,4 +631,4 @@ EOF
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`

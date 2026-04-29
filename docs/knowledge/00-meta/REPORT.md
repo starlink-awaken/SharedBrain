@@ -151,7 +151,7 @@
 ### 知识库结构
 
 ```
-/Volumes/Work/Workspace/SharedBrain/knowledge/
+/Volumes/Work/Workspace/SharedBrain/docs/knowledge/
 ├── KNOWLEDGE_INDEX.md          # 知识索引（新建）
 ├── COLLECTION_REPORT_2026-03-25.md  # 本报告
 ├── zhihu/

@@ -39,7 +39,7 @@ pip install -r requirements/knowledge.txt
 
 ## 配置数据源
 
-编辑 `config/knowledge/sources.yaml`：
+编辑 `config/docs/knowledge/sources.yaml`：
 
 ```yaml
 rss_feeds:
@@ -91,7 +91,7 @@ Streamlit / FastAPI 前端，不再复用旧的旧版 web UI 方案。
 ## 目录结构
 
 ```
-docs/knowledge/
+docs/docs/knowledge/
 ├── zhihu/           # 知乎文章
 ├── wechat/          # 微信文章
 ├── github/          # GitHub仓库

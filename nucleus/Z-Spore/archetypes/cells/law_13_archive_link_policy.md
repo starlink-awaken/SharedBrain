@@ -40,7 +40,7 @@ Archive link policy ≝ { ... }
 
 
 # Archive Link Policy
-> Meta-Mechanism Reference: data/organs/memory/05-docs/knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
+> Meta-Mechanism Reference: data/organs/memory/05-docs/docs/knowledge/distilled/active/rfc-discussion-to-protocol-mechanism-20260216.md
 
 ## 1. 目标
 
@@ -48,7 +48,7 @@ Archive link policy ≝ { ... }
 
 ## 2. 范围
 
-1. `data/organs/memory/05-docs/knowledge/distilled/archive/**`
+1. `data/organs/memory/05-docs/docs/knowledge/distilled/archive/**`
 2. `data/archive/02-archive/**`
 3. 其他路径中包含 `/archive/` 的文档
 
@@ -74,4 +74,4 @@ Archive link policy ≝ { ... }
 
 ## 元机制族引用
 
-- 元机制族引用：`data/organs/memory/05-docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
+- 元机制族引用：`data/organs/memory/05-docs/docs/knowledge/distilled/active/pack--egmp-meta-mechanisms--20260216/README.md`
