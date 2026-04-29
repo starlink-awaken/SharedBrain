@@ -49,7 +49,7 @@ Keywords: [docs, documentation, navigation, guide]
 | `archive/` | 历史归档、迁移快照 | 追溯历史上下文 |
 | `beta/` | Beta 阶段材料 | Beta 参考 |
 | `CODEMAPS/` | 代码地图与导航 | 快速定位实现 |
-| `docs/knowledge/` | 知识资产与长期参考 | 查找知识沉淀 |
+| `knowledge/` | 知识资产与长期参考 | 查找知识沉淀 |
 | `plans/` | 计划、路线图 | 未来规划 |
 | `reports/` | 报告集合 | 查找报告 |
 | `research/` | 研究、分析、评估 | 深入了解市场和技术 |
