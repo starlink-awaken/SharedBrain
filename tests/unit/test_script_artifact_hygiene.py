@@ -11,7 +11,9 @@ Summary: Guard script helper reproducibility and generated artifact hygiene.
 
 from __future__ import annotations
 
+import json
 import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -54,7 +56,7 @@ def test_workflow_modules_have_frontmatter() -> None:
 
 def test_personal_ingest_pipeline_imports_tracker_without_sys_path_mutation() -> None:
     """The pipeline must not require sys.path mutation to load its tracker helper."""
-    source = (ROOT / "scripts" / "personal_ingest" / "run_pipeline.py").read_text(
+    source = (ROOT / "workflows" / "personal_ingest" / "run_pipeline.py").read_text(
         encoding="utf-8"
     )
 
@@ -114,14 +116,104 @@ def test_script_scenario_modules_delegate_to_workflows() -> None:
     assert not offenders, "Scenario script modules must delegate to workflows: " + ", ".join(offenders)
 
 
+def test_script_personal_ingest_modules_delegate_to_workflows() -> None:
+    """Migrated personal-ingest scripts should be facades over canonical workflows."""
+    import importlib
+
+    public_bindings = [
+        ("scripts.personal_ingest.parse_wechat", "workflows.personal_ingest.parse_wechat", "parse_line"),
+        ("scripts.personal_ingest.parse_wechat", "workflows.personal_ingest.parse_wechat", "parse_file"),
+        ("scripts.personal_ingest.parse_wechat", "workflows.personal_ingest.parse_wechat", "to_jsonld"),
+        ("scripts.personal_ingest.parse_notes", "workflows.personal_ingest.parse_notes", "parse_markdown"),
+        ("scripts.personal_ingest.parse_notes", "workflows.personal_ingest.parse_notes", "parse_file"),
+        ("scripts.personal_ingest.parse_notes", "workflows.personal_ingest.parse_notes", "to_jsonld"),
+        ("scripts.personal_ingest.parse_bookmarks", "workflows.personal_ingest.parse_bookmarks", "parse_file"),
+        ("scripts.personal_ingest.parse_bookmarks", "workflows.personal_ingest.parse_bookmarks", "to_jsonld"),
+        ("scripts.personal_ingest.ingest_to_factgraph", "workflows.personal_ingest.ingest_to_factgraph", "inject_jsonld"),
+        ("scripts.personal_ingest.tracker", "workflows.personal_ingest.tracker", "needs_sync"),
+        ("scripts.personal_ingest.tracker", "workflows.personal_ingest.tracker", "mark_synced"),
+        ("scripts.personal_ingest.tracker", "workflows.personal_ingest.tracker", "get_changed_files"),
+        ("scripts.personal_ingest.run_pipeline", "workflows.personal_ingest.run_pipeline", "phase1_extract"),
+        ("scripts.personal_ingest.run_pipeline", "workflows.personal_ingest.run_pipeline", "phase2_ingest"),
+        ("scripts.personal_ingest.run_pipeline", "workflows.personal_ingest.run_pipeline", "phase3_verify"),
+    ]
+
+    offenders = []
+    for script_module_name, workflow_module_name, binding_name in public_bindings:
+        script_module = importlib.import_module(script_module_name)
+        workflow_module = importlib.import_module(workflow_module_name)
+        if getattr(script_module, binding_name) is not getattr(workflow_module, binding_name):
+            offenders.append(f"{script_module_name}.{binding_name}")
+
+    assert not offenders, "Personal-ingest script modules must delegate to workflows: " + ", ".join(offenders)
+
+
+def test_workflow_personal_ingest_pipeline_uses_canonical_child_scripts() -> None:
+    """Canonical personal-ingest pipeline must not shell out through script facades."""
+    source = (ROOT / "workflows" / "personal_ingest" / "run_pipeline.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "scripts/personal_ingest/" not in source
+    assert "workflows/personal_ingest/" in source
+
+
 def test_personal_ingest_pipeline_uses_current_python_for_child_scripts() -> None:
     """Child parser subprocesses must run with the active virtualenv interpreter."""
-    source = (ROOT / "scripts" / "personal_ingest" / "run_pipeline.py").read_text(
+    source = (ROOT / "workflows" / "personal_ingest" / "run_pipeline.py").read_text(
         encoding="utf-8"
     )
 
     assert '["python3",' not in source
     assert "[sys.executable," in source
+
+
+def test_personal_ingest_script_parser_entrypoints_execute_from_file_paths(
+    tmp_path: Path,
+) -> None:
+    """Compatibility parser scripts must still work when invoked by file path."""
+    inputs = {
+        "wechat": tmp_path / "wechat.txt",
+        "notes": tmp_path / "notes.md",
+        "bookmarks": tmp_path / "bookmarks.json",
+    }
+    outputs = {
+        "wechat": tmp_path / "wechat.json",
+        "notes": tmp_path / "notes.json",
+        "bookmarks": tmp_path / "bookmarks_out.json",
+    }
+    inputs["wechat"].write_text(
+        "2026-04-20 14:30:22 老王: 学习Rust https://example.com\n",
+        encoding="utf-8",
+    )
+    inputs["notes"].write_text("# Rust\n## Ownership\n- move semantics\n", encoding="utf-8")
+    inputs["bookmarks"].write_text(
+        '[{"title":"Example","url":"https://example.com","tags":["demo"],'
+        '"folder":"Dev","date_added":"2026-01-01"}]',
+        encoding="utf-8",
+    )
+
+    commands = [
+        ["scripts/personal_ingest/parse_wechat.py", inputs["wechat"], outputs["wechat"]],
+        ["scripts/personal_ingest/parse_notes.py", inputs["notes"], outputs["notes"]],
+        [
+            "scripts/personal_ingest/parse_bookmarks.py",
+            inputs["bookmarks"],
+            outputs["bookmarks"],
+        ],
+    ]
+
+    for script, input_path, output_path in commands:
+        result = subprocess.run(
+            [sys.executable, script, str(input_path), str(output_path)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+        assert data.get("facts"), script
 
 
 def test_generated_runtime_artifacts_are_gitignored() -> None:

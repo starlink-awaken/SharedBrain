@@ -3,7 +3,6 @@
 # layer: tool
 # status: active
 # ---
-# scripts/personal_ingest/__init__.py
 """Personal Knowledge Ingestion Pipeline — 个人知识采集管道。
 
 模块:

@@ -7,8 +7,8 @@
 """个人知识采集管道 — 管道编排 + HITL Checkpoint。
 
 用法:
-    python3 scripts/personal_ingest/run_pipeline.py              # 交互模式（HITL）
-    python3 scripts/personal_ingest/run_pipeline.py --auto       # 自动模式
+    python3 workflows/personal_ingest/run_pipeline.py              # 交互模式（HITL）
+    python3 workflows/personal_ingest/run_pipeline.py --auto       # 自动模式
 
 输出:
     data/personal_ingest/verification_results/checkpoint_*.md
@@ -107,13 +107,13 @@ def phase1_extract(auto_mode: bool = False) -> bool:
     sources = [
         ("微信聊天", "data/personal_ingest/sample_wechat.txt",
          "data/personal_ingest/wechat_parsed.jsonld",
-         "scripts/personal_ingest/parse_wechat.py"),
+         "workflows/personal_ingest/parse_wechat.py"),
         ("Markdown笔记", "data/personal_ingest/sample_notes.md",
          "data/personal_ingest/notes_parsed.jsonld",
-         "scripts/personal_ingest/parse_notes.py"),
+         "workflows/personal_ingest/parse_notes.py"),
         ("浏览器书签", "data/personal_ingest/sample_bookmarks.json",
          "data/personal_ingest/bookmarks_parsed.jsonld",
-         "scripts/personal_ingest/parse_bookmarks.py"),
+         "workflows/personal_ingest/parse_bookmarks.py"),
     ]
 
     results = []
@@ -188,7 +188,7 @@ def phase2_ingest(auto_mode: bool = False) -> bool:
     results = []
     for jf in jsonld_files:
         rc, out = _run(
-            [sys.executable, "scripts/personal_ingest/ingest_to_factgraph.py", jf],
+            [sys.executable, "workflows/personal_ingest/ingest_to_factgraph.py", jf],
             f"注入 {jf}",
         )
         try:
