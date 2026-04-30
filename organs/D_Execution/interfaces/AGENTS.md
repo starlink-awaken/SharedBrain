@@ -1,11 +1,12 @@
 ---
-Type: Navigator
+Type: LeafNavigator
 Layer: L3
-Domain: D-Execution
+Domain: organs
+Module: D-Execution
 Owner: '@Prime'
 Created: '2026-03-09'
 Status: ACTIVE
-Updated: 2026-03-12
+Updated: 2026-04-30
 ---
 
 # D-Execution Interfaces

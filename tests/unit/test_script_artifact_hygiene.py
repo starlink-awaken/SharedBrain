@@ -926,3 +926,37 @@ def test_all_navigator_agents_md_pass_context_compiler() -> None:
     assert failures == [], (
         "context_compiler validation failures:\n  " + "\n  ".join(failures)
     )
+
+
+def test_formal_and_property_test_suites_collect_cleanly() -> None:
+    """``tests/formal/`` and ``tests/property/`` must remain collectable
+    by pytest so that legacy DBT-03 (missing ``hypothesis`` dependency)
+    and DBT-04 (broken formal task-store invariants) cannot silently
+    regress.
+
+    A collection-only run is sufficient — we only need the import graph
+    to resolve and pytest to enumerate tests without errors. Execution
+    of the underlying invariants is covered by the regular suites.
+    """
+    for suite in ("tests/formal", "tests/property"):
+        suite_path = ROOT / suite
+        if not suite_path.exists():
+            continue
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                suite,
+                "--collect-only",
+                "-q",
+                "--override-ini=addopts=",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode == 0, (
+            f"{suite} fails pytest collection (regression of DBT-03/DBT-04):\n"
+            f"--- stdout ---\n{result.stdout}\n--- stderr ---\n{result.stderr}"
+        )
