@@ -7,8 +7,8 @@
 """场景二管道编排 — 注入冲突 → 检测 → 审议 → 合并 → 验证 + HITL。
 
 用法:
-    python3 scripts/scenario2/run_pipeline.py              # 交互模式
-    python3 scripts/scenario2/run_pipeline.py --auto       # 自动模式
+    python3 workflows/scenario2/run_pipeline.py              # 交互模式
+    python3 workflows/scenario2/run_pipeline.py --auto       # 自动模式
 """
 from __future__ import annotations
 
@@ -46,7 +46,10 @@ def _hitl(phase: str) -> bool:
 
 def phase1_inject(auto: bool = False) -> bool:
     print("\n=== PHASE 1: 注入冲突事实 ===")
-    rc, out = _run(["python3", "scripts/scenario2/inject_personal_conflicts.py"], "注入冲突")
+    rc, out = _run(
+        [sys.executable, "workflows/scenario2/inject_personal_conflicts.py"],
+        "注入冲突",
+    )
     if "injected" in out:
         import json as _j
         try:
@@ -61,7 +64,10 @@ def phase1_inject(auto: bool = False) -> bool:
 
 def phase2_detect(auto: bool = False) -> bool:
     print("\n=== PHASE 2: 冲突检测 ===")
-    rc, out = _run(["python3", "scripts/scenario2/detect_conflicts.py"], "冲突检测")
+    rc, out = _run(
+        [sys.executable, "workflows/scenario2/detect_conflicts.py"],
+        "冲突检测",
+    )
     if "冲突数" in out:
         for line in out.split("\n"):
             if "冲突数" in line:
@@ -73,7 +79,10 @@ def phase2_detect(auto: bool = False) -> bool:
 
 def phase3_deliberate(auto: bool = False) -> bool:
     print("\n=== PHASE 3: Council 审议 ===")
-    rc, out = _run(["python3", "scripts/scenario2/run_council_deliberation.py"], "Council审议")
+    rc, out = _run(
+        [sys.executable, "workflows/scenario2/run_council_deliberation.py"],
+        "Council审议",
+    )
     if not auto and not _hitl("Phase 3: 审议结果确认"):
         return False
     return rc == 0
@@ -81,7 +90,10 @@ def phase3_deliberate(auto: bool = False) -> bool:
 
 def phase4_merge(auto: bool = False) -> bool:
     print("\n=== PHASE 4: 加权合并 ===")
-    rc, out = _run(["python3", "scripts/scenario2/apply_weighted_merge.py"], "加权合并")
+    rc, out = _run(
+        [sys.executable, "workflows/scenario2/apply_weighted_merge.py"],
+        "加权合并",
+    )
     if "更新" in out:
         for line in out.split("\n"):
             if "更新" in line:
@@ -93,7 +105,10 @@ def phase4_merge(auto: bool = False) -> bool:
 
 def phase5_verify(auto: bool = False) -> bool:
     print("\n=== PHASE 5: 跨会话回忆验证 ===")
-    rc, out = _run(["python3", "scripts/scenario2/recall_verification.py"], "回忆验证")
+    rc, out = _run(
+        [sys.executable, "workflows/scenario2/recall_verification.py"],
+        "回忆验证",
+    )
 
     # 检查命中率
     passed = True

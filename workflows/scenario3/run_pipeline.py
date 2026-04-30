@@ -7,8 +7,8 @@
 """场景三全管道编排 — 意图拆解 → 多源检索 → 洞察生成 → 图谱更新 → 闭环验证 + HITL。
 
 用法:
-    python3 scripts/scenario3/run_pipeline.py "分析我对编程语言的学习模式"
-    python3 scripts/scenario3/run_pipeline.py --auto "我的Rust和Go学习对比"
+    python3 workflows/scenario3/run_pipeline.py "分析我对编程语言的学习模式"
+    python3 workflows/scenario3/run_pipeline.py --auto "我的Rust和Go学习对比"
 """
 from __future__ import annotations
 
@@ -47,7 +47,7 @@ def _hitl(phase: str) -> bool:
 def phase1_decompose(question: str, auto: bool = False) -> bool:
     print("\n=== PHASE 1: 意图理解与任务拆解 ===")
     rc, out = _run(
-        ["python3", "scripts/scenario3/task_decomposer.py", question],
+        [sys.executable, "workflows/scenario3/task_decomposer.py", question],
         "任务拆解",
     )
     if not auto and not _hitl("Phase 1: 确认任务拆解方案"):
@@ -58,7 +58,7 @@ def phase1_decompose(question: str, auto: bool = False) -> bool:
 def phase2_retrieve(question: str, auto: bool = False) -> bool:
     print("\n=== PHASE 2: 多源知识检索 ===")
     rc, out = _run(
-        ["python3", "scripts/scenario3/knowledge_retriever.py", question],
+        [sys.executable, "workflows/scenario3/knowledge_retriever.py", question],
         "知识检索",
     )
     if not auto and not _hitl("Phase 2: 确认检索结果"):
@@ -70,7 +70,7 @@ def phase2_retrieve(question: str, auto: bool = False) -> bool:
 def phase3_insight(question: str, auto: bool = False) -> bool:
     print("\n=== PHASE 3: 洞察生成与图谱更新 ===")
     rc, out = _run(
-        ["python3", "scripts/scenario3/insight_generator.py", question],
+        [sys.executable, "workflows/scenario3/insight_generator.py", question],
         "洞察生成",
     )
     if not auto and not _hitl("Phase 3: 确认洞察报告"):
@@ -83,7 +83,7 @@ def phase4_verify(auto: bool = False) -> bool:
 
     # 1. 检查 FactGraph 是否有新关系
     rc1, out1 = _run(
-        ["python3", "-c", """
+        [sys.executable, "-c", """
 import sqlite3, json
 conn = sqlite3.connect('data/db/organs/memory/fact_graph.db')
 rows = conn.execute("SELECT COUNT(*) FROM fact_triples WHERE source_node_id='scenario3_insight'").fetchall()
@@ -98,7 +98,7 @@ conn.close()
 
     # 2. 验证可检索到新关系
     rc2, out2 = _run(
-        ["python3", "-c", """
+        [sys.executable, "-c", """
 import sqlite3
 conn = sqlite3.connect('data/db/organs/memory/fact_graph.db')
 rows = conn.execute("SELECT COUNT(*) FROM fact_triples WHERE source_node_id LIKE '%scenario3%'").fetchall()

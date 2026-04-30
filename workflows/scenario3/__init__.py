@@ -3,7 +3,6 @@
 # layer: tool
 # status: active
 # ---
-# scripts/scenario3/__init__.py
 """Scenario 3: 自主个人研究助手 — 完整闭环。
 
 模块:
