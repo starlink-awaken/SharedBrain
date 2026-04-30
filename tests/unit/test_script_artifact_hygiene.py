@@ -338,8 +338,44 @@ def test_no_source_imports_from_scripts_dgenesis() -> None:
     offenders = [line for line in result.stdout.splitlines() if line.strip()]
     # The hygiene test itself may reference the dotted path in string form for
     # documentation purposes, but no Python file should actually import it.
-    real_offenders = [path for path in offenders if path != "tests/unit/test_script_artifact_hygiene.py"]
+    real_offenders = [
+        path for path in offenders if path != "tests/unit/test_script_artifact_hygiene.py"
+    ]
     assert real_offenders == [], (
         "These files import from scripts.dgenesis instead of workflows.dgenesis: "
         + ", ".join(real_offenders)
+    )
+
+
+def test_scripts_devtools_helpers_use_no_hardcoded_absolute_paths() -> None:
+    """Dev-tool scripts under scripts/devtools/ must stay portable.
+
+    Any tracked Python helper hard-coding an absolute filesystem prefix (e.g.
+    /Volumes/, /Users/, /home/) is a one-shot artifact that should be deleted
+    rather than carried forward — it cannot run on contributor machines and
+    silently rots when the original path disappears.
+    """
+    result = subprocess.run(
+        ["git", "ls-files", "scripts/devtools/*.py"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    forbidden_prefixes = ("/Volumes/", "/Users/", "/home/", "/private/var/folders/")
+    offenders: list[str] = []
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel:
+            continue
+        text = (ROOT / rel).read_text(encoding="utf-8", errors="ignore")
+        for prefix in forbidden_prefixes:
+            if f'"{prefix}' in text or f"'{prefix}" in text or f"# {prefix}" in text:
+                offenders.append(f"{rel}: contains hard-coded {prefix}…")
+                break
+
+    assert offenders == [], (
+        "Remove these one-shot dev-tool scripts (or rewrite them to use relative "
+        "paths derived from __file__): " + "; ".join(offenders)
     )
