@@ -526,3 +526,43 @@ def test_scripts_root_has_navigator_agents_md() -> None:
         "scripts/AGENTS.md must reference workflows/ as the canonical recipe "
         "layer that scripts/ delegates to."
     )
+
+
+def test_every_top_level_python_dir_has_navigator_agents_md() -> None:
+    """Every top-level directory containing tracked Python source must ship an
+    AGENTS.md so the root rule "修改前先读目标目录下的 AGENTS.md" actually has
+    something to read for that layer. Schema/style choices (YAML
+    frontmatter vs HTML banner) are deferred to each dir's own convention;
+    this test only locks the *existence* invariant so newly added top-level
+    layers can't grow .py modules without publishing a navigator.
+    """
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    dirs_with_python: set[str] = set()
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel or "/" not in rel:
+            continue
+        if not rel.endswith(".py"):
+            continue
+        top = rel.split("/", 1)[0]
+        if top.startswith("."):
+            continue
+        dirs_with_python.add(top)
+
+    missing = [
+        top
+        for top in sorted(dirs_with_python)
+        if not (ROOT / top / "AGENTS.md").exists()
+    ]
+
+    assert missing == [], (
+        "Top-level directories containing tracked .py modules must each ship "
+        "an AGENTS.md navigator: " + ", ".join(missing)
+    )
