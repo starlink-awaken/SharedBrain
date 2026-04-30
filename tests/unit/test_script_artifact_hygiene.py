@@ -379,3 +379,43 @@ def test_scripts_devtools_helpers_use_no_hardcoded_absolute_paths() -> None:
         "Remove these one-shot dev-tool scripts (or rewrite them to use relative "
         "paths derived from __file__): " + "; ".join(offenders)
     )
+
+
+def test_workflow_recipe_directories_with_python_modules_have_packages() -> None:
+    """Every tracked workflows/<recipe>/ folder containing a tracked .py module
+    must also track an __init__.py so the canonical recipe is importable as a
+    proper package (e.g. `workflows.dashboard.monitor`). Bare module files
+    without an __init__.py only work when invoked by path and silently break
+    `python -m`, uvicorn `module:app` lookup, and downstream facade imports.
+    """
+    result = subprocess.run(
+        ["git", "ls-files", "workflows/"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    tracked = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    py_modules: dict[str, list[str]] = {}
+    package_markers: set[str] = set()
+    for rel in tracked:
+        parts = rel.split("/")
+        if len(parts) < 3 or parts[0] != "workflows":
+            continue
+        directory = "/".join(parts[:-1])
+        filename = parts[-1]
+        if filename == "__init__.py":
+            package_markers.add(directory)
+        elif filename.endswith(".py"):
+            py_modules.setdefault(directory, []).append(filename)
+
+    missing = sorted(
+        f"{directory}/ (modules: {', '.join(sorted(files))})"
+        for directory, files in py_modules.items()
+        if directory not in package_markers
+    )
+    assert missing == [], (
+        "Add an __init__.py with B-OS frontmatter to make each canonical "
+        "workflows/ recipe importable as a package: " + "; ".join(missing)
+    )
