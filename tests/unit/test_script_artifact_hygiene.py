@@ -694,3 +694,61 @@ def test_top_level_navigator_agents_md_declare_status_and_updated_date() -> None
         "Top-level navigator Status/Updated invariant violations:\n  "
         + "\n  ".join(violations)
     )
+
+
+def test_organ_and_nucleus_subdir_have_agents_md_navigator() -> None:
+    """Every ``organs/D[-_]<Name>/`` and ``nucleus/Z[-_]<Name>/`` subdirectory
+    that contains tracked Python source must ship an AGENTS.md navigator.
+    This extends the top-level navigator existence rule one layer deeper,
+    so each domain organ and each nucleus sub-layer has a per-directory
+    reading contract.
+
+    Symlink-aliased duplicates (e.g. ``organs/D-Voice`` symlinking to
+    ``organs/D_Voice``) are deduplicated by realpath, so a single
+    AGENTS.md beneath the canonical directory satisfies both names.
+    """
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    organ_subdirs: set[str] = set()
+    nucleus_subdirs: set[str] = set()
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel.endswith(".py"):
+            continue
+        parts = rel.split("/")
+        if len(parts) < 3:
+            continue
+        if parts[0] == "organs" and (
+            parts[1].startswith("D-") or parts[1].startswith("D_")
+        ):
+            organ_subdirs.add(f"organs/{parts[1]}")
+        elif parts[0] == "nucleus" and (
+            parts[1].startswith("Z-") or parts[1].startswith("Z_")
+        ):
+            nucleus_subdirs.add(f"nucleus/{parts[1]}")
+
+    candidates = sorted(organ_subdirs | nucleus_subdirs)
+    seen_real: set[str] = set()
+    missing: list[str] = []
+    for rel in candidates:
+        path = ROOT / rel
+        try:
+            real = str(path.resolve())
+        except OSError:
+            real = str(path)
+        if real in seen_real:
+            continue  # symlink alias of an already-checked canonical dir
+        seen_real.add(real)
+        if not (path / "AGENTS.md").exists():
+            missing.append(rel)
+
+    assert missing == [], (
+        "Each organ / nucleus subdirectory with tracked .py modules must ship "
+        "an AGENTS.md navigator: " + ", ".join(missing)
+    )
