@@ -752,3 +752,100 @@ def test_organ_and_nucleus_subdir_have_agents_md_navigator() -> None:
         "Each organ / nucleus subdirectory with tracked .py modules must ship "
         "an AGENTS.md navigator: " + ", ".join(missing)
     )
+
+
+def test_nested_navigator_agents_md_use_modulenavigator_schema() -> None:
+    """Every ``organs/D[-_]<Name>/AGENTS.md`` and ``nucleus/Z[-_]<Name>/AGENTS.md``
+    must declare a YAML frontmatter block with ``Type: ModuleNavigator``,
+    a non-empty ``Module:`` field, a non-empty ``Status:`` field, and an
+    ``Updated:`` field that is a valid ISO ``YYYY-MM-DD`` date.
+
+    This mirrors the top-level DomainNavigator schema/lifecycle invariants
+    one layer deeper, so per-organ and per-nucleus-layer navigators stay
+    structurally homogeneous and machine-checkable.
+    """
+    import datetime as _dt
+
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    candidate_dirs: set[str] = set()
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel.endswith(".py"):
+            continue
+        parts = rel.split("/")
+        if len(parts) < 3:
+            continue
+        if parts[0] == "organs" and (
+            parts[1].startswith("D-") or parts[1].startswith("D_")
+        ):
+            candidate_dirs.add(f"organs/{parts[1]}")
+        elif parts[0] == "nucleus" and (
+            parts[1].startswith("Z-") or parts[1].startswith("Z_")
+        ):
+            candidate_dirs.add(f"nucleus/{parts[1]}")
+
+    seen_real: set[str] = set()
+    violations: list[str] = []
+    for rel in sorted(candidate_dirs):
+        path = ROOT / rel
+        try:
+            real = str(path.resolve())
+        except OSError:
+            real = str(path)
+        if real in seen_real:
+            continue
+        seen_real.add(real)
+        agents_md = path / "AGENTS.md"
+        if not agents_md.exists():
+            continue  # existence covered by separate test
+
+        text = agents_md.read_text(encoding="utf-8")
+        if not text.startswith("---\n"):
+            violations.append(f"{rel}/AGENTS.md: missing YAML frontmatter (must start with '---')")
+            continue
+        try:
+            end = text.index("\n---\n", 4)
+        except ValueError:
+            violations.append(f"{rel}/AGENTS.md: unterminated YAML frontmatter block")
+            continue
+        block = text[4:end]
+        fields: dict[str, str] = {}
+        for raw in block.splitlines():
+            if ":" in raw:
+                k, _, v = raw.partition(":")
+                fields[k.strip()] = v.strip()
+
+        type_value = fields.get("Type", "")
+        module_value = fields.get("Module", "")
+        status_value = fields.get("Status", "")
+        updated_value = fields.get("Updated", "")
+
+        if type_value != "ModuleNavigator":
+            violations.append(
+                f"{rel}/AGENTS.md: 'Type:' must be 'ModuleNavigator', got '{type_value}'"
+            )
+        if not module_value:
+            violations.append(f"{rel}/AGENTS.md: frontmatter must declare a non-empty 'Module:' field")
+        if not status_value:
+            violations.append(f"{rel}/AGENTS.md: frontmatter must declare a non-empty 'Status:' field")
+        if not updated_value:
+            violations.append(f"{rel}/AGENTS.md: frontmatter must declare a non-empty 'Updated:' field")
+        else:
+            try:
+                _dt.date.fromisoformat(updated_value)
+            except ValueError:
+                violations.append(
+                    f"{rel}/AGENTS.md: 'Updated: {updated_value}' is not a valid YYYY-MM-DD date"
+                )
+
+    assert violations == [], (
+        "Nested ModuleNavigator schema invariant violations:\n  "
+        + "\n  ".join(violations)
+    )
