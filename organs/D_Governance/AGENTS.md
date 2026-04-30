@@ -1,9 +1,10 @@
 ---
 Type: ModuleNavigator
 Layer: L3
-Domain: D-Governance
+Domain: organs
+Module: D-Governance
 Status: ACTIVE
-Updated: 2026-03-08
+Updated: 2026-04-30
 Authority: 5
 Keywords: [governance, committee, strategy, thinking-paths, collaboration-protocol, workflow, cycle-runner, meta-orchestration]
 ---

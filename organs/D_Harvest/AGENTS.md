@@ -1,9 +1,10 @@
 ---
 Type: ModuleNavigator
 Layer: L3
-Domain: D-Harvest
+Domain: organs
+Module: D-Harvest
 Status: ACTIVE
-Updated: 2026-03-21
+Updated: 2026-04-30
 Authority: 3
 Compiled-From: []
 Keywords: [harvest, knowledge, collector, extract]

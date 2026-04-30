@@ -1,9 +1,10 @@
 ---
 Type: ModuleNavigator
 Layer: L2
-Domain: D_KnowledgeIntegration
+Domain: organs
+Module: D-KnowledgeIntegration
 Status: ACTIVE
-Updated: 2026-03-25
+Updated: 2026-04-30
 Authority: 3
 Compiled-From: []
 Keywords: [knowledge, integration, freshness, context, query, pattern]
@@ -51,6 +52,13 @@ pytest organs/D_KnowledgeIntegration/tests/ -v
 - `docs/ARCHITECTURE.md` — 完整架构设计
 - `docs/API.md` — API 端点文档
 - `README.md` — 快速开始
+
+## ✍️ 操作规范
+
+- 修改前先读本目录 `AGENTS.md` 与父级 `organs/AGENTS.md`
+- 新 `.py` 文件必须带 YAML frontmatter
+- 跨域能力优先走 `bos://`，禁止反向 import
+- 改动最小化，禁止删除架构 symlink
 
 ## 🔄 如何更新本文件
 
