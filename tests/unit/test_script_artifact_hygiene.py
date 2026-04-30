@@ -849,3 +849,80 @@ def test_nested_navigator_agents_md_use_modulenavigator_schema() -> None:
         "Nested ModuleNavigator schema invariant violations:\n  "
         + "\n  ".join(violations)
     )
+
+
+def test_all_navigator_agents_md_pass_context_compiler() -> None:
+    """Every navigator ``AGENTS.md`` shipped under top-level Python dirs,
+    ``organs/D[-_]<Name>/`` and ``nucleus/Z[-_]<Name>/`` must validate
+    cleanly via ``context_compiler.validate_agents_file`` (zero errors).
+
+    This is a CI-gate ratchet: drift in required sections, frontmatter
+    keys, or path references in any navigator immediately breaks tests
+    instead of waiting for the manual ``--validate`` CLI step.
+
+    Symlink-aliased duplicates (e.g. ``organs/D-Voice`` vs ``D_Voice``)
+    are deduplicated by realpath.
+    """
+    sys.path.insert(0, str(ROOT / "organs" / "D-Logos" / "organs"))
+    try:
+        import context_compiler
+    finally:
+        sys.path.pop(0)
+
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    nav_dirs: set[str] = set()
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel.endswith(".py"):
+            continue
+        parts = rel.split("/")
+        if not parts:
+            continue
+        # Top-level navigator (organs/, nucleus/, monitoring/, etc.)
+        if len(parts) >= 2:
+            nav_dirs.add(parts[0])
+        # Nested organ / nucleus subdirs
+        if len(parts) >= 3:
+            if parts[0] == "organs" and (
+                parts[1].startswith("D-") or parts[1].startswith("D_")
+            ):
+                nav_dirs.add(f"organs/{parts[1]}")
+            elif parts[0] == "nucleus" and (
+                parts[1].startswith("Z-") or parts[1].startswith("Z_")
+            ):
+                nav_dirs.add(f"nucleus/{parts[1]}")
+
+    seen_real: set[str] = set()
+    failures: list[str] = []
+    for rel in sorted(nav_dirs):
+        path = ROOT / rel
+        try:
+            real = str(path.resolve())
+        except OSError:
+            real = str(path)
+        if real in seen_real:
+            continue
+        seen_real.add(real)
+        agents_md = path / "AGENTS.md"
+        if not agents_md.exists():
+            continue  # existence ratchets cover this elsewhere
+
+        validation = context_compiler.validate_agents_file(agents_md)
+        if not validation.is_valid:
+            errors = "; ".join(
+                f"{i.severity}: {i.message}"
+                for i in validation.issues
+                if i.severity == "error"
+            )
+            failures.append(f"{rel}/AGENTS.md → {errors}")
+
+    assert failures == [], (
+        "context_compiler validation failures:\n  " + "\n  ".join(failures)
+    )
