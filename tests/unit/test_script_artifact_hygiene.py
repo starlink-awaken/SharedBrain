@@ -566,3 +566,62 @@ def test_every_top_level_python_dir_has_navigator_agents_md() -> None:
         "Top-level directories containing tracked .py modules must each ship "
         "an AGENTS.md navigator: " + ", ".join(missing)
     )
+
+
+def test_top_level_navigator_agents_md_use_domainnavigator_schema() -> None:
+    """Every top-level subdirectory AGENTS.md must use the DomainNavigator
+    schema: YAML frontmatter declaring ``Type: DomainNavigator`` and a
+    ``Domain:`` field matching the directory name. This locks navigator
+    style consistency across layers so the root rule "修改前先读目标
+    目录下的 AGENTS.md" yields a uniform reading contract.
+
+    The root AGENTS.md is excluded (it uses ``Type: RootNavigator``).
+    """
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    dirs_with_python: set[str] = set()
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel or "/" not in rel:
+            continue
+        if not rel.endswith(".py"):
+            continue
+        top = rel.split("/", 1)[0]
+        if top.startswith("."):
+            continue
+        dirs_with_python.add(top)
+
+    violations: list[str] = []
+    for top in sorted(dirs_with_python):
+        nav = ROOT / top / "AGENTS.md"
+        if not nav.exists():
+            continue  # existence is enforced by the prior test
+        text = nav.read_text(encoding="utf-8")
+        if not text.startswith("---\n"):
+            violations.append(f"{top}/AGENTS.md: missing YAML frontmatter (must start with '---')")
+            continue
+        end = text.find("\n---\n", 4)
+        if end == -1:
+            violations.append(f"{top}/AGENTS.md: unterminated YAML frontmatter")
+            continue
+        front = text[4:end]
+        type_ok = any(
+            line.strip() == "Type: DomainNavigator"
+            for line in front.splitlines()
+        )
+        domain_ok = any(
+            line.strip() == f"Domain: {top}"
+            for line in front.splitlines()
+        )
+        if not type_ok:
+            violations.append(f"{top}/AGENTS.md: frontmatter must declare 'Type: DomainNavigator'")
+        if not domain_ok:
+            violations.append(f"{top}/AGENTS.md: frontmatter must declare 'Domain: {top}'")
+
+    assert violations == [], "DomainNavigator schema violations:\n  " + "\n  ".join(violations)
