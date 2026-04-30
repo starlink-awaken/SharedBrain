@@ -15,9 +15,8 @@ from pathlib import Path
 import pytest
 
 # ── 将父目录加入 sys.path，使 personal_ingest 包可直接导入 ──
-# scripts/ 没有 __init__.py，不是常规包；通过添加父目录路径来启用 importlib 导入
 _THIS_DIR = Path(__file__).parent
-_PARENT_DIR = _THIS_DIR.parent  # scripts/
+_PARENT_DIR = _THIS_DIR.parent
 if str(_PARENT_DIR) not in sys.path:
     sys.path.insert(0, str(_PARENT_DIR))
 

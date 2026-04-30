@@ -116,6 +116,26 @@ def test_script_scenario_modules_delegate_to_workflows() -> None:
     assert not offenders, "Scenario script modules must delegate to workflows: " + ", ".join(offenders)
 
 
+def test_workflow_scenario_pipelines_use_canonical_child_scripts() -> None:
+    """Canonical scenario pipelines must not shell out through script facades."""
+    scenario2_source = (ROOT / "workflows" / "scenario2" / "run_pipeline.py").read_text(
+        encoding="utf-8"
+    )
+    scenario3_source = (ROOT / "workflows" / "scenario3" / "run_pipeline.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "scripts/scenario2/" not in scenario2_source
+    assert "workflows/scenario2/" in scenario2_source
+    assert '["python3",' not in scenario2_source
+    assert "[sys.executable," in scenario2_source
+
+    assert "scripts/scenario3/" not in scenario3_source
+    assert "workflows/scenario3/" in scenario3_source
+    assert '["python3",' not in scenario3_source
+    assert "[sys.executable," in scenario3_source
+
+
 def test_script_personal_ingest_modules_delegate_to_workflows() -> None:
     """Migrated personal-ingest scripts should be facades over canonical workflows."""
     import importlib
