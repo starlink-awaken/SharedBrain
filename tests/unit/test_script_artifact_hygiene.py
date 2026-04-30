@@ -468,3 +468,61 @@ def test_workflows_root_has_navigator_agents_md() -> None:
         "workflows/AGENTS.md must mention every tracked recipe in its routing "
         "table; missing: " + ", ".join(missing_routes)
     )
+
+
+def test_scripts_root_has_navigator_agents_md() -> None:
+    """`scripts/` is the legacy facade + one-shot CLI / ops layer (70+ tracked
+    .py files plus shell scripts) and is the most-touched dir whenever
+    contributors hunt for "where do I put a quick verification script?".
+    Without an AGENTS.md it has no routing map describing which subdirs are
+    workflows/ facades (perception/reflection/scenario2/scenario3/
+    personal_ingest), which are ops utilities (devtools/, rollback/), and
+    which top-level scripts are still load-bearing entrypoints
+    (autonomous_planner.py, bootstrap.py, ci-architecture-check.sh) versus
+    one-shot data-injection legacies (inject_*, verify_*, update_*).
+
+    Pairing scripts/AGENTS.md with the existing workflows/AGENTS.md closes
+    the canonical-vs-facade routing loop so contributors can't accidentally
+    grow new business logic under scripts/ instead of workflows/.
+    """
+    agents_md = ROOT / "scripts" / "AGENTS.md"
+    assert agents_md.exists(), (
+        "scripts/AGENTS.md is missing — add a DomainNavigator AGENTS.md that "
+        "names the canonical-on-workflows rule, lists every facade subdir, "
+        "and routes top-level scripts by purpose."
+    )
+
+    text = agents_md.read_text(encoding="utf-8")
+
+    assert text.startswith("---\n"), (
+        "scripts/AGENTS.md must open with a YAML frontmatter block matching "
+        "bin/AGENTS.md, workflows/AGENTS.md, etc."
+    )
+    for required_field in ("Type: DomainNavigator", "Domain: scripts", "Status: ACTIVE"):
+        assert required_field in text, (
+            f"scripts/AGENTS.md frontmatter missing `{required_field}`."
+        )
+
+    # Every facade subdir that delegates to workflows/ must be on the route map.
+    required_facade_routes = (
+        "perception",
+        "reflection",
+        "scenario2",
+        "scenario3",
+        "personal_ingest",
+        "devtools",
+        "rollback",
+    )
+    missing_routes = [name for name in required_facade_routes if name not in text]
+    assert missing_routes == [], (
+        "scripts/AGENTS.md must mention every tracked subdir in its routing "
+        "table; missing: " + ", ".join(missing_routes)
+    )
+
+    # The navigator must explicitly reinforce the canonical-on-workflows rule
+    # so contributors can't read it and still grow new recipe code under
+    # scripts/.
+    assert "workflows" in text, (
+        "scripts/AGENTS.md must reference workflows/ as the canonical recipe "
+        "layer that scripts/ delegates to."
+    )
