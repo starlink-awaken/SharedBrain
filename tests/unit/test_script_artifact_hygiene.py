@@ -625,3 +625,72 @@ def test_top_level_navigator_agents_md_use_domainnavigator_schema() -> None:
             violations.append(f"{top}/AGENTS.md: frontmatter must declare 'Domain: {top}'")
 
     assert violations == [], "DomainNavigator schema violations:\n  " + "\n  ".join(violations)
+
+
+def test_top_level_navigator_agents_md_declare_status_and_updated_date() -> None:
+    """Every top-level subdirectory AGENTS.md must declare a non-empty
+    ``Status:`` field and an ``Updated:`` field whose value parses as a
+    valid ``YYYY-MM-DD`` date. This is a ratchet: today every navigator
+    already satisfies it, and locking the invariant prevents future
+    drift toward stale or unstamped navigators.
+    """
+    import datetime as _dt
+
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    dirs_with_python: set[str] = set()
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel or "/" not in rel:
+            continue
+        if not rel.endswith(".py"):
+            continue
+        top = rel.split("/", 1)[0]
+        if top.startswith("."):
+            continue
+        dirs_with_python.add(top)
+
+    violations: list[str] = []
+    for top in sorted(dirs_with_python):
+        nav = ROOT / top / "AGENTS.md"
+        if not nav.exists():
+            continue
+        text = nav.read_text(encoding="utf-8")
+        if not text.startswith("---\n"):
+            continue  # frontmatter shape is enforced by a sibling test
+        end = text.find("\n---\n", 4)
+        if end == -1:
+            continue
+        front_lines = text[4:end].splitlines()
+
+        status_value: str | None = None
+        updated_value: str | None = None
+        for raw in front_lines:
+            stripped = raw.strip()
+            if stripped.startswith("Status:"):
+                status_value = stripped[len("Status:") :].strip()
+            elif stripped.startswith("Updated:"):
+                updated_value = stripped[len("Updated:") :].strip()
+
+        if not status_value:
+            violations.append(f"{top}/AGENTS.md: frontmatter must declare a non-empty 'Status:' field")
+        if not updated_value:
+            violations.append(f"{top}/AGENTS.md: frontmatter must declare a non-empty 'Updated:' field")
+            continue
+        try:
+            _dt.date.fromisoformat(updated_value)
+        except ValueError:
+            violations.append(
+                f"{top}/AGENTS.md: 'Updated: {updated_value}' is not a valid YYYY-MM-DD date"
+            )
+
+    assert violations == [], (
+        "Top-level navigator Status/Updated invariant violations:\n  "
+        + "\n  ".join(violations)
+    )
