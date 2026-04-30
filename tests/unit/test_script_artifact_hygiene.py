@@ -419,3 +419,52 @@ def test_workflow_recipe_directories_with_python_modules_have_packages() -> None
         "Add an __init__.py with B-OS frontmatter to make each canonical "
         "workflows/ recipe importable as a package: " + "; ".join(missing)
     )
+
+
+def test_workflows_root_has_navigator_agents_md() -> None:
+    """`workflows/` is now the canonical recipe layer (perception, reflection,
+    dgenesis, scenario2/3, personal_ingest, dashboard, first_principles) and
+    holds 40+ tracked .py modules — every other top-level dir of comparable
+    weight (bin/, conductor/, demos/, docs/, monitoring/, nucleus/, organs/,
+    tests/) ships an AGENTS.md routing file. Without one, the root AGENTS.md
+    rule "修改前先读目标目录下的 AGENTS.md" has nothing to read for the most
+    actively migrated layer in the repo, and contributors have no map of what
+    each recipe is, how to invoke it, or which scripts/ facade points at it.
+    """
+    agents_md = ROOT / "workflows" / "AGENTS.md"
+    assert agents_md.exists(), (
+        "workflows/AGENTS.md is missing — add a DomainNavigator AGENTS.md "
+        "that lists every recipe (perception/, reflection/, dgenesis/, "
+        "scenario2/, scenario3/, personal_ingest/, dashboard/, "
+        "first_principles/) and its scripts/ compat facade."
+    )
+
+    text = agents_md.read_text(encoding="utf-8")
+
+    # YAML frontmatter that matches sibling DomainNavigator pattern.
+    assert text.startswith("---\n"), (
+        "workflows/AGENTS.md must open with a YAML frontmatter block "
+        "matching bin/AGENTS.md, conductor/AGENTS.md, etc."
+    )
+    for required_field in ("Type: DomainNavigator", "Domain: workflows", "Status: ACTIVE"):
+        assert required_field in text, (
+            f"workflows/AGENTS.md frontmatter missing `{required_field}`."
+        )
+
+    # The navigator must enumerate every tracked recipe so it functions as a
+    # real route table rather than a placeholder.
+    required_recipe_routes = (
+        "perception",
+        "reflection",
+        "dgenesis",
+        "scenario2",
+        "scenario3",
+        "personal_ingest",
+        "dashboard",
+        "first_principles",
+    )
+    missing_routes = [name for name in required_recipe_routes if name not in text]
+    assert missing_routes == [], (
+        "workflows/AGENTS.md must mention every tracked recipe in its routing "
+        "table; missing: " + ", ".join(missing_routes)
+    )
