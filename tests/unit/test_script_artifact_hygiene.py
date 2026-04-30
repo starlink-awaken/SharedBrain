@@ -294,3 +294,52 @@ def test_autonomous_planner_does_not_reference_unregistered_dgenesis_package() -
     assert "evolve" not in planner.DEFAULT_PIPELINE_STEPS
     assert "evolve" not in planner.FULL_PIPELINE_STEPS
     assert planner.STEPS["evolve"].get("enabled") is False
+
+
+def test_scripts_dgenesis_has_no_tracked_files() -> None:
+    """`scripts/dgenesis/` is ignored experimental scratch — workflows/dgenesis/ is canonical.
+
+    Stale tracked shadows under scripts/dgenesis/ would silently diverge from the
+    canonical workflows/dgenesis/ recipe and let consumers import from a path the
+    repository explicitly disowned via .gitignore.
+    """
+    result = subprocess.run(
+        ["git", "ls-files", "scripts/dgenesis/"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    tracked = [line for line in result.stdout.splitlines() if line.strip()]
+    assert tracked == [], (
+        "scripts/dgenesis/ is gitignored but the following files are still tracked; "
+        "remove them with `git rm` and rely on workflows/dgenesis/: " + ", ".join(tracked)
+    )
+
+
+def test_no_source_imports_from_scripts_dgenesis() -> None:
+    """Production/test code must import the canonical workflows.dgenesis package only."""
+    result = subprocess.run(
+        [
+            "git",
+            "grep",
+            "-l",
+            "-E",
+            r"from\s+scripts\.dgenesis|import\s+scripts\.dgenesis",
+            "--",
+            "*.py",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+
+    offenders = [line for line in result.stdout.splitlines() if line.strip()]
+    # The hygiene test itself may reference the dotted path in string form for
+    # documentation purposes, but no Python file should actually import it.
+    real_offenders = [path for path in offenders if path != "tests/unit/test_script_artifact_hygiene.py"]
+    assert real_offenders == [], (
+        "These files import from scripts.dgenesis instead of workflows.dgenesis: "
+        + ", ".join(real_offenders)
+    )
