@@ -65,6 +65,7 @@ class DebtStatus(Enum):
 
     OPEN = "open"
     IN_PROGRESS = "in_progress"
+    PARTIAL = "partial"
     RESOLVED = "resolved"
     WONT_FIX = "wont_fix"
 
@@ -76,6 +77,14 @@ class UrgencyLevel(Enum):
     HIGH = 3  # 高 - 本迭代
     MEDIUM = 2  # 中 - 下迭代
     LOW = 1  # 低 - backlog
+
+
+class SsotParseState(Enum):
+    """SSOT 解析状态"""
+
+    NO_TABLE = "no_table"
+    INVALID = "invalid"
+    VALID = "valid"
 
 
 @dataclass
@@ -189,9 +198,11 @@ class DebtPrioritizer:
 
         self._debts = []
         content = path.read_text(encoding="utf-8")
-        table_loaded = self._load_from_ssot_table(content)
-        if table_loaded > 0:
+        ssot_state, table_loaded = self._load_from_ssot_table(content)
+        if ssot_state == SsotParseState.VALID:
             return table_loaded
+        if ssot_state == SsotParseState.INVALID:
+            return 0
 
         # 简单解析 Markdown 格式的债务登记册
         current_debt = None
@@ -243,52 +254,86 @@ class DebtPrioritizer:
         return len(self._debts)
 
     @staticmethod
-    def _normalize_status(raw_status: str) -> str:
+    def _normalize_status(raw_status: str) -> str | None:
         status_upper = raw_status.upper()
         if "RESOLVED" in status_upper or "✅" in raw_status:
             return DebtStatus.RESOLVED.value
-        if "IN_PROGRESS" in status_upper or "PARTIAL" in status_upper:
+        if "PARTIAL" in status_upper:
+            return DebtStatus.PARTIAL.value
+        if "IN_PROGRESS" in status_upper:
             return DebtStatus.IN_PROGRESS.value
+        if "OPEN" in status_upper:
+            return DebtStatus.OPEN.value
         if "WONT_FIX" in status_upper:
             return DebtStatus.WONT_FIX.value
-        return DebtStatus.OPEN.value
+        return None
 
-    def _load_from_ssot_table(self, content: str) -> int:
+    def _load_from_ssot_table(self, content: str) -> tuple[SsotParseState, int]:
         table_row_pattern = re.compile(
             r"^\|\s*(TD-\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(P\d)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$"
         )
 
         loaded = 0
         in_active_section = False
+        saw_active_section = False
+        saw_table_header = False
+        saw_data_row = False
+        seen_ids: set[str] = set()
         for line in content.splitlines():
-            if line.strip().startswith("## 活跃债务"):
+            stripped = line.strip()
+            if stripped.startswith("## 活跃债务"):
                 in_active_section = True
+                saw_active_section = True
                 continue
-            if in_active_section and line.strip().startswith("## "):
+            if in_active_section and stripped.startswith("## "):
                 break
             if not in_active_section:
                 continue
-            if line.strip().startswith("|----"):
+            if stripped.startswith("|----"):
                 continue
 
-            match = table_row_pattern.match(line.strip())
+            if stripped.startswith("| ID "):
+                saw_table_header = True
+                continue
+
+            match = table_row_pattern.match(stripped)
+            if stripped.startswith("|"):
+                saw_data_row = True
             if match is None:
+                if stripped.startswith("|"):
+                    self._debts = []
+                    return SsotParseState.INVALID, 0
                 continue
 
             debt_id, title, source, priority, impact, status_raw = match.groups()
+            if debt_id in seen_ids:
+                self._debts = []
+                return SsotParseState.INVALID, 0
+            status = self._normalize_status(status_raw)
+            if status is None:
+                self._debts = []
+                return SsotParseState.INVALID, 0
             self.add_debt(
                 TechnicalDebt(
                     id=debt_id,
                     title=title,
                     category=DebtCategory.CODE_QUALITY.value,
                     description=f"来源: {source}; 影响面: {impact}",
-                    status=self._normalize_status(status_raw),
+                    status=status,
                     priority=priority,
                 )
             )
+            seen_ids.add(debt_id)
             loaded += 1
 
-        return loaded
+        if loaded > 0:
+            return SsotParseState.VALID, loaded
+        if saw_active_section:
+            # Active SSOT section exists but contains no valid debt rows -> fail-close.
+            if saw_table_header or saw_data_row:
+                return SsotParseState.INVALID, 0
+            return SsotParseState.INVALID, 0
+        return SsotParseState.NO_TABLE, 0
 
     def get_ranked_debts(self) -> list[TechnicalDebt]:
         """获取排序后的债务列表"""
@@ -300,7 +345,12 @@ class DebtPrioritizer:
 
     def get_open_debts(self) -> list[TechnicalDebt]:
         """获取未解决的债务"""
-        return [d for d in self._debts if d.status == DebtStatus.OPEN.value]
+        unresolved_statuses = {
+            DebtStatus.OPEN.value,
+            DebtStatus.IN_PROGRESS.value,
+            DebtStatus.PARTIAL.value,
+        }
+        return [d for d in self._debts if d.status in unresolved_statuses]
 
     def get_total_cost(self, status_filter: str | None = None) -> float:
         """获取总成本估算"""

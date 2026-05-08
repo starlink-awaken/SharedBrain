@@ -57,7 +57,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 ## 🔄 如何更新本文件
 
 - 每轮债务治理结束后追加“日期 + 波次”进展，避免覆盖历史记录。
-- 更新 Active 表中的状态字段时，保持与验证结果一致（IN_PROGRESS / PARTIAL / RESOLVED）。
+- 更新 Active 表中的状态字段时，保持与治理解析器一致（OPEN / IN_PROGRESS / PARTIAL / RESOLVED / WONT_FIX）。
 - 更新后运行 `context_compiler --validate` 确认文档结构有效。
 ## 活跃债务 (Active)
 
