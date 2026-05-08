@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import builtins
 import importlib.util
+import types
 import typing
 from pathlib import Path
 
@@ -44,3 +45,37 @@ def test_mock_metric_labels_type_hints_resolve_without_prometheus(monkeypatch) -
     )
 
     assert hints["return"] is module._MockMetric
+
+
+def test_null_context_manager_special_methods_have_type_hints_without_prometheus(
+    monkeypatch,
+) -> None:
+    module = _load_harness_metrics_without_prometheus(monkeypatch)
+
+    enter_hints = typing.get_type_hints(
+        module._NullContextManager.__enter__,
+        globalns=module.__dict__,
+        localns=module.__dict__,
+    )
+    exit_hints = typing.get_type_hints(
+        module._NullContextManager.__exit__,
+        globalns=module.__dict__,
+        localns=module.__dict__,
+    )
+
+    assert enter_hints["return"] is module._NullContextManager
+    assert exit_hints["return"] is type(None)
+
+
+def test_latency_context_exit_arguments_have_type_hints_without_prometheus(monkeypatch) -> None:
+    module = _load_harness_metrics_without_prometheus(monkeypatch)
+
+    hints = typing.get_type_hints(
+        module.LatencyContext.__exit__,
+        globalns=module.__dict__,
+        localns=module.__dict__,
+    )
+
+    assert hints["exc_type"] == type[BaseException] | None
+    assert hints["exc_val"] == BaseException | None
+    assert hints["exc_tb"] == types.TracebackType | None

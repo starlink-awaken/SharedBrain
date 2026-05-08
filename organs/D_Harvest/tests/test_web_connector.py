@@ -10,12 +10,11 @@ Integration tests for D-Harvest components
 Tests WebSourceConnector and HtmlContentExtractor together
 """
 import asyncio
-import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # Add organs directory to path
-organs_root = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(organs_root))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.html_extractor import ExtractionConfig, HtmlContentExtractor
 from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector

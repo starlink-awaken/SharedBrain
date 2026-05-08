@@ -12,12 +12,13 @@ FactGraph知识导入测试
 验证从KnowledgeStore到FactGraph的知识导入功能
 """
 import asyncio
-import sys
 import tempfile
 from pathlib import Path
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
 # 添加项目根目录到路径
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+ensure_project_root_on_sys_path()
 
 
 async def test_factgraph_import():

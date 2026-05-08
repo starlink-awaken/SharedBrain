@@ -19,13 +19,6 @@ from pathlib import Path
 
 import pytest
 
-try:
-    from bootstrap import ensure_project_root_on_sys_path
-except ImportError:
-    from tests.unit.organs.d_logos.bootstrap import ensure_project_root_on_sys_path
-
-ensure_project_root_on_sys_path()
-
 from organs.D_Logos.organs.quality_probe import QualityIssue, QualityProbe, ScanResult, Severity
 
 

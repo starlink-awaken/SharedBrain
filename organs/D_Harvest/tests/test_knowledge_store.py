@@ -16,14 +16,13 @@ from __future__ import annotations
 - 统计信息
 """
 # CRITICAL: Add project root to path BEFORE any imports
-import sys
-from pathlib import Path
-
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
-
 import asyncio
 import tempfile
+from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 

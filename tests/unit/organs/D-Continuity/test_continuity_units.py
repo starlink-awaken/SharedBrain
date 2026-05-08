@@ -19,6 +19,7 @@ from organs.D_Continuity.organs.session.session_store import (
     SessionState,
     SessionStore,
 )
+from organs.D_Continuity.organs.session.session_sync import SessionSync
 
 # ---------------------------------------------------------------------------
 # DeterministicConflictResolver (pure, no I/O)
@@ -184,6 +185,34 @@ class TestSessionStore:
         restored, err = store.restore("sess-ctx")
         assert restored is not None
         assert restored.context["nested"]["b"] == [1, 2, 3]
+
+    def test_restore_rejects_non_object_metadata(self, tmp_path):
+        store = self._make_store(tmp_path)
+        state = self._make_state("sess-bad-metadata")
+        save_result = store.save(state)
+        path = Path(save_result["path"])
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        payload["metadata"] = "not-an-object"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+
+        restored, err = store.restore("sess-bad-metadata")
+        assert restored is None
+        assert err is not None
+        assert "metadata must be an object" in err
+
+
+class TestSessionSync:
+    def test_get_active_devices_skips_invalid_last_active_entries(self, tmp_path):
+        sync = SessionSync(registry_path=str(tmp_path / "registry.json"), persist=False)
+        sync.register_device("device-good", "twin-1")
+        sync.register_device("device-bad", "twin-1")
+        sync._devices["device-bad"].last_active = "not-an-iso-time"  # noqa: SLF001
+
+        active = sync.get_active_devices(twin_id="twin-1", within_seconds=3600)
+        active_ids = {device.device_id for device in active}
+
+        assert "device-good" in active_ids
+        assert "device-bad" not in active_ids
 
 
 # ---------------------------------------------------------------------------

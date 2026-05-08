@@ -5,6 +5,7 @@
 # ---
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from organs.D_Execution.organs.extension_manager import (
@@ -51,3 +52,115 @@ def test_extension_registry_store_roundtrip_preserves_installed_extension(tmp_pa
     assert restored.install_path == expected.install_path
     assert restored.tool_permissions == ["read"]
     assert restored.memory_mounts == ["shared:demo"]
+
+
+def test_extension_registry_store_normalizes_invalid_governance_fields(tmp_path: Path) -> None:
+    registry_file = tmp_path / "registry.json"
+    registry_file.write_text(
+        json.dumps(
+            {
+                "extensions": [
+                    {
+                        "id": "demo-extension",
+                        "name": "Demo Extension",
+                        "version": "1.2.3",
+                        "source": "local",
+                        "source_ref": "local:/tmp/demo-extension",
+                        "state": "installed",
+                        "install_path": "config/extensions/demo-extension",
+                        "run_mode": {"bad": "shape"},
+                        "risk_tier": "UNKNOWN-TIER",
+                        "governance_scope": ["invalid"],
+                        "tool_permissions": "read",
+                        "memory_mounts": {"mount": "shared:demo"},
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    store = ExtensionRegistryStore(registry_file)
+
+    loaded = store.load()
+
+    restored = loaded["demo-extension"]
+    assert restored.run_mode == "collective"
+    assert restored.risk_tier == "standard"
+    assert restored.governance_scope == ""
+    assert restored.tool_permissions == []
+    assert restored.memory_mounts == []
+
+
+def test_extension_registry_store_skips_malformed_entries_and_keeps_valid_ones(tmp_path: Path) -> None:
+    registry_file = tmp_path / "registry.json"
+    registry_file.write_text(
+        json.dumps(
+            {
+                "extensions": [
+                    "invalid-entry",
+                    {
+                        "id": "bad-ext",
+                        "name": "Bad",
+                        "version": "1.0.0",
+                        "source": "local",
+                        "source_ref": "local:/tmp/bad",
+                        "state": "installed",
+                    },
+                    {
+                        "id": "good-ext",
+                        "name": "Good Extension",
+                        "version": "1.2.3",
+                        "source": "local",
+                        "source_ref": "local:/tmp/good",
+                        "state": "installed",
+                        "install_path": "config/extensions/good-ext",
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    store = ExtensionRegistryStore(registry_file)
+
+    loaded = store.load()
+
+    assert list(loaded) == ["good-ext"]
+
+
+def test_extension_registry_store_normalizes_schema_boundaries_for_lists_and_numbers(tmp_path: Path) -> None:
+    registry_file = tmp_path / "registry.json"
+    registry_file.write_text(
+        json.dumps(
+            {
+                "extensions": [
+                    {
+                        "id": "demo-extension",
+                        "name": "Demo Extension",
+                        "version": "1.2.3",
+                        "source": "local",
+                        "source_ref": "local:/tmp/demo-extension",
+                        "state": "installed",
+                        "install_path": "config/extensions/demo-extension",
+                        "capabilities": "not-a-list",
+                        "tags": {"bad": "shape"},
+                        "eu_cost": "12.5",
+                        "current_eu_spent": "4.2",
+                        "total_invocations": "7",
+                        "updated_at": "bad-timestamp",
+                    }
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    store = ExtensionRegistryStore(registry_file)
+
+    loaded = store.load()
+
+    restored = loaded["demo-extension"]
+    assert restored.capabilities == []
+    assert restored.tags == []
+    assert restored.eu_cost == 12.5
+    assert restored.current_eu_spent == 4.2
+    assert restored.total_invocations == 7
+    assert restored.updated_at is None

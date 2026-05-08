@@ -5,7 +5,11 @@ Tests for UniversalGCScanner
 
 import pytest
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
 # Handle import path
+ensure_project_root_on_sys_path()
+
 try:
     from organs.D_Excretion.organs.universal_gc_scanner import (
         ExpiredItem,
@@ -13,9 +17,7 @@ try:
         UniversalGCScanner,
     )
 except ImportError:
-    import sys
-
-    sys.path.insert(0, "/Volumes/Work/Workspace/SharedBrain")
+    ensure_project_root_on_sys_path()
     from organs.D_Excretion.organs.universal_gc_scanner import (
         ExpiredItem,
         ScanReport,
@@ -117,9 +119,7 @@ class TestCrossDomainDependencyAnalyzer:
                 CrossDomainDependencyAnalyzer,
             )
         except ImportError:
-            import sys
-
-            sys.path.insert(0, "/Volumes/Work/Workspace/SharedBrain")
+            ensure_project_root_on_sys_path()
             from organs.D_Excretion.organs.cross_domain_dependency_analyzer import (
                 CrossDomainDependencyAnalyzer,
             )
@@ -144,9 +144,7 @@ class TestCrossDomainDependencyAnalyzer:
                 CrossDomainDependencyAnalyzer,
             )
         except ImportError:
-            import sys
-
-            sys.path.insert(0, "/Volumes/Work/Workspace/SharedBrain")
+            ensure_project_root_on_sys_path()
             from organs.D_Excretion.organs.cross_domain_dependency_analyzer import (
                 CrossDomainDependencyAnalyzer,
             )
@@ -172,9 +170,7 @@ class TestCrossDomainDependencyAnalyzer:
                 CrossDomainDependencyAnalyzer,
             )
         except ImportError:
-            import sys
-
-            sys.path.insert(0, "/Volumes/Work/Workspace/SharedBrain")
+            ensure_project_root_on_sys_path()
             from organs.D_Excretion.organs.cross_domain_dependency_analyzer import (
                 CrossDomainDependencyAnalyzer,
             )

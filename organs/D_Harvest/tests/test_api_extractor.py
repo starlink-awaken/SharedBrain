@@ -11,11 +11,11 @@ API JSON Extractor测试 - 验证JSONPath表达式和各种JSON结构
 import asyncio
 import json
 import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # Add project root to path
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.api_extractor import (
     ApiContentExtractor,

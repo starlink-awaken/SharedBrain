@@ -11,10 +11,11 @@ Uses direct imports to avoid hyphenated directory name issues
 """
 import asyncio
 import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # Direct imports to bypass Python module naming issues
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
 from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector

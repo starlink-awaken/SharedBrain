@@ -21,14 +21,12 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Merger, Test_Conflict, Test_Resolution}
 # =============================================================================
 import logging
-import sys
 import tempfile
 from pathlib import Path
 
-# 直接使用项目根目录
-project_root = Path(__file__).resolve().parents[6]
-if str(project_root) not in sys.path:
-    sys.path.insert(0, str(project_root))
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Execution.organs.structural_merger import (
     AgentDiff,

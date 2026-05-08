@@ -11,13 +11,14 @@ Orchestrator端到端测试
 验证harvest()和harvest_all()方法的完整功能
 """
 import asyncio
-import sys
 from pathlib import Path
 
 import pytest
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
 # 添加项目根目录到路径
-sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
+ensure_project_root_on_sys_path()
 
 
 @pytest.mark.xfail(reason="harvest方法未实现，使用harvest_cycle", strict=False)

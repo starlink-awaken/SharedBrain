@@ -11,12 +11,11 @@ WebSourceConnector集成测试 - 验证orchestrator与connector的完整集成
 """
 import asyncio
 import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # 添加项目根目录到Python路径
-project_root = Path(__file__).parent.parent.parent.parent
-if str(project_root) not in sys.path:
-    sys.path.insert(0, str(project_root))
+project_root = ensure_project_root_on_sys_path()
 
 # 现在可以直接导入了
 try:

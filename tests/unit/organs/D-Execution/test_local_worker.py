@@ -63,6 +63,18 @@ async def test_echo_execution(worker):
     assert result == {"echo": "hello world"}
 
 
+def test_parse_intent_returns_raw_type_for_non_string_json_type():
+    intent, payload = LocalWorker._parse_intent('{"type": 7, "message": "x"}')
+    assert intent == 7
+    assert payload == {"message": "x"}
+
+
+def test_parse_intent_uses_raw_string_for_invalid_json():
+    intent, payload = LocalWorker._parse_intent("not-json")
+    assert intent == "not-json"
+    assert payload == {}
+
+
 @pytest.mark.asyncio
 async def test_echo_round_trip(worker, store):
     _submit(store, "echo-1", "echo", message="round-trip")

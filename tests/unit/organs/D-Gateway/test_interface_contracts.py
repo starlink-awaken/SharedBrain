@@ -30,17 +30,42 @@ injected dependencies, ensure concrete implementations satisfy their
 declared Protocols, and verify the version-header middleware.
 """
 
-import os
+import ast
+from pathlib import Path
 
 import pytest
-
-# Ensure BOS_CLUSTER_KEY is set for tests that construct APIGateway
-os.environ.setdefault("BOS_CLUSTER_KEY", "__TEST_ONLY__")
 
 from organs.D_Gateway.organs.federation_router import FederationRouter
 from organs.D_Gateway.organs.interfaces import IFederationRouter, IOAuth2Server, IRateLimiter
 from organs.D_Gateway.organs.oauth2_server import OAuth2Server
 from organs.D_Gateway.organs.rate_limiter import RateLimiter
+
+
+@pytest.fixture(autouse=True)
+def _isolate_cluster_key(monkeypatch) -> None:
+    monkeypatch.setenv("BOS_CLUSTER_KEY", "__TEST_ONLY__")
+
+
+def test_no_module_scope_cluster_key_mutation() -> None:
+    source = Path(__file__).read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    for node in tree.body:
+        if not isinstance(node, ast.Expr) or not isinstance(node.value, ast.Call):
+            continue
+        call = node.value
+        if not isinstance(call.func, ast.Attribute) or call.func.attr != "setdefault":
+            continue
+        env_obj = call.func.value
+        if (
+            isinstance(env_obj, ast.Attribute)
+            and env_obj.attr == "environ"
+            and isinstance(env_obj.value, ast.Name)
+            and env_obj.value.id == "os"
+            and call.args
+            and isinstance(call.args[0], ast.Constant)
+            and call.args[0].value == "BOS_CLUSTER_KEY"
+        ):
+            raise AssertionError("module-scope BOS_CLUSTER_KEY mutation is forbidden")
 
 # ---------------------------------------------------------------------------
 # Helpers

@@ -20,10 +20,9 @@ QUALITY_PROBE_TEST = PROJECT_ROOT / "tests/unit/organs/d_logos/test_quality_prob
 def test_d_logos_quality_probe_uses_local_bootstrap_without_root_path_injection() -> None:
     source = QUALITY_PROBE_TEST.read_text(encoding="utf-8")
     lines = source.splitlines()
-    assert "from bootstrap import ensure_project_root_on_sys_path" in source
-    assert (
-        "from tests.unit.organs.d_logos.bootstrap import ensure_project_root_on_sys_path" in source
-    )
+    assert "ensure_project_root_on_sys_path" not in source
+    assert "from bootstrap import ensure_project_root_on_sys_path" not in source
+    assert "from tests.unit.organs.d_logos.bootstrap import ensure_project_root_on_sys_path" not in source
     assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines)
     assert not any(line.lstrip().startswith("sys.path.append(") for line in lines)
 

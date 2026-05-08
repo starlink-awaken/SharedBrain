@@ -137,6 +137,16 @@ def test_router_registers_memory_routes_via_domain_registrar() -> None:
         assert resource in routes["memory"]
 
 
+def test_router_registers_continuity_contract_routes_via_domain_registrar() -> None:
+    router = URIRouter()
+    router._register_domain_routes()
+    routes = router.list_routes()
+
+    assert "continuity" in routes
+    for resource in ("session/store", "session/restore", "session/sync", "session/recover"):
+        assert resource in routes["continuity"]
+
+
 def test_router_registers_hive_routes_via_governance_registrar() -> None:
     router = URIRouter()
     router._register_domain_routes()

@@ -9,11 +9,11 @@ from __future__ import annotations
 Test source-level locking functionality
 """
 import asyncio
-import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # Add parent directories to path
-sys.path.insert(0, str(Path(__file__).parent.parent.parent))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.sources.lock import SourceLock
 

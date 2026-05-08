@@ -56,3 +56,27 @@ def test_voice_digest_attaches_surface_projection_metadata():
         "metadata": {"source": "microphone"},
     }
     assert result["context_snapshot"]["surface_role"] == "voice"
+
+
+class _FailingDigestor:
+    def ingest(self, text: str, context: dict[str, object] | None = None) -> object:  # noqa: ARG002
+        raise RuntimeError("digestor backend unavailable")
+
+
+def test_voice_digest_gracefully_falls_back_on_digestor_runtime_error():
+    """Runtime digestor failures should degrade to basic intent instead of crash."""
+
+    digestor = VoiceIntentDigestor(intent_digestor=_FailingDigestor())
+    context = {"session_id": "voice-session-3", "source": "microphone"}
+
+    result = digestor.digest(
+        VoiceResult(text="open dashboard", confidence=0.6),
+        context=context,
+    )
+
+    assert result["classification"] == "basic_intent"
+    assert result["intent"] == "open dashboard"
+    assert result["particle_id"].startswith("VOICE-OPEN-DASHBOARD")
+    assert result["surface"]["surface_role"] == "voice"
+    assert result["surface"]["canonical_truth"] is False
+    assert context == {"session_id": "voice-session-3", "source": "microphone"}
