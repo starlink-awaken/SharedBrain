@@ -14,7 +14,7 @@ import sys
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, TypedDict
 
 _log = logging.getLogger(__name__)
 _PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -47,6 +47,13 @@ sys.stdout.write(json.dumps(response))
 TaskPayload = dict[str, object]
 TaskResult = dict[str, object]
 TaskIntent = object
+
+
+class _SandboxResponse(TypedDict):
+    success: bool
+    output: object
+    result: object
+    error: object
 
 
 class TaskRecordProtocol(Protocol):
@@ -317,8 +324,14 @@ class LocalWorker:
             msg = f"Python execution returned non-object sandbox payload: {stdout_str}"
             raise RuntimeError(msg)
 
-        success = bool(exec_result.get("success", False))
-        if not success:
+        raw_success = exec_result.get("success")
+        if not isinstance(raw_success, bool):
+            msg = (
+                "Python execution returned invalid sandbox payload: "
+                "field 'success' must be bool"
+            )
+            raise RuntimeError(msg)
+        if not raw_success:
             raw_error = exec_result.get("error")
             msg = str(raw_error) if isinstance(raw_error, str) and raw_error else "Python execution failed"
             raise RuntimeError(msg)
