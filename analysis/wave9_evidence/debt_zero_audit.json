@@ -1,0 +1,181 @@
+{
+  "wave": "wave-9",
+  "lane": "lane-r4",
+  "generated_at": "2026-05-08T16:45:01.187376+08:00",
+  "source": {
+    "register_path": "docs/25-implementation/milestones/tech-debt-tracker.md",
+    "register_sha256": "7ec4026b97773e1e9d89a5bdf0639b9857bdf149d0a6ffd68800595f297db24c"
+  },
+  "summary": {
+    "total_active": 20,
+    "residual_count": 4,
+    "resolved_count": 16,
+    "status_counts": {
+      "resolved": 16,
+      "in_progress": 1,
+      "partial": 3
+    }
+  },
+  "debts": [
+    {
+      "id": "TD-001",
+      "title": "AGENTS.md 420行超限（目标≤60行导航页）",
+      "priority": "P1",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-002",
+      "title": "`organs/` 部分模块缺乏类型注解",
+      "priority": "P2",
+      "status": "in_progress",
+      "residual": true,
+      "residual_reason": "in_progress"
+    },
+    {
+      "id": "TD-003",
+      "title": "集成测试覆盖率不足（当前15个）",
+      "priority": "P1",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-004",
+      "title": "Worker 错误消息非结构化（难以被Agent解析）",
+      "priority": "P1",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-005",
+      "title": "`bos_daemon/api.py` /health 端点返回简单200",
+      "priority": "P0",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-007",
+      "title": "缺少自动化 metadata 审计入口与严格校验",
+      "priority": "P0",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-010",
+      "title": "PluginSandbox `memory_limit_mb` 仅为注解，未实际限制内存",
+      "priority": "P2",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-012",
+      "title": "`integration/domains/` 30+ 失败测试（async API不匹配 + 子系统未实现）",
+      "priority": "P2",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-013",
+      "title": "MCP `/synapse/hello` 未在真实环境端对端测试",
+      "priority": "P1",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-014",
+      "title": "Calculator plugin `eval()` 安全性需 fuzzing 测试",
+      "priority": "P2",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-015",
+      "title": "`bos health --verbose` SLO 数据尚无真实 recording 调用",
+      "priority": "P2",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-016",
+      "title": "Python 版本口径在 docs/archive/root_cleanup_20260428/AGENTS/README/pyproject 中不一致",
+      "priority": "P0",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-017",
+      "title": "打包元数据与实际运行模型不一致",
+      "priority": "P0",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-018",
+      "title": "`conductor/` 文档边界与实际代码内容冲突",
+      "priority": "P1",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-019",
+      "title": "根目录辅助 agent/workflow 目录边界不清",
+      "priority": "P1",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-021",
+      "title": "传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入",
+      "priority": "P1",
+      "status": "partial",
+      "residual": true,
+      "residual_reason": "partial"
+    },
+    {
+      "id": "TD-022",
+      "title": "仓库级现代化/lint 基仍然很高（UTC/StrEnum/注解/导入/空白等）",
+      "priority": "P2",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    },
+    {
+      "id": "TD-023",
+      "title": "包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层）",
+      "priority": "P1",
+      "status": "partial",
+      "residual": true,
+      "residual_reason": "partial"
+    },
+    {
+      "id": "TD-024",
+      "title": "测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏",
+      "priority": "P1",
+      "status": "partial",
+      "residual": true,
+      "residual_reason": "partial"
+    },
+    {
+      "id": "TD-025",
+      "title": "config 包导入结构缺失导致测试失败",
+      "priority": "P0",
+      "status": "resolved",
+      "residual": false,
+      "residual_reason": "none"
+    }
+  ]
+}

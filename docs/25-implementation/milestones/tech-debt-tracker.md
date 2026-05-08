@@ -325,6 +325,39 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - `TD-023`：保持 `PARTIAL`（拓扑检测覆盖面与准确性提升，包别名/静态分析余量仍在）。
 - `TD-024`：保持 `PARTIAL`（环境纯度检测显著增强，仍需处理仓库既存环境副作用长尾）。
 
+## 2026-05-08 Wave-9 收口（剩余债务持续清理）
+
+### 本轮交付
+
+- ✅ **Lane A（TD-021）**：校正 D-Immunity 安全测试 bootstrap 策略，保持本地 bootstrap 契约与导入卫生门一致，避免回归性违规。
+- ✅ **Lane B（TD-023）**：`check_import_topology.py` 新增 dynamic-import alias 假阳性防护（`import_module` 不再默认识别，支持重绑定降噪），并补齐回归用例。
+- ✅ **Lane C（TD-024）**：`test_e2e_fullchain_scenarios.py` 从 module-scope env 写入迁移到 fixture 作用域 set/restore；新增 purity 契约回归。
+- ✅ **Lane D（TD-002）**：`exception_factory._create` 类型/契约收紧（异常类基类与 message 类型检查、格式化降级容错），并补 focused 回归测试。
+- ✅ **Cross-review**：首次发现 1 个 HIGH（topology dynamic-import 假阳性），修复后复审 PASS。
+
+### 统一验收结果（w9-r3）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14191 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . 2>&1 | grep -v E902`
+- ✅ `.venv/bin/python bin/metadata_audit.py --strict`
+- ✅ `.venv/bin/python bin/validate_layer_isolation.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests`
+
+### 债务残留审计（w9-r4）
+
+- 审计工件：`analysis/wave9_evidence/debt_zero_audit.json`、`analysis/wave9_evidence/debt_zero_residuals.json`、`analysis/wave9_evidence/debt_zero_manifest.json`
+- 统计结果：`total_active=20`，`resolved=16`，`residual=4`，清零率 `80%`
+- 残留债务：`TD-002 (IN_PROGRESS)`、`TD-021 (PARTIAL)`、`TD-023 (PARTIAL)`、`TD-024 (PARTIAL)`
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（热点类型/契约进一步收紧，仍有存量长尾）。
+- `TD-021`：保持 `PARTIAL`（导入治理与既有安全测试约束保持一致，迁移需继续分批推进）。
+- `TD-023`：保持 `PARTIAL`（dynamic-import/alias 可分析性增强，长尾仍在）。
+- `TD-024`：保持 `PARTIAL`（env purity 检测与样例治理推进，仓库级长尾仍需持续清理）。
+
 ## 2026-04-02 M4 稳定性阶段进展
 
 ### 完成工作

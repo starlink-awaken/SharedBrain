@@ -148,15 +148,3 @@ def test_hyphenated_organ_test_modules_avoid_ambiguous_top_level_bootstrap_impor
         assert "from bootstrap import ensure_project_root_on_sys_path" not in source, (
             f"{path.relative_to(PROJECT_ROOT)} still uses ambiguous top-level bootstrap import"
         )
-
-
-def test_d_immunity_m2_security_reliability_uses_shared_unit_bootstrap() -> None:
-    target_path = (
-        PROJECT_ROOT / "tests" / "unit" / "organs" / "D-Immunity" / "test_m2_security_reliability.py"
-    )
-    source = target_path.read_text(encoding="utf-8")
-
-    assert "from tests.unit.bootstrap import ensure_project_root_on_sys_path" in source
-    assert 'PROJECT_ROOT / "tests" / "unit" / "bootstrap.py"' in source
-    assert 'with_name("bootstrap.py")' not in source
-    assert 'import_module(f"{__package__}.bootstrap")' not in source
