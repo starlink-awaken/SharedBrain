@@ -1,0 +1,12 @@
+scenario_id,artifact_path,exit_code,started_at,ended_at
+S01,analysis/wave5_evidence/S01_cli_init.log,0,2026-05-07T09:52:36Z,2026-05-07T09:52:39Z
+S03,analysis/wave5_evidence/S03_bos_uri_cross_domain.log,0,2026-05-07T09:52:39Z,2026-05-07T09:52:41Z
+S04,analysis/wave5_evidence/S04_governance_flow.log,0,2026-05-07T09:52:41Z,2026-05-07T09:52:42Z
+S06,analysis/wave5_evidence/S06_knowledge_harvest.log,0,2026-05-07T09:52:42Z,2026-05-07T09:52:43Z
+S11,analysis/wave5_evidence/S11_federation_multinode.log,0,2026-05-07T09:52:43Z,2026-05-07T09:52:50Z
+S14,analysis/wave5_evidence/S14_mcp_synapse_hello.log,0,2026-05-07T09:52:50Z,2026-05-07T09:52:51Z
+S14,analysis/wave5_evidence/S14_synapse_http.log,0,2026-05-07T09:52:51Z,2026-05-07T09:52:52Z
+S16,analysis/wave5_evidence/S16_governance_observability_bridge.log,0,2026-05-07T09:52:52Z,2026-05-07T09:52:53Z
+S18,analysis/wave5_evidence/S18_e2e_fullchain.log,0,2026-05-07T09:52:53Z,2026-05-07T09:52:54Z
+S20,analysis/wave5_evidence/S20_energy_lifecycle.log,0,2026-05-07T09:52:54Z,2026-05-07T09:52:55Z
+S20,analysis/wave5_evidence/S20_amm_uri_flow.log,0,2026-05-07T09:52:55Z,2026-05-07T09:52:56Z

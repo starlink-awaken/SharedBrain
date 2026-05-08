@@ -260,6 +260,8 @@ class SessionStore(BaseMembrane):
             stored_checksum = raw.pop("_checksum", None)
             data = {k: v for k, v in raw.items() if not k.startswith("_")}
             state = SessionState.from_dict(data)
+            if not isinstance(state.metadata, dict):
+                return None, "Invalid session payload: metadata must be an object"
             recomputed = self._compute_checksum(state)
 
             if stored_checksum and stored_checksum != recomputed:

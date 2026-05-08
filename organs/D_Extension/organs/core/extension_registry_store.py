@@ -22,6 +22,40 @@ class ExtensionRegistryStore:
 
     def __init__(self, registry_file: Path) -> None:
         self.registry_file = registry_file
+        self._allowed_run_modes = frozenset({"collective", "sovereign", "possession"})
+        self._allowed_risk_tiers = frozenset({"low", "standard", "high", "critical"})
+
+    @staticmethod
+    def _string_value(value: object, *, default: str = "") -> str:
+        return value if isinstance(value, str) else default
+
+    @staticmethod
+    def _string_list(value: object) -> list[str]:
+        if not isinstance(value, list):
+            return []
+        return [item for item in value if isinstance(item, str) and item]
+
+    @staticmethod
+    def _float_value(value: object, *, default: float = 0.0) -> float:
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
+
+    @staticmethod
+    def _int_value(value: object, *, default: int = 0) -> int:
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return default
+
+    def _normalize_run_mode(self, value: object) -> str:
+        run_mode = self._string_value(value, default="collective").strip().lower()
+        return run_mode if run_mode in self._allowed_run_modes else "collective"
+
+    def _normalize_risk_tier(self, value: object) -> str:
+        risk_tier = self._string_value(value, default="standard").strip().lower()
+        return risk_tier if risk_tier in self._allowed_risk_tiers else "standard"
 
     def load(self) -> dict[str, InstalledExtension]:
         if not self.registry_file.exists():
@@ -39,33 +73,38 @@ class ExtensionRegistryStore:
 
             loaded: dict[str, InstalledExtension] = {}
             for ext_data in data.get("extensions", []):
-                ext = InstalledExtension(
-                    id=ext_data["id"],
-                    name=ext_data["name"],
-                    version=ext_data["version"],
-                    source=ExtensionSource(ext_data["source"]),
-                    source_ref=ext_data["source_ref"],
-                    state=ExtensionState(ext_data["state"]),
-                    install_path=Path(ext_data["install_path"]),
-                    author=ext_data.get("author", ""),
-                    description=ext_data.get("description", ""),
-                    capabilities=ext_data.get("capabilities", []),
-                    tags=ext_data.get("tags", []),
-                    eu_cost=ext_data.get("eu_cost", 0.0),
-                    installed_at=ext_data.get("installed_at", time.time()),
-                    updated_at=ext_data.get("updated_at"),
-                    last_error=ext_data.get("last_error"),
-                    instance_id=ext_data.get("instance_id"),
-                    current_eu_spent=ext_data.get("current_eu_spent", 0.0),
-                    total_invocations=ext_data.get("total_invocations", 0),
-                    owner_id=ext_data.get("owner_id", ""),
-                    parent_node_id=ext_data.get("parent_node_id", ""),
-                    run_mode=ext_data.get("run_mode", "collective"),
-                    risk_tier=ext_data.get("risk_tier", "standard"),
-                    governance_scope=ext_data.get("governance_scope", ""),
-                    tool_permissions=ext_data.get("tool_permissions", []),
-                    memory_mounts=ext_data.get("memory_mounts", []),
-                )
+                if not isinstance(ext_data, dict):
+                    continue
+                try:
+                    ext = InstalledExtension(
+                        id=ext_data["id"],
+                        name=ext_data["name"],
+                        version=ext_data["version"],
+                        source=ExtensionSource(ext_data["source"]),
+                        source_ref=ext_data["source_ref"],
+                        state=ExtensionState(ext_data["state"]),
+                        install_path=Path(ext_data["install_path"]),
+                        author=ext_data.get("author", ""),
+                        description=ext_data.get("description", ""),
+                        capabilities=self._string_list(ext_data.get("capabilities")),
+                        tags=self._string_list(ext_data.get("tags")),
+                        eu_cost=self._float_value(ext_data.get("eu_cost")),
+                        installed_at=self._float_value(ext_data.get("installed_at", time.time()), default=time.time()),
+                        updated_at=self._float_value(ext_data.get("updated_at"), default=0.0) or None,
+                        last_error=self._string_value(ext_data.get("last_error"), default="") or None,
+                        instance_id=self._string_value(ext_data.get("instance_id"), default="") or None,
+                        current_eu_spent=self._float_value(ext_data.get("current_eu_spent")),
+                        total_invocations=self._int_value(ext_data.get("total_invocations")),
+                        owner_id=self._string_value(ext_data.get("owner_id")),
+                        parent_node_id=self._string_value(ext_data.get("parent_node_id")),
+                        run_mode=self._normalize_run_mode(ext_data.get("run_mode")),
+                        risk_tier=self._normalize_risk_tier(ext_data.get("risk_tier")),
+                        governance_scope=self._string_value(ext_data.get("governance_scope")),
+                        tool_permissions=self._string_list(ext_data.get("tool_permissions")),
+                        memory_mounts=self._string_list(ext_data.get("memory_mounts")),
+                    )
+                except (KeyError, TypeError, ValueError):
+                    continue
                 loaded[ext.id] = ext
             return loaded
         except (OSError, KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:

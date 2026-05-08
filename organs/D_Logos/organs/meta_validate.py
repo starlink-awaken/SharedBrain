@@ -646,7 +646,7 @@ class MetaValidateEngine(
         return verification
 
 
-def main():
+def main() -> None:
     """CLI 入口"""
     parser = argparse.ArgumentParser(
         description="Meta-Validate Engine - Verify Quality Probe Accuracy"

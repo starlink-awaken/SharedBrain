@@ -112,7 +112,7 @@ class VoiceIntentDigestor:
         Returns:
             Dict with intent classification, particle data, and routing hints.
         """
-        ctx = context or {}
+        ctx = dict(context or {})
         context_snapshot = _voice_context_snapshot(ctx)
         surface = voice_perception_surface_contract(
             session_id=context_snapshot["session_id"],

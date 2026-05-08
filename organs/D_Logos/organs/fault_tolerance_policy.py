@@ -36,27 +36,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: Any, **kw: Any) -> dict[str, Any]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 try:
@@ -65,13 +65,15 @@ except (ModuleNotFoundError, ImportError):
     BosEvent = None  # type: ignore[assignment]
     EventType = None  # type: ignore[assignment]
 
-    def get_event_bus():  # type: ignore[no-redef]
+    def get_event_bus() -> Any:  # type: ignore[no-redef]
         class _DummyBus:
-            def subscribe(self, event_type, handler):  # type: ignore[unused-var]
-                pass
+            def subscribe(self, event_type: Any, handler: Any) -> None:  # type: ignore[unused-var]
+                return None
 
-            def subscribe_async(self, event_type, handler):  # type: ignore[unused-var]
-                pass
+            def subscribe_async(  # type: ignore[unused-var]
+                self, event_type: Any, handler: Any
+            ) -> None:
+                return None
 
         return _DummyBus()
 

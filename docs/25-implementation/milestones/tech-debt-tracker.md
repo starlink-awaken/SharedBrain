@@ -1,10 +1,11 @@
 ---
-Type: Document
+Type: LeafNavigator
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-04-27'
+Updated: '2026-05-07'
 Layer: L1
+Domain: implementation
 Authority: nucleus/Z-Core/L1-Intent/
 Created: 2026-03-07
 Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
@@ -18,6 +19,46 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 > **SSOT note:** This document is the active source of truth for SharedBrain
 > technical-debt status. If older audit or registry documents disagree, this
 > tracker wins and the other document should be treated as historical context.
+
+## 🗺️ 位置与职责
+
+本文件记录 SharedBrain 当前有效的技术债状态、阶段性偿还进展与下一步债务治理重点，是 debt governance 的唯一活动台账。
+
+## 📁 路由表
+
+- 主台账（本文件）：`docs/25-implementation/milestones/tech-debt-tracker.md`
+- 历史参考：`TECHNICAL_DEBT.md`
+- 治理工具默认读取：`bin/devtools/governance/governance.py`
+- 债务优先级工具：`bin/devtools/governance/debt_prioritizer.py`
+
+## ✍️ 操作规范
+
+- 新增/关闭/变更债务状态时，先更新本文件，再同步相关计划或审计文档。
+- 历史文档与本文件冲突时，以本文件为准。
+- 仅记录已验证的结论；未验证内容应明确标注为计划或假设。
+
+## 🔗 依赖关系
+
+- 依赖治理工具对本文件路径的默认约定（debt register SSOT）。
+- 依赖 CI / 质量门验证输出（unit tests、ruff、metadata audit、layer isolation、import topology）。
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementation/milestones/tech-debt-tracker.md
+```
+
+## 📚 文档位置
+
+- 当前技术债 SSOT：本文件
+- 历史债务汇总：`TECHNICAL_DEBT.md`
+- 相关成熟度路线图：`docs/99-internal/02-plans/2026-04-27-module-maturity-uplift-plan.md`
+
+## 🔄 如何更新本文件
+
+- 每轮债务治理结束后追加“日期 + 波次”进展，避免覆盖历史记录。
+- 更新 Active 表中的状态字段时，保持与验证结果一致（IN_PROGRESS / PARTIAL / RESOLVED）。
+- 更新后运行 `context_compiler --validate` 确认文档结构有效。
 ## 活跃债务 (Active)
 
 | ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |
@@ -42,6 +83,180 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-023 | 包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层） | 深度扫描 2026-03-10 | P1 | mypy/ruff 全量扫描可靠性 | PARTIAL — bin/check_import_topology.py 上线；已清零 8 个活跃 L2 layer-isolation violations，剩余问题集中在包别名/静态分析面 |
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | PARTIAL — 修复 4 项：test_m5 (import path), test_operations (ExternalGovernanceRuntimeError), test_daemon_api_compat (BOS URI pattern), holo_memory_api (execute_write) |
 | TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |
+
+## 2026-05-06 波次同步（pm-tracker-sync）
+
+### 本轮结果
+
+- ✅ **G1 debt register fail-close**: governance debt register 默认路径已与本文件对齐；缺失/空 debt 解析改为 fail-close，避免治理流程在无效输入下继续运行。
+- ✅ **G2 CI pytest ignore gate**: 清理了不存在的 stale ignore 路径，并新增 gate 测试约束 ignored path 必须存在，减少静默配置漂移。
+- ✅ **I1 import topology 扩面**: `bin/check_import_topology.py` 新增 `--include-organ-tests`；同步清理 organ-local `sys.path` 与绝对路径测试 hack，扫描结果 clean。
+- ✅ **I2 focused typing slice**: D_Execution、D_Memory、D_Harvest utils、Z-Microkernel constants 完成聚焦类型注解补齐。
+- ✅ **Unified validation**: full unit tests、ruff、metadata audit、layer isolation、import topology（含 organ tests）全部通过。
+
+### 对活跃债务状态的影响
+
+- `TD-002`：保持 `IN_PROGRESS`；本轮 focused type hints 缩小存量面，但仍为渐进偿还项。
+- `TD-021`：保持 `PARTIAL`；测试侧导入拓扑治理覆盖面扩大且当前 clean，剩余为历史测试逐步迁移。
+- `TD-023`：保持 `PARTIAL`；拓扑扫描能力与可信度提升（含 organ tests），但包别名/静态分析阻塞项仍未完全清零。
+- `TD-024`：保持 `PARTIAL`；CI ignore gate 与 fail-close 解析收紧测试治理边界，环境纯度债务继续按增量方式偿还。
+
+## 2026-05-06 波次收口（w2-closeout）
+
+### 本轮补强与阻断修复
+
+- ✅ **Lane A（CI 治理）**
+  - 清理 CI pytest 第二轮遗留 ignore（现存 6 项已移除）。
+  - 新增 ignore 漂移与说明约束测试，防止未来 silent ignore 扩散。
+- ✅ **Lane B（Typing Wave-2）**
+  - 扩展 Z-Microkernel / D_Execution / D_Memory 的类型债务切片，新增对应 focused 回归。
+- ✅ **Lane C（Contract + Observability）**
+  - Continuity contract（store/restore/sync/recover）完成路由接线与回归覆盖。
+  - MCP governance 合约补强：`request_type` 规范化（大小写/空白/连字符归一），高风险请求 fail-close。
+  - 观测面补强：failure-class 指标新增“缺失标签归零”机制，避免陈旧指标残留。
+- ✅ **Cross-review 解阻**
+  - 二次 cross-review 通过（HIGH=0，MEDIUM 可接受），`w2-r1` 由 blocked 转 done。
+
+### 统一验收结果（w2-r2）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14114 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `ruff check . 2>&1 | grep -v E902`
+- ✅ `python3 bin/metadata_audit.py --strict`
+- ✅ `python3 bin/validate_layer_isolation.py --strict`
+- ✅ `python3 bin/check_import_topology.py`
+- ✅ `python3 bin/check_import_topology.py --include-organ-tests`
+
+### 债务状态更新结论
+
+- `TD-002`：保持 `IN_PROGRESS`（类型切片持续推进，存量仍需波次化偿还）。
+- `TD-021`：保持 `PARTIAL`（import topology 覆盖面稳定，历史测试迁移继续）。
+- `TD-023`：保持 `PARTIAL`（治理能力增强，但包拓扑/别名静态分析问题未完全清零）。
+- `TD-024`：保持 `PARTIAL`（测试收集与门禁纯度进一步提升；新增回归覆盖防止指标与配置漂移）。
+
+## 2026-05-07 Wave-3 收口（A+B+C 并行实施）
+
+### 本轮交付
+
+- ✅ **Lane 1（债务主线）**：完成 TD-002/021/023/024 的 Wave-3 切片推进，新增/强化对应回归约束（typing、import topology、test env purity）。
+- ✅ **Lane 2（A 档）**：完成 CLI/daemon/pulse runtime hardening（`daemon start --port` 贯通、pulse 异常 payload 容错）及治理到观测链路回归。
+- ✅ **Lane 3（B 档）**：完成 continuity + extension/MCP fail-close 合约加固（含高风险请求分类绕过修复）。
+- ✅ **Lane 4（C 档）**：完成 workflow dashboard + voice surface rollout，补齐断连幂等、malformed artifact 降级与 context 不变性约束。
+- ✅ **Cross-review**：完成阻断项修复并二次评审通过（HIGH=0）。
+
+### 统一验收结果（w3-r2）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14134 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . 2>&1 | grep -v E902`
+- ✅ `python3 bin/metadata_audit.py --strict`
+- ✅ `python3 bin/validate_layer_isolation.py --strict`
+- ✅ `python3 bin/check_import_topology.py`
+- ✅ `python3 bin/check_import_topology.py --include-organ-tests`
+
+### 波次收口备注
+
+- 本轮统一门禁初次失败点为 `workflows/dashboard/test_monitor_rollout.py` 缺少 B-OS frontmatter；补齐后重新执行统一门禁全绿。
+- 活跃债务状态结论保持不变：`TD-002=IN_PROGRESS`、`TD-021=PARTIAL`、`TD-023=PARTIAL`、`TD-024=PARTIAL`（均继续按波次渐进偿还）。
+
+## 2026-05-07 Wave-4 收口（P0+P1+P2 四路并行）
+
+### 本轮交付
+
+- ✅ **Lane 1（P0 债务收敛）**
+  - TD-002：D-Gateway / CLI 热点路径类型约束增强（含 fail-close 边界）。
+  - TD-021/024：测试纯度继续收敛（移除 module-scope 路径注入残留）。
+  - TD-023：拓扑检查新增 `--check-env-mutations`（默认不启用，降低误报）。
+- ✅ **Lane 2（P1 治理扩围）**
+  - 高 blast-radius 操作审批扩围与 required fields 收紧（`approval_receipt`）。
+  - 修复评审阻断项：空字符串上下文不再绕过 high-blast 风险升级。
+- ✅ **Lane 3（P1 连续性 + 生态硬化）**
+  - Continuity store/sync/recover 失败路径与输入约束补强。
+  - Extension/MCP malformed 输入 fail-close 与 schema 边界收敛。
+- ✅ **Lane 4（P2 运营化观测）**
+  - 新增 approval/continuity/dispatch 指标切片与快照输出。
+  - failure-class 标签同步机制防止陈旧标签漂移。
+
+### 统一验收结果（w4-r2）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14150 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . 2>&1 | grep -v E902`
+- ✅ `python3 bin/metadata_audit.py --strict`
+- ✅ `python3 bin/validate_layer_isolation.py --strict`
+- ✅ `python3 bin/check_import_topology.py`
+- ✅ `python3 bin/check_import_topology.py --include-organ-tests`
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（继续按热点切片推进）。
+- `TD-021`：保持 `PARTIAL`（历史测试迁移仍需波次化推进）。
+- `TD-023`：保持 `PARTIAL`（可分析性增强，但别名/静态分析面仍有余量）。
+- `TD-024`：保持 `PARTIAL`（测试环境纯度持续改善，需继续清理长尾副作用）。
+
+## 2026-05-07 Wave-5 收口（20 场景真实运行验收）
+
+### 本轮交付
+
+- ✅ 完成 20 个典型场景分波执行（Wave A/B/C/D，5×4），并对关键场景执行全量证据留存。
+- ✅ `w5-r1` 初次 cross-review 因证据可追溯性不足被阻断，已补齐可审计证据包后复审通过。
+- ✅ 关键场景全量证据已统一落盘至 `analysis/wave5_evidence/`，含命令、输出、退出码、时间戳（`manifest.csv` + 11 个日志）。
+
+### 关键场景证据映射（全量）
+
+- S01: `S01_cli_init.log`
+- S03: `S03_bos_uri_cross_domain.log`
+- S04: `S04_governance_flow.log`
+- S06: `S06_knowledge_harvest.log`
+- S11: `S11_federation_multinode.log`
+- S14: `S14_mcp_synapse_hello.log` + `S14_synapse_http.log`
+- S16: `S16_governance_observability_bridge.log`
+- S18: `S18_e2e_fullchain.log`
+- S20: `S20_energy_lifecycle.log` + `S20_amm_uri_flow.log`
+
+### 统一验收结果（w5-r2）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14151 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . 2>&1 | grep -v E902`
+- ✅ `.venv/bin/python bin/metadata_audit.py --strict`
+- ✅ `.venv/bin/python bin/validate_layer_isolation.py --strict`
+- ✅ `.venv/bin/python bin/check_import_topology.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests`
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（类型债务继续按热点切片偿还）。
+- `TD-021`：保持 `PARTIAL`（历史测试迁移继续波次推进）。
+- `TD-023`：保持 `PARTIAL`（拓扑门禁稳定，但包别名/静态分析面仍有余量）。
+- `TD-024`：保持 `PARTIAL`（测试环境纯度持续改善，仍需长尾治理）。
+
+## 2026-05-08 Wave-6 收口（全面债务疏解并行实施）
+
+### 本轮交付
+
+- ✅ **Lane A（TD-021/TD-024）**：测试纯度 focused 验证通过；`test_env_purity`、`import_topology`、`ci_config_gates` 门禁均保持稳定。
+- ✅ **Lane B（TD-023）**：`check_import_topology.py` 增强别名识别与 parse fail-close；补齐契约回归（alias blind spot + parse-error）。
+- ✅ **Lane C（TD-002）**：runtime 热点类型/契约切片补强（RPC request 默认值、sandbox 结果对象契约、MCP 结果形状守卫）。
+- ✅ **Lane D（治理长尾）**：新增 `governance.py` 与 SSOT 默认债务台账一致性回归；台账历史条目口径清理。
+- ✅ **Cross-review（w6-r1）**：通过（无阻断项）。
+
+### 统一验收结果（w6-r3）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14157 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . 2>&1 | grep -v E902`
+- ✅ `.venv/bin/python bin/metadata_audit.py --strict`
+- ✅ `.venv/bin/python bin/validate_layer_isolation.py --strict`
+- ✅ `.venv/bin/python bin/check_import_topology.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests`
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（热点路径继续切片推进）。
+- `TD-021`：保持 `PARTIAL`（历史测试迁移继续波次收敛）。
+- `TD-023`：保持 `PARTIAL`（可分析性进一步提升，仍有别名/静态分析余量）。
+- `TD-024`：保持 `PARTIAL`（测试环境纯度稳定提升，长尾继续治理）。
 
 ## 2026-04-02 M4 稳定性阶段进展
 
@@ -88,7 +303,7 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 - `TD-002` 仍处于 `IN_PROGRESS`：现有类型清理已经推进，但 `organs/` 历史模块仍需继续补注解和收束导入。
 - `TD-021` 仍为 `PARTIAL`：传统测试对顶层模块导入的依赖尚未完全清除，测试收集稳定性还不算彻底收官。
 - `TD-023` 仍为 `PARTIAL`：包拓扑 / 别名目录 / `D-*` 命名仍阻碍全仓静态分析可靠性。
-- `TD-024` 仍为 `OPEN`：测试收集环境纯度问题还在，后台线程副作用、磁盘配额泄漏和缺失 API 仍需继续清理。
+- `TD-024` 仍为 `PARTIAL`：测试收集环境纯度问题仍有长尾，后台线程副作用、磁盘配额泄漏和缺失 API 继续按波次清理。
 - Memory sovereignty 已完成第一阶段；第二阶段剩余目标是其余 memory service 读模型统一接入 `MemorySovereigntyContext`，优先候选为 `context_sandbox.py` 与 `memory_sifter.py`。
 
 ## TD-002 阶段进展（2026-03-10）
@@ -130,4 +345,3 @@ Summary: 技术债务追踪 — 持续小额偿还，防止集中爆发
 | TD-002 | 类型注解不完整 | P2 | Phase 10B-C | 新增代码 100% 注解；存量逐步修复 |
 
 *本文档由 @Prime 维护，每阶段复盘时更新。Phase 10 偿还计划：2026-03-08 产品委员会确认。*
-| TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |

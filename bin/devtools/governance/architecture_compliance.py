@@ -48,6 +48,16 @@ from typing import Any
 import click
 import yaml
 
+SKIP_PATH_SEGMENTS = {
+    ".venv",
+    "venv",
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".ruff_cache",
+    ".mypy_cache",
+}
+
 
 class Severity(Enum):
     """违规严重程度"""
@@ -127,7 +137,7 @@ class DependencyAnalyzer:
                 elif isinstance(node, ast.ImportFrom):
                     if node.module:
                         imports.add(node.module)
-        except OSError:
+        except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
             pass  # 忽略解析失败的文件
 
         return imports
@@ -137,6 +147,8 @@ class DependencyAnalyzer:
         import_map = {}
 
         for py_file in directory.rglob("*.py"):
+            if any(part in SKIP_PATH_SEGMENTS or part.startswith(".") for part in py_file.parts):
+                continue
             rel_path = str(py_file.relative_to(self.codebase_path))
             imports = self.analyze_file(py_file)
             if imports:
@@ -215,6 +227,8 @@ class BusinessLogicDetector:
             return violations
 
         for py_file in microkernel_path.rglob("*.py"):
+            if any(part in SKIP_PATH_SEGMENTS or part.startswith(".") for part in py_file.parts):
+                continue
             try:
                 content = py_file.read_text(encoding="utf-8")
                 rel_path = str(py_file.relative_to(self.codebase_path))
@@ -231,7 +245,7 @@ class BusinessLogicDetector:
                             )
                         )
                         break
-            except OSError:
+            except (OSError, UnicodeDecodeError):
                 pass
 
         return violations

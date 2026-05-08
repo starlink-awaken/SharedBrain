@@ -48,7 +48,7 @@ Usage:
 _log = logging.getLogger(__name__)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(
         description="文档 - 实现对齐工具 (D-Logos)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -222,7 +222,7 @@ Examples:
         sys.exit(1)
 
 
-def run_scan(args):
+def run_scan(args: argparse.Namespace) -> None:
     """运行扫描"""
     from doc_extractor import DocStatementExtractor
     from impl_scanner import ImplementationScanner
@@ -254,7 +254,7 @@ def run_scan(args):
     _log.info("\n✅ 扫描完成")
 
 
-def run_diff(args):
+def run_diff(args: argparse.Namespace) -> None:
     """运行差异分析"""
     from diff_analyzer import DiffAnalyzer
 
@@ -289,7 +289,7 @@ def run_diff(args):
     _log.info("  报告：{output}")
 
 
-def run_report(args):
+def run_report(args: argparse.Namespace) -> None:
     """生成人类可读报告"""
     input_path = Path(args.input)
     output = Path(args.output)
@@ -313,7 +313,7 @@ def run_report(args):
     _log.info("✅ 报告已生成：{output}")
 
 
-def run_fix(args):
+def run_fix(args: argparse.Namespace) -> None:
     """自动修复"""
     input_path = Path(args.input)
 
@@ -365,7 +365,7 @@ def run_fix(args):
     _log.info("\n修复完成：{fixed_count}/{len(to_fix)}")
 
 
-def run_verify(args):
+def run_verify(args: argparse.Namespace) -> None:
     """CI 验证模式"""
     from diff_analyzer import DiffAnalyzer
     from doc_extractor import DocStatementExtractor
@@ -684,7 +684,7 @@ def fix_type_c(rec: dict) -> bool:
         return False
 
 
-def run_align(args):
+def run_align(args: argparse.Namespace) -> None:
     """运行增强版对齐验证"""
     from alignment_engine import AlignmentEngine
 
@@ -724,7 +724,7 @@ def run_align(args):
     _log.info("\n✅ 增强报告已生成: {args.output}")
 
 
-def run_req(args):
+def run_req(args: argparse.Namespace) -> None:
     """需求管理"""
     from req_manager import (
         RequirementManager,
@@ -771,7 +771,7 @@ def run_req(args):
         _log.info("请指定需求管理命令: create, list, link, export")
 
 
-def run_meta_validate(args):
+def run_meta_validate(args: argparse.Namespace) -> None:
     """运行元验证"""
     from meta_validate import MetaValidateEngine
 
@@ -824,7 +824,7 @@ def run_meta_validate(args):
     _log.info("  报告: {output}")
 
 
-def run_meta_evolve(args):
+def run_meta_evolve(args: argparse.Namespace) -> None:
     """运行元演化"""
     from meta_evolve import (
         MetaEvolveEngine,
