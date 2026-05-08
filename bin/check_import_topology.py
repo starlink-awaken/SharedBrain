@@ -13,6 +13,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TEST_ROOT = PROJECT_ROOT / "tests"
+ORGANS_ROOT = PROJECT_ROOT / "organs"
 ALLOWED_MODULE_SCOPE_MUTATION_FILES = {
     TEST_ROOT / "unit" / "bootstrap.py",
     TEST_ROOT / "integration" / "bootstrap.py",
@@ -40,21 +41,94 @@ class ImportTopologyViolation:
     message: str
 
 
-def _is_sys_path_mutation_call(node: ast.Call) -> bool:
+def _display_path(path: Path) -> str:
+    try:
+        return str(path.relative_to(PROJECT_ROOT))
+    except ValueError:
+        return str(path)
+
+
+def _is_sys_path_mutation_call(
+    node: ast.Call, *, sys_aliases: set[str], sys_path_aliases: set[str]
+) -> bool:
     func = node.func
-    if not isinstance(func, ast.Attribute) or func.attr not in {"insert", "append"}:
+    if not isinstance(func, ast.Attribute) or func.attr not in {"insert", "append", "extend"}:
         return False
     value = func.value
+    if isinstance(value, ast.Name):
+        return value.id in sys_path_aliases
     if not isinstance(value, ast.Attribute) or value.attr != "path":
         return False
     base = value.value
-    return isinstance(base, ast.Name) and base.id in {"sys", "_sys"}
+    return isinstance(base, ast.Name) and base.id in sys_aliases
+
+
+def _is_site_addsitedir_call(
+    node: ast.Call, *, site_aliases: set[str], site_addsitedir_aliases: set[str]
+) -> bool:
+    func = node.func
+    if isinstance(func, ast.Name):
+        return func.id in site_addsitedir_aliases
+    if not isinstance(func, ast.Attribute) or func.attr != "addsitedir":
+        return False
+    base = func.value
+    return isinstance(base, ast.Name) and base.id in site_aliases
+
+
+def _is_os_putenv_call(
+    node: ast.Call, *, os_aliases: set[str], os_putenv_aliases: set[str]
+) -> bool:
+    func = node.func
+    if isinstance(func, ast.Name):
+        return func.id in os_putenv_aliases
+    if not isinstance(func, ast.Attribute) or func.attr != "putenv":
+        return False
+    base = func.value
+    return isinstance(base, ast.Name) and base.id in os_aliases
+
+
+def _is_os_environ_subscript(
+    target: ast.expr, *, os_aliases: set[str], os_environ_aliases: set[str]
+) -> bool:
+    if not isinstance(target, ast.Subscript):
+        return False
+    env_target = target.value
+    if isinstance(env_target, ast.Name):
+        return env_target.id in os_environ_aliases
+    if not isinstance(env_target, ast.Attribute) or env_target.attr != "environ":
+        return False
+    base = env_target.value
+    return isinstance(base, ast.Name) and base.id in os_aliases
+
+
+def _is_os_environ_mutation_call(
+    node: ast.Call, *, os_aliases: set[str], os_environ_aliases: set[str]
+) -> bool:
+    func = node.func
+    if not isinstance(func, ast.Attribute) or func.attr not in {"update", "setdefault", "__setitem__"}:
+        return False
+
+    environ_target = func.value
+    if isinstance(environ_target, ast.Name):
+        return environ_target.id in os_environ_aliases
+    if not isinstance(environ_target, ast.Attribute) or environ_target.attr != "environ":
+        return False
+    base = environ_target.value
+    return isinstance(base, ast.Name) and base.id in os_aliases
 
 
 class _ModuleScopeMutationVisitor(ast.NodeVisitor):
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, check_env_mutations: bool = False) -> None:
         self._path = path
+        self._check_env_mutations = check_env_mutations
         self._scope_depth = 0
+        self._sys_aliases: set[str] = {"sys", "_sys"}
+        self._sys_path_aliases: set[str] = set()
+        self._site_aliases: set[str] = {"site", "_site"}
+        self._site_addsitedir_aliases: set[str] = set()
+        self._os_aliases: set[str] = {"os", "_os"}
+        self._os_putenv_aliases: set[str] = set()
+        self._os_environ_aliases: set[str] = set()
         self.violations: list[ImportTopologyViolation] = []
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
@@ -77,19 +151,122 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self.generic_visit(node)
         self._scope_depth -= 1
 
+    def visit_Import(self, node: ast.Import) -> None:
+        if self._scope_depth == 0:
+            for alias in node.names:
+                alias_name = alias.asname or alias.name
+                if alias.name == "sys":
+                    self._sys_aliases.add(alias_name)
+                elif alias.name == "site":
+                    self._site_aliases.add(alias_name)
+                elif alias.name == "os":
+                    self._os_aliases.add(alias_name)
+        self.generic_visit(node)
+
+    def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        if self._scope_depth == 0:
+            module = node.module
+            for alias in node.names:
+                imported_name = alias.asname or alias.name
+                if module == "sys" and alias.name == "path":
+                    self._sys_path_aliases.add(imported_name)
+                elif module == "site" and alias.name == "addsitedir":
+                    self._site_addsitedir_aliases.add(imported_name)
+                elif module == "os" and alias.name == "putenv":
+                    self._os_putenv_aliases.add(imported_name)
+                elif module == "os" and alias.name == "environ":
+                    self._os_environ_aliases.add(imported_name)
+        self.generic_visit(node)
+
     def visit_Call(self, node: ast.Call) -> None:
-        if self._scope_depth == 0 and _is_sys_path_mutation_call(node):
-            self.violations.append(
-                ImportTopologyViolation(
-                    path=str(self._path.relative_to(PROJECT_ROOT)),
-                    line=node.lineno,
-                    code="module-scope-sys-path-mutation",
-                    message=(
-                        "Module-scope sys.path mutation must live in a shared bootstrap helper, "
-                        "not directly in a test module."
-                    ),
+        if self._scope_depth == 0:
+            if _is_sys_path_mutation_call(
+                node,
+                sys_aliases=self._sys_aliases,
+                sys_path_aliases=self._sys_path_aliases,
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-sys-path-mutation",
+                        message=(
+                            "Module-scope sys.path mutation must live in a shared bootstrap helper, "
+                            "not directly in a test module."
+                        ),
+                    )
                 )
-            )
+            elif _is_site_addsitedir_call(
+                node,
+                site_aliases=self._site_aliases,
+                site_addsitedir_aliases=self._site_addsitedir_aliases,
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-site-addsitedir",
+                        message=(
+                            "Module-scope site.addsitedir mutation must live in a shared bootstrap helper, "
+                            "not directly in a test module."
+                        ),
+                    )
+                )
+            elif self._check_env_mutations and _is_os_putenv_call(
+                node,
+                os_aliases=self._os_aliases,
+                os_putenv_aliases=self._os_putenv_aliases,
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-os-putenv",
+                        message=(
+                            "Module-scope os.putenv mutation can leak process-global state; "
+                            "move it into test/fixture scope and use monkeypatch when possible."
+                        ),
+                    )
+                )
+            elif self._check_env_mutations and _is_os_environ_mutation_call(
+                node,
+                os_aliases=self._os_aliases,
+                os_environ_aliases=self._os_environ_aliases,
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-os-environ-mutation",
+                        message=(
+                            "Module-scope os.environ mutation can leak process-global state; "
+                            "move it into test/fixture scope and use monkeypatch when possible."
+                        ),
+                    )
+                )
+        self.generic_visit(node)
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        if self._scope_depth == 0 and self._check_env_mutations:
+            if any(
+                _is_os_environ_subscript(
+                    target,
+                    os_aliases=self._os_aliases,
+                    os_environ_aliases=self._os_environ_aliases,
+                )
+                for target in node.targets
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-os-environ-mutation",
+                        message=(
+                            "Module-scope os.environ mutation can leak process-global state; "
+                            "move it into test/fixture scope and use monkeypatch when possible."
+                        ),
+                    )
+                )
         self.generic_visit(node)
 
 
@@ -97,21 +274,53 @@ def iter_test_python_files() -> list[Path]:
     return sorted(path for path in TEST_ROOT.rglob("*.py") if "__pycache__" not in path.parts)
 
 
-def check_file(path: Path) -> list[ImportTopologyViolation]:
+def iter_organ_test_python_files() -> list[Path]:
+    if not ORGANS_ROOT.exists():
+        return []
+    return sorted(
+        path
+        for path in ORGANS_ROOT.rglob("**/tests/**/*.py")
+        if "__pycache__" not in path.parts
+    )
+
+
+def check_file(path: Path, *, check_env_mutations: bool = False) -> list[ImportTopologyViolation]:
     resolved_path = path.resolve()
     if resolved_path in ALLOWED_MODULE_SCOPE_MUTATION_FILES:
         return []
-
-    tree = ast.parse(resolved_path.read_text(encoding="utf-8"), filename=str(resolved_path))
-    visitor = _ModuleScopeMutationVisitor(resolved_path)
+    try:
+        tree = ast.parse(resolved_path.read_text(encoding="utf-8"), filename=str(resolved_path))
+    except SyntaxError as exc:
+        return [
+            ImportTopologyViolation(
+                path=_display_path(resolved_path),
+                line=exc.lineno or 1,
+                code="module-parse-error",
+                message=(
+                    "Unable to parse file for import topology checks; "
+                    "fix syntax so checks can fail closed."
+                ),
+            )
+        ]
+    visitor = _ModuleScopeMutationVisitor(
+        resolved_path,
+        check_env_mutations=check_env_mutations,
+    )
     visitor.visit(tree)
     return visitor.violations
 
 
-def scan_project() -> list[ImportTopologyViolation]:
+def scan_project(
+    *,
+    include_organ_tests: bool = False,
+    check_env_mutations: bool = False,
+) -> list[ImportTopologyViolation]:
     violations: list[ImportTopologyViolation] = []
     for path in iter_test_python_files():
-        violations.extend(check_file(path))
+        violations.extend(check_file(path, check_env_mutations=check_env_mutations))
+    if include_organ_tests:
+        for path in iter_organ_test_python_files():
+            violations.extend(check_file(path, check_env_mutations=check_env_mutations))
     return violations
 
 
@@ -120,9 +329,22 @@ def main(argv: list[str] | None = None) -> int:
         description="Check tests/ for module-scope sys.path mutations outside shared bootstrap helpers."
     )
     parser.add_argument("--json", action="store_true", help="Output violations as JSON")
+    parser.add_argument(
+        "--include-organ-tests",
+        action="store_true",
+        help="Also scan organs/**/tests for module-scope sys.path mutations.",
+    )
+    parser.add_argument(
+        "--check-env-mutations",
+        action="store_true",
+        help="Also flag module-scope os.environ / os.putenv mutations in tests.",
+    )
     args = parser.parse_args(argv)
 
-    violations = scan_project()
+    violations = scan_project(
+        include_organ_tests=args.include_organ_tests,
+        check_env_mutations=args.check_env_mutations,
+    )
     if args.json:
         print(json.dumps([asdict(violation) for violation in violations], indent=2))
     elif violations:

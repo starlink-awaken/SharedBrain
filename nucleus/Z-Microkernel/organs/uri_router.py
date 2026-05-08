@@ -200,6 +200,15 @@ def _register_knowledge_domain_routes(router: Any) -> None:
         )
 
 
+def _register_continuity_domain_routes(router: Any) -> None:
+    """Delegate D-Continuity route registration to the domain-owned registrar."""
+    try:
+        registrar = importlib.import_module("organs.D_Continuity.organs.uri_registrar")
+        registrar.register_continuity_routes(router)
+    except ImportError:
+        _log.debug("[URIRouter] D-Continuity registrar not available, skipping route registration")
+
+
 def _register_meta_protocol_routes(router: Any) -> None:
     """Delegate Meta-Protocol route registration to the domain-owned registrar."""
     try:
@@ -318,6 +327,7 @@ class URIRouter:
             ("Logos", _register_logos_domain_routes),
             ("Harvest", _register_harvest_domain_routes),
             ("KnowledgeIntegration", _register_knowledge_domain_routes),
+            ("Continuity", _register_continuity_domain_routes),
             ("MetaProtocol", _register_meta_protocol_routes),
         ]
         for name, registrar_fn in domains:
