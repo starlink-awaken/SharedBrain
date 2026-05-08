@@ -10,12 +10,11 @@ API Source Connector集成测试 - 验证API connector功能
 """
 import asyncio
 import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # 添加项目根目录到Python路径
-project_root = Path(__file__).parent.parent.parent.parent
-if str(project_root) not in sys.path:
-    sys.path.insert(0, str(project_root))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.json_extractor import JsonContentExtractor
 from organs.D_Harvest.sources.connectors.api import ApiSourceConfig, ApiSourceConnector

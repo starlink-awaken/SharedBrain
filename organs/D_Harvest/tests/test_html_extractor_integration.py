@@ -11,12 +11,11 @@ HtmlContentExtractor集成到Orchestrator的完整测试
 这个测试验证HtmlContentExtractor与HarvestOrchestrator的完整集成
 """
 import asyncio
-import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # Add project root to path
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.html_extractor import ExtractionConfig, HtmlContentExtractor
 from organs.D_Harvest.orchestrator import HarvestOrchestrator

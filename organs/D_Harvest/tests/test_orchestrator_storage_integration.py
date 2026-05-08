@@ -15,16 +15,15 @@ from __future__ import annotations
 - HarvestResult包含正确的存储信息
 """
 # CRITICAL: Add project root to path BEFORE any imports
-import sys
-from pathlib import Path
-
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
-
 import asyncio
 import tempfile
+from pathlib import Path
 
 import pytest
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
 from organs.D_Harvest.orchestrator import HarvestOrchestrator

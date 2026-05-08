@@ -9,44 +9,16 @@ from __future__ import annotations
 质量门控集成测试 - 验证质量门控已正确集成到orchestrator数据流
 """
 import asyncio
-import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # 添加项目路径
-project_root = Path(__file__).parent.parent.parent
-sys.path.insert(0, str(project_root))
-
-# 使用相对导入
-import os
-import sys
-
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "../../.."))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.base import StructuredKnowledge
+from organs.D_Harvest.orchestrator import HarvestOrchestrator
 from organs.D_Harvest.quality.gate import QualityGate
-
-try:
-    from organs.D_Harvest.orchestrator import HarvestOrchestrator, HarvestResult
-    from organs.D_Harvest.sources.registry import SourceRegistry
-except ImportError:
-    # 如果相对导入失败，使用绝对导入
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "orchestrator",
-        "/Volumes/Work/Workspace/SharedBrain/organs/D_Harvest/orchestrator/__init__.py",
-    )
-    orchestrator_module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(orchestrator_module)
-    HarvestOrchestrator = orchestrator_module.HarvestOrchestrator
-    HarvestResult = orchestrator_module.HarvestResult
-
-    spec2 = importlib.util.spec_from_file_location(
-        "registry", "/Volumes/Work/Workspace/SharedBrain/organs/D_Harvest/sources/registry.py"
-    )
-    registry_module = importlib.util.module_from_spec(spec2)
-    spec2.loader.exec_module(registry_module)
-    SourceRegistry = registry_module.SourceRegistry
+from organs.D_Harvest.sources.registry import SourceRegistry
 
 
 class MockExtractor:

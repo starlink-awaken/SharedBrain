@@ -13,16 +13,16 @@ import asyncio
 import sys
 import traceback
 from collections.abc import Awaitable, Callable
-from pathlib import Path
 from typing import TypeVar
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 T = TypeVar("T")
 
 import httpx
 
 # Add project root to path
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
 from organs.D_Harvest.quality.gate import QualityGate

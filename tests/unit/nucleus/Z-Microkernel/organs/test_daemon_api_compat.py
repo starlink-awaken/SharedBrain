@@ -673,6 +673,50 @@ def test_bos_rpc_memory_approval_required_falls_back_to_memory_ingress_surface(m
     assert ownership["ingress_surface"].endswith("organs/D-Memory/organs/uri_registrar.py")
 
 
+def test_bos_rpc_memory_cluster_approval_required_adds_receipt_field_when_missing(monkeypatch):
+    class _MemoryApprovalRouter:
+        @classmethod
+        async def call(cls, uri: str, params: dict | None = None):
+            return {
+                "status": "approval_required",
+                "proposal_id": "proposal-memory-missing-fields-1",
+                "requested_by": "memory:legacy-continuity",
+                "summary": "Approval required for restore on cluster-scope legacy continuity",
+                "approval_type": "legacy_continuity",
+                "governance_scope": "cluster",
+                "blast_radius": "cluster",
+                "required_fields": [],
+            }
+
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _MemoryApprovalRouter)
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    client = TestClient(daemon_api.app)
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://memory/restore",
+            "params": {
+                "archive_id": "archive-1",
+                "blast_radius": "cluster",
+            },
+        },
+    )
+
+    payload = response.json()
+    assert response.status_code == 202
+    assert payload["status"] == "approval_required"
+    proposal_records = [
+        record
+        for record in bridge.list_outbox()
+        if record["topic"] == "control_plane.proposals"
+        and record["payload"]["proposal_id"] == "proposal-memory-missing-fields-1"
+    ]
+    assert len(proposal_records) == 1
+    assert proposal_records[0]["payload"]["payload"]["required_fields"] == ["approval_receipt"]
+
+
 def test_bos_rpc_memory_cluster_routes_stage_approval_proposals(monkeypatch):
     class _MemoryApprovalRouter:
         last_uri = None

@@ -10,12 +10,11 @@ from __future__ import annotations
 直接在D_Harvest目录下运行
 """
 import asyncio
-import sys
-from pathlib import Path
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # CRITICAL: Add project root to path BEFORE any imports
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.base import StructuredKnowledge
 from organs.D_Harvest.orchestrator import HarvestOrchestrator

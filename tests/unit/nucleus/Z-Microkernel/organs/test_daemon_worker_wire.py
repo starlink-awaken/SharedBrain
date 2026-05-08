@@ -10,16 +10,46 @@ Layer: L3
 
 from __future__ import annotations
 
+import ast
 import asyncio
 import importlib
-import os
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
-
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
+
+
+@pytest.fixture(autouse=True)
+def _isolate_bos_root(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path))
+
+
+def _has_module_scope_bos_root_mutation(source: str) -> bool:
+    tree = ast.parse(source)
+    for node in tree.body:
+        if not isinstance(node, ast.Expr) or not isinstance(node.value, ast.Call):
+            continue
+        call = node.value
+        if not isinstance(call.func, ast.Attribute) or call.func.attr != "setdefault":
+            continue
+        env_obj = call.func.value
+        if (
+            not isinstance(env_obj, ast.Attribute)
+            or env_obj.attr != "environ"
+            or not isinstance(env_obj.value, ast.Name)
+            or env_obj.value.id != "os"
+        ):
+            continue
+        if call.args and isinstance(call.args[0], ast.Constant) and call.args[0].value == "BOS_ROOT":
+            return True
+    return False
+
+
+def test_no_module_scope_bos_root_mutation() -> None:
+    source = Path(__file__).read_text(encoding="utf-8")
+    assert not _has_module_scope_bos_root_mutation(source)
 
 
 class TestStartLocalWorker:

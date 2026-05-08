@@ -15,6 +15,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon.api import app
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics import get_metrics_collector
+from nucleus.Z_Microkernel.organs.event_store import EventStore
+from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 
 health_controller = importlib.import_module(
     "nucleus.Z_Microkernel.infrastructure.bos_daemon.health_controller"
@@ -98,6 +101,33 @@ class _CustomDiscoveryError(Exception):
 
 class _CustomPulseError(Exception):
     pass
+
+
+def _control_plane_envelope(effect: str) -> dict[str, Any]:
+    envelope: dict[str, Any] = {
+        "role_state": {
+            "role_id": "execution-operator",
+            "binding_strategy": "on_demand",
+            "current_worker": "worker-1",
+            "current_task_id": "task-1",
+            "session_id": "session-1",
+            "last_active": "2026-03-16T00:00:00Z",
+            "accumulated_load": 0.1,
+            "version": 1,
+        },
+        "policies": [
+            {
+                "role_id": "execution-operator",
+                "resource": "bos://execution/*",
+                "action": "call",
+                "effect": effect,
+                "reason": "runtime policy decision",
+            }
+        ],
+    }
+    if effect == "require_approval":
+        envelope["policies"][0]["required_approval_type"] = "operations"
+    return envelope
 
 
 def _patch_heartbeat_dependencies(
@@ -281,6 +311,204 @@ def test_metrics_snapshot_health_degrades_when_event_stream_is_backed_up() -> No
     finally:
         EventBus.reset_instance()
 
+
+def test_metrics_snapshot_reports_control_plane_block_rate(monkeypatch: pytest.MonkeyPatch) -> None:
+    import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as daemon_api
+    import nucleus.Z_Microkernel.infrastructure.bos_daemon.control_plane as daemon_control_plane
+
+    class _RouterStub:
+        @classmethod
+        async def call(cls, uri: str, params: dict | None = None):
+            return {"status": "success", "uri": uri, "params": params or {}}
+
+    collector = daemon_control_plane._api.get_metrics_collector()
+    baseline_gate_total = collector.get_counter_sum("bos_control_plane_gate_decisions_total")
+    baseline_blocked_total = collector.get_counter_sum("bos_control_plane_governance_blocks_total")
+    baseline_allow = collector.get_value(
+        "bos_control_plane_gate_decisions_total",
+        labels={"outcome": "allowed"},
+    )
+    baseline_approval = collector.get_value(
+        "bos_control_plane_governance_blocks_total",
+        labels={"block_type": "approval_required"},
+    )
+
+    monkeypatch.setattr(daemon_api, "_get_router", lambda: _RouterStub)
+
+    allow_response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task/list",
+            "params": {"_control_plane": _control_plane_envelope("allow")},
+        },
+    )
+    approval_response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task/list",
+            "params": {"_control_plane": _control_plane_envelope("require_approval")},
+        },
+    )
+
+    assert allow_response.status_code == 200
+    assert approval_response.status_code == 202
+
+    metrics_snapshot = client.get("/bos/metrics_snapshot")
+    body = metrics_snapshot.json()
+    gate = body["control_plane"]["gate"]
+
+    delta_decisions = gate["decisions_total"] - baseline_gate_total
+    delta_blocked = gate["blocked_total"] - baseline_blocked_total
+    assert delta_decisions >= 2.0
+    assert delta_blocked >= 1.0
+    assert delta_blocked <= delta_decisions
+    assert (
+        collector.get_value("bos_control_plane_gate_decisions_total", labels={"outcome": "allowed"})
+        - baseline_allow
+    ) >= 1.0
+    assert (
+        collector.get_value(
+            "bos_control_plane_governance_blocks_total",
+            labels={"block_type": "approval_required"},
+        )
+        - baseline_approval
+    ) >= 1.0
+    assert 0.0 <= gate["block_rate"] <= 1.0
+
+
+def test_status_reports_control_plane_queue_retry_and_failure_classes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as daemon_api
+
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    bridge.stage_delivery(
+        source_id="control-plane:daemon-gate",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={"proposal_id": "queued-proposal"},
+    )
+    retry_outbox, _ = bridge.stage_delivery(
+        source_id="control-plane:daemon-gate",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={"proposal_id": "retry-proposal"},
+    )
+    bridge.retry_delivery(
+        message_id=retry_outbox["message_id"],
+        target_id="governance:approval-router",
+        reason="transient timeout",
+        attempt_count=2,
+        max_attempts=5,
+        retry_after_s=30.0,
+    )
+    bridge.move_to_dead_letter(
+        message_id=retry_outbox["message_id"],
+        target_id="governance:approval-router",
+        reason="policy_timeout",
+    )
+
+    status_response = client.get("/status")
+    assert status_response.status_code == 200
+    status_payload = status_response.json()
+    observability = status_payload["components"]["control_plane"]["observability"]
+
+    assert observability["queue"]["pending_proposals"] == 1
+    assert observability["queue"]["oldest_pending_age_seconds"] >= 0
+    assert observability["retries"]["total"] == 1
+    assert observability["retries"]["max_attempt_count"] == 2
+    assert observability["failures"]["total_dead_letters"] == 1
+    assert observability["failures"]["classes"]["policy_timeout"] == 1
+
+    metrics_snapshot = client.get("/bos/metrics_snapshot").json()
+    control_plane_metrics = metrics_snapshot["control_plane"]
+    assert control_plane_metrics["queue"]["pending_proposals"] == pytest.approx(1.0)
+    assert control_plane_metrics["retries"]["total"] == pytest.approx(1.0)
+    assert control_plane_metrics["failures"]["total_dead_letters"] == pytest.approx(1.0)
+    assert control_plane_metrics["failures"]["classes"]["policy_timeout"] == 1
+
+
+def test_update_live_gauges_resets_missing_failure_class_labels(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    collector = get_metrics_collector()
+    monkeypatch.setattr(
+        health_controller,
+        "_check_workers",
+        lambda: {"status": "healthy", "active_count": 0},
+    )
+    monkeypatch.setattr(
+        health_controller,
+        "_load_event_stream_snapshot",
+        lambda: {
+            "status": "active",
+            "health": "healthy",
+            "listeners": 0,
+            "max_listeners": 0,
+            "pending_events": 0,
+            "max_queue_depth": 0,
+            "max_queue_size": 1,
+            "max_queue_fill_ratio": 0.0,
+            "saturated_listeners": 0,
+            "dropped_events_total": 0,
+            "delivery_loss_detected": False,
+        },
+    )
+    monkeypatch.setattr(
+        health_controller,
+        "_check_daemon_runtime",
+        lambda uptime: {"status": "healthy", "uptime_seconds": uptime},
+    )
+    monkeypatch.setattr(health_controller, "_check_mcp_server", lambda: {"status": "healthy"})
+    monkeypatch.setattr(health_controller, "_check_database", lambda: {"status": "healthy"})
+
+    postures = iter(
+        [
+            {
+                "status": "healthy",
+                "observability": {
+                    "queue": {},
+                    "retries": {},
+                    "failures": {
+                        "total_dead_letters": 3,
+                        "classes": {"policy_timeout": 2, "network_error": 1},
+                    },
+                    "gate": {},
+                },
+            },
+            {
+                "status": "healthy",
+                "observability": {
+                    "queue": {},
+                    "retries": {},
+                    "failures": {
+                        "total_dead_letters": 3,
+                        "classes": {"policy_timeout": 3},
+                    },
+                    "gate": {},
+                },
+            },
+        ]
+    )
+    monkeypatch.setattr(health_controller, "_check_control_plane_posture", lambda: next(postures))
+
+    health_controller._update_live_gauges()
+    assert collector.get_value(
+        "bos_control_plane_failure_class_total",
+        labels={"failure_class": "network_error"},
+    ) == pytest.approx(1.0)
+
+    health_controller._update_live_gauges()
+    assert collector.get_value(
+        "bos_control_plane_failure_class_total",
+        labels={"failure_class": "policy_timeout"},
+    ) == pytest.approx(3.0)
+    assert collector.get_value(
+        "bos_control_plane_failure_class_total",
+        labels={"failure_class": "network_error"},
+    ) == pytest.approx(0.0)
 
 # ---------------------------------------------------------------------------
 # heartbeat_loop

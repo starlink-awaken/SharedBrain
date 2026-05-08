@@ -18,12 +18,6 @@ from __future__ import annotations
 所有外部依赖都被mock，测试独立运行。
 """
 # CRITICAL: Add project root to path BEFORE any imports
-import sys
-from pathlib import Path
-
-project_root = Path(__file__).parent.parent.parent.parent
-sys.path.insert(0, str(project_root))
-
 import asyncio
 import shutil
 import tempfile
@@ -31,6 +25,10 @@ from datetime import datetime
 from unittest.mock import MagicMock
 
 import pytest
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
+
+ensure_project_root_on_sys_path()
 
 from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
 from organs.D_Harvest.orchestrator import HarvestOrchestrator

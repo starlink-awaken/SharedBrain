@@ -56,6 +56,23 @@ def _workflow_run_blocks(workflow: Path) -> list[tuple[int, str]]:
     return blocks
 
 
+def _extract_pytest_ignore_paths(run_block: str) -> list[str]:
+    return [match.group("path") for match in re.finditer(r"--ignore=(?P<path>\S+)", run_block)]
+
+
+def _has_ignore_justification(run_block: str) -> bool:
+    for line in run_block.splitlines():
+        stripped = line.strip()
+        if not stripped.startswith("#"):
+            continue
+        lowered = stripped.lower()
+        if "ignore" in lowered and any(
+            marker in lowered for marker in ("because", "justif", "audit", "legacy", "reason")
+        ):
+            return True
+    return False
+
+
 # ── Coverage gate ───────────────────────────────────────────────────
 
 
@@ -164,6 +181,63 @@ def test_ci_typecheck_does_not_continue_on_error() -> None:
                     f"Job '{job_name}' step '{step_name}' has continue-on-error: true — "
                     "type failures must block merges"
                 )
+
+
+def test_ci_pytest_ignored_paths_exist() -> None:
+    """CI pytest --ignore entries must point to real paths."""
+    if not CI_YML.exists():
+        return
+
+    offenders: list[str] = []
+    for line_number, block in _workflow_run_blocks(CI_YML):
+        if "pytest" not in block or "--ignore=" not in block:
+            continue
+        for ignored_path in _extract_pytest_ignore_paths(block):
+            if not (ROOT / ignored_path).exists():
+                offenders.append(f"ci.yml:{line_number}:{ignored_path}")
+
+    assert not offenders, (
+        "CI pytest --ignore entries must reference existing paths: "
+        + ", ".join(offenders)
+    )
+
+
+def test_ci_unit_pytest_gate_has_no_ignore_drift() -> None:
+    """Unit pytest gate must stay inclusive and clear hidden addopts ignore drift."""
+    if not CI_YML.exists():
+        return
+
+    unit_gate_blocks = [
+        block for _, block in _workflow_run_blocks(CI_YML) if "pytest" in block and "tests/unit/" in block
+    ]
+    assert unit_gate_blocks, "ci.yml must run a unit pytest gate for tests/unit/"
+
+    offenders: list[str] = []
+    for block in unit_gate_blocks:
+        if "--ignore=" in block:
+            offenders.append("found --ignore in tests/unit gate")
+        if '--override-ini="addopts="' not in block and "--override-ini='addopts='" not in block:
+            offenders.append("missing --override-ini addopts reset in tests/unit gate")
+
+    assert not offenders, "Unit pytest gate drift detected: " + ", ".join(offenders)
+
+
+def test_ci_pytest_ignore_usage_requires_justification() -> None:
+    """Any CI pytest --ignore usage must be explicit and justified in the same run block."""
+    if not CI_YML.exists():
+        return
+
+    offenders: list[str] = []
+    for line_number, block in _workflow_run_blocks(CI_YML):
+        if "pytest" not in block or "--ignore=" not in block:
+            continue
+        if not _has_ignore_justification(block):
+            offenders.append(f"ci.yml:{line_number}")
+
+    assert not offenders, (
+        "CI pytest --ignore usage must include inline justification comments: "
+        + ", ".join(offenders)
+    )
 
 
 def test_workflow_python_versions_match_project_floor() -> None:

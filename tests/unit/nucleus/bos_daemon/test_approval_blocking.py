@@ -96,6 +96,7 @@ def test_requires_approval_returns_202_with_proposal_id(monkeypatch):
     assert payload["status"] == "approval_required"
     assert "proposal_id" in payload
     assert payload["approval_type"] == "operations"
+    assert payload["required_fields"] == ["approval_receipt"]
     assert payload["ownership"]["truth_owner"].endswith("voting/approval_router.py")
     assert payload["ownership"]["runtime_owner"].endswith(
         "infrastructure/bos_daemon/control_plane.py"
@@ -111,6 +112,7 @@ def test_requires_approval_returns_202_with_proposal_id(monkeypatch):
     ]
     assert len(proposals) == 1
     assert proposals[0]["payload"]["proposal_id"] == payload["proposal_id"]
+    assert proposals[0]["payload"]["payload"]["required_fields"] == ["approval_receipt"]
     assert proposals[0]["payload"]["payload"]["ownership"] == payload["ownership"]
     assert _RouterStub.last_uri is None
 
@@ -149,6 +151,38 @@ def test_execution_scope_alias_matches_nested_execution_uri(monkeypatch):
     payload = response.json()
     assert payload["status"] == "success"
     assert _RouterStub.last_uri == "bos://execution/task/list"
+
+
+def test_approval_required_exposes_governance_metrics_chain(monkeypatch):
+    client, _ = _setup(monkeypatch)
+
+    response = client.post(
+        "/bos/rpc",
+        json={
+            "uri": "bos://execution/task",
+            "params": {
+                "_control_plane": _control_plane_envelope("require_approval"),
+                "goal": "observe-metrics",
+            },
+        },
+    )
+
+    assert response.status_code == 202
+    assert response.json()["status"] == "approval_required"
+
+    snapshot_resp = client.get("/bos/metrics_snapshot")
+    assert snapshot_resp.status_code == 200
+    control_plane_gate = snapshot_resp.json()["control_plane"]["gate"]
+    dispatch_metrics = snapshot_resp.json()["control_plane"]["dispatch"]
+    assert control_plane_gate["decisions_total"] >= 1
+    assert control_plane_gate["blocked_total"] >= 1
+    assert control_plane_gate["approval_required_total"] >= 1
+    assert control_plane_gate["block_rate"] > 0
+    assert dispatch_metrics["gated_total"] >= 1
+
+    metrics_text = client.get("/metrics").text
+    assert "bos_control_plane_gate_decisions_total" in metrics_text
+    assert 'outcome="approval_required"' in metrics_text
 
 
 # ---- Approval submission tests ----
@@ -194,7 +228,8 @@ def test_approve_submission_executes_original_request(monkeypatch):
     assert "decision_id" in body
     assert "result" in body
     assert _RouterStub.last_uri == "bos://execution/task"
-    assert _RouterStub.last_params == {"goal": "approved-test"}
+    assert isinstance(_RouterStub.last_params, dict)
+    assert _RouterStub.last_params.get("goal") == "approved-test"
 
     decisions = [
         r
@@ -206,6 +241,11 @@ def test_approve_submission_executes_original_request(monkeypatch):
     truth_request = daemon_control_plane._get_approval_truth_router().get_request(truth_request_id)
     assert truth_request is not None
     assert truth_request.status == "approved"
+    snapshot_resp = client.get("/bos/metrics_snapshot")
+    control_plane_metrics = snapshot_resp.json()["control_plane"]
+    assert control_plane_metrics["approval"]["submissions_total"] >= 1
+    assert control_plane_metrics["approval"]["approved_total"] >= 1
+    assert control_plane_metrics["approval"]["latest_decision_latency_seconds"] >= 0
 
 
 def test_deny_submission_records_denial(monkeypatch):
@@ -258,3 +298,34 @@ def test_deny_submission_records_denial(monkeypatch):
     truth_request = daemon_control_plane._get_approval_truth_router().get_request(truth_request_id)
     assert truth_request is not None
     assert truth_request.status == "rejected"
+    snapshot_resp = client.get("/bos/metrics_snapshot")
+    control_plane_metrics = snapshot_resp.json()["control_plane"]
+    assert control_plane_metrics["approval"]["submissions_total"] >= 1
+    assert control_plane_metrics["approval"]["denied_total"] >= 1
+
+
+def test_memory_continuity_proposal_records_continuity_signal(monkeypatch):
+    client, _ = _setup(monkeypatch)
+
+    async def _router_call(uri: str, params: dict | None = None):
+        if uri.startswith("bos://memory/"):
+            return {
+                "status": "approval_required",
+                "proposal_id": "continuity-proposal-1",
+                "approval_type": "operations",
+                "requested_by": "memory:legacy-continuity",
+            }
+        return {"status": "success", "echo": {"uri": uri, "params": params or {}}}
+
+    monkeypatch.setattr(_RouterStub, "call", classmethod(lambda cls, uri, params=None: _router_call(uri, params)))
+
+    response = client.post(
+        "/bos/rpc",
+        json={"uri": "bos://memory/continuity/repair", "params": {"scope": "legacy"}},
+    )
+    assert response.status_code == 202
+
+    snapshot_resp = client.get("/bos/metrics_snapshot")
+    control_plane_metrics = snapshot_resp.json()["control_plane"]
+    assert control_plane_metrics["continuity"]["proposal_staged_total"] >= 1
+    assert control_plane_metrics["dispatch"]["total"] >= 1

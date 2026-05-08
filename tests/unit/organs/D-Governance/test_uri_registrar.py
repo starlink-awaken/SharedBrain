@@ -449,6 +449,64 @@ async def test_governance_approval_request_surface_reports_truth_and_projection_
 
 
 @pytest.mark.asyncio
+async def test_governance_approval_request_cluster_scope_elevates_low_risk_to_high() -> None:
+    _reset_approval_surface_state()
+    router = _CapturingRouter()
+
+    governance_uri_registrar.register_governance_routes(router)
+    handler = router.routes["governance"]["approval/request"]
+
+    result = await handler(
+        "bos://governance/approval/request",
+        {
+            "request_payload": {
+                "type": "memory_restore",
+                "target": "cluster-archive",
+                "blast_radius": "cluster",
+            },
+            "context": {"risk_level": "low", "committee_id": "prime-review"},
+            "requester": "ops@bos",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["item"]["risk_level"] == "high"
+    assert result["item"]["status"] == "pending"
+    assert result["item"]["context"]["risk_level"] == "high"
+
+
+@pytest.mark.asyncio
+async def test_governance_approval_request_blank_context_scope_cannot_bypass_high_blast_risk_floor() -> None:
+    _reset_approval_surface_state()
+    router = _CapturingRouter()
+
+    governance_uri_registrar.register_governance_routes(router)
+    handler = router.routes["governance"]["approval/request"]
+
+    result = await handler(
+        "bos://governance/approval/request",
+        {
+            "request_payload": {
+                "type": "memory_restore",
+                "target": "cluster-archive",
+                "blast_radius": "cluster",
+            },
+            "context": {
+                "risk_level": "low",
+                "committee_id": "prime-review",
+                "governance_scope": "",
+                "blast_radius": "   ",
+            },
+            "requester": "ops@bos",
+        },
+    )
+
+    assert result["status"] == "success"
+    assert result["item"]["risk_level"] == "high"
+    assert result["item"]["context"]["risk_level"] == "high"
+
+
+@pytest.mark.asyncio
 async def test_governance_approval_approve_does_not_advance_truth_when_queue_item_missing() -> None:
     _reset_approval_surface_state()
     router = _CapturingRouter()

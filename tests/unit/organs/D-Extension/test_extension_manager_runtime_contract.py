@@ -16,10 +16,23 @@ class _StubLoader:
     def __init__(self, unload_result: bool):
         self.unload_result = unload_result
         self.unload_calls: list[str] = []
+        self.load_calls: list[tuple[object, bool]] = []
+        self.load_result: object | None = None
 
     def unload(self, extension_id: str) -> bool:
         self.unload_calls.append(extension_id)
         return self.unload_result
+
+    def load(self, source: object, use_sandbox: bool = False) -> object:
+        self.load_calls.append((source, use_sandbox))
+        if self.load_result is None:
+            class _DefaultLoadResult:
+                success = True
+                extension = type("_LoadedExtension", (), {"extension_id": "runtime-instance"})()
+                error = None
+
+            return _DefaultLoadResult()
+        return self.load_result
 
 
 def _make_manager(tmp_path: Path) -> ExtensionManager:
@@ -112,3 +125,20 @@ async def test_remove_active_extension_fails_closed_when_deactivation_fails(
     assert extension.state is ExtensionState.ERROR
     assert extension.instance_id == "runtime-instance"
     assert loader.unload_calls == ["runtime-instance"]
+
+
+@pytest.mark.asyncio
+async def test_activate_uses_sandboxed_loader_path(tmp_path: Path) -> None:
+    manager = _make_manager(tmp_path)
+    extension = _make_extension(tmp_path, state=ExtensionState.INSTALLED)
+    loader = _StubLoader(unload_result=True)
+    manager._extensions[extension.id] = extension
+    manager._extension_loader = loader
+
+    result = await manager.activate(extension.id)
+
+    assert result is True
+    assert extension.state is ExtensionState.ACTIVE
+    assert extension.instance_id == "runtime-instance"
+    assert loader.load_calls
+    assert loader.load_calls[0][1] is True
