@@ -147,6 +147,29 @@ async def test_python_timeout_enforced(worker):
         await worker._execute_python("result = sum(range(500000000))", timeout=0.01)
 
 
+@pytest.mark.asyncio
+async def test_python_execution_rejects_non_boolean_success(worker, monkeypatch):
+    class _FakeProc:
+        returncode = 0
+
+        async def communicate(self, _payload: bytes):
+            return (
+                b'{"success":"false","output":"","result":null,"error":"boom"}',
+                b"",
+            )
+
+        def kill(self) -> None:
+            return None
+
+    async def _fake_create_subprocess_exec(*_args, **_kwargs):
+        return _FakeProc()
+
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", _fake_create_subprocess_exec)
+
+    with pytest.raises(RuntimeError, match="field 'success' must be bool"):
+        await worker._execute_python("result = 1", timeout=1.0)
+
+
 # -- lifecycle --------------------------------------------------------------
 
 
