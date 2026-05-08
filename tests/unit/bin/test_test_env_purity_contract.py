@@ -8,23 +8,45 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 def _has_module_scope_setdefault(path: Path, env_key: str) -> bool:
     tree = ast.parse(path.read_text(encoding="utf-8"))
+
+    def _is_os_environ_target(node: ast.AST) -> bool:
+        if isinstance(node, ast.Attribute):
+            return (
+                node.attr == "environ"
+                and isinstance(node.value, ast.Name)
+                and node.value.id == "os"
+            )
+        if isinstance(node, ast.Subscript):
+            return _is_os_environ_target(node.value)
+        return False
+
     for node in tree.body:
-        if not isinstance(node, ast.Expr) or not isinstance(node.value, ast.Call):
-            continue
-        call = node.value
-        if not isinstance(call.func, ast.Attribute) or call.func.attr != "setdefault":
-            continue
-        if not call.args or not isinstance(call.args[0], ast.Constant):
-            continue
-        if call.args[0].value != env_key:
-            continue
-        base = call.func.value
-        if (
-            isinstance(base, ast.Attribute)
-            and base.attr == "environ"
-            and isinstance(base.value, ast.Name)
-            and base.value.id == "os"
+        if isinstance(node, ast.Expr) and isinstance(node.value, ast.Call):
+            call = node.value
+            if (
+                isinstance(call.func, ast.Attribute)
+                and _is_os_environ_target(call.func.value)
+                and call.func.attr in {"setdefault", "update", "pop", "popitem", "clear"}
+            ):
+                return True
+            if (
+                isinstance(call.func, ast.Attribute)
+                and isinstance(call.func.value, ast.Name)
+                and call.func.value.id == "os"
+                and call.func.attr in {"putenv", "unsetenv"}
+                and call.args
+                and isinstance(call.args[0], ast.Constant)
+                and call.args[0].value == env_key
+            ):
+                return True
+        if isinstance(node, ast.Assign) and any(
+            isinstance(target, ast.Subscript) and _is_os_environ_target(target.value)
+            for target in node.targets
         ):
+            return True
+        if isinstance(node, ast.AugAssign) and _is_os_environ_target(node.target):
+            return True
+        if isinstance(node, ast.Delete) and any(_is_os_environ_target(target) for target in node.targets):
             return True
     return False
 

@@ -419,7 +419,7 @@ class URIRouter:
     def _auto_register_execution_organs(self):
         """自动注册 D-Execution 域的 organs"""
 
-        def _import_symbol(module_name: str, attr_name: str) -> Any:
+        def _import_symbol(module_name: str, attr_name: str) -> object:
             module = importlib.import_module(module_name)
             return getattr(module, attr_name)
 
@@ -429,6 +429,11 @@ class URIRouter:
             try:
                 symbol = _import_symbol(module_name, attr_name)
                 handler = getattr(symbol, handler_attr) if handler_attr else symbol
+                if handler_attr and not callable(handler):
+                    binding = f"{module_name}.{attr_name}"
+                    if handler_attr:
+                        binding = f"{binding}.{handler_attr}"
+                    raise TypeError(f"{binding} must be callable")
                 self.register(domain, resource, handler)
             except (ImportError, AttributeError, TypeError) as exc:
                 binding = f"{module_name}.{attr_name}"

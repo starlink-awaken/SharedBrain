@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import ast
+import json
 from pathlib import Path
 
 from bin.devtools.governance.debt_prioritizer import (
@@ -139,3 +140,101 @@ def test_debt_prioritizer_fails_closed_on_malformed_ssot_active_row(tmp_path: Pa
     assert count == 0
     assert '"total_debts": 0' in report
     assert "TD-999" not in report
+
+
+def test_debt_prioritizer_fails_closed_on_unresolved_status_token(tmp_path: Path) -> None:
+    register = tmp_path / "tracker.md"
+    register.write_text(
+        "\n".join(
+            [
+                "## 活跃债务 (Active)",
+                "| ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |",
+                "|----|------|--------|------|--------|------|",
+                "| TD-100 | 示例债务 | 深度扫描 | P1 | 稳定性 | UNRESOLVED |",
+                "",
+                "## 其他章节",
+                "### TD-999: legacy fallback should not load",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    prioritizer = DebtPrioritizer()
+    count = prioritizer.load_from_markdown(str(register))
+    report = prioritizer.generate_report("json")
+
+    assert count == 0
+    assert '"total_debts": 0' in report
+    assert "TD-999" not in report
+
+
+def test_debt_prioritizer_fails_closed_on_ssot_header_drift(tmp_path: Path) -> None:
+    register = tmp_path / "tracker.md"
+    register.write_text(
+        "\n".join(
+            [
+                "## 活跃债务 (Active)",
+                "| ID | 描述 | 来源 | 优先级 | 状态 | 影响面 |",
+                "|----|------|--------|------|------|--------|",
+                "| TD-100 | 示例债务 | 深度扫描 | P1 | IN_PROGRESS | 稳定性 |",
+                "",
+                "## 其他章节",
+                "### TD-999: legacy fallback should not load",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    prioritizer = DebtPrioritizer()
+    count = prioritizer.load_from_markdown(str(register))
+    report = prioritizer.generate_report("json")
+
+    assert count == 0
+    assert '"total_debts": 0' in report
+    assert "TD-999" not in report
+
+
+def test_debt_prioritizer_writes_debt_zero_audit_artifacts(tmp_path: Path) -> None:
+    register = tmp_path / "tracker.md"
+    register.write_text(
+        "\n".join(
+            [
+                "## 活跃债务 (Active)",
+                "| ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |",
+                "|----|------|--------|------|--------|------|",
+                "| TD-002 | 类型注解不完整 | Ruff 静态分析 | P2 | 可维护性 | IN_PROGRESS |",
+                "| TD-023 | 包拓扑阻塞静态分析 | 深度扫描 | P1 | 静态分析可靠性 | PARTIAL |",
+                "| TD-025 | 导入结构缺失 | 修复 | P0 | 稳定性 | ✅ RESOLVED |",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    artifact_dir = tmp_path / "wave8_evidence"
+
+    prioritizer = DebtPrioritizer()
+    assert prioritizer.load_from_markdown(str(register)) == 3
+    outputs = prioritizer.write_debt_zero_audit_artifacts(
+        register_path=str(register),
+        artifact_dir=str(artifact_dir),
+        wave="wave-8",
+        lane="lane-f",
+    )
+
+    for key in ("audit", "residuals", "manifest"):
+        assert Path(outputs[key]).exists()
+
+    audit = json.loads(Path(outputs["audit"]).read_text(encoding="utf-8"))
+    residuals = json.loads(Path(outputs["residuals"]).read_text(encoding="utf-8"))
+    manifest = json.loads(Path(outputs["manifest"]).read_text(encoding="utf-8"))
+
+    assert audit["summary"]["total_active"] == 3
+    assert audit["summary"]["residual_count"] == 2
+    assert [row["id"] for row in audit["debts"]] == ["TD-002", "TD-023", "TD-025"]
+    assert [row["residual"] for row in audit["debts"]] == [True, True, False]
+
+    assert residuals["residual_count"] == 2
+    assert [row["id"] for row in residuals["residuals"]] == ["TD-002", "TD-023"]
+
+    artifact_paths = [entry["path"] for entry in manifest["artifacts"]]
+    assert outputs["audit"] in artifact_paths
+    assert outputs["residuals"] in artifact_paths

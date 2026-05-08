@@ -12,6 +12,9 @@ Authority: bin/AGENTS.md
 
 from __future__ import annotations
 
+import importlib
+import subprocess
+import sys
 from pathlib import Path
 
 import bin.check_import_topology as topology
@@ -33,6 +36,68 @@ KNOWN_LEGACY_MODULE_SCOPE_MUTATORS = [
     "tests/unit/test_extension_framework.py",
     "tests/unit/nucleus/Z-Microkernel/conftest.py",
 ]
+
+
+def test_lane_a_bootstrap_helpers_delegate_to_shared_unit_bootstrap() -> None:
+    delegate_bootstraps = (
+        "tests.integration.bootstrap",
+        "tests.unit.organs.D-Execution.bootstrap",
+        "tests.unit.organs.D-Monitoring.bootstrap",
+    )
+    shared_bootstrap = importlib.import_module("tests.unit.bootstrap")
+
+    for module_name in delegate_bootstraps:
+        module = importlib.import_module(module_name)
+        resolved = module.ensure_project_root_on_sys_path()
+        assert resolved == PROJECT_ROOT, module_name
+
+        source = (PROJECT_ROOT / Path(*module_name.split("."))).with_suffix(".py").read_text(
+            encoding="utf-8"
+        )
+        assert (
+            "from tests.unit.bootstrap import" in source
+        ), f"{module_name} must delegate path wiring to tests.unit.bootstrap"
+        assert (
+            "sys.path.insert" not in source
+        ), f"{module_name} must not own direct sys.path mutation logic"
+        assert (
+            "os.environ.setdefault" not in source
+        ), f"{module_name} must not own direct BOS_ROOT mutation logic"
+
+    assert callable(shared_bootstrap.ensure_project_root_on_sys_path)
+
+
+def test_lane_a_bootstrap_helpers_are_loadable_from_non_repo_cwd(tmp_path) -> None:
+    delegate_bootstraps = (
+        "tests/integration/bootstrap.py",
+        "tests/unit/organs/D-Execution/bootstrap.py",
+        "tests/unit/organs/D-Monitoring/bootstrap.py",
+    )
+
+    for relative_path in delegate_bootstraps:
+        bootstrap_path = PROJECT_ROOT / relative_path
+        command = (
+            "import importlib.util\n"
+            "from pathlib import Path\n"
+            f"bootstrap_path = Path({str(bootstrap_path)!r})\n"
+            "spec = importlib.util.spec_from_file_location('bootstrap_mod', bootstrap_path)\n"
+            "if spec is None or spec.loader is None:\n"
+            "    raise RuntimeError('failed to load bootstrap module')\n"
+            "module = importlib.util.module_from_spec(spec)\n"
+            "spec.loader.exec_module(module)\n"
+            "print(module.ensure_project_root_on_sys_path())\n"
+        )
+        completed = subprocess.run(
+            [sys.executable, "-c", command],
+            cwd=tmp_path,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        assert completed.returncode == 0, (
+            f"bootstrap failed for {relative_path}: {completed.stderr.strip()}"
+        )
+        assert completed.stdout.strip() == str(PROJECT_ROOT), relative_path
 
 
 def test_known_legacy_tests_use_shared_bootstrap_helpers() -> None:
@@ -103,6 +168,24 @@ def test_module_scope_sys_path_alias_name_rebind_is_allowed(tmp_path, monkeypatc
     assert topology.check_file(module) == []
 
 
+def test_module_scope_assigned_sys_path_alias_mutation_is_reported(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import sys\npath_alias = sys.path\npath_alias.append('x')\n", encoding="utf-8")
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-sys-path-mutation"
+
+
+def test_module_scope_rebound_sys_path_alias_mutation_is_allowed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import sys\npath_alias = sys.path\npath_alias = []\npath_alias.append('x')\n", encoding="utf-8")
+
+    assert topology.check_file(module) == []
+
+
 def test_module_scope_sys_path_rebind_is_reported(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "test_module.py"
@@ -167,6 +250,31 @@ def test_function_scope_os_putenv_is_allowed(tmp_path, monkeypatch) -> None:
     assert topology.check_file(module, check_env_mutations=True) == []
 
 
+def test_module_scope_os_unsetenv_mutation_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import os\nos.unsetenv('BOS_ROOT')\n", encoding="utf-8")
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-unsetenv"
+
+
+def test_function_scope_os_unsetenv_is_allowed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import os\n\n"
+        "def setup_env() -> None:\n"
+        "    os.unsetenv('BOS_ROOT')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module, check_env_mutations=True) == []
+
+
 def test_module_scope_os_environ_alias_mutation_is_reported_when_enabled(
     tmp_path, monkeypatch
 ) -> None:
@@ -222,6 +330,33 @@ def test_module_scope_delete_os_environ_item_is_reported_when_enabled(
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "test_module.py"
     module.write_text("import os\ndel os.environ['BOS_ROOT']\n", encoding="utf-8")
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_os_environ_augassign_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import os\nos.environ |= {'BOS_ROOT': 'x'}\n", encoding="utf-8")
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_assigned_os_environ_augassign_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import os\nenv = os.environ\nenv |= {'BOS_ROOT': 'x'}\n",
+        encoding="utf-8",
+    )
 
     violations = topology.check_file(module, check_env_mutations=True)
     assert len(violations) == 1
