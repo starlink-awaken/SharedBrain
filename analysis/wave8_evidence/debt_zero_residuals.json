@@ -1,0 +1,40 @@
+{
+  "wave": "wave-8",
+  "lane": "lane-f",
+  "generated_at": "2026-05-08T15:55:30.803949+08:00",
+  "residual_count": 4,
+  "residuals": [
+    {
+      "id": "TD-002",
+      "title": "`organs/` 部分模块缺乏类型注解",
+      "priority": "P2",
+      "status": "in_progress",
+      "residual": true,
+      "residual_reason": "in_progress"
+    },
+    {
+      "id": "TD-021",
+      "title": "传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入",
+      "priority": "P1",
+      "status": "partial",
+      "residual": true,
+      "residual_reason": "partial"
+    },
+    {
+      "id": "TD-023",
+      "title": "包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层）",
+      "priority": "P1",
+      "status": "partial",
+      "residual": true,
+      "residual_reason": "partial"
+    },
+    {
+      "id": "TD-024",
+      "title": "测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏",
+      "priority": "P1",
+      "status": "partial",
+      "residual": true,
+      "residual_reason": "partial"
+    }
+  ]
+}

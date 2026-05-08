@@ -35,8 +35,8 @@ from __future__ import annotations
 Priority = (Impact × 0.35) + (Risk × 0.25) + (Urgency × 0.25) + (Visibility × 0.15)
 """
 
-import json
 import hashlib
+import json
 import re
 from dataclasses import dataclass, field
 from datetime import datetime

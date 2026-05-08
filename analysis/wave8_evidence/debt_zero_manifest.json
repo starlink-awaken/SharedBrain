@@ -1,0 +1,17 @@
+{
+  "wave": "wave-8",
+  "lane": "lane-f",
+  "generated_at": "2026-05-08T15:55:30.803949+08:00",
+  "artifacts": [
+    {
+      "path": "analysis/wave8_evidence/debt_zero_audit.json",
+      "sha256": "f917c7f10890ccb618dd95f96e37f571ac19813c0968d11f5883fdf6fd422ca0",
+      "bytes": 5016
+    },
+    {
+      "path": "analysis/wave8_evidence/debt_zero_residuals.json",
+      "sha256": "b2e0647a04f8a3eb892ef93db7cb8ef7fe2c143786052d9991a7110d364873ac",
+      "bytes": 1117
+    }
+  ]
+}
