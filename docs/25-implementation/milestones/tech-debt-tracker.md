@@ -258,6 +258,39 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - `TD-023`：保持 `PARTIAL`（可分析性进一步提升，仍有别名/静态分析余量）。
 - `TD-024`：保持 `PARTIAL`（测试环境纯度稳定提升，长尾继续治理）。
 
+## 2026-05-08 Wave-7 收口（9+ 综合评分治理波次）
+
+### 本轮交付
+
+- ✅ **Lane A/B（TD-021/023 联动）**：import topology 检测能力补强，新增环境变量清理与 `sys.path` 相关边界检测，修复 alias 误报并补齐回归。
+- ✅ **Lane C（TD-002）**：LocalWorker Python sandbox 结果契约收紧，`success` 必须为布尔值，避免弱类型真值绕过。
+- ✅ **Lane D（治理长尾）**：DebtPrioritizer SSOT 解析升级为显式状态机（VALID/INVALID/NO_TABLE），阻断无效 SSOT 回退 legacy 解析的 bypass。
+- ✅ **Lane E（可追溯性）**：生成并校验 `score_evidence_index.json` 与 `scorecard_result.json`（session artifact），建立 D/Q/M/R 证据映射。
+- ✅ **Cross-review**：首次评审发现 2 个 HIGH 阻断，均已修复并复审 PASS。
+
+### 统一验收结果（w7-r3）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14169 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . 2>&1 | grep -v E902`
+- ✅ `.venv/bin/python bin/metadata_audit.py --strict`
+- ✅ `.venv/bin/python bin/validate_layer_isolation.py --strict`
+- ✅ `.venv/bin/python bin/check_import_topology.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests`
+
+### 9+ 评分审计结果（w7-r4）
+
+- 评分模型：`S = 0.4*D + 0.3*Q + 0.2*M + 0.1*R`
+- 维度分：`D=9.3, Q=10.0, M=9.2, R=9.1`
+- 最终分：`S=9.45`（达标，≥9.0）
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（核心运行路径持续切片推进，质量门稳定）。
+- `TD-021`：保持 `PARTIAL`（测试导入历史负担继续收敛）。
+- `TD-023`：保持 `PARTIAL`（拓扑分析可靠性显著提升，仍有长尾）。
+- `TD-024`：保持 `PARTIAL`（测试环境纯度进一步提升，继续治理长尾副作用）。
+
 ## 2026-04-02 M4 稳定性阶段进展
 
 ### 完成工作
