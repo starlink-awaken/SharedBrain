@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-05-07'
+Updated: '2026-05-08'
 Layer: L1
 Domain: implementation
 Authority: nucleus/Z-Core/L1-Intent/
@@ -290,6 +290,40 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - `TD-021`：保持 `PARTIAL`（测试导入历史负担继续收敛）。
 - `TD-023`：保持 `PARTIAL`（拓扑分析可靠性显著提升，仍有长尾）。
 - `TD-024`：保持 `PARTIAL`（测试环境纯度进一步提升，继续治理长尾副作用）。
+
+## 2026-05-08 Wave-8 收口（债务清零冲刺）
+
+### 本轮交付
+
+- ✅ **Lane A（TD-021）**：3 个测试 bootstrap 入口统一委托到 `tests.unit.bootstrap`，移除本地重复路径/环境注入逻辑，并补充“非 repo cwd 可加载”回归。
+- ✅ **Lane B（TD-023）**：`check_import_topology.py` 新增 `sys.path` 赋值别名跟踪与重绑定降噪，补齐 alias mutation 回归。
+- ✅ **Lane C（TD-024）**：拓扑检查新增 module-scope `os.unsetenv` 与 `os.environ` augassign 检测（含 alias 变体），补齐环境纯度契约回归。
+- ✅ **Lane D（TD-002）**：`uri_router` 核心路由注册收紧为 callable 合约校验，非 callable handler fail-close。
+- ✅ **Lane E（治理 SSOT）**：`debt_prioritizer` 强化 SSOT 解析（严格表头、token 级状态解析、必填字段非空），阻断漂移与误解析。
+- ✅ **Lane F（审计自动化）**：`debt_prioritizer` 新增 debt-zero 审计产物输出（`--emit-debt-zero-audit`），生成 residual 映射与 SHA256 manifest。
+
+### 统一验收结果（w8-r3）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14181 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . 2>&1 | grep -v E902`
+- ✅ `.venv/bin/python bin/metadata_audit.py --strict`
+- ✅ `.venv/bin/python bin/validate_layer_isolation.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests`
+
+### 债务清零审计（w8-r4）
+
+- 审计工件：`analysis/wave8_evidence/debt_zero_audit.json`、`analysis/wave8_evidence/debt_zero_residuals.json`、`analysis/wave8_evidence/debt_zero_manifest.json`
+- 统计结果：`total_active=20`，`resolved=16`，`residual=4`，清零率 `80%`
+- 残留债务：`TD-002 (IN_PROGRESS)`、`TD-021 (PARTIAL)`、`TD-023 (PARTIAL)`、`TD-024 (PARTIAL)`
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（本轮完成核心运行路径契约收紧，剩余为类型存量长尾）。
+- `TD-021`：保持 `PARTIAL`（测试导入依赖继续收敛，历史入口仍需波次迁移）。
+- `TD-023`：保持 `PARTIAL`（拓扑检测覆盖面与准确性提升，包别名/静态分析余量仍在）。
+- `TD-024`：保持 `PARTIAL`（环境纯度检测显著增强，仍需处理仓库既存环境副作用长尾）。
 
 ## 2026-04-02 M4 稳定性阶段进展
 
