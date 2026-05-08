@@ -12,13 +12,15 @@ from __future__ import annotations
 """
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from types import TracebackType
 
 from .error_classifier import ErrorCategory, ErrorClassifier
 from .logging import get_logger
 
 # 获取结构化日志记录器
 _logger = get_logger(__name__)
+ErrorContextData = dict[str, object]
+ErrorResult = dict[str, object]
 
 
 class ErrorHandler:
@@ -29,7 +31,7 @@ class ErrorHandler:
     确保所有错误都被正确分类、记录和报告。
     """
 
-    def __init__(self, component_name: str):
+    def __init__(self, component_name: str) -> None:
         """
         初始化错误处理器
 
@@ -43,10 +45,10 @@ class ErrorHandler:
     def handle_error(
         self,
         error: Exception,
-        context: dict[str, Any] | None = None,
+        context: ErrorContextData | None = None,
         source_id: str | None = None,
         log_level: int = logging.ERROR,
-    ) -> dict[str, Any]:
+    ) -> ErrorResult:
         """
         统一错误处理入口
 
@@ -109,28 +111,28 @@ class ErrorHandler:
             "context": log_context,
         }
 
-    def log_harvest_start(self, source_id: str, priority: str = "normal"):
+    def log_harvest_start(self, source_id: str, priority: str = "normal") -> None:
         """记录收割开始"""
         _logger.harvest_started(source_id, priority)
 
-    def log_harvest_success(self, source_id: str, items_count: int, duration_ms: float):
+    def log_harvest_success(self, source_id: str, items_count: int, duration_ms: float) -> None:
         """记录收割成功"""
         _logger.harvest_completed(source_id, items_count, duration_ms)
 
-    def log_harvest_failure(self, source_id: str, error: Exception):
+    def log_harvest_failure(self, source_id: str, error: Exception) -> None:
         """记录收割失败"""
         result = self.handle_error(error, source_id=source_id)
         _logger.harvest_failed(source_id, str(error), result["category"].value)
 
-    def log_quality_gate_rejection(self, source_id: str, score: float, reason: str):
+    def log_quality_gate_rejection(self, source_id: str, score: float, reason: str) -> None:
         """记录质量门控拒绝"""
         _logger.quality_gate_rejected(source_id, score, reason)
 
-    def log_checkpoint_saved(self, source_id: str, step: str):
+    def log_checkpoint_saved(self, source_id: str, step: str) -> None:
         """记录检查点保存"""
         _logger.checkpoint_saved(source_id, step)
 
-    def log_rate_limit_exceeded(self, source_id: str, retry_after: int | None = None):
+    def log_rate_limit_exceeded(self, source_id: str, retry_after: int | None = None) -> None:
         """记录速率限制"""
         _logger.rate_limit_exceeded(source_id, retry_after)
 
@@ -138,7 +140,7 @@ class ErrorHandler:
         """获取错误统计"""
         return {category.value: count for category, count in self._error_counts.items()}
 
-    def reset_error_statistics(self):
+    def reset_error_statistics(self) -> None:
         """重置错误统计"""
         self._error_counts = dict.fromkeys(ErrorCategory, 0)
 
@@ -160,9 +162,9 @@ def create_error_handler(component_name: str) -> ErrorHandler:
 def handle_exception(
     error: Exception,
     component: str,
-    context: dict[str, Any] | None = None,
+    context: ErrorContextData | None = None,
     source_id: str | None = None,
-) -> dict[str, Any]:
+) -> ErrorResult:
     """
     快速处理异常的便捷函数
 
@@ -190,10 +192,10 @@ class ErrorContext:
     def __init__(
         self,
         component_name: str,
-        context: dict[str, Any] | None = None,
+        context: ErrorContextData | None = None,
         source_id: str | None = None,
         reraise: bool = False,
-    ):
+    ) -> None:
         """
         初始化错误上下文
 
@@ -211,11 +213,16 @@ class ErrorContext:
         self.error_occurred = False
         self.error_result = None
 
-    def __enter__(self):
+    def __enter__(self) -> ErrorContext:
         """进入上下文"""
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool:
         """退出上下文"""
         if exc_type is not None:
             self.error_occurred = True
@@ -232,6 +239,6 @@ class ErrorContext:
 
         return False  # 不抑制异常
 
-    def get_error_result(self) -> dict[str, Any] | None:
+    def get_error_result(self) -> ErrorResult | None:
         """获取错误处理结果"""
         return self.error_result

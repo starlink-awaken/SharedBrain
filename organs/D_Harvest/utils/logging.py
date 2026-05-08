@@ -16,7 +16,14 @@ import logging
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+
+LogContext = dict[str, object]
+ExcInfoType = (
+    BaseException
+    | tuple[type[BaseException], BaseException, TracebackType | None]
+    | bool
+)
 
 # Component identifiers for log attribution
 COMPONENT = "D-Harvest"
@@ -70,7 +77,7 @@ class HarvestLogger:
     Provides domain-specific logging methods with automatic context tracking.
     """
 
-    def __init__(self, name: str, log_file: Path | None = None):
+    def __init__(self, name: str, log_file: Path | None = None) -> None:
         """
         Initialize harvest logger
 
@@ -98,26 +105,29 @@ class HarvestLogger:
             file_handler.setFormatter(JSONFormatter())
             self._logger.addHandler(file_handler)
 
-    def _log_with_context(self, level: int, message: str, context: dict[str, Any] | None = None):
+    def _log_with_context(self, level: int, message: str, context: LogContext | None = None) -> None:
         """Log message with optional context"""
         extra = {"context": context} if context else {}
         self._logger.log(level, message, extra=extra)
 
-    def debug(self, message: str, context: dict[str, Any] | None = None):
+    def debug(self, message: str, context: LogContext | None = None) -> None:
         """Log debug message"""
         self._log_with_context(logging.DEBUG, message, context)
 
-    def info(self, message: str, context: dict[str, Any] | None = None):
+    def info(self, message: str, context: LogContext | None = None) -> None:
         """Log info message"""
         self._log_with_context(logging.INFO, message, context)
 
-    def warning(self, message: str, context: dict[str, Any] | None = None):
+    def warning(self, message: str, context: LogContext | None = None) -> None:
         """Log warning message"""
         self._log_with_context(logging.WARNING, message, context)
 
     def error(
-        self, message: str, context: dict[str, Any] | None = None, exc_info: Any | None = None
-    ):
+        self,
+        message: str,
+        context: LogContext | None = None,
+        exc_info: ExcInfoType | None = None,
+    ) -> None:
         """Log error message"""
         if exc_info:
             self._logger.error(
@@ -127,8 +137,11 @@ class HarvestLogger:
             self._log_with_context(logging.ERROR, message, context)
 
     def critical(
-        self, message: str, context: dict[str, Any] | None = None, exc_info: Any | None = None
-    ):
+        self,
+        message: str,
+        context: LogContext | None = None,
+        exc_info: ExcInfoType | None = None,
+    ) -> None:
         """Log critical message"""
         if exc_info:
             self._logger.critical(
@@ -139,14 +152,14 @@ class HarvestLogger:
 
     # Domain-specific logging methods
 
-    def harvest_started(self, source_id: str, priority: str = "normal"):
+    def harvest_started(self, source_id: str, priority: str = "normal") -> None:
         """Log harvest start"""
         self.info(
             f"Harvest started for {source_id}",
             context={"source_id": source_id, "priority": priority, "event": "harvest_started"},
         )
 
-    def harvest_completed(self, source_id: str, items_count: int, duration_ms: float):
+    def harvest_completed(self, source_id: str, items_count: int, duration_ms: float) -> None:
         """Log harvest completion"""
         self.info(
             f"Harvest completed for {source_id}",
@@ -158,21 +171,21 @@ class HarvestLogger:
             },
         )
 
-    def harvest_failed(self, source_id: str, error: str, error_type: str):
+    def harvest_failed(self, source_id: str, error: str, error_type: str) -> None:
         """Log harvest failure"""
         self.error(
             f"Harvest failed for {source_id}: {error}",
             context={"source_id": source_id, "error_type": error_type, "event": "harvest_failed"},
         )
 
-    def checkpoint_saved(self, source_id: str, step: str):
+    def checkpoint_saved(self, source_id: str, step: str) -> None:
         """Log checkpoint save"""
         self.debug(
             f"Checkpoint saved for {source_id} at {step}",
             context={"source_id": source_id, "step": step, "event": "checkpoint_saved"},
         )
 
-    def quality_gate_rejected(self, source_id: str, score: float, reason: str):
+    def quality_gate_rejected(self, source_id: str, score: float, reason: str) -> None:
         """Log quality gate rejection"""
         self.warning(
             f"Quality gate rejected {source_id}",
@@ -184,14 +197,14 @@ class HarvestLogger:
             },
         )
 
-    def source_locked(self, source_id: str, holder_id: str):
+    def source_locked(self, source_id: str, holder_id: str) -> None:
         """Log source lock acquisition"""
         self.debug(
             f"Source locked: {source_id} by {holder_id}",
             context={"source_id": source_id, "holder_id": holder_id, "event": "source_locked"},
         )
 
-    def rate_limit_exceeded(self, source_id: str, retry_after: int | None = None):
+    def rate_limit_exceeded(self, source_id: str, retry_after: int | None = None) -> None:
         """Log rate limit exceeded"""
         self.warning(
             f"Rate limit exceeded for {source_id}",

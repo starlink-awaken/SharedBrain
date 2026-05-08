@@ -36,6 +36,7 @@ Priority = (Impact × 0.35) + (Risk × 0.25) + (Urgency × 0.25) + (Visibility �
 """
 
 import json
+import re
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -43,6 +44,8 @@ from pathlib import Path
 from typing import Any
 
 import click
+
+DEFAULT_DEBT_REGISTER = "docs/25-implementation/milestones/tech-debt-tracker.md"
 
 
 class DebtCategory(Enum):
@@ -184,7 +187,11 @@ class DebtPrioritizer:
         if not path.exists():
             return 0
 
+        self._debts = []
         content = path.read_text(encoding="utf-8")
+        table_loaded = self._load_from_ssot_table(content)
+        if table_loaded > 0:
+            return table_loaded
 
         # 简单解析 Markdown 格式的债务登记册
         current_debt = None
@@ -234,6 +241,54 @@ class DebtPrioritizer:
             self.add_debt(current_debt)
 
         return len(self._debts)
+
+    @staticmethod
+    def _normalize_status(raw_status: str) -> str:
+        status_upper = raw_status.upper()
+        if "RESOLVED" in status_upper or "✅" in raw_status:
+            return DebtStatus.RESOLVED.value
+        if "IN_PROGRESS" in status_upper or "PARTIAL" in status_upper:
+            return DebtStatus.IN_PROGRESS.value
+        if "WONT_FIX" in status_upper:
+            return DebtStatus.WONT_FIX.value
+        return DebtStatus.OPEN.value
+
+    def _load_from_ssot_table(self, content: str) -> int:
+        table_row_pattern = re.compile(
+            r"^\|\s*(TD-\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(P\d)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$"
+        )
+
+        loaded = 0
+        in_active_section = False
+        for line in content.splitlines():
+            if line.strip().startswith("## 活跃债务"):
+                in_active_section = True
+                continue
+            if in_active_section and line.strip().startswith("## "):
+                break
+            if not in_active_section:
+                continue
+            if line.strip().startswith("|----"):
+                continue
+
+            match = table_row_pattern.match(line.strip())
+            if match is None:
+                continue
+
+            debt_id, title, source, priority, impact, status_raw = match.groups()
+            self.add_debt(
+                TechnicalDebt(
+                    id=debt_id,
+                    title=title,
+                    category=DebtCategory.CODE_QUALITY.value,
+                    description=f"来源: {source}; 影响面: {impact}",
+                    status=self._normalize_status(status_raw),
+                    priority=priority,
+                )
+            )
+            loaded += 1
+
+        return loaded
 
     def get_ranked_debts(self) -> list[TechnicalDebt]:
         """获取排序后的债务列表"""
@@ -325,8 +380,8 @@ def main():
     parser.add_argument(
         "register_path",
         nargs="?",
-        default="docs/90-internal/governance/debt/README.md",
-        help="债务登记册路径 (default: docs/90-internal/governance/debt/README.md)",
+        default=DEFAULT_DEBT_REGISTER,
+        help=f"债务登记册路径 (default: {DEFAULT_DEBT_REGISTER})",
     )
     parser.add_argument(
         "--format", "-f", choices=["text", "json"], default="text", help="输出格式 (default: text)"

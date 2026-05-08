@@ -282,10 +282,14 @@ class SessionSync(BaseMembrane):
                 self._devices[d] for d in self._twin_devices.get(twin_id, set())
                 if d in self._devices
             )
-            return [
-                d for d in devices
-                if datetime.fromisoformat(d.last_active).timestamp() >= cutoff
-            ]
+            active_devices: list[DeviceInfo] = []
+            for device in devices:
+                try:
+                    if datetime.fromisoformat(device.last_active).timestamp() >= cutoff:
+                        active_devices.append(device)
+                except (TypeError, ValueError):
+                    _log.warning("[SessionSync] Skipping device with invalid last_active: %s", device.device_id)
+            return active_devices
 
     # --------------------------------------------------------------------------
     # Session binding
@@ -352,13 +356,16 @@ class SessionSync(BaseMembrane):
         try:
             raw = json.loads(self._registry_path.read_text(encoding="utf-8"))
             for device_id, dev_data in raw.get("devices", {}).items():
-                device = DeviceInfo.from_dict(dev_data)
-                self._devices[device_id] = device
-                self._device_sessions[device_id] = device.session_id
+                try:
+                    device = DeviceInfo.from_dict(dev_data)
+                    self._devices[device_id] = device
+                    self._device_sessions[device_id] = device.session_id
 
-                if device.twin_id not in self._twin_devices:
-                    self._twin_devices[device.twin_id] = set()
-                self._twin_devices[device.twin_id].add(device_id)
+                    if device.twin_id not in self._twin_devices:
+                        self._twin_devices[device.twin_id] = set()
+                    self._twin_devices[device.twin_id].add(device_id)
+                except (TypeError, ValueError):
+                    _log.warning("[SessionSync] Skipping malformed device registry entry: %s", device_id)
 
             _log.info("Device registry loaded: %d devices", len(self._devices))
         except (json.JSONDecodeError, OSError, KeyError) as e:
@@ -455,7 +462,7 @@ class SessionSync(BaseMembrane):
         """Merge a remote vector clock into the local one."""
         vc = self.get_vector_clock(device_id)
         if vc is not None:
-            vc.merge(vc.__class__(remote_clock))
+            self._vector_clocks[device_id] = vc.merge(vc.__class__(remote_clock))
 
     # --------------------------------------------------------------------------
     # Session state persistence
@@ -517,12 +524,18 @@ class SessionSync(BaseMembrane):
         Args:
             state: Session state dict with keys like session_id, state, transcript, device_id
         """
+        if not isinstance(state, dict):
+            return None
         session_id = state.get("session_id")
         if not session_id:
             return None
 
         with self._lock:
-            session_file = self._registry_path.parent / f".session_{session_id}.json"
+            safe_session_id = "".join(
+                c if c.isalnum() or c in "-_" else "_"
+                for c in str(session_id)
+            )
+            session_file = self._registry_path.parent / f".session_{safe_session_id}.json"
             checksum = hashlib.sha256(
                 json.dumps(state, sort_keys=True, default=str).encode("utf-8")
             ).hexdigest()

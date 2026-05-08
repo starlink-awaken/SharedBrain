@@ -32,7 +32,8 @@ class ConnectionManager:
         self._connections.append(ws)
 
     def disconnect(self, ws: WebSocket):
-        self._connections.remove(ws)
+        if ws in self._connections:
+            self._connections.remove(ws)
 
     async def broadcast(self, data: dict):
         dead = []
@@ -80,7 +81,10 @@ def _get_counts() -> dict:
 
 def _get_last_pipeline() -> dict:
     if RESULT_PATH.exists():
-        return json.loads(RESULT_PATH.read_text(encoding="utf-8"))
+        try:
+            return json.loads(RESULT_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return {}
     return {}
 
 

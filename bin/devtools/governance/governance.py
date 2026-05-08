@@ -47,6 +47,8 @@ from adr_manager import ADRManager
 from architecture_compliance import ArchitectureComplianceChecker
 from debt_prioritizer import DebtPrioritizer
 
+DEFAULT_DEBT_REGISTER = "docs/25-implementation/milestones/tech-debt-tracker.md"
+
 
 def cmd_check(args):
     """执行架构合规性检查"""
@@ -83,12 +85,19 @@ def cmd_check(args):
 
 def cmd_debt_report(args):
     """生成技术债务报告"""
+    register_path = Path(args.register)
+    if not register_path.exists():
+        click.echo(f"错误：债务登记册不存在：{register_path}")
+        return 1
+
     prioritizer = DebtPrioritizer()
     count = prioritizer.load_from_markdown(args.register)
 
     if count == 0:
-        click.echo("未找到技术债务记录")
-        return 0
+        click.echo(
+            "错误：债务登记册存在但未解析到有效记录，请检查登记册格式是否与 SSOT 约定一致。"
+        )
+        return 1
 
     report = prioritizer.generate_report(args.format)
     click.echo(report)
@@ -161,7 +170,16 @@ def cmd_report(args):
     click.echo("💰 技术债务状态")
     click.echo("-" * 70)
     debt_prioritizer = DebtPrioritizer()
+    debt_register = Path(args.debt_register)
+    if not debt_register.exists():
+        click.echo(f"错误：债务登记册不存在：{debt_register}")
+        return 1
+
     debt_count = debt_prioritizer.load_from_markdown(args.debt_register)
+    if debt_count == 0:
+        click.echo("错误：债务登记册存在但未解析到有效记录，治理报告拒绝输出空债务状态。")
+        return 1
+
     click.echo(f"总计债务：{debt_count}")
     click.echo(f"总估算成本：{debt_prioritizer.get_total_cost():.1f} 人天")
     click.echo(f"关键债务：{len(debt_prioritizer.get_critical_debts())}")
@@ -228,8 +246,8 @@ def main():
     )
     parser.add_argument(
         "--debt-register",
-        default="docs/90-internal/governance/debt/README.md",
-        help="债务登记册 (default: docs/90-internal/governance/debt/README.md)",
+        default=DEFAULT_DEBT_REGISTER,
+        help=f"债务登记册 (default: {DEFAULT_DEBT_REGISTER})",
     )
 
     subparsers = parser.add_subparsers(dest="command", help="命令")
@@ -247,7 +265,7 @@ def main():
     # debt-report 命令
     debt_parser = subparsers.add_parser("debt-report", help="技术债务报告")
     debt_parser.add_argument(
-        "--register", default="docs/90-internal/governance/debt/README.md", help="债务登记册路径"
+        "--register", default=DEFAULT_DEBT_REGISTER, help="债务登记册路径"
     )
     debt_parser.add_argument(
         "--format", "-f", choices=["text", "json"], default="text", help="输出格式"

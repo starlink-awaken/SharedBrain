@@ -112,6 +112,8 @@ _AUTO_APPROVE_THRESHOLD: dict[RiskLevel, bool] = {
     RiskLevel.CRITICAL: False,
 }
 
+_HIGH_BLAST_RADII: frozenset[str] = frozenset({"cluster", "global", "system"})
+
 
 # ---------------------------------------------------------------------------
 # Data classes
@@ -274,6 +276,25 @@ class ApprovalQueue(BaseMembrane):
     # Public API
     # ------------------------------------------------------------------
 
+    @staticmethod
+    def _effective_risk_level(action: dict[str, Any], context: dict[str, Any]) -> RiskLevel:
+        risk_raw = context.get("risk_level", "medium")
+        risk_level = RiskLevel.from_value(str(risk_raw))
+
+        context_scope = str(context.get("governance_scope", "")).strip().lower()
+        action_scope = str(action.get("governance_scope", "")).strip().lower()
+        governance_scope = context_scope or action_scope
+
+        context_radius = str(context.get("blast_radius", "")).strip().lower()
+        action_radius = str(action.get("blast_radius", "")).strip().lower()
+        blast_radius = context_radius or action_radius
+
+        is_high_blast = governance_scope == "cluster" or blast_radius in _HIGH_BLAST_RADII
+
+        if is_high_blast and risk_level in {RiskLevel.LOW, RiskLevel.MEDIUM}:
+            return RiskLevel.HIGH
+        return risk_level
+
     def request_approval(
         self,
         action: dict[str, Any],
@@ -304,8 +325,8 @@ class ApprovalQueue(BaseMembrane):
             context = {}
         context = dict(context)
 
-        risk_raw = context.get("risk_level", "medium")
-        risk_level = RiskLevel.from_value(risk_raw)
+        risk_level = self._effective_risk_level(action, context)
+        context["risk_level"] = risk_level.value
 
         item = ApprovalItem(
             id=str(uuid.uuid4()),
