@@ -63,6 +63,15 @@ def _is_sys_path_mutation_call(
     return isinstance(base, ast.Name) and base.id in sys_aliases
 
 
+def _is_sys_path_target(
+    target: ast.expr, *, sys_aliases: set[str], sys_path_aliases: set[str]
+) -> bool:
+    if not isinstance(target, ast.Attribute) or target.attr != "path":
+        return False
+    base = target.value
+    return isinstance(base, ast.Name) and base.id in sys_aliases
+
+
 def _is_site_addsitedir_call(
     node: ast.Call, *, site_aliases: set[str], site_addsitedir_aliases: set[str]
 ) -> bool:
@@ -105,7 +114,14 @@ def _is_os_environ_mutation_call(
     node: ast.Call, *, os_aliases: set[str], os_environ_aliases: set[str]
 ) -> bool:
     func = node.func
-    if not isinstance(func, ast.Attribute) or func.attr not in {"update", "setdefault", "__setitem__"}:
+    if not isinstance(func, ast.Attribute) or func.attr not in {
+        "update",
+        "setdefault",
+        "__setitem__",
+        "pop",
+        "popitem",
+        "clear",
+    }:
         return False
 
     environ_target = func.value
@@ -247,6 +263,79 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Assign(self, node: ast.Assign) -> None:
+        if self._scope_depth == 0:
+            if any(
+                _is_sys_path_target(
+                    target,
+                    sys_aliases=self._sys_aliases,
+                    sys_path_aliases=self._sys_path_aliases,
+                )
+                for target in node.targets
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-sys-path-rebind",
+                        message=(
+                            "Module-scope sys.path reassignment must live in a shared bootstrap helper, "
+                            "not directly in a test module."
+                        ),
+                    )
+                )
+            value_is_os_environ = (
+                isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "environ"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._os_aliases
+            )
+            if self._check_env_mutations and value_is_os_environ:
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        self._os_environ_aliases.add(target.id)
+            if self._check_env_mutations and any(
+                _is_os_environ_subscript(
+                    target,
+                    os_aliases=self._os_aliases,
+                    os_environ_aliases=self._os_environ_aliases,
+                )
+                for target in node.targets
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-os-environ-mutation",
+                        message=(
+                            "Module-scope os.environ mutation can leak process-global state; "
+                            "move it into test/fixture scope and use monkeypatch when possible."
+                        ),
+                    )
+                )
+        self.generic_visit(node)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        if self._scope_depth == 0 and _is_sys_path_target(
+            node.target,
+            sys_aliases=self._sys_aliases,
+            sys_path_aliases=self._sys_path_aliases,
+        ):
+            self.violations.append(
+                ImportTopologyViolation(
+                    path=_display_path(self._path),
+                    line=node.lineno,
+                    code="module-scope-sys-path-rebind",
+                    message=(
+                        "Module-scope sys.path reassignment must live in a shared bootstrap helper, "
+                        "not directly in a test module."
+                    ),
+                )
+            )
+        self.generic_visit(node)
+
+    def visit_Delete(self, node: ast.Delete) -> None:
         if self._scope_depth == 0 and self._check_env_mutations:
             if any(
                 _is_os_environ_subscript(
@@ -289,8 +378,22 @@ def check_file(path: Path, *, check_env_mutations: bool = False) -> list[ImportT
     if resolved_path in ALLOWED_MODULE_SCOPE_MUTATION_FILES:
         return []
     try:
-        tree = ast.parse(resolved_path.read_text(encoding="utf-8"), filename=str(resolved_path))
-    except SyntaxError as exc:
+        source = resolved_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return [
+            ImportTopologyViolation(
+                path=_display_path(resolved_path),
+                line=1,
+                code="module-read-error",
+                message=(
+                    "Unable to read file for import topology checks; "
+                    "fix file accessibility/encoding so checks can fail closed."
+                ),
+            )
+        ]
+    try:
+        tree = ast.parse(source, filename=str(resolved_path))
+    except (SyntaxError, ValueError) as exc:
         return [
             ImportTopologyViolation(
                 path=_display_path(resolved_path),
