@@ -56,5 +56,86 @@ def test_debt_prioritizer_parses_ssot_active_table(tmp_path: Path) -> None:
     assert count == 3
     assert '"id": "TD-002"' in report
     assert '"status": "in_progress"' in report
+    assert '"id": "TD-023"' in report
+    assert '"status": "partial"' in report
     assert '"id": "TD-025"' in report
     assert '"status": "resolved"' in report
+
+
+def test_debt_prioritizer_fails_closed_on_unknown_ssot_status(tmp_path: Path) -> None:
+    register = tmp_path / "tracker.md"
+    register.write_text(
+        "\n".join(
+            [
+                "## 活跃债务 (Active)",
+                "| ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |",
+                "|----|------|--------|------|--------|------|",
+                "| TD-100 | 示例债务 | 深度扫描 | P1 | 稳定性 | IN_REVIEW |",
+                "",
+                "## 其他章节",
+                "### TD-999: legacy fallback should not load",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    prioritizer = DebtPrioritizer()
+    count = prioritizer.load_from_markdown(str(register))
+    report = prioritizer.generate_report("json")
+
+    assert count == 0
+    assert '"total_debts": 0' in report
+    assert "TD-999" not in report
+
+
+def test_debt_prioritizer_fails_closed_on_duplicate_ssot_debt_ids(tmp_path: Path) -> None:
+    register = tmp_path / "tracker.md"
+    register.write_text(
+        "\n".join(
+            [
+                "## 活跃债务 (Active)",
+                "| ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |",
+                "|----|------|--------|------|--------|------|",
+                "| TD-100 | 示例债务A | 深度扫描 | P1 | 稳定性 | IN_PROGRESS |",
+                "| TD-100 | 示例债务B | 深度扫描 | P1 | 稳定性 | PARTIAL |",
+                "",
+                "## 其他章节",
+                "### TD-999: legacy fallback should not load",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    prioritizer = DebtPrioritizer()
+    count = prioritizer.load_from_markdown(str(register))
+    report = prioritizer.generate_report("json")
+
+    assert count == 0
+    assert '"total_debts": 0' in report
+    assert "TD-999" not in report
+
+
+def test_debt_prioritizer_fails_closed_on_malformed_ssot_active_row(tmp_path: Path) -> None:
+    register = tmp_path / "tracker.md"
+    register.write_text(
+        "\n".join(
+            [
+                "## 活跃债务 (Active)",
+                "| ID | 描述 | 来源 | 优先级 | 影响面 | 状态 |",
+                "|----|------|--------|------|--------|------|",
+                "| TD-100 | 示例债务 | 深度扫描 | P1 | 稳定性 | IN_PROGRESS",
+                "",
+                "## 其他章节",
+                "### TD-999: legacy fallback should not load",
+            ]
+        ),
+        encoding="utf-8",
+    )
+
+    prioritizer = DebtPrioritizer()
+    count = prioritizer.load_from_markdown(str(register))
+    report = prioritizer.generate_report("json")
+
+    assert count == 0
+    assert '"total_debts": 0' in report
+    assert "TD-999" not in report
