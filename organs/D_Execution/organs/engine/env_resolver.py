@@ -12,6 +12,7 @@ import json
 import logging
 import os
 from pathlib import Path
+from typing import Protocol
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -44,52 +45,80 @@ try:
     from .metrics import get_registry
 except ImportError:
 
-    def get_registry() -> Any:  # type: ignore[misc]
+    class _Counter(Protocol):
+        def inc(self, *a: object, **kw: object) -> None: ...
+
+        def dec(self, *a: object, **kw: object) -> None: ...
+
+        def get(self) -> int: ...
+
+    class _Gauge(Protocol):
+        def set(self, *a: object, **kw: object) -> None: ...
+
+        def inc(self, *a: object, **kw: object) -> None: ...
+
+        def dec(self, *a: object, **kw: object) -> None: ...
+
+        def get(self) -> int: ...
+
+    class _Histogram(Protocol):
+        def observe(self, *a: object, **kw: object) -> None: ...
+
+        def get_stats(self) -> dict[str, float | int]: ...
+
+    class _Registry(Protocol):
+        def counter(self, *a: object, **kw: object) -> _Counter: ...
+
+        def gauge(self, *a: object, **kw: object) -> _Gauge: ...
+
+        def histogram(self, *a: object, **kw: object) -> _Histogram: ...
+
+    def get_registry() -> _Registry:
         class _NoopCounter:
-            def inc(self, *a: object, **kw: Any):
+            def inc(self, *a: object, **kw: object) -> None:
                 pass
 
-            def dec(self, *a: object, **kw: Any):
+            def dec(self, *a: object, **kw: object) -> None:
                 pass
 
             def get(self) -> int:
                 return 0
 
         class _NoopGauge:
-            def set(self, *a: object, **kw: Any) -> None:
+            def set(self, *a: object, **kw: object) -> None:
                 pass
 
-            def inc(self, *a: object, **kw: Any) -> None:
+            def inc(self, *a: object, **kw: object) -> None:
                 pass
 
-            def dec(self, *a: object, **kw: Any) -> None:
+            def dec(self, *a: object, **kw: object) -> None:
                 pass
 
             def get(self) -> int:
                 return 0
 
         class _NoopHistogram:
-            def observe(self, *a: object, **kw: Any) -> None:
+            def observe(self, *a: object, **kw: object) -> None:
                 pass
 
-            def get_stats(self) -> dict:
+            def get_stats(self) -> dict[str, float | int]:
                 return {"count": 0, "sum": 0, "avg": 0}
 
         class _NoopRegistry:
-            def counter(self, *a: object, **kw: Any):
+            def counter(self, *a: object, **kw: object) -> _NoopCounter:
                 return _NoopCounter()
 
-            def gauge(self, *a: object, **kw: Any):
+            def gauge(self, *a: object, **kw: object) -> _NoopGauge:
                 return _NoopGauge()
 
-            def histogram(self, *a: object, **kw: Any):
+            def histogram(self, *a: object, **kw: object) -> _NoopHistogram:
                 return _NoopHistogram()
 
         return _NoopRegistry()
 
 
 class EnvResolver:
-    _instance = None
+    _instance: EnvResolver | None = None
 
     def __new__(cls) -> EnvResolver:
         if cls._instance is None:
@@ -219,7 +248,7 @@ class EnvResolver:
             self._cache.clear()
             self._cache_clears.inc()
 
-    def get_cache_stats(self) -> dict:
+    def get_cache_stats(self) -> dict[str, int | list[str]]:
         """获取缓存统计信息"""
         if not hasattr(self, "_cache"):
             return {"size": 0, "keys": []}
@@ -231,7 +260,7 @@ class EnvResolver:
     def get_root(self) -> Path:
         return self.root
 
-    def get_threshold(self, key, default=None):
+    def get_threshold(self, key: str, default: object | None = None) -> object | None:
         return self.config.get("THRESHOLD", {}).get(key, default)
 
 
@@ -239,12 +268,12 @@ class EnvResolver:
 class _ConfigProxy:
     """Config 的代理类，实现懒加载和向后兼容"""
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> object:
         """代理所有属性访问到 EnvResolver 单例"""
         instance = EnvResolver()
         return getattr(instance, name)
 
-    def __setattr__(self, name, value):
+    def __setattr__(self, name: str, value: object) -> None:
         """代理所有属性设置到 EnvResolver 单例"""
         if name == "_instance":
             super().__setattr__(name, value)

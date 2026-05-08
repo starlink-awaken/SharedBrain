@@ -14,7 +14,13 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any
+from typing import Protocol
+
+
+class SQLiteConnection(Protocol):
+    """Protocol for SQLite-like connections used by optimization helpers."""
+
+    def execute(self, statement: str) -> object: ...
 
 
 class DatabaseConfig:
@@ -135,7 +141,7 @@ class SQLiteConfig:
     PRAGMA_JOURNAL_SIZE_LIMIT = 67108864  # 64MB
 
     @classmethod
-    def apply_optimizations(cls, connection: Any) -> None:
+    def apply_optimizations(cls, connection: SQLiteConnection) -> None:
         """Apply SQLite performance optimizations.
 
         Args:

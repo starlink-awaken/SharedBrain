@@ -136,9 +136,10 @@ def _read_pid_bundle() -> dict[str, int] | None:
         return None
 
 
-def _health_check(timeout_s: float = 2.0) -> bool:
+def _health_check(timeout_s: float = 2.0, *, port: int | None = None) -> bool:
     """Return True when the RPC API health endpoint responds."""
-    url = f"http://127.0.0.1:{BOS_API_PORT}/health"
+    target_port = BOS_API_PORT if port is None else int(port)
+    url = f"http://127.0.0.1:{target_port}/health"
     try:
         with urllib.request.urlopen(url, timeout=timeout_s):
             return True
@@ -166,7 +167,9 @@ def _mcp_check(timeout_s: float = 2.0) -> bool:
         return False
 
 
-def _wait_for_health(max_wait_s: int = 15, interval_s: float = 0.5) -> bool:
+def _wait_for_health(
+    max_wait_s: int = 15, interval_s: float = 0.5, *, api_port: int | None = None
+) -> bool:
     """Poll until RPC, standalone health, and MCP endpoints all respond."""
     import itertools
     import threading
@@ -188,7 +191,7 @@ def _wait_for_health(max_wait_s: int = 15, interval_s: float = 0.5) -> bool:
     try:
         deadline = time.monotonic() + max_wait_s
         while time.monotonic() < deadline:
-            if _health_check() and _health_server_check() and _mcp_check():
+            if _health_check(port=api_port) and _health_server_check() and _mcp_check():
                 return True
             time.sleep(interval_s)
         return False
@@ -235,6 +238,8 @@ def _ensure_cli_logging() -> None:
 
 def daemon_start(args: argparse.Namespace) -> None:
     """Start the B-OS daemon in the background."""
+    api_port = int(getattr(args, "port", 0) or BOS_API_PORT)
+
     # 1. Already running?
     pid = _read_pid()
     if pid is not None:
@@ -243,27 +248,27 @@ def daemon_start(args: argparse.Namespace) -> None:
                 json.dumps(
                     {
                         "status": "error",
-                        "message": f"Daemon already running (PID {pid}) on port {BOS_API_PORT}",
+                        "message": f"Daemon already running (PID {pid}) on port {api_port}",
                     }
                 )
             )
             return
-        _log.warning("Daemon already running (PID %d) on port %d", pid, BOS_API_PORT)
+        _log.warning("Daemon already running (PID %d) on port %d", pid, api_port)
         return
 
     # 2. Port collision?
-    if _is_port_in_use(BOS_API_PORT):
+    if _is_port_in_use(api_port):
         if getattr(args, "json", False):
             print(
                 json.dumps(
                     {
                         "status": "error",
-                        "message": f"Port {BOS_API_PORT} is already in use by another process.",
+                        "message": f"Port {api_port} is already in use by another process.",
                     }
                 )
             )
             return
-        _log.error("Port %d is already in use by another process.", BOS_API_PORT)
+        _log.error("Port %d is already in use by another process.", api_port)
         _log.error("   Set BOS_API_PORT=<other_port> to use a different port.")
         return
     if _is_port_in_use(BOS_HEALTH_PORT):
@@ -297,6 +302,7 @@ def daemon_start(args: argparse.Namespace) -> None:
     env = os.environ.copy()
     existing_path = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = ":".join(filter(None, extra_paths + [existing_path]))
+    env["BOS_API_PORT"] = str(api_port)
 
     # 4. Ensure log directory exists
     BOS_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
@@ -313,7 +319,7 @@ def daemon_start(args: argparse.Namespace) -> None:
                 "--host",
                 "127.0.0.1",
                 "--port",
-                str(BOS_API_PORT),
+                str(api_port),
                 "--log-level",
                 getattr(args, "log_level", "info"),
             ],
@@ -368,13 +374,13 @@ def daemon_start(args: argparse.Namespace) -> None:
             api_proc.pid,
             health_proc.pid,
             mcp_proc.pid,
-            BOS_API_PORT,
+            api_port,
             BOS_HEALTH_PORT,
             BOS_MCP_PORT,
         )
 
     # 7. Wait for health
-    if _wait_for_health():
+    if _wait_for_health(api_port=api_port):
         log_fh.close()
         if getattr(args, "json", False):
             print(
@@ -384,13 +390,13 @@ def daemon_start(args: argparse.Namespace) -> None:
                         "api_pid": api_proc.pid,
                         "health_pid": health_proc.pid,
                         "mcp_pid": mcp_proc.pid,
-                        "api_port": BOS_API_PORT,
+                        "api_port": api_port,
                         "mcp_port": BOS_MCP_PORT,
                     }
                 )
             )
         else:
-            _log.info("Daemon started on port %d", BOS_API_PORT)
+            _log.info("Daemon started on port %d", api_port)
     else:
         # Try to read tail of log for diagnostics
         log_fh.flush()

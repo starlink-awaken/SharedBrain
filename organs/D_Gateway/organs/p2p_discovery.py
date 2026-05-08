@@ -486,7 +486,7 @@ def get_p2p() -> P2PDiscovery:
     return _global_p2p
 
 
-def set_p2p(instance: P2PDiscovery):
+def set_p2p(instance: P2PDiscovery) -> None:
     """[PB-5] 手动设置 P2P 单例（主要用于测试）"""
     global _global_p2p
     _global_p2p = instance

@@ -41,7 +41,8 @@ import functools
 import logging
 import time
 from collections.abc import Callable
-from typing import TypeVar
+from types import TracebackType
+from typing import ParamSpec, TypeVar
 
 _log = logging.getLogger(__name__)
 # 尝试导入 prometheus_client，如果失败则使用模拟对象
@@ -57,29 +58,29 @@ except ImportError:
 
     # 模拟指标类，用于 prometheus_client 不可用时
     class _MockMetric:
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
-        def inc(self, *args, **kwargs):
+        def inc(self, *args: object, **kwargs: object) -> None:
             pass
 
-        def observe(self, *args, **kwargs):
+        def observe(self, *args: object, **kwargs: object) -> None:
             pass
 
-        def set(self, *args, **kwargs):
+        def set(self, *args: object, **kwargs: object) -> None:
             pass
 
-        def labels(self, *args, **kwargs) -> _MockMetric:
+        def labels(self, *args: object, **kwargs: object) -> _MockMetric:
             return self
 
         def time(self) -> _NullContextManager:
             return _NullContextManager()
 
     class _NullContextManager:
-        def __enter__(self):
+        def __enter__(self) -> _NullContextManager:
             return self
 
-        def __exit__(self, *args):
+        def __exit__(self, *args: object) -> None:
             pass
 
     class Counter(_MockMetric):
@@ -139,7 +140,8 @@ ARENA_TEST_DURATION = Histogram(
 # 2. 类型变量定义
 # =============================================================================
 
-F = TypeVar("F", bound=Callable[..., any])
+P = ParamSpec("P")
+R = TypeVar("R")
 
 
 # =============================================================================
@@ -151,7 +153,7 @@ def measure_latency(
     histogram: Histogram,
     label_value: str | None = None,
     label_getter: Callable[..., str] | None = None,
-) -> Callable[[F], F]:
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
     测量函数执行时间的装饰器
 
@@ -173,9 +175,9 @@ def measure_latency(
             return snapshot(data)
     """
 
-    def decorator(func: F) -> F:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             start_time = time.perf_counter()
             try:
                 return func(*args, **kwargs)
@@ -199,16 +201,16 @@ def measure_latency(
                 else:
                     histogram.observe(duration)
 
-        return wrapper  # type: ignore[return-value]
+        return wrapper
 
     return decorator
 
 
 def count_requests(
     counter: Counter,
-    label_values: dict | None = None,
-    label_getter: Callable[..., dict] | None = None,
-) -> Callable[[F], F]:
+    label_values: dict[str, object] | None = None,
+    label_getter: Callable[..., dict[str, object]] | None = None,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
     计数函数调用次数的装饰器
 
@@ -233,9 +235,9 @@ def count_requests(
             return process(data, strategy)
     """
 
-    def decorator(func: F) -> F:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             try:
                 return func(*args, **kwargs)
             finally:
@@ -256,7 +258,7 @@ def count_requests(
                 else:
                     counter.inc()
 
-        return wrapper  # type: ignore[return-value]
+        return wrapper
 
     return decorator
 
@@ -325,16 +327,22 @@ class LatencyContext:
             result = perform_reshape()
     """
 
-    def __init__(self, histogram: Histogram, label: str | None = None):
+    def __init__(self, histogram: Histogram, label: str | None = None) -> None:
         self.histogram = histogram
         self.label = label
         self.start_time: float | None = None
 
-    def __enter__(self):
+    def __enter__(self) -> LatencyContext:
         self.start_time = time.perf_counter()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
+        del exc_type, exc_val, exc_tb
         if self.start_time is not None:
             duration = time.perf_counter() - self.start_time
             if self.label and self.histogram._labelnames:
@@ -355,7 +363,7 @@ class HarnessMetrics:
     提供面向对象的方式来记录各种系统指标
     """
 
-    def __init__(self, namespace: str = "harness"):
+    def __init__(self, namespace: str = "harness") -> None:
         """
         初始化 HarnessMetrics
 
@@ -363,7 +371,7 @@ class HarnessMetrics:
             namespace: 指标命名空间前缀
         """
         self.namespace = namespace
-        self._tool_calls = []
+        self._tool_calls: list[dict[str, str | float]] = []
 
     def record_tool_call(
         self,
@@ -406,7 +414,7 @@ class HarnessMetrics:
         """
         RESHAPER_LATENCY.labels(strategy=operation).observe(duration_seconds)
 
-    def get_stats(self) -> dict:
+    def get_stats(self) -> dict[str, int | float]:
         """获取当前指标统计"""
         return {
             "tool_calls_count": len(self._tool_calls),

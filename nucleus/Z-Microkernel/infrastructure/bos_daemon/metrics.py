@@ -28,6 +28,7 @@ A process-global singleton is provided via get_metrics_collector().
 
 import time
 from collections import defaultdict
+from collections.abc import Mapping
 from threading import Lock
 
 # ---------------------------------------------------------------------------
@@ -80,6 +81,55 @@ _METRIC_META: dict[str, tuple[str, str]] = {
     "bos_alert_count": ("gauge", "Current number of active alerts by severity"),
     "bos_alert_escalation_total": ("counter", "Total alert escalations by severity"),
     "bos_slo_violation_total": ("counter", "Total SLO violations by endpoint"),
+    # ── Governance / control-plane observability ───────────────────────────────
+    "bos_control_plane_gate_decisions_total": (
+        "counter",
+        "Total control-plane gate decisions by outcome",
+    ),
+    "bos_control_plane_governance_blocks_total": (
+        "counter",
+        "Total control-plane governance blocks by block type",
+    ),
+    "bos_control_plane_queue_depth": (
+        "gauge",
+        "Current queued control-plane proposals",
+    ),
+    "bos_control_plane_queue_latency_seconds": (
+        "gauge",
+        "Oldest queued control-plane proposal age in seconds",
+    ),
+    "bos_control_plane_retries_total": (
+        "gauge",
+        "Total recorded control-plane retry attempts",
+    ),
+    "bos_control_plane_dead_letters_total": (
+        "gauge",
+        "Total control-plane dead-letter records",
+    ),
+    "bos_control_plane_failure_class_total": (
+        "gauge",
+        "Control-plane dead-letter counts by failure class",
+    ),
+    "bos_control_plane_block_rate": (
+        "gauge",
+        "Fraction of gate decisions blocked by governance controls",
+    ),
+    "bos_control_plane_approval_submissions_total": (
+        "counter",
+        "Total approval submissions by outcome",
+    ),
+    "bos_control_plane_approval_latency_seconds": (
+        "gauge",
+        "Latest approval decision latency in seconds by outcome",
+    ),
+    "bos_control_plane_continuity_signals_total": (
+        "counter",
+        "Total continuity-related control-plane signals by stage",
+    ),
+    "bos_control_plane_dispatch_total": (
+        "counter",
+        "Total control-plane dispatch attempts by path and outcome",
+    ),
     # ── Process (standard Prometheus process metrics) ─────────────────────────
     "process_resident_memory_bytes": ("gauge", "Process resident memory (RSS) in bytes"),
     "process_start_time_seconds": ("gauge", "Process start time in seconds since Unix epoch"),
@@ -173,6 +223,33 @@ class MetricsCollector:
         with self._lock:
             self._counters.clear()
             self._label_maps.clear()
+
+    def sync_labeled_gauge(
+        self,
+        name: str,
+        label_name: str,
+        values: Mapping[str, float],
+    ) -> None:
+        """Set gauge values for ``label_name`` and zero missing labels to prevent drift."""
+        incoming: dict[str, float] = {str(label): float(value) for label, value in values.items()}
+        with self._lock:
+            existing_labels: set[str] = set()
+            for key in self._gauges.get(name, {}):
+                label_value = self._extract_label_value(name, key, label_name)
+                if label_value is not None:
+                    existing_labels.add(label_value)
+
+            for label_value, value in incoming.items():
+                labels = {label_name: label_value}
+                key = _labels_key(labels)
+                self._gauges[name][key] = value
+                self._label_maps[name][key] = labels
+
+            for stale_label in existing_labels - set(incoming):
+                labels = {label_name: stale_label}
+                key = _labels_key(labels)
+                self._gauges[name][key] = 0.0
+                self._label_maps[name][key] = labels
 
     # ------------------------------------------------------------------
     # Rendering
@@ -296,6 +373,21 @@ class MetricsCollector:
                 k, v = part.split("=", 1)
                 kv[k] = v.strip('"')
         return _labels_str(kv) if kv else ""
+
+    def _extract_label_value(self, name: str, key: str, label_name: str) -> str | None:
+        """Return ``label_name`` value from an internal label key, if present."""
+        stored = self._label_maps[name].get(key)
+        if stored and label_name in stored:
+            return str(stored[label_name])
+        if not key:
+            return None
+        for part in key.split(","):
+            if "=" not in part:
+                continue
+            k, v = part.split("=", 1)
+            if k == label_name:
+                return v.strip('"')
+        return None
 
 
 # ---------------------------------------------------------------------------

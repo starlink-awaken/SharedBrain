@@ -198,7 +198,7 @@ class HabitLearner(BaseMembrane):
     # FactGraph lazy initialization
     # ------------------------------------------------------------------
 
-    def _get_fact_graph(self):
+    def _get_fact_graph(self) -> object | None:
         """Lazily load FactGraph to avoid circular import at startup."""
         try:
             from .fact_graph import FactGraph

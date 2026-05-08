@@ -14,6 +14,7 @@ import os
 import sqlite3
 import time
 import uuid
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -71,7 +72,8 @@ DB_PATH = str(ProjectPaths.get_db_path("core", "mcp_messages.db"))
 mcp = FastMCP("bos-agent-router")
 
 
-def _get_connection(max_retries=5) -> sqlite3.Connection:
+def _get_connection(max_retries: int = 5) -> sqlite3.Connection:
+    max_retries = max(1, int(max_retries))
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 
     for attempt in range(max_retries):
@@ -113,7 +115,7 @@ def _get_connection(max_retries=5) -> sqlite3.Connection:
     raise sqlite3.OperationalError(f"Database locked after {max_retries} retries")
 
 
-def _load_cross_domain_attr(module_path: str, attr_name: str):
+def _load_cross_domain_attr(module_path: str, attr_name: str) -> Any:
     """Load a cross-organ attribute lazily while preserving import-safe failures."""
     try:
         module = importlib.import_module(module_path)
@@ -122,7 +124,7 @@ def _load_cross_domain_attr(module_path: str, attr_name: str):
         raise ImportError(f"Unable to load {attr_name} from {module_path}") from exc
 
 
-def _load_optional_cross_domain_attr(module_path: str, attr_name: str):
+def _load_optional_cross_domain_attr(module_path: str, attr_name: str) -> Any | None:
     try:
         return _load_cross_domain_attr(module_path, attr_name)
     except ImportError:
@@ -205,7 +207,7 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
 
 
 # [PB-5] Lazy import — avoid cross-organ module-level coupling.
-def _get_global_forge():
+def _get_global_forge() -> Any | None:
     """Lazy import to avoid cross-organ coupling with D-Genesis."""
     return _load_optional_cross_domain_attr(
         "organs.D_Genesis.organs.evolution_forge",
@@ -259,7 +261,7 @@ def agent_ack(
             return f"Error: {e}"
 
 
-def _cascade_cancel(conn, failed_msg_id: str):
+def _cascade_cancel(conn: sqlite3.Connection, failed_msg_id: str) -> None:
     """Recursively cancels all messages that depend on a failed message."""
     cursor = conn.cursor()
     # Find immediate dependents
@@ -620,7 +622,7 @@ def monitoring_pulse() -> dict:
         return {"status": "error", "metrics": {}, "timestamp": int(time.time()), "error": str(e)}
 
 
-def run(transport: str = "stdio", port: int | None = None):
+def run(transport: str = "stdio", port: int | None = None) -> None:
     if port is None:
         port = int(os.environ.get("BOS_MCP_SSE_PORT", 7421))
     if transport == "stdio":

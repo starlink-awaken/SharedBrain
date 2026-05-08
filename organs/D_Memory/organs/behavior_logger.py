@@ -108,7 +108,7 @@ class BehaviorLogger(BaseMembrane):
         summary = logger.get_user_activity_summary("@Prime", days=7)
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/behavior_logger.py")
         self._fact_graph = None
         self._fg_available = True

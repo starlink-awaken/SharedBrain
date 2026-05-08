@@ -414,5 +414,9 @@ class KnowledgeDistiller(BaseMembrane):
             confidence=confidence,
         )
 
+    def validate_internal_state(self) -> bool:
+        """Return True when core runtime attributes are initialized."""
+        return hasattr(self, "root") and hasattr(self, "output_dir")
+
 
 Distiller = KnowledgeDistiller()
