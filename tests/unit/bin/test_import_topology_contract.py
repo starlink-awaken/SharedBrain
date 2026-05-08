@@ -95,6 +95,47 @@ def test_module_scope_sys_path_alias_import_is_reported(tmp_path, monkeypatch) -
     assert violations[0].code == "module-scope-sys-path-mutation"
 
 
+def test_module_scope_sys_path_alias_name_rebind_is_allowed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("from sys import path as sys_path\nsys_path = ['x']\n", encoding="utf-8")
+
+    assert topology.check_file(module) == []
+
+
+def test_module_scope_sys_path_rebind_is_reported(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import sys\nsys.path = ['x']\n", encoding="utf-8")
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-sys-path-rebind"
+
+
+def test_module_scope_sys_path_augassign_is_reported(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import sys\nsys.path += ['x']\n", encoding="utf-8")
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-sys-path-rebind"
+
+
+def test_function_scope_sys_path_rebind_is_allowed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import sys\n\n"
+        "def bootstrap_inside_test() -> None:\n"
+        "    sys.path = ['x']\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module) == []
+
+
 def test_module_scope_os_environ_mutation_is_reported_when_enabled(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "test_module.py"
@@ -150,6 +191,43 @@ def test_module_scope_os_environ_update_call_is_reported_when_enabled(
     assert violations[0].code == "module-scope-os-environ-mutation"
 
 
+def test_module_scope_os_environ_assigned_alias_mutation_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import os\nenv = os.environ\nenv['BOS_ROOT'] = 'x'\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_os_environ_pop_call_is_reported_when_enabled(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import os\nos.environ.pop('BOS_ROOT', None)\n", encoding="utf-8")
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_delete_os_environ_item_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import os\ndel os.environ['BOS_ROOT']\n", encoding="utf-8")
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
 def test_check_file_reports_parse_error_as_violation(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "broken_module.py"
@@ -158,3 +236,22 @@ def test_check_file_reports_parse_error_as_violation(tmp_path, monkeypatch) -> N
     violations = topology.check_file(module)
     assert len(violations) == 1
     assert violations[0].code == "module-parse-error"
+
+
+def test_check_file_reports_read_error_as_violation(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "unreadable_module.py"
+    module.write_text("print('x')\n", encoding="utf-8")
+    module_resolved = module.resolve()
+    original_read_text = Path.read_text
+
+    def _raising_read_text(self: Path, encoding: str = "utf-8") -> str:
+        if self == module_resolved:
+            raise UnicodeDecodeError("utf-8", b"\x80", 0, 1, "invalid start byte")
+        return original_read_text(self, encoding=encoding)
+
+    monkeypatch.setattr(Path, "read_text", _raising_read_text)
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-read-error"
