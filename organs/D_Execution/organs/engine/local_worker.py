@@ -11,9 +11,10 @@ import json
 import logging
 import os
 import sys
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Protocol
 
 _log = logging.getLogger(__name__)
 _PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -43,6 +44,27 @@ response = {
 sys.stdout.write(json.dumps(response))
 """
 
+TaskPayload = dict[str, object]
+TaskResult = dict[str, object]
+TaskIntent = object
+
+
+class TaskRecordProtocol(Protocol):
+    task_id: str
+    intent: str
+
+
+class TaskStoreProtocol(Protocol):
+    def get_retryable_tasks(self) -> list[TaskRecordProtocol]: ...
+
+    def transition(self, task_id: str, new_state: object, **kwargs: object) -> None: ...
+
+    def claim_next_priority(self, worker_id: str) -> TaskRecordProtocol | None: ...
+
+    async def wait_for_task(self, timeout: float = 5.0) -> bool: ...
+
+    def schedule_retry(self, task_id: str) -> bool: ...
+
 
 @dataclass
 class LocalWorkerConfig:
@@ -70,12 +92,12 @@ class LocalWorker:
         self._running = False
         self._semaphore = asyncio.Semaphore(self._config.max_concurrent)
         self._tasks: set[asyncio.Task[None]] = set()
-        self._store: Any = None
+        self._store: TaskStoreProtocol | None = None
         self._poll_task: asyncio.Task[None] | None = None
 
     # -- store access (lazy) ------------------------------------------------
 
-    def _get_store(self) -> Any:
+    def _get_store(self) -> TaskStoreProtocol:
         if self._store is None:
             from organs.D_Execution.organs.engine.task_store import TaskStore
 
@@ -84,11 +106,11 @@ class LocalWorker:
         return self._store
 
     @property
-    def store(self) -> Any:
+    def store(self) -> TaskStoreProtocol:
         return self._get_store()
 
     @store.setter
-    def store(self, value: Any) -> None:
+    def store(self, value: TaskStoreProtocol) -> None:
         self._store = value
 
     # -- lifecycle -----------------------------------------------------------
@@ -161,7 +183,7 @@ class LocalWorker:
     # -- intent parsing ------------------------------------------------------
 
     @staticmethod
-    def _parse_intent(raw: str) -> tuple[str, dict[str, Any]]:
+    def _parse_intent(raw: str) -> tuple[TaskIntent, TaskPayload]:
         """Parse a JSON intent string into *(type, payload)*.
 
         Expected format: ``{"type": "shell", "command": "..."}``
@@ -179,7 +201,7 @@ class LocalWorker:
 
     # -- execution -----------------------------------------------------------
 
-    async def _run_task(self, task_id: str, intent: str, payload: dict[str, Any]) -> None:
+    async def _run_task(self, task_id: str, intent: TaskIntent, payload: TaskPayload) -> None:
         from organs.D_Execution.organs.engine.task_store import TaskState
 
         store = self._get_store()
@@ -197,28 +219,28 @@ class LocalWorker:
                 store.schedule_retry(task_id)
 
     async def _execute_task(
-        self, task_id: str, intent: str, payload: dict[str, Any]
-    ) -> dict[str, Any]:
+        self, task_id: str, intent: TaskIntent, payload: TaskPayload
+    ) -> TaskResult:
         """Execute a single task based on its type."""
         _log.info("Executing task %s (type=%s)", task_id, intent)
         timeout = float(payload.pop("timeout", self._config.task_timeout))
 
-        handlers: dict[str, Any] = {
+        handlers: dict[str, Callable[[], Awaitable[TaskResult]]] = {
             "shell": lambda: self._execute_shell(
-                payload.get("command", ""),
+                str(payload.get("command", "")),
                 timeout,
             ),
-            "python": lambda: self._execute_python(payload.get("code", ""), timeout),
-            "echo": lambda: self._execute_echo(payload.get("message", "")),
+            "python": lambda: self._execute_python(str(payload.get("code", "")), timeout),
+            "echo": lambda: self._execute_echo(str(payload.get("message", ""))),
         }
 
-        handler = handlers.get(intent)
+        handler = handlers.get(intent) if isinstance(intent, str) else None
         if handler is None:
             msg = f"Unknown task type: {intent}"
             raise ValueError(msg)
         return await handler()
 
-    async def _execute_shell(self, command: str, timeout: float) -> dict[str, Any]:
+    async def _execute_shell(self, command: str, timeout: float) -> TaskResult:
         """Execute a shell command via subprocess with timeout."""
         proc = await asyncio.create_subprocess_shell(
             command,
@@ -249,7 +271,7 @@ class LocalWorker:
             "returncode": proc.returncode,
         }
 
-    async def _execute_python(self, code: str, timeout: float) -> dict[str, Any]:
+    async def _execute_python(self, code: str, timeout: float) -> TaskResult:
         """Execute Python code in a sandboxed subprocess with timeout enforcement."""
         env = os.environ.copy()
         existing_pythonpath = env.get("PYTHONPATH")
@@ -291,14 +313,23 @@ class LocalWorker:
         except json.JSONDecodeError as exc:
             msg = f"Python execution returned invalid sandbox payload: {stdout_str}"
             raise RuntimeError(msg) from exc
-        if not exec_result["success"]:
-            msg = exec_result["error"] or "Python execution failed"
+        if not isinstance(exec_result, dict):
+            msg = f"Python execution returned non-object sandbox payload: {stdout_str}"
             raise RuntimeError(msg)
+
+        success = bool(exec_result.get("success", False))
+        if not success:
+            raw_error = exec_result.get("error")
+            msg = str(raw_error) if isinstance(raw_error, str) and raw_error else "Python execution failed"
+            raise RuntimeError(msg)
+
+        raw_output = exec_result.get("output", "")
+        raw_result = exec_result.get("result")
         return {
-            "stdout": str(exec_result["output"]).strip(),
-            "result": exec_result["result"],
+            "stdout": str(raw_output).strip(),
+            "result": raw_result,
         }
 
-    async def _execute_echo(self, message: str) -> dict[str, Any]:
+    async def _execute_echo(self, message: str) -> TaskResult:
         """Simple echo handler for testing."""
         return {"echo": message}

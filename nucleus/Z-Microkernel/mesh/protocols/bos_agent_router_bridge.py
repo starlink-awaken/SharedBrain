@@ -37,6 +37,7 @@ import os
 import sqlite3
 import time
 import uuid
+from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -131,7 +132,7 @@ def _ensure_db() -> None:
 _ensure_db()
 
 
-def agent_receive(target):
+def agent_receive(target: str) -> list[dict[str, Any]]:
     """从 SQLite 读取发给 target 的 pending 消息"""
     messages = []
     try:
@@ -160,7 +161,7 @@ def agent_receive(target):
     return messages
 
 
-def agent_ack(msg_id):
+def agent_ack(msg_id: str) -> bool:
     """将消息标记为 processed"""
     try:
         with _connect() as conn:
@@ -172,7 +173,14 @@ def agent_ack(msg_id):
         return False
 
 
-def agent_send(source, target, phase, summary, content, constraints=""):
+def agent_send(
+    source: str,
+    target: str,
+    phase: int,
+    summary: str,
+    content: Any,
+    constraints: str = "",
+) -> str | None:
     """发送消息"""
     msg_id = str(uuid.uuid4())
     try:
@@ -199,7 +207,7 @@ def agent_send(source, target, phase, summary, content, constraints=""):
         return None
 
 
-def agent_send_envelope(envelope) -> str | None:
+def agent_send_envelope(envelope: Any) -> str | None:
     """Send a MessageEnvelope with persistent rate limiting."""
     import time
 
@@ -278,7 +286,7 @@ def agent_send_envelope(envelope) -> str | None:
         return None
 
 
-def agent_receive_envelopes(target) -> list:
+def agent_receive_envelopes(target: str) -> list[Any]:
     """Receive pending MessageEnvelopes for target"""
     from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
@@ -320,7 +328,7 @@ def agent_receive_envelopes(target) -> list:
 # ==========================================
 
 
-def register_node(node_id, role, node_type="passive"):
+def register_node(node_id: str, role: str, node_type: str = "passive") -> bool:
     """
     注册当前进程为一个 Swarm 节点（主动 Agent 或被动 Worker）
     node_type: 'passive' (后台守护拉起) 或 'active' (主动附身如OpenCode)
@@ -347,7 +355,7 @@ def register_node(node_id, role, node_type="passive"):
         return False
 
 
-def heartbeat(node_id):
+def heartbeat(node_id: str) -> None:
     """更新节点的心跳时间"""
     try:
         with _connect() as conn:
@@ -360,7 +368,7 @@ def heartbeat(node_id):
         _log.warning("node heartbeat update failed: %s", e)
 
 
-def get_online_nodes(timeout_seconds=30):
+def get_online_nodes(timeout_seconds: int = 30) -> list[dict[str, Any]]:
     """查询当前活跃的节点 (30秒内有心跳的)"""
     active_nodes = []
     try:

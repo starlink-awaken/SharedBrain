@@ -15,13 +15,17 @@ import logging
 import os
 import sqlite3
 from abc import ABC, abstractmethod
-from typing import Any
+from typing import TypeAlias
 
 _log = logging.getLogger(__name__)
 
 # Re-export sqlite3 exception types so consumers don't need direct sqlite3 imports
 SQLiteError = sqlite3.Error
 SQLiteOperationalError = sqlite3.OperationalError
+
+SQLParam: TypeAlias = str | int | float | bytes | None
+SQLParams: TypeAlias = tuple[SQLParam, ...]
+RowData: TypeAlias = dict[str, object]
 
 
 class IStorageProvider(ABC):
@@ -40,15 +44,15 @@ class IRelationalProvider(IStorageProvider):
     """Interface for relational (SQL) storage."""
 
     @abstractmethod
-    def execute(self, sql: str, params: tuple = ()) -> Any:
+    def execute(self, sql: str, params: SQLParams = ()) -> sqlite3.Cursor:
         pass
 
     @abstractmethod
-    def fetch_all(self, sql: str, params: tuple = ()) -> list[dict[str, Any]]:
+    def fetch_all(self, sql: str, params: SQLParams = ()) -> list[RowData]:
         pass
 
     @abstractmethod
-    def fetch_one(self, sql: str, params: tuple = ()) -> dict[str, Any] | None:
+    def fetch_one(self, sql: str, params: SQLParams = ()) -> RowData | None:
         pass
 
 
@@ -72,7 +76,7 @@ class IBlobProvider(IStorageProvider):
 
 
 class SQLiteRelationalProvider(IRelationalProvider):
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         self.db_path = db_path
         self._conn: sqlite3.Connection | None = None
 
@@ -115,24 +119,32 @@ class SQLiteRelationalProvider(IRelationalProvider):
             finally:
                 self._conn = None
 
-    def execute_write(self, sql: str, params: tuple = ()) -> Any:
+    def _require_connection(self) -> sqlite3.Connection:
+        self.connect()
+        conn = self._conn
+        if conn is None:
+            msg = "SQLite provider connection is unavailable after connect()"
+            raise RuntimeError(msg)
+        return conn
+
+    def execute_write(self, sql: str, params: SQLParams = ()) -> sqlite3.Cursor:
         """Execute a write statement (INSERT/UPDATE/DELETE) with auto-commit."""
-        self.connect()
-        with self._conn:  # type: ignore
-            return self._conn.execute(sql, params)  # type: ignore
+        conn = self._require_connection()
+        with conn:
+            return conn.execute(sql, params)
 
-    def execute(self, sql: str, params: tuple = ()) -> Any:
-        self.connect()
-        return self._conn.execute(sql, params)  # type: ignore
+    def execute(self, sql: str, params: SQLParams = ()) -> sqlite3.Cursor:
+        conn = self._require_connection()
+        return conn.execute(sql, params)
 
-    def fetch_all(self, sql: str, params: tuple = ()) -> list[dict[str, Any]]:
-        self.connect()
-        cursor = self._conn.execute(sql, params)  # type: ignore
+    def fetch_all(self, sql: str, params: SQLParams = ()) -> list[RowData]:
+        conn = self._require_connection()
+        cursor = conn.execute(sql, params)
         return [dict(row) for row in cursor.fetchall()]
 
-    def fetch_one(self, sql: str, params: tuple = ()) -> dict[str, Any] | None:
-        self.connect()
-        cursor = self._conn.execute(sql, params)  # type: ignore
+    def fetch_one(self, sql: str, params: SQLParams = ()) -> RowData | None:
+        conn = self._require_connection()
+        cursor = conn.execute(sql, params)
         row = cursor.fetchone()
         return dict(row) if row else None
 
@@ -141,7 +153,7 @@ class SQLiteRelationalProvider(IRelationalProvider):
 
 
 class FileBlobProvider(IBlobProvider):
-    def __init__(self, root_dir: str):
+    def __init__(self, root_dir: str) -> None:
         self.root_dir = root_dir
 
     def connect(self) -> None:

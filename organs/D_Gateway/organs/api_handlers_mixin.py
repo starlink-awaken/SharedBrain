@@ -42,7 +42,7 @@ class _GatewayHandlersSelf(Protocol):
     def health_check(self) -> dict[str, Any]: ...
 
 
-def _get_fact_graph_class():
+def _get_fact_graph_class() -> type[Any]:
     """Load D-Memory FactGraph lazily to avoid direct cross-organ imports."""
     try:
         module = importlib.import_module("organs.D_Memory.organs.fact_graph")

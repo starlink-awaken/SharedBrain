@@ -20,7 +20,7 @@ from typing import Any, cast
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
 
@@ -70,8 +70,8 @@ def verify_api_key(
 
 class RpcRequest(BaseModel):
     uri: str
-    params: dict[str, Any] = {}
-    payload: dict[str, Any] = {}
+    params: dict[str, Any] = Field(default_factory=dict)
+    payload: dict[str, Any] = Field(default_factory=dict)
 
 
 class SessionCreateRequest(BaseModel):
@@ -148,9 +148,12 @@ async def _dispatch_rpc(req: RpcRequest) -> Any:
     from .control_plane import _maybe_gate_control_plane_execution, stage_router_approval_proposal
 
     _api._log.debug("📥 [Daemon] Received RPC: %s", req.uri)
+    dispatch_path = "router"
+    dispatch_outcome = "success"
     try:
         router_inst = _api._get_router()
         if router_inst is None:
+            dispatch_outcome = "error"
             return _api._error_response(
                 "router_unavailable",
                 "Router subsystem unavailable",
@@ -160,6 +163,8 @@ async def _dispatch_rpc(req: RpcRequest) -> Any:
         params = dict(req.params or req.payload or {})
         gate_error = _maybe_gate_control_plane_execution(req.uri, params)
         if gate_error is not None:
+            dispatch_path = "control_plane_gate"
+            dispatch_outcome = "gated"
             return gate_error
         dispatch_result = router_inst.call(req.uri, params)
         result: Any
@@ -174,24 +179,37 @@ async def _dispatch_rpc(req: RpcRequest) -> Any:
                     "Execution RPC fallback engaged for allowlisted URI %s",
                     req.uri,
                 )
+                dispatch_path = "execution_coordinator_fallback"
                 result = _annotate_execution_fallback(fallback)
             else:
                 _api._log.warning(
                     "Execution RPC fallback unavailable for allowlisted URI %s",
                     req.uri,
                 )
+                dispatch_path = "execution_coordinator_fallback_unavailable"
+                dispatch_outcome = "error"
                 result = _execution_fallback_unavailable_error(req.uri, result)
         if isinstance(result, dict) and result.get("status") == "approval_required":
+            dispatch_outcome = "approval_required"
             stage_router_approval_proposal(uri=req.uri, params=params, approval_result=result)
+        if isinstance(result, dict) and result.get("status") == "error":
+            dispatch_outcome = "error"
         if isinstance(result, dict):
             return _api._normalize_error_result(result, component="bos_daemon.rpc")
         return result
     except Exception as exc:  # noqa: BLE001
+        dispatch_path = "dispatch_exception"
+        dispatch_outcome = "error"
         return _api._error_response(
             "rpc_dispatch_error",
             str(exc),
             component="bos_daemon.rpc",
             detail={"uri": req.uri},
+        )
+    finally:
+        _api.get_metrics_collector().inc(
+            "bos_control_plane_dispatch_total",
+            labels={"path": dispatch_path, "outcome": dispatch_outcome},
         )
 
 

@@ -11,6 +11,7 @@ import dataclasses
 import json
 import logging
 import os
+import re
 import sqlite3
 import threading
 import time
@@ -454,22 +455,80 @@ def tool_execution_submit_task(params: JSONDict, ctx: ToolContext) -> JSONDict: 
 
 
 def tool_governance_submit_request(params: JSONDict, ctx: ToolContext) -> JSONDict:  # noqa: ARG001
+    if not isinstance(params, dict):
+        return {
+            "status": "failed",
+            "type": "invalid",
+            "error": "params must be an object",
+        }
+    request_type_raw = params.get("request_type", "general")
+    if not isinstance(request_type_raw, str):
+        return {
+            "status": "failed",
+            "type": "invalid",
+            "error": "request_type must be a string",
+        }
+    canonical_request_type = re.sub(r"[^a-z0-9]+", "_", request_type_raw.strip().lower()).strip("_")
+    if not canonical_request_type:
+        return {
+            "status": "failed",
+            "type": "invalid",
+            "error": "request_type must be a non-empty string",
+        }
+    payload = params.get("payload", {})
+    if not isinstance(payload, dict):
+        return {
+            "status": "failed",
+            "type": canonical_request_type,
+            "error": "payload must be an object",
+        }
+    try:
+        json.dumps(payload)
+    except (TypeError, ValueError):
+        return {
+            "status": "failed",
+            "type": canonical_request_type,
+            "error": "payload must be JSON-serializable",
+        }
+    risky_request_type_map = {
+        "high_risk_action": "high_risk_action",
+        "destructive_action": "destructive_action",
+        "privileged_action": "privileged_action",
+    }
+    classified_request_type = risky_request_type_map.get(canonical_request_type, canonical_request_type)
+    is_risky = canonical_request_type in risky_request_type_map
+    requester = params.get("requester", "mcp-client")
+    requester_id = str(requester).strip() if isinstance(requester, str) else "mcp-client"
+    if not requester_id:
+        requester_id = "mcp-client"
     try:
         ApprovalRouter = __import__(  # noqa: PLC0415, N806
             "organs.D_Governance.organs.approval_router", fromlist=["ApprovalRouter"]
         ).ApprovalRouter
         req = ApprovalRouter().submit_request(
-            request_type=params.get("request_type", "general"),
-            payload=params.get("payload", {}),
-            requester=params.get("requester", "mcp-client"),
+            request_type=classified_request_type,
+            payload=payload,
+            requester=requester_id,
         )
         return {"request_id": req.id, "status": req.status, "type": req.type}
     except ImportError as exc:
+        if is_risky:
+            return {
+                "status": "failed",
+                "type": classified_request_type,
+                "error": str(exc),
+            }
         return {
             "request_id": f"REQ-{str(uuid.uuid4())[:8]}",
             "status": "pending",
-            "type": params.get("request_type", "general"),
+            "type": classified_request_type,
             "note": str(exc),
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "status": "failed",
+            "type": classified_request_type,
+            "error": str(exc),
         }
 
 

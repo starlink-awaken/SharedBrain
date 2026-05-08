@@ -27,6 +27,8 @@ from __future__ import annotations
 # =============================================================================
 import argparse
 import sys
+from collections.abc import Mapping
+from typing import Any
 
 from .api_client import DaemonConnectionError, bos_call
 
@@ -68,10 +70,12 @@ def handle_logos_fault_status(args: argparse.Namespace) -> None:
     获取故障容错策略的当前状态。
     """
     try:
-        result = bos_call("bos://logos/fault_tolerance/status", {})
+        result: Mapping[str, Any] = bos_call("bos://logos/fault_tolerance/status", {})
 
         if result.get("status") == "success":
             data = result.get("data", {})
+            if not isinstance(data, Mapping):
+                data = {}
 
             if _RICH:
                 console.rule("[bold cyan]Fault Tolerance Policy Status")
@@ -108,12 +112,14 @@ def handle_logos_fault_evaluate(args: argparse.Namespace) -> None:
     评估当前的故障容错策略配置。
     """
     try:
-        result = bos_call("bos://logos/fault_tolerance/evaluate", {})
+        result: Mapping[str, Any] = bos_call("bos://logos/fault_tolerance/evaluate", {})
 
         if result.get("status") == "success":
             print_success("Fault tolerance evaluation completed")
 
             data = result.get("data", {})
+            if not isinstance(data, Mapping):
+                data = {}
             if _RICH:
                 console.rule("[bold cyan]Evaluation Results")
                 for key, value in data.items():
@@ -140,7 +146,7 @@ def handle_logos_fault_configure(args: argparse.Namespace) -> None:
     """
     try:
         # Build configuration from args
-        config = {}
+        config: dict[str, int | str] = {}
         if hasattr(args, "max_failures") and args.max_failures is not None:
             config["max_failures"] = args.max_failures
         if hasattr(args, "timeout") and args.timeout is not None:
@@ -148,12 +154,14 @@ def handle_logos_fault_configure(args: argparse.Namespace) -> None:
         if hasattr(args, "retry_policy") and args.retry_policy:
             config["retry_policy"] = args.retry_policy
 
-        result = bos_call("bos://logos/fault_tolerance/configure", config)
+        result: Mapping[str, Any] = bos_call("bos://logos/fault_tolerance/configure", config)
 
         if result.get("status") == "success":
             print_success("Fault tolerance policy configured successfully")
 
             data = result.get("data", {})
+            if not isinstance(data, Mapping):
+                data = {}
             if data.get("config"):
                 print_info("New configuration applied")
         else:
@@ -173,10 +181,12 @@ def handle_logos_fault_stats(args: argparse.Namespace) -> None:
     获取故障容错策略的统计数据。
     """
     try:
-        result = bos_call("bos://logos/fault_tolerance/stats", {})
+        result: Mapping[str, Any] = bos_call("bos://logos/fault_tolerance/stats", {})
 
         if result.get("status") == "success":
             data = result.get("data", {})
+            if not isinstance(data, Mapping):
+                data = {}
 
             if _RICH:
                 console.rule("[bold cyan]Fault Tolerance Statistics")

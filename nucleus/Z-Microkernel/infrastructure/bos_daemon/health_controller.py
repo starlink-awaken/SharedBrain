@@ -465,6 +465,48 @@ def _update_live_gauges() -> float:
     if dropped_delta:
         collector.inc("bos_event_stream_dropped_events_total", value=float(dropped_delta))
     _LAST_EVENT_STREAM_DROPPED_EVENTS_TOTAL = dropped_events_total
+    control_plane_posture = _check_control_plane_posture()
+    control_plane_observability = control_plane_posture.get("observability", {})
+    control_plane_queue = control_plane_observability.get("queue", {})
+    control_plane_retries = control_plane_observability.get("retries", {})
+    control_plane_failures = control_plane_observability.get("failures", {})
+    control_plane_gate = control_plane_observability.get("gate", {})
+    collector.set(
+        "bos_control_plane_queue_depth",
+        float(control_plane_queue.get("pending_proposals", 0)),
+    )
+    collector.set(
+        "bos_control_plane_queue_latency_seconds",
+        float(control_plane_queue.get("oldest_pending_age_seconds", 0.0)),
+    )
+    collector.set(
+        "bos_control_plane_retries_total",
+        float(control_plane_retries.get("total", 0)),
+    )
+    collector.set(
+        "bos_control_plane_dead_letters_total",
+        float(control_plane_failures.get("total_dead_letters", 0)),
+    )
+    collector.set(
+        "bos_control_plane_block_rate",
+        float(control_plane_gate.get("block_rate", 0.0)),
+    )
+    failure_classes = control_plane_failures.get("classes", {})
+    if isinstance(failure_classes, dict):
+        collector.sync_labeled_gauge(
+            "bos_control_plane_failure_class_total",
+            "failure_class",
+            {
+                str(failure_class): float(count)
+                for failure_class, count in failure_classes.items()
+            },
+        )
+    else:
+        collector.sync_labeled_gauge(
+            "bos_control_plane_failure_class_total",
+            "failure_class",
+            {},
+        )
     event_stream_status = event_stream["health"] if event_stream["status"] == "active" else "unavailable"
     overall = _overall_status(
         {
@@ -473,6 +515,7 @@ def _update_live_gauges() -> float:
             "database": _check_database(),
             "workers": workers_info,
             "event_stream": {"status": event_stream_status},
+            "control_plane": {"status": str(control_plane_posture.get("status", "unknown"))},
         }
     )
     collector.set("bos_health_status", _health_status_code(overall))
@@ -550,6 +593,96 @@ async def metrics_snapshot() -> dict[str, Any]:
     snapshot["alerts"] = {
         "active_count": collector.get_value("bos_alert_count"),
         "escalation_total": collector.get_counter_sum("bos_alert_escalation_total"),
+    }
+
+    control_plane_posture = _check_control_plane_posture()
+    control_plane_observability = control_plane_posture.get("observability", {})
+    snapshot["control_plane"] = {
+        "gate_mode": control_plane_posture.get("gate_mode", "unknown"),
+        "queue": {
+            "pending_proposals": collector.get_value("bos_control_plane_queue_depth"),
+            "oldest_pending_age_seconds": collector.get_value("bos_control_plane_queue_latency_seconds"),
+        },
+        "retries": {
+            "total": collector.get_value("bos_control_plane_retries_total"),
+        },
+        "failures": {
+            "total_dead_letters": collector.get_value("bos_control_plane_dead_letters_total"),
+            "classes": control_plane_observability.get("failures", {}).get("classes", {}),
+        },
+        "gate": {
+            "decisions_total": collector.get_counter_sum("bos_control_plane_gate_decisions_total"),
+            "blocked_total": collector.get_counter_sum("bos_control_plane_governance_blocks_total"),
+            "block_rate": collector.get_value("bos_control_plane_block_rate"),
+            "approval_required_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "approval_required"},
+            ),
+            "denied_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "denied"},
+            ),
+            "missing_envelope_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "missing_envelope"},
+            ),
+            "invalid_control_plane_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "invalid_control_plane"},
+            ),
+        },
+        "approval": {
+            "submissions_total": collector.get_counter_sum("bos_control_plane_approval_submissions_total"),
+            "latest_decision_latency_seconds": collector.get_value(
+                "bos_control_plane_approval_latency_seconds"
+            ),
+            "approved_total": collector.get_value(
+                "bos_control_plane_approval_submissions_total",
+                labels={"outcome": "approved"},
+            ),
+            "denied_total": collector.get_value(
+                "bos_control_plane_approval_submissions_total",
+                labels={"outcome": "denied"},
+            ),
+        },
+        "continuity": {
+            "signals_total": collector.get_counter_sum("bos_control_plane_continuity_signals_total"),
+            "proposal_staged_total": collector.get_value(
+                "bos_control_plane_continuity_signals_total",
+                labels={"signal": "proposal_staged"},
+            ),
+            "dispatch_succeeded_total": collector.get_value(
+                "bos_control_plane_continuity_signals_total",
+                labels={"signal": "dispatch_succeeded"},
+            ),
+            "dispatch_failed_total": collector.get_value(
+                "bos_control_plane_continuity_signals_total",
+                labels={"signal": "dispatch_failed"},
+            ),
+            "denied_total": collector.get_value(
+                "bos_control_plane_continuity_signals_total",
+                labels={"signal": "denied"},
+            ),
+        },
+        "dispatch": {
+            "total": collector.get_counter_sum("bos_control_plane_dispatch_total"),
+            "direct_success_total": collector.get_value(
+                "bos_control_plane_dispatch_total",
+                labels={"outcome": "success", "path": "router"},
+            ),
+            "fallback_success_total": collector.get_value(
+                "bos_control_plane_dispatch_total",
+                labels={"outcome": "success", "path": "execution_coordinator_fallback"},
+            ),
+            "gated_total": collector.get_value(
+                "bos_control_plane_dispatch_total",
+                labels={"outcome": "gated", "path": "control_plane_gate"},
+            ),
+            "error_total": collector.get_value(
+                "bos_control_plane_dispatch_total",
+                labels={"outcome": "error", "path": "dispatch_exception"},
+            ),
+        },
     }
 
     snapshot["memory_rss_bytes"] = collector.get_value("process_resident_memory_bytes")

@@ -16,6 +16,7 @@ import logging
 import threading
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
 from typing import Any
 
 from nucleus.Z_Microkernel.facades import get_path_resolver
@@ -26,7 +27,7 @@ from organs.D_Gateway.organs.mcp_tools import _ParamError, build_default_registr
 from organs.D_Gateway.organs.mcp_transport import _MCPRequestHandler, _ThreadingHTTPServer
 
 _log = logging.getLogger(__name__)
-_synapse_link = None
+_synapse_link: object | None = None
 
 
 __all__ = [
@@ -37,32 +38,32 @@ __all__ = [
 ]
 
 
+@dataclass(frozen=True)
+class McpTool:
+    """Structured MCP tool descriptor loaded from skill config files."""
+
+    name: str
+    description: str
+    input_schema: dict[str, Any]
+
+
 class BosMcpServer(BaseMembrane):
     """
     [TRK-029] B-OS MCP 服务端
     将系统内部技能和器官能力转化为标准的 MCP Tools。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
         # Use PathResolverFacade to resolve skill paths
         self._path_resolver = get_path_resolver()
 
-    async def list_tools(self) -> list[Any]:
+    async def list_tools(self) -> list[McpTool]:
         """
         列出所有作为 MCP Tool 暴露的能力。
         从配置目录加载技能定义。
         """
-        import json
-        from dataclasses import dataclass
-
-        @dataclass
-        class McpTool:
-            name: str
-            description: str
-            input_schema: dict[str, Any]
-
-        tools = []
+        tools: list[McpTool] = []
         # Load skills from config directory using PathResolverFacade
         config_dir = self._path_resolver.resolve("config/skills")
         if config_dir.exists():
@@ -71,11 +72,24 @@ class BosMcpServer(BaseMembrane):
                     with open(skill_file, encoding="utf-8") as f:
                         skill = json.load(f)
                     for tool_def in skill.get("tools", []):
-                        tools.append(McpTool(
-                            name=tool_def["name"],
-                            description=tool_def.get("description", "B-OS Skill Tool"),
-                            input_schema=tool_def.get("parameters", {"type": "object", "properties": {}})
-                        ))
+                        if not isinstance(tool_def, dict):
+                            continue
+                        tool_name = tool_def.get("name")
+                        if not isinstance(tool_name, str):
+                            continue
+                        tool_description = tool_def.get("description", "B-OS Skill Tool")
+                        if not isinstance(tool_description, str):
+                            tool_description = "B-OS Skill Tool"
+                        input_schema = tool_def.get("parameters", {"type": "object", "properties": {}})
+                        if not isinstance(input_schema, dict):
+                            input_schema = {"type": "object", "properties": {}}
+                        tools.append(
+                            McpTool(
+                                name=tool_name,
+                                description=tool_description,
+                                input_schema=input_schema,
+                            )
+                        )
                 except (json.JSONDecodeError, OSError):
                     continue
 
@@ -106,7 +120,7 @@ class BosMcpServer(BaseMembrane):
             return {"status": "error", "message": str(e)}
 
 
-def _get_synapse_link():
+def _get_synapse_link() -> Any | None:
     """Compatibility hook used by mcp_tools synapse handlers."""
     if _synapse_link is not None:
         return _synapse_link
@@ -170,11 +184,11 @@ class MCPServerManager(BaseMembrane):
 class MCPClient(BaseMembrane):
     """Compatibility MCP client used by bootstrap scripts and integration tests."""
 
-    def __init__(self, endpoint: str):
+    def __init__(self, endpoint: str) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
         self.endpoint = endpoint
 
-    def _post(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
+    def _post(self, method: str, params: dict[str, Any]) -> Any:
         payload = json.dumps(
             {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
         ).encode("utf-8")
@@ -190,6 +204,17 @@ class MCPClient(BaseMembrane):
             return data["result"]
         return data
 
+    @staticmethod
+    def _as_result_dict(result: Any) -> dict[str, Any]:
+        if isinstance(result, dict):
+            return result
+        return {
+            "status": "error",
+            "code": "invalid_mcp_result_type",
+            "message": "MCP endpoint returned a non-object result",
+            "detail": {"result_type": type(result).__name__},
+        }
+
     def ping(self) -> bool:
         result = self._post("synapse/ping", {})
         if isinstance(result, dict):
@@ -198,14 +223,16 @@ class MCPClient(BaseMembrane):
 
     def post_result(self, task_id: str, worker_id: str, **kwargs: Any) -> dict[str, Any]:
         params = {"task_id": task_id, "worker_id": worker_id, **kwargs}
-        return self._post("post_result", params)
+        return self._as_result_dict(self._post("post_result", params))
 
     def broadcast_event(self, event_type: str, source_worker_id: str, payload: dict[str, Any]) -> dict[str, Any]:
-        return self._post(
-            "broadcast_event",
-            {
-                "event_type": event_type,
-                "source_worker_id": source_worker_id,
-                "payload": payload,
-            },
+        return self._as_result_dict(
+            self._post(
+                "broadcast_event",
+                {
+                    "event_type": event_type,
+                    "source_worker_id": source_worker_id,
+                    "payload": payload,
+                },
+            )
         )

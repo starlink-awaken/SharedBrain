@@ -44,6 +44,7 @@ _CONTROL_PLANE_TRUTH_COMMITTEE_ID = "daemon-gate"
 _TRUTH_STATUS_APPROVED = "approved"
 _TRUTH_STATUS_REJECTED = "rejected"
 _TRUTH_STATUS_ROUTED = "routed"
+_HIGH_BLAST_RADII: frozenset[str] = frozenset({"cluster", "global", "system"})
 
 
 def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
@@ -64,6 +65,29 @@ def _default_router_approval_ingress_surface(uri: str) -> str:
     if uri.startswith("bos://memory/"):
         return "organs/D-Memory/organs/uri_registrar.py"
     return "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
+
+
+def _is_high_blast_operation(*, governance_scope: str, blast_radius: str) -> bool:
+    normalized_scope = governance_scope.strip().lower()
+    normalized_radius = blast_radius.strip().lower()
+    return normalized_scope == "cluster" or normalized_radius in _HIGH_BLAST_RADII
+
+
+def _normalize_required_fields(
+    required_fields: Any,
+    *,
+    high_blast: bool,
+    require_consent_ack: bool,
+) -> list[str]:
+    if isinstance(required_fields, list):
+        normalized = [field for field in required_fields if isinstance(field, str) and field]
+    else:
+        normalized = []
+    if high_blast and "approval_receipt" not in normalized:
+        normalized.append("approval_receipt")
+    if require_consent_ack and "consent_acknowledged" not in normalized:
+        normalized.append("consent_acknowledged")
+    return normalized
 
 
 def _get_approval_truth_router() -> Any:
@@ -184,6 +208,122 @@ def _normalize_control_plane_policies(
     return normalized
 
 
+def _record_control_plane_gate_metrics(*, outcome: str, block_type: str | None = None) -> None:
+    collector = _api.get_metrics_collector()
+    collector.inc("bos_control_plane_gate_decisions_total", labels={"outcome": outcome})
+    if block_type:
+        collector.inc(
+            "bos_control_plane_governance_blocks_total",
+            labels={"block_type": block_type},
+        )
+
+
+def _record_continuity_signal(signal: str) -> None:
+    _api.get_metrics_collector().inc(
+        "bos_control_plane_continuity_signals_total",
+        labels={"signal": signal},
+    )
+
+
+def _parse_iso_age_seconds(created_at: Any, *, now: datetime) -> float:
+    if not isinstance(created_at, str) or not created_at:
+        return 0.0
+    try:
+        created = datetime.fromisoformat(created_at)
+    except ValueError:
+        return 0.0
+    if created.tzinfo is None:
+        created = created.replace(tzinfo=UTC)
+    return max(0.0, (now - created).total_seconds())
+
+
+def _approval_latency_seconds(proposal: dict[str, Any], *, now: datetime) -> float:
+    return _parse_iso_age_seconds(proposal.get("created_at"), now=now)
+
+
+def _failure_class_from_reason(reason: Any) -> str:
+    raw = str(reason or "").strip().lower()
+    if not raw:
+        return "unknown"
+    token = raw.split(":", 1)[0].replace(" ", "_").replace("-", "_")
+    normalized = "".join(ch for ch in token if ch.isalnum() or ch == "_")
+    return normalized or "unknown"
+
+
+def get_control_plane_observability() -> dict[str, Any]:
+    """Return queue/retry/failure/block telemetry for operator status surfaces."""
+    bridge = _api._get_control_plane_bridge()
+    now = datetime.now(UTC)
+
+    queued_proposals = [
+        record
+        for record in bridge.list_outbox(statuses={"queued"})
+        if record.get("topic") == "control_plane.proposals"
+    ]
+    queue_ages = [_parse_iso_age_seconds(record.get("created_at"), now=now) for record in queued_proposals]
+    oldest_queue_age = max(queue_ages, default=0.0)
+    avg_queue_age = (sum(queue_ages) / len(queue_ages)) if queue_ages else 0.0
+
+    retry_records = bridge.list_retries()
+    max_retry_attempt = max(
+        (int(record.get("attempt_count", 0)) for record in retry_records),
+        default=0,
+    )
+
+    dead_letter_records = bridge.list_dead_letters()
+    control_plane_dead_letters = [
+        record
+        for record in dead_letter_records
+        if str(record.get("topic", "")).startswith("control_plane.")
+    ]
+    failure_classes: dict[str, int] = {}
+    for record in control_plane_dead_letters:
+        failure_class = _failure_class_from_reason(record.get("reason"))
+        failure_classes[failure_class] = failure_classes.get(failure_class, 0) + 1
+
+    collector = _api.get_metrics_collector()
+    gate_total = collector.get_counter_sum("bos_control_plane_gate_decisions_total")
+    blocked_total = collector.get_counter_sum("bos_control_plane_governance_blocks_total")
+    block_rate = blocked_total / gate_total if gate_total else 0.0
+
+    return {
+        "queue": {
+            "pending_proposals": len(queued_proposals),
+            "oldest_pending_age_seconds": oldest_queue_age,
+            "avg_pending_age_seconds": avg_queue_age,
+        },
+        "retries": {
+            "total": len(retry_records),
+            "max_attempt_count": max_retry_attempt,
+        },
+        "failures": {
+            "total_dead_letters": len(control_plane_dead_letters),
+            "classes": failure_classes,
+        },
+        "gate": {
+            "decisions_total": gate_total,
+            "blocked_total": blocked_total,
+            "approval_required_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "approval_required"},
+            ),
+            "denied_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "denied"},
+            ),
+            "missing_envelope_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "missing_envelope"},
+            ),
+            "invalid_control_plane_total": collector.get_value(
+                "bos_control_plane_governance_blocks_total",
+                labels={"block_type": "invalid_control_plane"},
+            ),
+            "block_rate": block_rate,
+        },
+    }
+
+
 def _get_control_plane_gate_mode() -> str:
     """Return the active daemon gate posture."""
     raw_value = os.environ.get(_CONTROL_PLANE_GATE_MODE_ENV, _CONTROL_PLANE_GATE_OPT_IN)
@@ -264,6 +404,10 @@ def _maybe_gate_control_plane_execution(
     control_plane = params.pop("_control_plane", None)
     if control_plane is None:
         if gate_mode == _CONTROL_PLANE_GATE_DEFAULT_DENY:
+            _record_control_plane_gate_metrics(
+                outcome="denied",
+                block_type="missing_envelope",
+            )
             return JSONResponse(
                 status_code=403,
                 content=_api._error_response(
@@ -277,8 +421,13 @@ def _maybe_gate_control_plane_execution(
                     },
                 ),
             )
+        _record_control_plane_gate_metrics(outcome="allowed")
         return None
     if not isinstance(control_plane, dict):
+        _record_control_plane_gate_metrics(
+            outcome="denied",
+            block_type="invalid_control_plane",
+        )
         return _api._error_response(
             "control_plane_invalid",
             "_control_plane must be an object",
@@ -291,6 +440,10 @@ def _maybe_gate_control_plane_execution(
     action = control_plane.get("action", "call")
 
     if not isinstance(role_state, dict):
+        _record_control_plane_gate_metrics(
+            outcome="denied",
+            block_type="invalid_control_plane",
+        )
         return _api._error_response(
             "control_plane_invalid",
             "_control_plane.role_state must be an object",
@@ -298,6 +451,10 @@ def _maybe_gate_control_plane_execution(
             detail={"uri": uri},
         )
     if not isinstance(policies, list) or any(not isinstance(p, dict) for p in policies):
+        _record_control_plane_gate_metrics(
+            outcome="denied",
+            block_type="invalid_control_plane",
+        )
         return _api._error_response(
             "control_plane_invalid",
             "_control_plane.policies must be a list of policy objects",
@@ -305,6 +462,10 @@ def _maybe_gate_control_plane_execution(
             detail={"uri": uri},
         )
     if not isinstance(action, str) or not action:
+        _record_control_plane_gate_metrics(
+            outcome="denied",
+            block_type="invalid_control_plane",
+        )
         return _api._error_response(
             "control_plane_invalid",
             "_control_plane.action must be a non-empty string",
@@ -323,6 +484,7 @@ def _maybe_gate_control_plane_execution(
         action=action,
     )
     if decision.allowed:
+        _record_control_plane_gate_metrics(outcome="allowed")
         return None
 
     try:
@@ -339,6 +501,11 @@ def _maybe_gate_control_plane_execution(
         _api._log.warning("Failed to record control-plane gate decision for %s: %s", uri, exc)
 
     if decision.requires_approval:
+        _record_control_plane_gate_metrics(
+            outcome="approval_required",
+            block_type="approval_required",
+        )
+        required_fields = ["approval_receipt"]
         proposal_id = str(uuid.uuid4())
         now = datetime.now(UTC).isoformat()
         proposal: DecisionProposalRecord = {
@@ -352,6 +519,7 @@ def _maybe_gate_control_plane_execution(
                 "params": dict(params),
                 "action": action,
                 "role_state": dict(role_state),
+                "required_fields": required_fields,
                 "ownership": _default_approval_ownership(
                     ingress_surface="nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
                 ),
@@ -396,10 +564,15 @@ def _maybe_gate_control_plane_execution(
                 "status": "approval_required",
                 "proposal_id": proposal_id,
                 "approval_type": decision.approval_type,
+                "required_fields": required_fields,
                 "ownership": proposal["payload"]["ownership"],
             },
         )
 
+    _record_control_plane_gate_metrics(
+        outcome="denied",
+        block_type="denied",
+    )
     return JSONResponse(
         status_code=403,
         content=_api._error_response(
@@ -436,6 +609,7 @@ def get_control_plane_posture() -> dict[str, Any]:
         "default_behavior_without_envelope": default_behavior_without_envelope,
         "execution_fallback_mode": "explicit_only",
         "allowed_fallback_uris": ["bos://execution/swarm/governance_action"],
+        "observability": get_control_plane_observability(),
     }
 
 
@@ -453,7 +627,15 @@ def stage_router_approval_proposal(
     approval_type = str(approval_result.get("approval_type", ""))
     governance_scope = str(approval_result.get("governance_scope", ""))
     blast_radius = str(approval_result.get("blast_radius", ""))
-    required_fields = approval_result.get("required_fields", [])
+    is_high_blast = _is_high_blast_operation(
+        governance_scope=governance_scope,
+        blast_radius=blast_radius,
+    )
+    required_fields = _normalize_required_fields(
+        approval_result.get("required_fields", []),
+        high_blast=is_high_blast,
+        require_consent_ack=uri.startswith("bos://hive/federate/") and governance_scope == "cluster",
+    )
     ownership = approval_result.get("ownership")
     ownership_payload = (
         dict(ownership)
@@ -470,6 +652,7 @@ def stage_router_approval_proposal(
             requested_by = "router"
     summary = str(approval_result.get("summary", "") or "").strip()
     summary_scope = f" ({governance_scope})" if governance_scope else ""
+    is_continuity_requested = requested_by == "memory:legacy-continuity"
     proposal: DecisionProposalRecord = {
         "proposal_id": proposal_id,
         "work_id": f"gate:{uri}",
@@ -482,7 +665,7 @@ def stage_router_approval_proposal(
             "approval_type": approval_type,
             "governance_scope": governance_scope,
             "blast_radius": blast_radius,
-            "required_fields": list(required_fields) if isinstance(required_fields, list) else [],
+            "required_fields": required_fields,
             "ownership": ownership_payload,
         },
         "approval_required": True,
@@ -494,6 +677,8 @@ def stage_router_approval_proposal(
         topic="control_plane.proposals",
         payload=dict(proposal),
     )
+    if is_continuity_requested:
+        _record_continuity_signal("proposal_staged")
 
 
 def _retrieve_proposal_record(proposal_id: str) -> dict[str, Any] | None:
@@ -634,6 +819,9 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
 
         bridge = _api._get_control_plane_bridge()
         proposal_data = proposal_record["payload"]
+        continuity_requested = (
+            str(proposal_data.get("requested_by", "") or "").strip() == "memory:legacy-continuity"
+        )
         now = datetime.now(UTC).isoformat()
         decision_id = str(uuid.uuid4())
 
@@ -696,6 +884,18 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                 "Failed to acknowledge approval proposal %s: %s", req.proposal_id, exc
             )
 
+    collector = _api.get_metrics_collector()
+    submission_outcome = "approved" if req.decision == "approve" else "denied"
+    collector.inc(
+        "bos_control_plane_approval_submissions_total",
+        labels={"outcome": submission_outcome},
+    )
+    collector.observe(
+        "bos_control_plane_approval_latency_seconds",
+        _approval_latency_seconds(proposal_data, now=datetime.now(UTC)),
+        labels={"outcome": submission_outcome},
+    )
+
     if req.decision == "approve":
         original = proposal_data.get("payload", {})
         uri = original.get("uri", "")
@@ -713,6 +913,8 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
 
         router_inst = _api._get_router()
         if router_inst is None:
+            if continuity_requested:
+                _record_continuity_signal("dispatch_failed")
             return JSONResponse(
                 status_code=503,
                 content=_api._error_response(
@@ -728,6 +930,8 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
             if inspect.isawaitable(result):
                 result = await result
         except Exception as exc:  # noqa: BLE001
+            if continuity_requested:
+                _record_continuity_signal("dispatch_failed")
             return JSONResponse(
                 status_code=500,
                 content=_api._error_response(
@@ -745,6 +949,9 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                 content=result,
             )
 
+        if continuity_requested:
+            _record_continuity_signal("dispatch_succeeded")
+
         return JSONResponse(
             status_code=200,
             content={
@@ -755,6 +962,8 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
             },
         )
 
+    if continuity_requested:
+        _record_continuity_signal("denied")
     return JSONResponse(
         status_code=200,
         content={

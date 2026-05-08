@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ Add these routes to organs/D-Gateway/organs/api_server.py
 
 
 # NKS Visualizer static file routes
-def register_nks_visualizer_routes(app, nks_bridge=None):
+def register_nks_visualizer_routes(app: Any, nks_bridge: Any | None = None) -> None:
     """
     Register NKS Visualizer routes with Flask app
 

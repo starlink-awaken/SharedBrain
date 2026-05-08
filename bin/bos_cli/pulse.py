@@ -103,11 +103,21 @@ def get_pulse_table(limit: int = 20) -> tuple[Panel, Counter]:
         return Panel(
             "[yellow]No pulses detected yet...[/]", title="BOS-URI Pulse Stream"
         ), node_counter
+    if not isinstance(logs, list):
+        return Panel(
+            "[red]Error fetching logs: invalid logs payload[/]", title="BOS-URI Pulse Stream"
+        ), node_counter
 
-    logs.sort(key=lambda x: x.get("timestamp", 0))
+    log_entries = [entry for entry in logs if isinstance(entry, dict)]
+    if not log_entries:
+        return Panel(
+            "[yellow]No pulses detected yet...[/]", title="BOS-URI Pulse Stream"
+        ), node_counter
+
+    log_entries.sort(key=lambda x: x.get("timestamp", 0))
     table = create_table("", ["Timestamp", "Trace ID", "URI", "Status", "EU Cost"])
 
-    for entry in logs:
+    for entry in log_entries:
         ts = time.strftime("%H:%M:%S", time.localtime(entry.get("timestamp", 0)))
         params = entry.get("params", {}) or {}
         trace_ctx = params.get("_trace_context", {}) if isinstance(params, dict) else {}
@@ -245,6 +255,29 @@ def get_metrics_panel() -> Panel:
     # Uptime
     uptime_s = data.get("uptime_seconds", 0.0)
     lines.append(f"⏱  [bold]Uptime:[/]   [cyan]{uptime_s:.0f}s[/]")
+
+    control_plane = data.get("control_plane", {})
+    gate = control_plane.get("gate", {})
+    approval = control_plane.get("approval", {})
+    continuity = control_plane.get("continuity", {})
+    dispatch = control_plane.get("dispatch", {})
+    if control_plane:
+        lines.append("")
+        lines.append("[bold cyan]Control Plane Evidence[/]")
+        lines.append(
+            f"🛡️ [bold]Gate Block Rate:[/] [yellow]{gate.get('block_rate', 0.0):.2%}[/]"
+        )
+        lines.append(
+            "✅ [bold]Approval Submissions:[/] "
+            f"[green]{approval.get('submissions_total', 0.0):.0f}[/]"
+        )
+        lines.append(
+            "🔁 [bold]Continuity Dispatch Success:[/] "
+            f"[cyan]{continuity.get('dispatch_succeeded_total', 0.0):.0f}[/]"
+        )
+        lines.append(
+            f"🚚 [bold]Dispatch Total:[/] [magenta]{dispatch.get('total', 0.0):.0f}[/]"
+        )
 
     return Panel("\n".join(lines), title="[bold cyan]Prometheus Metrics", border_style="cyan")
 

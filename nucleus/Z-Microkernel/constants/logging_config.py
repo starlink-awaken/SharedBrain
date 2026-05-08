@@ -16,7 +16,6 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import Any
 
 
 class LoggingConfig:
@@ -142,27 +141,27 @@ class ComponentLogger:
         """Format message with component prefix."""
         return f"[{self.component}] {message}"
 
-    def debug(self, message: str, **kwargs: Any) -> None:
+    def debug(self, message: str, **kwargs: object) -> None:
         """Log debug message."""
         self._logger.debug(self._format_message(message), **kwargs)
 
-    def info(self, message: str, **kwargs: Any) -> None:
+    def info(self, message: str, **kwargs: object) -> None:
         """Log info message."""
         self._logger.info(self._format_message(message), **kwargs)
 
-    def warning(self, message: str, **kwargs: Any) -> None:
+    def warning(self, message: str, **kwargs: object) -> None:
         """Log warning message."""
         self._logger.warning(self._format_message(message), **kwargs)
 
-    def error(self, message: str, **kwargs: Any) -> None:
+    def error(self, message: str, **kwargs: object) -> None:
         """Log error message."""
         self._logger.error(self._format_message(message), **kwargs)
 
-    def critical(self, message: str, **kwargs: Any) -> None:
+    def critical(self, message: str, **kwargs: object) -> None:
         """Log critical message."""
         self._logger.critical(self._format_message(message), **kwargs)
 
-    def exception(self, message: str, **kwargs: Any) -> None:
+    def exception(self, message: str, **kwargs: object) -> None:
         """Log exception with stack trace."""
         self._logger.exception(self._format_message(message), **kwargs)
 

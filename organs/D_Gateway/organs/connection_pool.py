@@ -58,7 +58,7 @@ class ConnectionPool:
         max_size: int = 50,
         max_idle_time: float = 300.0,
         acquire_timeout: float = 10.0
-    ):
+    ) -> None:
         self.max_size = max_size
         self.max_idle_time = max_idle_time
         self.acquire_timeout = acquire_timeout
@@ -152,6 +152,7 @@ class ConnectionPool:
                     return conn
         except TimeoutError:
             raise
+        raise RuntimeError("Connection pool signaled an available slot but no connection was found.")
 
     async def _cleanup_loop(self) -> None:
         """清理过期连接的后台任务"""
@@ -202,7 +203,7 @@ class TokenBucket:
         fill_rate: 填充速率（令牌/秒）
     """
 
-    def __init__(self, capacity: float, fill_rate: float):
+    def __init__(self, capacity: float, fill_rate: float) -> None:
         self.capacity = capacity
         self.fill_rate = fill_rate
         self.tokens = capacity
