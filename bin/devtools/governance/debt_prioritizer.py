@@ -36,6 +36,7 @@ Priority = (Impact × 0.35) + (Risk × 0.25) + (Urgency × 0.25) + (Visibility �
 """
 
 import json
+import hashlib
 import re
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -255,20 +256,31 @@ class DebtPrioritizer:
 
     @staticmethod
     def _normalize_status(raw_status: str) -> str | None:
-        status_upper = raw_status.upper()
-        if "RESOLVED" in status_upper or "✅" in raw_status:
-            return DebtStatus.RESOLVED.value
-        if "PARTIAL" in status_upper:
-            return DebtStatus.PARTIAL.value
-        if "IN_PROGRESS" in status_upper:
-            return DebtStatus.IN_PROGRESS.value
-        if "OPEN" in status_upper:
-            return DebtStatus.OPEN.value
-        if "WONT_FIX" in status_upper:
-            return DebtStatus.WONT_FIX.value
+        normalized = re.sub(r"[^A-Z0-9]+", "_", raw_status.upper()).strip("_")
+        if not normalized:
+            return None
+
+        status_aliases = {
+            "OPEN": DebtStatus.OPEN.value,
+            "IN_PROGRESS": DebtStatus.IN_PROGRESS.value,
+            "PARTIAL": DebtStatus.PARTIAL.value,
+            "RESOLVED": DebtStatus.RESOLVED.value,
+            "WONT_FIX": DebtStatus.WONT_FIX.value,
+            "WONTFIX": DebtStatus.WONT_FIX.value,
+            "WON_T_FIX": DebtStatus.WONT_FIX.value,
+        }
+
+        for token, canonical in status_aliases.items():
+            if normalized == token or normalized.startswith(f"{token}_"):
+                return canonical
         return None
 
+    @staticmethod
+    def _parse_ssot_header_cells(row: str) -> list[str]:
+        return [cell.strip() for cell in row.strip().strip("|").split("|")]
+
     def _load_from_ssot_table(self, content: str) -> tuple[SsotParseState, int]:
+        expected_header = ["ID", "描述", "来源", "优先级", "影响面", "状态"]
         table_row_pattern = re.compile(
             r"^\|\s*(TD-\d+)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|\s*(P\d)\s*\|\s*(.*?)\s*\|\s*(.*?)\s*\|$"
         )
@@ -277,6 +289,7 @@ class DebtPrioritizer:
         in_active_section = False
         saw_active_section = False
         saw_table_header = False
+        saw_table_divider = False
         saw_data_row = False
         seen_ids: set[str] = set()
         for line in content.splitlines():
@@ -290,15 +303,25 @@ class DebtPrioritizer:
             if not in_active_section:
                 continue
             if stripped.startswith("|----"):
+                if not saw_table_header:
+                    self._debts = []
+                    return SsotParseState.INVALID, 0
+                saw_table_divider = True
                 continue
 
             if stripped.startswith("| ID "):
                 saw_table_header = True
+                if self._parse_ssot_header_cells(stripped) != expected_header:
+                    self._debts = []
+                    return SsotParseState.INVALID, 0
                 continue
 
             match = table_row_pattern.match(stripped)
             if stripped.startswith("|"):
                 saw_data_row = True
+                if not saw_table_header or not saw_table_divider:
+                    self._debts = []
+                    return SsotParseState.INVALID, 0
             if match is None:
                 if stripped.startswith("|"):
                     self._debts = []
@@ -306,6 +329,9 @@ class DebtPrioritizer:
                 continue
 
             debt_id, title, source, priority, impact, status_raw = match.groups()
+            if not title.strip() or not source.strip() or not impact.strip():
+                self._debts = []
+                return SsotParseState.INVALID, 0
             if debt_id in seen_ids:
                 self._debts = []
                 return SsotParseState.INVALID, 0
@@ -421,6 +447,124 @@ class DebtPrioritizer:
 
         return "\n".join(lines)
 
+    @staticmethod
+    def _compute_sha256(path: Path) -> str:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def _build_debt_zero_audit_payload(
+        self, register_path: str, wave: str, lane: str, generated_at: str
+    ) -> dict[str, Any]:
+        status_counts: dict[str, int] = {}
+        unresolved_statuses = {
+            DebtStatus.OPEN.value,
+            DebtStatus.IN_PROGRESS.value,
+            DebtStatus.PARTIAL.value,
+            DebtStatus.WONT_FIX.value,
+        }
+        debt_rows: list[dict[str, Any]] = []
+
+        for debt in sorted(self._debts, key=lambda item: item.id):
+            status_counts[debt.status] = status_counts.get(debt.status, 0) + 1
+            is_residual = debt.status in unresolved_statuses
+            debt_rows.append(
+                {
+                    "id": debt.id,
+                    "title": debt.title,
+                    "priority": debt.priority,
+                    "status": debt.status,
+                    "residual": is_residual,
+                    "residual_reason": debt.status if is_residual else "none",
+                }
+            )
+
+        register = Path(register_path)
+        return {
+            "wave": wave,
+            "lane": lane,
+            "generated_at": generated_at,
+            "source": {
+                "register_path": register.as_posix(),
+                "register_sha256": self._compute_sha256(register) if register.exists() else None,
+            },
+            "summary": {
+                "total_active": len(debt_rows),
+                "residual_count": len([row for row in debt_rows if row["residual"]]),
+                "resolved_count": len([row for row in debt_rows if row["status"] == DebtStatus.RESOLVED.value]),
+                "status_counts": status_counts,
+            },
+            "debts": debt_rows,
+        }
+
+    def write_debt_zero_audit_artifacts(
+        self,
+        *,
+        register_path: str,
+        artifact_dir: str,
+        wave: str,
+        lane: str,
+    ) -> dict[str, str]:
+        generated_at = datetime.now().astimezone().isoformat()
+        output_dir = Path(artifact_dir)
+        output_dir.mkdir(parents=True, exist_ok=True)
+
+        audit_payload = self._build_debt_zero_audit_payload(
+            register_path=register_path,
+            wave=wave,
+            lane=lane,
+            generated_at=generated_at,
+        )
+        audit_path = output_dir / "debt_zero_audit.json"
+        audit_path.write_text(
+            json.dumps(audit_payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
+        residual_rows = [row for row in audit_payload["debts"] if row["residual"]]
+        residual_path = output_dir / "debt_zero_residuals.json"
+        residual_path.write_text(
+            json.dumps(
+                {
+                    "wave": wave,
+                    "lane": lane,
+                    "generated_at": generated_at,
+                    "residual_count": len(residual_rows),
+                    "residuals": residual_rows,
+                },
+                indent=2,
+                ensure_ascii=False,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+
+        manifest_path = output_dir / "debt_zero_manifest.json"
+        manifest = {
+            "wave": wave,
+            "lane": lane,
+            "generated_at": generated_at,
+            "artifacts": [
+                {
+                    "path": audit_path.as_posix(),
+                    "sha256": self._compute_sha256(audit_path),
+                    "bytes": audit_path.stat().st_size,
+                },
+                {
+                    "path": residual_path.as_posix(),
+                    "sha256": self._compute_sha256(residual_path),
+                    "bytes": residual_path.stat().st_size,
+                },
+            ],
+        }
+        manifest_path.write_text(
+            json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        return {
+            "audit": audit_path.as_posix(),
+            "residuals": residual_path.as_posix(),
+            "manifest": manifest_path.as_posix(),
+        }
+
 
 def main():
     """命令行入口"""
@@ -438,6 +582,18 @@ def main():
     )
     parser.add_argument("--output", "-o", help="输出文件路径 (default: stdout)")
     parser.add_argument("--add", action="store_true", help="添加新债务（交互模式）")
+    parser.add_argument(
+        "--emit-debt-zero-audit",
+        action="store_true",
+        help="生成 debt-zero 审计产物 (debt_zero_audit/residual/manifest JSON)",
+    )
+    parser.add_argument(
+        "--audit-artifact-dir",
+        default="analysis/wave8_evidence",
+        help="debt-zero 审计产物输出目录 (default: analysis/wave8_evidence)",
+    )
+    parser.add_argument("--audit-wave", default="wave-8", help="审计所属 wave 标签")
+    parser.add_argument("--audit-lane", default="lane-f", help="审计所属 lane 标签")
 
     args = parser.parse_args()
 
@@ -452,10 +608,23 @@ def main():
         report = prioritizer.generate_report("text")
 
     if args.output:
-        Path(args.output).write_text(report, encoding="utf-8")
+        output_path = Path(args.output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        output_path.write_text(report, encoding="utf-8")
         click.echo(f"Report written to {args.output}")
     else:
         click.echo(report)
+
+    if args.emit_debt_zero_audit:
+        artifact_paths = prioritizer.write_debt_zero_audit_artifacts(
+            register_path=args.register_path,
+            artifact_dir=args.audit_artifact_dir,
+            wave=args.audit_wave,
+            lane=args.audit_lane,
+        )
+        click.echo("Debt-zero audit artifacts written:")
+        for artifact_name, artifact_path in artifact_paths.items():
+            click.echo(f"  - {artifact_name}: {artifact_path}")
 
 
 if __name__ == "__main__":

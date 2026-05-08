@@ -96,6 +96,18 @@ def _is_os_putenv_call(
     return isinstance(base, ast.Name) and base.id in os_aliases
 
 
+def _is_os_unsetenv_call(
+    node: ast.Call, *, os_aliases: set[str], os_unsetenv_aliases: set[str]
+) -> bool:
+    func = node.func
+    if isinstance(func, ast.Name):
+        return func.id in os_unsetenv_aliases
+    if not isinstance(func, ast.Attribute) or func.attr != "unsetenv":
+        return False
+    base = func.value
+    return isinstance(base, ast.Name) and base.id in os_aliases
+
+
 def _is_os_environ_subscript(
     target: ast.expr, *, os_aliases: set[str], os_environ_aliases: set[str]
 ) -> bool:
@@ -107,6 +119,17 @@ def _is_os_environ_subscript(
     if not isinstance(env_target, ast.Attribute) or env_target.attr != "environ":
         return False
     base = env_target.value
+    return isinstance(base, ast.Name) and base.id in os_aliases
+
+
+def _is_os_environ_target(
+    target: ast.expr, *, os_aliases: set[str], os_environ_aliases: set[str]
+) -> bool:
+    if isinstance(target, ast.Name):
+        return target.id in os_environ_aliases
+    if not isinstance(target, ast.Attribute) or target.attr != "environ":
+        return False
+    base = target.value
     return isinstance(base, ast.Name) and base.id in os_aliases
 
 
@@ -140,10 +163,12 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self._scope_depth = 0
         self._sys_aliases: set[str] = {"sys", "_sys"}
         self._sys_path_aliases: set[str] = set()
+        self._sys_path_runtime_aliases: set[str] = set()
         self._site_aliases: set[str] = {"site", "_site"}
         self._site_addsitedir_aliases: set[str] = set()
         self._os_aliases: set[str] = {"os", "_os"}
         self._os_putenv_aliases: set[str] = set()
+        self._os_unsetenv_aliases: set[str] = set()
         self._os_environ_aliases: set[str] = set()
         self.violations: list[ImportTopologyViolation] = []
 
@@ -186,10 +211,13 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 imported_name = alias.asname or alias.name
                 if module == "sys" and alias.name == "path":
                     self._sys_path_aliases.add(imported_name)
+                    self._sys_path_runtime_aliases.add(imported_name)
                 elif module == "site" and alias.name == "addsitedir":
                     self._site_addsitedir_aliases.add(imported_name)
                 elif module == "os" and alias.name == "putenv":
                     self._os_putenv_aliases.add(imported_name)
+                elif module == "os" and alias.name == "unsetenv":
+                    self._os_unsetenv_aliases.add(imported_name)
                 elif module == "os" and alias.name == "environ":
                     self._os_environ_aliases.add(imported_name)
         self.generic_visit(node)
@@ -199,7 +227,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
             if _is_sys_path_mutation_call(
                 node,
                 sys_aliases=self._sys_aliases,
-                sys_path_aliases=self._sys_path_aliases,
+                sys_path_aliases=self._sys_path_aliases | self._sys_path_runtime_aliases,
             ):
                 self.violations.append(
                     ImportTopologyViolation(
@@ -244,6 +272,22 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                         ),
                     )
                 )
+            elif self._check_env_mutations and _is_os_unsetenv_call(
+                node,
+                os_aliases=self._os_aliases,
+                os_unsetenv_aliases=self._os_unsetenv_aliases,
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-os-unsetenv",
+                        message=(
+                            "Module-scope os.unsetenv mutation can leak process-global state; "
+                            "move it into test/fixture scope and use monkeypatch when possible."
+                        ),
+                    )
+                )
             elif self._check_env_mutations and _is_os_environ_mutation_call(
                 node,
                 os_aliases=self._os_aliases,
@@ -268,7 +312,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 _is_sys_path_target(
                     target,
                     sys_aliases=self._sys_aliases,
-                    sys_path_aliases=self._sys_path_aliases,
+                    sys_path_aliases=self._sys_path_aliases | self._sys_path_runtime_aliases,
                 )
                 for target in node.targets
             ):
@@ -283,6 +327,34 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                         ),
                     )
                 )
+            value_is_sys_path = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._sys_path_aliases | self._sys_path_runtime_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "path"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._sys_aliases
+            )
+            if value_is_sys_path:
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        self._sys_path_runtime_aliases.add(target.id)
+
+            for target in node.targets:
+                if not isinstance(target, ast.Name):
+                    continue
+                if target.id in self._sys_path_runtime_aliases and not (
+                    isinstance(node.value, ast.Name)
+                    and node.value.id in self._sys_path_aliases | self._sys_path_runtime_aliases
+                ) and not (
+                    isinstance(node.value, ast.Attribute)
+                    and node.value.attr == "path"
+                    and isinstance(node.value.value, ast.Name)
+                    and node.value.value.id in self._sys_aliases
+                ):
+                    self._sys_path_runtime_aliases.discard(target.id)
+
             value_is_os_environ = (
                 isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
             ) or (
@@ -317,22 +389,46 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_AugAssign(self, node: ast.AugAssign) -> None:
-        if self._scope_depth == 0 and _is_sys_path_target(
-            node.target,
-            sys_aliases=self._sys_aliases,
-            sys_path_aliases=self._sys_path_aliases,
-        ):
-            self.violations.append(
-                ImportTopologyViolation(
-                    path=_display_path(self._path),
-                    line=node.lineno,
-                    code="module-scope-sys-path-rebind",
-                    message=(
-                        "Module-scope sys.path reassignment must live in a shared bootstrap helper, "
-                        "not directly in a test module."
-                    ),
+        if self._scope_depth == 0:
+            if _is_sys_path_target(
+                node.target,
+                sys_aliases=self._sys_aliases,
+                sys_path_aliases=self._sys_path_aliases | self._sys_path_runtime_aliases,
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-sys-path-rebind",
+                        message=(
+                            "Module-scope sys.path reassignment must live in a shared bootstrap helper, "
+                            "not directly in a test module."
+                        ),
+                    )
                 )
-            )
+            if self._check_env_mutations and (
+                _is_os_environ_target(
+                    node.target,
+                    os_aliases=self._os_aliases,
+                    os_environ_aliases=self._os_environ_aliases,
+                )
+                or _is_os_environ_subscript(
+                    node.target,
+                    os_aliases=self._os_aliases,
+                    os_environ_aliases=self._os_environ_aliases,
+                )
+            ):
+                self.violations.append(
+                    ImportTopologyViolation(
+                        path=_display_path(self._path),
+                        line=node.lineno,
+                        code="module-scope-os-environ-mutation",
+                        message=(
+                            "Module-scope os.environ mutation can leak process-global state; "
+                            "move it into test/fixture scope and use monkeypatch when possible."
+                        ),
+                    )
+                )
         self.generic_visit(node)
 
     def visit_Delete(self, node: ast.Delete) -> None:
