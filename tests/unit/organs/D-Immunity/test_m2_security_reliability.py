@@ -33,25 +33,31 @@ import os
 import tempfile
 import time
 from contextlib import closing
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-if __package__ in {None, ""}:
-    bootstrap_path = Path(__file__).with_name("bootstrap.py")
-    spec = importlib.util.spec_from_file_location(
-        "tests_unit_organs_bootstrap",
-        bootstrap_path,
-    )
+PROJECT_ROOT = Path(__file__).resolve().parents[4]
+
+try:
+    from tests.unit.bootstrap import ensure_project_root_on_sys_path
+except ModuleNotFoundError as exc:
+    if exc.name not in {"tests", "tests.unit", "tests.unit.bootstrap"}:
+        raise
+
+    bootstrap_path = PROJECT_ROOT / "tests" / "unit" / "bootstrap.py"
+    spec = importlib.util.spec_from_file_location("tests_unit_bootstrap", bootstrap_path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
-    bootstrap_module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bootstrap_module)
-    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
-else:
-    ensure_project_root_on_sys_path = import_module(
-        f"{__package__}.bootstrap"
-    ).ensure_project_root_on_sys_path
+        raise ImportError(f"Unable to load shared bootstrap module: {bootstrap_path}") from exc
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    helper = getattr(module, "ensure_project_root_on_sys_path", None)
+    if not callable(helper):
+        raise ImportError(
+            f"Shared bootstrap module missing ensure_project_root_on_sys_path: {bootstrap_path}"
+        ) from exc
+    ensure_project_root_on_sys_path = helper
+
+ensure_project_root_on_sys_path(PROJECT_ROOT)
 
 
 # =============================================================================

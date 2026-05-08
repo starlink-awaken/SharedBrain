@@ -25,6 +25,7 @@ from __future__ import annotations
 测试 ExceptionFactory 的所有工厂方法。
 """
 
+import pytest
 
 from nucleus.Z_Microkernel.organs.exceptions import (
     A2AProtocolError,
@@ -182,3 +183,19 @@ class TestExceptionFactory:
 
         assert exc.context.details["need"] == 100
         assert exc.context.details["extra_key"] == "extra_value"
+
+    def test_message_formatting_invalid_spec_fallback(self):
+        """测试消息格式无效时回退到原始模板"""
+        exc = ExceptionFactory.validation_error("Count {value:invalid}", value=10)
+
+        assert exc.message == "Count {value:invalid}"
+
+    def test_internal_create_rejects_non_sharedbrain_exception(self):
+        """测试 _create 的异常类型契约"""
+        with pytest.raises(TypeError, match="must inherit from SharedBrainException"):
+            ExceptionFactory._create(ValueError, "invalid")
+
+    def test_internal_create_rejects_non_string_message(self):
+        """测试 _create 的消息类型契约"""
+        with pytest.raises(TypeError, match="message must be a str"):
+            ExceptionFactory._create(ValidationError, 123)  # type: ignore[arg-type]

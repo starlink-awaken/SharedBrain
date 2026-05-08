@@ -150,6 +150,21 @@ def test_module_scope_site_addsitedir_alias_import_is_reported(tmp_path, monkeyp
     assert violations[0].code == "module-scope-site-addsitedir"
 
 
+def test_module_scope_site_addsitedir_dynamic_import_alias_is_reported(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib\n"
+        "site_mod = importlib.import_module('site')\n"
+        "site_mod.addsitedir('x')\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-site-addsitedir"
+
+
 def test_module_scope_sys_path_alias_import_is_reported(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "test_module.py"
@@ -158,6 +173,67 @@ def test_module_scope_sys_path_alias_import_is_reported(tmp_path, monkeypatch) -
     violations = topology.check_file(module)
     assert len(violations) == 1
     assert violations[0].code == "module-scope-sys-path-mutation"
+
+
+def test_module_scope_sys_path_dynamic_import_alias_is_reported(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib\n"
+        "sys_mod = importlib.import_module('sys')\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-sys-path-mutation"
+
+
+def test_module_scope_sys_path_dynamic_import_rebound_alias_is_allowed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib\n"
+        "sys_mod = importlib.import_module('sys')\n"
+        "sys_mod = object()\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module) == []
+
+
+def test_module_scope_local_import_module_symbol_is_not_treated_as_dynamic_import(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "def import_module(name):\n"
+        "    return object()\n"
+        "sys_mod = import_module('sys')\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module) == []
+
+
+def test_module_scope_rebound_import_module_alias_is_not_treated_as_dynamic_import(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "from importlib import import_module\n"
+        "import_module = lambda name: object()\n"
+        "sys_mod = import_module('sys')\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module) == []
 
 
 def test_module_scope_sys_path_alias_name_rebind_is_allowed(tmp_path, monkeypatch) -> None:
@@ -281,6 +357,23 @@ def test_module_scope_os_environ_alias_mutation_is_reported_when_enabled(
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "test_module.py"
     module.write_text("from os import environ as env\nenv['BOS_ROOT'] = 'x'\n", encoding="utf-8")
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_os_environ_dynamic_import_alias_mutation_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib\n"
+        "os_mod = importlib.import_module('os')\n"
+        "os_mod.environ['BOS_ROOT'] = 'x'\n",
+        encoding="utf-8",
+    )
 
     violations = topology.check_file(module, check_env_mutations=True)
     assert len(violations) == 1
