@@ -156,20 +156,53 @@ def _is_os_environ_mutation_call(
     return isinstance(base, ast.Name) and base.id in os_aliases
 
 
+def _literal_module_from_dynamic_import_call(
+    node: ast.expr,
+    *,
+    importlib_aliases: set[str],
+    import_module_aliases: set[str],
+    builtin_import_aliases: set[str],
+) -> str | None:
+    if not isinstance(node, ast.Call) or not node.args:
+        return None
+    module_name_arg = node.args[0]
+    if not isinstance(module_name_arg, ast.Constant) or not isinstance(module_name_arg.value, str):
+        return None
+    func = node.func
+    if isinstance(func, ast.Name):
+        if func.id in import_module_aliases | builtin_import_aliases:
+            return module_name_arg.value
+        return None
+    if (
+        isinstance(func, ast.Attribute)
+        and func.attr == "import_module"
+        and isinstance(func.value, ast.Name)
+        and func.value.id in importlib_aliases
+    ):
+        return module_name_arg.value
+    return None
+
+
 class _ModuleScopeMutationVisitor(ast.NodeVisitor):
     def __init__(self, path: Path, *, check_env_mutations: bool = False) -> None:
         self._path = path
         self._check_env_mutations = check_env_mutations
         self._scope_depth = 0
         self._sys_aliases: set[str] = {"sys", "_sys"}
+        self._sys_runtime_aliases: set[str] = set()
         self._sys_path_aliases: set[str] = set()
         self._sys_path_runtime_aliases: set[str] = set()
         self._site_aliases: set[str] = {"site", "_site"}
+        self._site_runtime_aliases: set[str] = set()
         self._site_addsitedir_aliases: set[str] = set()
         self._os_aliases: set[str] = {"os", "_os"}
+        self._os_runtime_aliases: set[str] = set()
         self._os_putenv_aliases: set[str] = set()
         self._os_unsetenv_aliases: set[str] = set()
         self._os_environ_aliases: set[str] = set()
+        self._importlib_aliases: set[str] = {"importlib", "_importlib"}
+        self._import_module_aliases: set[str] = set()
+        self._builtin_import_aliases: set[str] = {"__import__"}
         self.violations: list[ImportTopologyViolation] = []
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
@@ -202,6 +235,8 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     self._site_aliases.add(alias_name)
                 elif alias.name == "os":
                     self._os_aliases.add(alias_name)
+                elif alias.name == "importlib":
+                    self._importlib_aliases.add(alias_name)
         self.generic_visit(node)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
@@ -220,13 +255,17 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     self._os_unsetenv_aliases.add(imported_name)
                 elif module == "os" and alias.name == "environ":
                     self._os_environ_aliases.add(imported_name)
+                elif module == "importlib" and alias.name == "import_module":
+                    self._import_module_aliases.add(imported_name)
+                elif module == "builtins" and alias.name == "__import__":
+                    self._builtin_import_aliases.add(imported_name)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
         if self._scope_depth == 0:
             if _is_sys_path_mutation_call(
                 node,
-                sys_aliases=self._sys_aliases,
+                sys_aliases=self._sys_aliases | self._sys_runtime_aliases,
                 sys_path_aliases=self._sys_path_aliases | self._sys_path_runtime_aliases,
             ):
                 self.violations.append(
@@ -242,7 +281,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 )
             elif _is_site_addsitedir_call(
                 node,
-                site_aliases=self._site_aliases,
+                site_aliases=self._site_aliases | self._site_runtime_aliases,
                 site_addsitedir_aliases=self._site_addsitedir_aliases,
             ):
                 self.violations.append(
@@ -258,7 +297,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 )
             elif self._check_env_mutations and _is_os_putenv_call(
                 node,
-                os_aliases=self._os_aliases,
+                os_aliases=self._os_aliases | self._os_runtime_aliases,
                 os_putenv_aliases=self._os_putenv_aliases,
             ):
                 self.violations.append(
@@ -274,7 +313,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 )
             elif self._check_env_mutations and _is_os_unsetenv_call(
                 node,
-                os_aliases=self._os_aliases,
+                os_aliases=self._os_aliases | self._os_runtime_aliases,
                 os_unsetenv_aliases=self._os_unsetenv_aliases,
             ):
                 self.violations.append(
@@ -290,7 +329,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 )
             elif self._check_env_mutations and _is_os_environ_mutation_call(
                 node,
-                os_aliases=self._os_aliases,
+                os_aliases=self._os_aliases | self._os_runtime_aliases,
                 os_environ_aliases=self._os_environ_aliases,
             ):
                 self.violations.append(
@@ -308,10 +347,41 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
 
     def visit_Assign(self, node: ast.Assign) -> None:
         if self._scope_depth == 0:
+            dynamic_imported_module = _literal_module_from_dynamic_import_call(
+                node.value,
+                importlib_aliases=self._importlib_aliases,
+                import_module_aliases=self._import_module_aliases,
+                builtin_import_aliases=self._builtin_import_aliases,
+            )
+            for target in node.targets:
+                if not isinstance(target, ast.Name):
+                    continue
+                if target.id in self._import_module_aliases and not (
+                    isinstance(node.value, ast.Name)
+                    and node.value.id in self._import_module_aliases
+                ):
+                    self._import_module_aliases.discard(target.id)
+                if target.id in self._builtin_import_aliases and not (
+                    isinstance(node.value, ast.Name)
+                    and node.value.id in self._builtin_import_aliases
+                ):
+                    self._builtin_import_aliases.discard(target.id)
+                if dynamic_imported_module == "sys":
+                    self._sys_runtime_aliases.add(target.id)
+                elif target.id in self._sys_runtime_aliases:
+                    self._sys_runtime_aliases.discard(target.id)
+                if dynamic_imported_module == "site":
+                    self._site_runtime_aliases.add(target.id)
+                elif target.id in self._site_runtime_aliases:
+                    self._site_runtime_aliases.discard(target.id)
+                if dynamic_imported_module == "os":
+                    self._os_runtime_aliases.add(target.id)
+                elif target.id in self._os_runtime_aliases:
+                    self._os_runtime_aliases.discard(target.id)
             if any(
                 _is_sys_path_target(
                     target,
-                    sys_aliases=self._sys_aliases,
+                    sys_aliases=self._sys_aliases | self._sys_runtime_aliases,
                     sys_path_aliases=self._sys_path_aliases | self._sys_path_runtime_aliases,
                 )
                 for target in node.targets
@@ -334,7 +404,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 isinstance(node.value, ast.Attribute)
                 and node.value.attr == "path"
                 and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._sys_aliases
+                and node.value.value.id in self._sys_aliases | self._sys_runtime_aliases
             )
             if value_is_sys_path:
                 for target in node.targets:
@@ -351,7 +421,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     isinstance(node.value, ast.Attribute)
                     and node.value.attr == "path"
                     and isinstance(node.value.value, ast.Name)
-                    and node.value.value.id in self._sys_aliases
+                    and node.value.value.id in self._sys_aliases | self._sys_runtime_aliases
                 ):
                     self._sys_path_runtime_aliases.discard(target.id)
 
@@ -361,7 +431,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 isinstance(node.value, ast.Attribute)
                 and node.value.attr == "environ"
                 and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._os_aliases
+                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
             )
             if self._check_env_mutations and value_is_os_environ:
                 for target in node.targets:
@@ -370,7 +440,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
             if self._check_env_mutations and any(
                 _is_os_environ_subscript(
                     target,
-                    os_aliases=self._os_aliases,
+                    os_aliases=self._os_aliases | self._os_runtime_aliases,
                     os_environ_aliases=self._os_environ_aliases,
                 )
                 for target in node.targets
@@ -392,7 +462,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         if self._scope_depth == 0:
             if _is_sys_path_target(
                 node.target,
-                sys_aliases=self._sys_aliases,
+                sys_aliases=self._sys_aliases | self._sys_runtime_aliases,
                 sys_path_aliases=self._sys_path_aliases | self._sys_path_runtime_aliases,
             ):
                 self.violations.append(
@@ -409,12 +479,12 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
             if self._check_env_mutations and (
                 _is_os_environ_target(
                     node.target,
-                    os_aliases=self._os_aliases,
+                    os_aliases=self._os_aliases | self._os_runtime_aliases,
                     os_environ_aliases=self._os_environ_aliases,
                 )
                 or _is_os_environ_subscript(
                     node.target,
-                    os_aliases=self._os_aliases,
+                    os_aliases=self._os_aliases | self._os_runtime_aliases,
                     os_environ_aliases=self._os_environ_aliases,
                 )
             ):
@@ -436,7 +506,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
             if any(
                 _is_os_environ_subscript(
                     target,
-                    os_aliases=self._os_aliases,
+                    os_aliases=self._os_aliases | self._os_runtime_aliases,
                     os_environ_aliases=self._os_environ_aliases,
                 )
                 for target in node.targets

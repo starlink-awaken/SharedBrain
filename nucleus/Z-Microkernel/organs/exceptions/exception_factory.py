@@ -27,6 +27,8 @@ from __future__ import annotations
 
 """异常工厂 - 简化异常创建"""
 
+from typing import Any
+
 from .exceptions import (
     A2AProtocolError,
     AuthorizationError,
@@ -61,12 +63,19 @@ class ExceptionFactory:
     """
 
     @staticmethod
-    def _create(exception_class: type, message: str, **kwargs) -> SharedBrainException:
+    def _create(
+        exception_class: type[SharedBrainException], message: str, **kwargs: Any
+    ) -> SharedBrainException:
         """创建异常实例"""
+        if not issubclass(exception_class, SharedBrainException):
+            raise TypeError("exception_class must inherit from SharedBrainException")
+        if not isinstance(message, str):
+            raise TypeError("message must be a str")
+
         # 格式化消息
         try:
             formatted_message = message.format(**kwargs)
-        except KeyError:
+        except (KeyError, IndexError, ValueError):
             formatted_message = message
 
         # 创建异常

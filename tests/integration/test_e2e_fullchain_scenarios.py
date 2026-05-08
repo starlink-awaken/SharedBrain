@@ -23,14 +23,34 @@ import traceback
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import pytest
+
 # ---------------------------------------------------------------------------
 # Project bootstrap
 # ---------------------------------------------------------------------------
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-os.environ.setdefault("BOS_ENV", "test")
-# Force BOS_ROOT to real project root so SporeRegistry / LearningOrchestrator
-# can find their YAML / DB paths even when conftest overrides it.
-os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+
+
+@pytest.fixture(autouse=True)
+def _configure_fullchain_env():
+    previous_bos_env = os.environ.get("BOS_ENV")
+    previous_bos_root = os.environ.get("BOS_ROOT")
+    os.environ["BOS_ENV"] = previous_bos_env or "test"
+    # Force BOS_ROOT to real project root so SporeRegistry / LearningOrchestrator
+    # can find their YAML / DB paths even when conftest overrides it.
+    os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+    try:
+        yield
+    finally:
+        if previous_bos_env is None:
+            os.environ.pop("BOS_ENV", None)
+        else:
+            os.environ["BOS_ENV"] = previous_bos_env
+
+        if previous_bos_root is None:
+            os.environ.pop("BOS_ROOT", None)
+        else:
+            os.environ["BOS_ROOT"] = previous_bos_root
 
 _log = logging.getLogger(__name__)
 
