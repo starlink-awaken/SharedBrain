@@ -12,6 +12,7 @@ import logging
 import sqlite3
 import threading
 import time
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
@@ -420,14 +421,19 @@ class WorkerDispatcher:
         task_prompt: str,
         capability: str,
         eu_budget: float,
-        soul_context: dict[str, Any] | None = None,
-    ) -> dict[str, Any] | None:
+        soul_context: Mapping[str, object] | None = None,
+    ) -> dict[str, object] | None:
         """Return a dispatch-ready soul context enriched with orchestration hints."""
         if soul_context is None:
             return None
 
-        enriched = copy.deepcopy(soul_context)
-        orchestration = dict(enriched.get("orchestration", {}))
+        enriched = copy.deepcopy(dict(soul_context))
+        raw_orchestration = enriched.get("orchestration", {})
+        if raw_orchestration is None:
+            raw_orchestration = {}
+        if not isinstance(raw_orchestration, Mapping):
+            raise TypeError("soul_context['orchestration'] must be a mapping when provided")
+        orchestration = dict(raw_orchestration)
         orchestration.setdefault("orchestration_id", f"orch-{uuid4().hex[:10]}")
         orchestration.setdefault("goal", task_prompt)
         orchestration.setdefault("target", capability)
@@ -446,8 +452,8 @@ class WorkerDispatcher:
         *,
         capability: str,
         eu_budget: float,
-        soul_context: dict[str, Any] | None,
-    ) -> tuple[float, dict[str, Any] | None]:
+        soul_context: Mapping[str, object] | None,
+    ) -> tuple[float, dict[str, object] | None]:
         """Apply minimal runtime governance before spawning a swarm worker."""
         if soul_context is None:
             return eu_budget, soul_context
@@ -465,10 +471,12 @@ class WorkerDispatcher:
         if enforced_budget == eu_budget:
             return eu_budget, soul_context
 
-        downgraded_context = copy.deepcopy(soul_context)
+        downgraded_context = copy.deepcopy(dict(soul_context))
         governance_history = downgraded_context.get("governance_history", [])
-        if not isinstance(governance_history, list):
+        if governance_history is None:
             governance_history = []
+        if not isinstance(governance_history, list):
+            raise TypeError("soul_context['governance_history'] must be a list when provided")
         governance_history.append(
             {
                 "action": "DOWNGRADE",
@@ -483,7 +491,7 @@ class WorkerDispatcher:
         return enforced_budget, downgraded_context
 
     def apply_orchestration_metadata_to_handle(
-        self, handle: object, soul_context: dict[str, Any] | None = None
+        self, handle: object, soul_context: Mapping[str, object] | None = None
     ) -> object:
         """Project orchestration metadata from soul_context onto a WorkerHandle."""
         if soul_context is None:
@@ -552,7 +560,7 @@ class WorkerDispatcher:
         task_prompt: str,
         capability: str = "*",
         eu_budget: float = 1.0,
-        soul_context: dict[str, Any] | None = None,
+        soul_context: Mapping[str, object] | None = None,
     ) -> object:
         from organs.D_Execution.organs.agent_orchestrator import SwarmDispatchError
 

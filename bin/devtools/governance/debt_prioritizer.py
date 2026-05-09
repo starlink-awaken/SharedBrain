@@ -594,6 +594,9 @@ class DebtPrioritizer:
         output_dir = Path(artifact_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
 
+        report_path = output_dir / "debt_priority_report.json"
+        report_path.write_text(self.generate_report("json") + "\n", encoding="utf-8")
+
         audit_payload = self._build_debt_zero_audit_payload(
             register_path=register_path,
             wave=wave,
@@ -625,6 +628,7 @@ class DebtPrioritizer:
         )
 
         residual_diff_path: Path | None = None
+        residual_diff_payload: dict[str, Any] | None = None
         if residual_baseline_path:
             residual_diff_path = output_dir / "residual_baseline_vs_current.json"
             residual_diff_payload = self._build_residual_baseline_diff_payload(
@@ -638,8 +642,21 @@ class DebtPrioritizer:
                 json.dumps(residual_diff_payload, indent=2, ensure_ascii=False) + "\n",
                 encoding="utf-8",
             )
+            audit_payload["residual_baseline_diff"] = {
+                "path": residual_diff_path.as_posix(),
+                "summary": residual_diff_payload["summary"],
+            }
+            audit_path.write_text(
+                json.dumps(audit_payload, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
 
         artifacts = [
+            {
+                "path": report_path.as_posix(),
+                "sha256": self._compute_sha256(report_path),
+                "bytes": report_path.stat().st_size,
+            },
             {
                 "path": audit_path.as_posix(),
                 "sha256": self._compute_sha256(audit_path),
@@ -671,10 +688,47 @@ class DebtPrioritizer:
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
+
+        validation_manifest_path = output_dir / "validation_manifest.json"
+        validation_checks = [
+            {"name": "debt_priority_report_exists", "pass": report_path.exists()},
+            {"name": "debt_zero_audit_exists", "pass": audit_path.exists()},
+            {"name": "debt_zero_residuals_exists", "pass": residual_path.exists()},
+            {"name": "debt_zero_manifest_exists", "pass": manifest_path.exists()},
+        ]
+        if residual_baseline_path:
+            validation_checks.append(
+                {
+                    "name": "residual_baseline_vs_current_exists",
+                    "pass": residual_diff_path is not None and residual_diff_path.exists(),
+                }
+            )
+        validation_manifest = {
+            "wave": wave,
+            "lane": lane,
+            "generated_at": generated_at,
+            "status": "pass" if all(check["pass"] for check in validation_checks) else "fail",
+            "checks": validation_checks,
+            "artifacts": artifacts,
+            "manifest": {
+                "path": manifest_path.as_posix(),
+                "sha256": self._compute_sha256(manifest_path),
+                "bytes": manifest_path.stat().st_size,
+            },
+        }
+        if residual_diff_payload is not None:
+            validation_manifest["residual_baseline_diff_summary"] = residual_diff_payload["summary"]
+        validation_manifest_path.write_text(
+            json.dumps(validation_manifest, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+
         output_paths = {
+            "report": report_path.as_posix(),
             "audit": audit_path.as_posix(),
             "residuals": residual_path.as_posix(),
             "manifest": manifest_path.as_posix(),
+            "validation_manifest": validation_manifest_path.as_posix(),
         }
         if residual_diff_path is not None:
             output_paths["residual_baseline_vs_current"] = residual_diff_path.as_posix()

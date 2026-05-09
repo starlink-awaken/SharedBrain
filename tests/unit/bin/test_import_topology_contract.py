@@ -165,6 +165,19 @@ def test_module_scope_site_addsitedir_dynamic_import_alias_is_reported(tmp_path,
     assert violations[0].code == "module-scope-site-addsitedir"
 
 
+def test_module_scope_rebound_site_addsitedir_alias_is_allowed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "from site import addsitedir as add_site\n"
+        "add_site = lambda value: None\n"
+        "add_site('x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module) == []
+
+
 def test_module_scope_sys_path_alias_import_is_reported(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "test_module.py"
@@ -173,6 +186,14 @@ def test_module_scope_sys_path_alias_import_is_reported(tmp_path, monkeypatch) -
     violations = topology.check_file(module)
     assert len(violations) == 1
     assert violations[0].code == "module-scope-sys-path-mutation"
+
+
+def test_module_scope_rebound_sys_import_alias_mutation_is_allowed(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text("import sys as sys_mod\nsys_mod = object()\nsys_mod.path.append('x')\n", encoding="utf-8")
+
+    assert topology.check_file(module) == []
 
 
 def test_module_scope_sys_path_dynamic_import_alias_is_reported(tmp_path, monkeypatch) -> None:
@@ -432,6 +453,38 @@ def test_module_scope_os_environ_dynamic_import_alias_mutation_is_reported_when_
     assert violations[0].code == "module-scope-os-environ-mutation"
 
 
+def test_module_scope_rebound_os_environ_alias_mutation_is_allowed_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "from os import environ as env\n"
+        "env = {}\n"
+        "env['BOS_ROOT'] = 'x'\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module, check_env_mutations=True) == []
+
+
+def test_module_scope_chained_os_environ_alias_mutation_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "from os import environ as env\n"
+        "env2 = env\n"
+        "env2['BOS_ROOT'] = 'x'\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
 def test_module_scope_os_environ_update_call_is_reported_when_enabled(
     tmp_path, monkeypatch
 ) -> None:
@@ -506,6 +559,52 @@ def test_module_scope_assigned_os_environ_augassign_is_reported_when_enabled(
     violations = topology.check_file(module, check_env_mutations=True)
     assert len(violations) == 1
     assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_rebound_os_putenv_alias_is_allowed_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "from os import putenv as set_env\n"
+        "set_env = lambda *args: None\n"
+        "set_env('BOS_ROOT', 'x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module, check_env_mutations=True) == []
+
+
+def test_module_scope_rebound_os_unsetenv_alias_is_allowed_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "from os import unsetenv as clear_env\n"
+        "clear_env = lambda *args: None\n"
+        "clear_env('BOS_ROOT')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module, check_env_mutations=True) == []
+
+
+def test_module_scope_rebound_importlib_alias_is_not_treated_as_dynamic_import(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib as imp\n"
+        "imp = object()\n"
+        "sys_mod = imp.import_module('sys')\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module) == []
 
 
 def test_check_file_reports_parse_error_as_violation(tmp_path, monkeypatch) -> None:

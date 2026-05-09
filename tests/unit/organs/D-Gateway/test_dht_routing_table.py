@@ -26,21 +26,9 @@ import time
 from importlib import import_module
 from pathlib import Path
 
-if __package__ in {None, ""}:
-    bootstrap_path = Path(__file__).with_name("bootstrap.py")
-    spec = importlib.util.spec_from_file_location(
-        "tests_unit_organs_bootstrap",
-        bootstrap_path,
-    )
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
-    bootstrap_module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bootstrap_module)
-    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
-else:
-    ensure_project_root_on_sys_path = import_module(
-        f"{__package__}.bootstrap"
-    ).ensure_project_root_on_sys_path
+from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
+
+ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __package__)
 
 
 from organs.D_Gateway.organs.dht_routing_table import DHTNode, DHTRoutingTable, KBucket

@@ -353,6 +353,62 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 import_module_aliases=self._import_module_aliases,
                 builtin_import_aliases=self._builtin_import_aliases,
             )
+            value_is_sys_module_alias = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._sys_aliases | self._sys_runtime_aliases
+            ) or dynamic_imported_module == "sys"
+            value_is_site_module_alias = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._site_aliases | self._site_runtime_aliases
+            ) or dynamic_imported_module == "site"
+            value_is_os_module_alias = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._os_aliases | self._os_runtime_aliases
+            ) or dynamic_imported_module == "os"
+            value_is_importlib_alias = (
+                isinstance(node.value, ast.Name) and node.value.id in self._importlib_aliases
+            )
+            value_is_site_addsitedir_alias = (
+                isinstance(node.value, ast.Name) and node.value.id in self._site_addsitedir_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "addsitedir"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._site_aliases | self._site_runtime_aliases
+            )
+            value_is_os_putenv_alias = (
+                isinstance(node.value, ast.Name) and node.value.id in self._os_putenv_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "putenv"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
+            )
+            value_is_os_unsetenv_alias = (
+                isinstance(node.value, ast.Name) and node.value.id in self._os_unsetenv_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "unsetenv"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
+            )
+            value_is_sys_path = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._sys_path_aliases | self._sys_path_runtime_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "path"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._sys_aliases | self._sys_runtime_aliases
+            )
+            value_is_os_environ = (
+                isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "environ"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
+            )
             for target in node.targets:
                 if not isinstance(target, ast.Name):
                     continue
@@ -379,18 +435,50 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     self._import_module_aliases.add(target.id)
                 if isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases:
                     self._builtin_import_aliases.add(target.id)
-                if dynamic_imported_module == "sys":
+                if target.id in self._importlib_aliases and not value_is_importlib_alias:
+                    self._importlib_aliases.discard(target.id)
+                if value_is_importlib_alias:
+                    self._importlib_aliases.add(target.id)
+                if target.id in self._sys_aliases and not value_is_sys_module_alias:
+                    self._sys_aliases.discard(target.id)
+                if value_is_sys_module_alias:
                     self._sys_runtime_aliases.add(target.id)
                 elif target.id in self._sys_runtime_aliases:
                     self._sys_runtime_aliases.discard(target.id)
-                if dynamic_imported_module == "site":
+                if target.id in self._site_aliases and not value_is_site_module_alias:
+                    self._site_aliases.discard(target.id)
+                if value_is_site_module_alias:
                     self._site_runtime_aliases.add(target.id)
                 elif target.id in self._site_runtime_aliases:
                     self._site_runtime_aliases.discard(target.id)
-                if dynamic_imported_module == "os":
+                if target.id in self._os_aliases and not value_is_os_module_alias:
+                    self._os_aliases.discard(target.id)
+                if value_is_os_module_alias:
                     self._os_runtime_aliases.add(target.id)
                 elif target.id in self._os_runtime_aliases:
                     self._os_runtime_aliases.discard(target.id)
+                if target.id in self._site_addsitedir_aliases and not value_is_site_addsitedir_alias:
+                    self._site_addsitedir_aliases.discard(target.id)
+                if value_is_site_addsitedir_alias:
+                    self._site_addsitedir_aliases.add(target.id)
+                if target.id in self._os_putenv_aliases and not value_is_os_putenv_alias:
+                    self._os_putenv_aliases.discard(target.id)
+                if value_is_os_putenv_alias:
+                    self._os_putenv_aliases.add(target.id)
+                if target.id in self._os_unsetenv_aliases and not value_is_os_unsetenv_alias:
+                    self._os_unsetenv_aliases.discard(target.id)
+                if value_is_os_unsetenv_alias:
+                    self._os_unsetenv_aliases.add(target.id)
+                if target.id in self._sys_path_aliases and not value_is_sys_path:
+                    self._sys_path_aliases.discard(target.id)
+                if target.id in self._sys_path_runtime_aliases and not value_is_sys_path:
+                    self._sys_path_runtime_aliases.discard(target.id)
+                if value_is_sys_path:
+                    self._sys_path_runtime_aliases.add(target.id)
+                if target.id in self._os_environ_aliases and not value_is_os_environ:
+                    self._os_environ_aliases.discard(target.id)
+                if self._check_env_mutations and value_is_os_environ:
+                    self._os_environ_aliases.add(target.id)
             if any(
                 _is_sys_path_target(
                     target,
@@ -410,46 +498,6 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                         ),
                     )
                 )
-            value_is_sys_path = (
-                isinstance(node.value, ast.Name)
-                and node.value.id in self._sys_path_aliases | self._sys_path_runtime_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "path"
-                and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._sys_aliases | self._sys_runtime_aliases
-            )
-            if value_is_sys_path:
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        self._sys_path_runtime_aliases.add(target.id)
-
-            for target in node.targets:
-                if not isinstance(target, ast.Name):
-                    continue
-                if target.id in self._sys_path_runtime_aliases and not (
-                    isinstance(node.value, ast.Name)
-                    and node.value.id in self._sys_path_aliases | self._sys_path_runtime_aliases
-                ) and not (
-                    isinstance(node.value, ast.Attribute)
-                    and node.value.attr == "path"
-                    and isinstance(node.value.value, ast.Name)
-                    and node.value.value.id in self._sys_aliases | self._sys_runtime_aliases
-                ):
-                    self._sys_path_runtime_aliases.discard(target.id)
-
-            value_is_os_environ = (
-                isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "environ"
-                and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
-            )
-            if self._check_env_mutations and value_is_os_environ:
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        self._os_environ_aliases.add(target.id)
             if self._check_env_mutations and any(
                 _is_os_environ_subscript(
                     target,

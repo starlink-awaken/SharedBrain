@@ -51,6 +51,17 @@ def _has_module_scope_setdefault(path: Path, env_key: str) -> bool:
     return False
 
 
+def _has_module_scope_call(path: Path, call_name: str) -> bool:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    for node in tree.body:
+        if not isinstance(node, ast.Expr) or not isinstance(node.value, ast.Call):
+            continue
+        func = node.value.func
+        if isinstance(func, ast.Name) and func.id == call_name:
+            return True
+    return False
+
+
 def test_gateway_interface_contracts_has_no_module_scope_cluster_key_mutation() -> None:
     path = PROJECT_ROOT / "tests/unit/organs/D-Gateway/test_interface_contracts.py"
     assert not _has_module_scope_setdefault(path, "BOS_CLUSTER_KEY")
@@ -84,3 +95,28 @@ def test_dgenesis_evolution_has_no_module_scope_env_mutation() -> None:
 def test_global_conftest_has_no_module_scope_env_mutation() -> None:
     path = PROJECT_ROOT / "tests/conftest.py"
     assert not _has_module_scope_setdefault(path, "BOS_TEST_MODE")
+
+
+def test_global_conftest_has_no_module_scope_legacy_bootstrap_invocation() -> None:
+    path = PROJECT_ROOT / "tests/conftest.py"
+    assert not _has_module_scope_call(path, "ensure_legacy_test_paths_on_sys_path")
+
+
+def test_unit_conftest_has_no_module_scope_bootstrap_invocation() -> None:
+    path = PROJECT_ROOT / "tests/unit/conftest.py"
+    assert not _has_module_scope_call(path, "ensure_project_root_on_sys_path")
+
+
+def test_integration_conftest_has_no_module_scope_bootstrap_invocation() -> None:
+    path = PROJECT_ROOT / "tests/integration/conftest.py"
+    assert not _has_module_scope_call(path, "ensure_project_root_on_sys_path")
+
+
+def test_nucleus_conftest_has_no_module_scope_bootstrap_invocation() -> None:
+    path = PROJECT_ROOT / "tests/unit/nucleus/conftest.py"
+    assert not _has_module_scope_call(path, "ensure_nucleus_paths_on_sys_path")
+
+
+def test_z_microkernel_conftest_has_no_module_scope_bootstrap_invocation() -> None:
+    path = PROJECT_ROOT / "tests/unit/nucleus/Z-Microkernel/conftest.py"
+    assert not _has_module_scope_call(path, "ensure_nucleus_paths_on_sys_path")

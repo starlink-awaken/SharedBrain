@@ -301,6 +301,43 @@ class TestDispatchToSwarm:
         assert passed_context["governance_status"] == "DEGRADED"
         assert passed_context["orchestration"]["input_payload"]["dispatch_eu_budget"] == 0.5
 
+    def test_dispatch_to_swarm_rejects_non_mapping_orchestration_context(self):
+        """Invalid orchestration payloads should fail fast with a contract error."""
+        orch = _make_orchestrator()
+        mock_swarm = MagicMock()
+        mock_swarm.spawn.return_value = _make_worker_handle(WorkerState.ACTIVE)
+        orch._swarm_manager = mock_swarm
+
+        with pytest.raises(SwarmDispatchError, match="orchestration"):
+            orch.dispatch_to_swarm(
+                "Run in safe mode",
+                capability="agent.cli.work",
+                eu_budget=2.5,
+                soul_context={"governance_status": "ACTIVE", "orchestration": []},
+            )
+
+        mock_swarm.spawn.assert_not_called()
+
+    def test_dispatch_to_swarm_rejects_non_list_governance_history(self):
+        """Governance history must be list-shaped when present."""
+        orch = _make_orchestrator()
+        mock_swarm = MagicMock()
+        mock_swarm.spawn.return_value = _make_worker_handle(WorkerState.ACTIVE)
+        orch._swarm_manager = mock_swarm
+
+        with pytest.raises(SwarmDispatchError, match="governance_history"):
+            orch.dispatch_to_swarm(
+                "Run in safe mode",
+                capability="agent.cli.work",
+                eu_budget=2.5,
+                soul_context={
+                    "governance_status": "DEGRADED",
+                    "governance_history": "invalid",
+                },
+            )
+
+        mock_swarm.spawn.assert_not_called()
+
     def test_dispatch_to_swarm_swarm_unavailable_raises_error(self):
         """SwarmDispatchError is raised when SwarmLifecycleManager cannot be loaded."""
         orch = _make_orchestrator()

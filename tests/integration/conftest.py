@@ -19,7 +19,11 @@ from tests.integration.bootstrap import ensure_project_root_on_sys_path
 # ---------------------------------------------------------------------------
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-ensure_project_root_on_sys_path(_REPO_ROOT)
+
+
+@pytest.hookimpl
+def pytest_configure(config):  # noqa: ARG001
+    ensure_project_root_on_sys_path(_REPO_ROOT)
 
 
 # ---------------------------------------------------------------------------
