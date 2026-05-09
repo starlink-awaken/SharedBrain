@@ -18,6 +18,8 @@ import importlib
 import logging
 from pathlib import Path
 
+import pytest
+
 _log = logging.getLogger(__name__)
 
 ensure_nucleus_paths_on_sys_path = importlib.import_module(
@@ -30,6 +32,7 @@ _root = Path(__file__).resolve().parent.parent.parent.parent
 # Inject canonical paths at the FRONT of sys.path so the real nucleus package
 # takes priority over the tests/unit/nucleus/ shadow package that pytest's
 # prepend-import mode creates.
-ensure_nucleus_paths_on_sys_path(_root)
-
-_log.debug("nucleus conftest: sys.path prepended with %s", _root)
+@pytest.hookimpl
+def pytest_configure(config):  # noqa: ARG001
+    ensure_nucleus_paths_on_sys_path(_root)
+    _log.debug("nucleus conftest: sys.path prepended with %s", _root)

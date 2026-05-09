@@ -27,6 +27,30 @@ def pytest_configure(config):
     os.environ.setdefault("BOS_ROOT", str(PROJECT_ROOT))
     os.environ.setdefault("BOS_TEST_MODE", "1")
     os.environ.setdefault("BOS_AUDIT_DB", ":memory:")
+    ensure_legacy_test_paths_on_sys_path(PROJECT_ROOT)
+
+    # ---------------------------------------------------------------------------
+    # Pre-cache real nucleus packages so pytest's prepend-import mode cannot shadow
+    # them with tests/unit/nucleus/ (which has __init__.py and would otherwise take
+    # priority when tests/unit/ is inserted at sys.path[0] during collection).
+    # sys.modules is checked BEFORE sys.path, so once these are cached here the
+    # shadow package can never win a later lookup.
+    # ---------------------------------------------------------------------------
+    try:
+        import nucleus as _n  # noqa: F401
+        import nucleus.Z_Microkernel as _nzm  # noqa: F401
+        import nucleus.Z_Spore.interfaces as _ni  # noqa: F401
+        import nucleus.Z_Spore.interfaces.exceptions  # noqa: F401
+    except ImportError:
+        pass  # nucleus may have issues; individual test suites will surface them
+
+    # Pre-cache the organs top-level package so it's resolvable regardless of what
+    # pytest's prepend mode adds to sys.path during collection of nucleus tests.
+    try:
+        import organs as _organs  # noqa: F401
+    except ImportError:
+        pass
+
     config.addinivalue_line(
         "markers", "chaos: mark test as chaos engineering test"
     )
@@ -36,30 +60,6 @@ def pytest_configure(config):
 ensure_legacy_test_paths_on_sys_path = importlib.import_module(
     "tests.unit.bootstrap"
 ).ensure_legacy_test_paths_on_sys_path
-
-ensure_legacy_test_paths_on_sys_path(PROJECT_ROOT)
-
-# ---------------------------------------------------------------------------
-# Pre-cache real nucleus packages so pytest's prepend-import mode cannot shadow
-# them with tests/unit/nucleus/ (which has __init__.py and would otherwise take
-# priority when tests/unit/ is inserted at sys.path[0] during collection).
-# sys.modules is checked BEFORE sys.path, so once these are cached here the
-# shadow package can never win a later lookup.
-# ---------------------------------------------------------------------------
-try:
-    import nucleus as _n  # noqa: F401
-    import nucleus.Z_Microkernel as _nzm  # noqa: F401
-    import nucleus.Z_Spore.interfaces as _ni  # noqa: F401
-    import nucleus.Z_Spore.interfaces.exceptions  # noqa: F401
-except ImportError:
-    pass  # nucleus may have issues; individual test suites will surface them
-
-# Pre-cache the organs top-level package so it's resolvable regardless of what
-# pytest's prepend mode adds to sys.path during collection of nucleus tests.
-try:
-    import organs as _organs  # noqa: F401
-except ImportError:
-    pass
 
 @pytest.fixture(scope="session", autouse=True)
 def global_test_root(tmp_path_factory):

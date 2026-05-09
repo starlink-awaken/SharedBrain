@@ -220,13 +220,16 @@ def test_debt_prioritizer_writes_debt_zero_audit_artifacts(tmp_path: Path) -> No
         lane="lane-f",
     )
 
-    for key in ("audit", "residuals", "manifest"):
+    for key in ("report", "audit", "residuals", "manifest", "validation_manifest"):
         assert Path(outputs[key]).exists()
 
+    report = json.loads(Path(outputs["report"]).read_text(encoding="utf-8"))
     audit = json.loads(Path(outputs["audit"]).read_text(encoding="utf-8"))
     residuals = json.loads(Path(outputs["residuals"]).read_text(encoding="utf-8"))
     manifest = json.loads(Path(outputs["manifest"]).read_text(encoding="utf-8"))
+    validation_manifest = json.loads(Path(outputs["validation_manifest"]).read_text(encoding="utf-8"))
 
+    assert report["summary"]["total_debts"] == 3
     assert audit["summary"]["total_active"] == 3
     assert audit["summary"]["residual_count"] == 2
     assert [row["id"] for row in audit["debts"]] == ["TD-002", "TD-023", "TD-025"]
@@ -236,8 +239,11 @@ def test_debt_prioritizer_writes_debt_zero_audit_artifacts(tmp_path: Path) -> No
     assert [row["id"] for row in residuals["residuals"]] == ["TD-002", "TD-023"]
 
     artifact_paths = [entry["path"] for entry in manifest["artifacts"]]
+    assert outputs["report"] in artifact_paths
     assert outputs["audit"] in artifact_paths
     assert outputs["residuals"] in artifact_paths
+    assert validation_manifest["status"] == "pass"
+    assert validation_manifest["manifest"]["path"] == outputs["manifest"]
 
 
 def test_debt_prioritizer_writes_residual_baseline_vs_current_diff(tmp_path: Path) -> None:
@@ -301,6 +307,13 @@ def test_debt_prioritizer_writes_residual_baseline_vs_current_diff(tmp_path: Pat
     assert diff_payload["summary"]["new_since_baseline_count"] == 1
     assert diff_payload["summary"]["changed_since_baseline_count"] == 1
     assert diff_payload["summary"]["unchanged_since_baseline_count"] == 0
+    audit_payload = json.loads(Path(outputs["audit"]).read_text(encoding="utf-8"))
+    assert audit_payload["residual_baseline_diff"]["path"] == outputs["residual_baseline_vs_current"]
+    assert audit_payload["residual_baseline_diff"]["summary"] == diff_payload["summary"]
+
+    validation_manifest = json.loads(Path(outputs["validation_manifest"]).read_text(encoding="utf-8"))
+    assert validation_manifest["status"] == "pass"
+    assert validation_manifest["residual_baseline_diff_summary"] == diff_payload["summary"]
 
     assert [row["id"] for row in diff_payload["resolved_since_baseline"]] == ["TD-024"]
     assert [row["id"] for row in diff_payload["new_since_baseline"]] == ["TD-023"]
