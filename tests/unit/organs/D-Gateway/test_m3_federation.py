@@ -27,9 +27,6 @@ Covers:
   - M3-T3: CrossNodeURIRouter bos://node-X/... routing
   - M3-T4: UnifiedMemoryAPI parallel query + dedup + merge
 """
-import importlib.util
-from importlib import import_module
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper

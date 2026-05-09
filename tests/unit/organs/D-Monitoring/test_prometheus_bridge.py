@@ -18,8 +18,6 @@ from __future__ import annotations
 #             organs/D_Monitoring/organs/trace_integrator.py (mocked deps)
 # Target: 12+ tests
 # =============================================================================
-import importlib.util
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 

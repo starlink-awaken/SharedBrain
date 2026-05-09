@@ -11,8 +11,6 @@ Covers:
 
 from __future__ import annotations
 
-import importlib.util
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock
 

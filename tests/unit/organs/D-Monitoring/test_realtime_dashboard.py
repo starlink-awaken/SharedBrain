@@ -14,11 +14,9 @@
 from __future__ import annotations
 
 import asyncio
-import importlib.util
 import sys
 import time
 from collections import deque
-from importlib import import_module
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch

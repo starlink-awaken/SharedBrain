@@ -25,10 +25,7 @@ TDD-compliant: all tests are written before (or alongside) the implementation
 as per the Nine Articles, Article III.
 """
 
-import importlib.util
 import sys
-from importlib import import_module
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest

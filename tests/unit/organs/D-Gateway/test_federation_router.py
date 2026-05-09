@@ -31,10 +31,7 @@ Covers:
 """
 
 import asyncio
-import importlib.util
 import time
-from importlib import import_module
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest

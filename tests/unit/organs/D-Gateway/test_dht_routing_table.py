@@ -12,8 +12,6 @@ Authority: organs/D-Gateway/AGENTS.md
 
 from __future__ import annotations
 
-import importlib.util
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,8 +21,6 @@ import importlib.util
 # 功能 ⊢ {Test_XOR, Test_KBucket, Test_RoutingTable, Test_Discovery}
 # =============================================================================
 import time
-from importlib import import_module
-from pathlib import Path
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 

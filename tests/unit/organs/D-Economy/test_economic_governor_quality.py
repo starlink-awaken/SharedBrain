@@ -20,8 +20,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 from __future__ import annotations
 
-import importlib.util
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -32,8 +30,6 @@ import importlib.util
 # =============================================================================
 import threading
 import time
-from importlib import import_module
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest

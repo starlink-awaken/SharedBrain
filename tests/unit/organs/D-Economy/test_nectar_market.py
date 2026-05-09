@@ -9,10 +9,6 @@ Summary: 'Unit tests for NectarMarket dynamic weight adjustment.'
 
 from __future__ import annotations
 
-import importlib.util
-from importlib import import_module
-from pathlib import Path
-
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 
 ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __package__)

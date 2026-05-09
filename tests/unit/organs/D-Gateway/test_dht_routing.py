@@ -25,9 +25,6 @@ Authority: organs/D-Gateway/AGENTS.md
 # 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, discovery)}
 # 功能 ⊢ {routing, xor_distance, peer_count, announcements, ping}
 # =============================================================================
-import importlib.util
-from importlib import import_module
-from pathlib import Path
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 

@@ -21,13 +21,11 @@ Covers (supplemental to existing test_compute_harvester_coverage.py):
 - harvest_all() calls sync once and consolidates results
 """
 
-import importlib.util
 import json
 import os
 import sqlite3
 import tempfile
 import unittest
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 

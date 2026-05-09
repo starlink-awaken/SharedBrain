@@ -24,9 +24,6 @@ Authority: organs/D-Immunity/AGENTS.md
 # 功能 ⊢ {ValidateConvergence, ValidateACL, ValidateBatch}
 # =============================================================================
 
-import importlib.util
-from importlib import import_module
-from pathlib import Path
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 
