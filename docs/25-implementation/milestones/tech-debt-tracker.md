@@ -394,6 +394,41 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - `TD-023`：保持 `PARTIAL`（拓扑检测可分析性继续提升，静态分析余量仍在）。
 - `TD-024`：保持 `PARTIAL`（环境纯度治理显著前进，仓库级副作用长尾仍需波次化清理）。
 
+## 2026-05-09 Wave-11 收口（残留债务专项二次攻坚）
+
+### 本轮交付
+
+- ✅ **Lane A（TD-024）**：`tests/**/conftest.py` 侧 module-scope bootstrap 副作用继续下沉到 `pytest_configure`，并补强 purity 约束回归。
+- ✅ **Lane B（TD-021）**：D-Economy / D-Execution / D-Gateway / D-Immunity / D-Monitoring 测试入口统一到共享 bootstrap resolver，减少本地 ad-hoc 依赖。
+- ✅ **Lane C（TD-023）**：`check_import_topology.py` 增强 alias/rebind 语义跟踪，降低 false positive 并保留 fail-close 链路。
+- ✅ **Lane D（TD-002）**：`worker_dispatcher` 对 swarm soul context 增加映射/列表契约守卫与类型收紧，补 focused 回归。
+- ✅ **Lane E（持久化机制）**：`debt_prioritizer` 增加 `validation_manifest.json` 与 report 持久化并纳入 wave 审计输出。
+
+### 统一验收结果（w11-r3）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14219 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . --ignore E902`
+- ✅ `.venv/bin/python bin/metadata_audit.py --strict`
+- ✅ `.venv/bin/python bin/validate_layer_isolation.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations`
+
+### 债务残留审计（w11-r4）
+
+- 审计工件：`analysis/wave11_evidence/debt_priority_report.json`、`debt_zero_audit.json`、`debt_zero_residuals.json`、`debt_zero_manifest.json`、`validation_manifest.json`、`residual_baseline_vs_current.json`
+- 统计结果：`total_active=20`，`resolved=16`，`residual=4`，清零率 `80%`
+- 残留债务：`TD-002 (IN_PROGRESS)`、`TD-021 (PARTIAL)`、`TD-023 (PARTIAL)`、`TD-024 (PARTIAL)`
+- 合并提交：`c6a0714e9`、`14598e52f`
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（运行时热点契约与类型质量提升，但存量注解债仍大）。
+- `TD-021`：保持 `PARTIAL`（历史测试导入模式显著收敛，仍有零星入口需后续迁移）。
+- `TD-023`：保持 `PARTIAL`（静态拓扑可分析性继续提升，别名/边缘模式仍有余量）。
+- `TD-024`：保持 `PARTIAL`（测试环境纯度进一步提升，长尾副作用仍需波次治理）。
+
 ## 2026-04-02 M4 稳定性阶段进展
 
 ### 完成工作

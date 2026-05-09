@@ -1,0 +1,61 @@
+{
+  "wave": "wave11",
+  "lane": "closeout",
+  "generated_at": "2026-05-09T15:50:47.403156+08:00",
+  "status": "pass",
+  "checks": [
+    {
+      "name": "debt_priority_report_exists",
+      "pass": true
+    },
+    {
+      "name": "debt_zero_audit_exists",
+      "pass": true
+    },
+    {
+      "name": "debt_zero_residuals_exists",
+      "pass": true
+    },
+    {
+      "name": "debt_zero_manifest_exists",
+      "pass": true
+    },
+    {
+      "name": "residual_baseline_vs_current_exists",
+      "pass": true
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "analysis/wave11_evidence/debt_priority_report.json",
+      "sha256": "c6550ff190f71692686781da944d0944c22974a45b4adb74908e51dcef3a30d0",
+      "bytes": 11477
+    },
+    {
+      "path": "analysis/wave11_evidence/debt_zero_audit.json",
+      "sha256": "859f2c9f99df4ed3d9bb90ab1de69769023fba562d87d2d6285e98ae7793b60a",
+      "bytes": 5312
+    },
+    {
+      "path": "analysis/wave11_evidence/debt_zero_residuals.json",
+      "sha256": "07f6ab07b3d0910f5f5d666b9a1773a6ace87e477e390920f4786a3593f50996",
+      "bytes": 1119
+    },
+    {
+      "path": "analysis/wave11_evidence/residual_baseline_vs_current.json",
+      "sha256": "af5f154f13900039585c17fef814985c64295851da1e9ddccee167508753cbd5",
+      "bytes": 1595
+    }
+  ],
+  "manifest": {
+    "path": "analysis/wave11_evidence/debt_zero_manifest.json",
+    "sha256": "78ae4fa9f46dc09797321ba42fe4b722764d8be2940ead1cee35465f0d3935cb",
+    "bytes": 863
+  },
+  "residual_baseline_diff_summary": {
+    "resolved_since_baseline_count": 0,
+    "new_since_baseline_count": 0,
+    "changed_since_baseline_count": 0,
+    "unchanged_since_baseline_count": 4
+  }
+}
