@@ -60,6 +60,9 @@ _SEMANTIC_LAYER_NAMES = {
     "legacy continuity subplane",
 }
 _SURFACE_ONLY_PREFIXES = ("bin/",)
+_GENERATED_ARTIFACT_PREFIXES = (
+    "nucleus/Z-Spore/archetypes/cells/law_unit_fn_",
+)
 
 # Non-canonical patterns that are violations
 _NON_CANONICAL_MEMBRANE_RE = re.compile(
@@ -93,6 +96,12 @@ def has_frontmatter(path: Path) -> bool:
         return True  # skip unreadable files
 
 
+def _is_generated_python_artifact(path: Path) -> bool:
+    """Return True when path is a known generated runtime artifact."""
+    normalized = path.as_posix()
+    return any(prefix in normalized for prefix in _GENERATED_ARTIFACT_PREFIXES)
+
+
 def scan_files(dirs: list[str]) -> tuple[list[Path], list[Path]]:
     """Return (files_with_frontmatter, files_missing_frontmatter)."""
     ok: list[Path] = []
@@ -103,6 +112,8 @@ def scan_files(dirs: list[str]) -> tuple[list[Path], list[Path]]:
             continue
         for f in base.rglob("*.py"):
             if f.name.startswith("_") or f.name.startswith("test_"):
+                continue
+            if _is_generated_python_artifact(f):
                 continue
             (ok if has_frontmatter(f) else missing).append(f)
     return ok, missing

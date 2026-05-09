@@ -155,3 +155,20 @@ def test_metadata_audit_harness_files_use_execution_public_seams(
     assert not any(
         "organs/D-Harness/organs/arena/arena_harness.py" in violation for violation in violations
     )
+
+
+def test_metadata_audit_ignores_generated_spore_unit_law_cells(tmp_path: Path) -> None:
+    generated = tmp_path / "nucleus/Z-Spore/archetypes/cells/law_unit_fn_0.py"
+    generated.parent.mkdir(parents=True, exist_ok=True)
+    generated.write_text("def fn_0(): pass\n", encoding="utf-8")
+
+    regular = tmp_path / "nucleus/Z-Spore/archetypes/cells/law_manual_cell.py"
+    regular.write_text("def manual_cell(): pass\n", encoding="utf-8")
+
+    ok, missing = metadata_audit.scan_files([str(tmp_path / "nucleus")])
+    missing_paths = {path.as_posix() for path in missing}
+    ok_paths = {path.as_posix() for path in ok}
+
+    assert generated.as_posix() not in missing_paths
+    assert generated.as_posix() not in ok_paths
+    assert regular.as_posix() in missing_paths
