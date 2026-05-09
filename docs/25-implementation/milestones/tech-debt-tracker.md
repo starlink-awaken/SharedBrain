@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-05-08'
+Updated: '2026-05-09'
 Layer: L1
 Domain: implementation
 Authority: nucleus/Z-Core/L1-Intent/
@@ -357,6 +357,42 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - `TD-021`：保持 `PARTIAL`（导入治理与既有安全测试约束保持一致，迁移需继续分批推进）。
 - `TD-023`：保持 `PARTIAL`（dynamic-import/alias 可分析性增强，长尾仍在）。
 - `TD-024`：保持 `PARTIAL`（env purity 检测与样例治理推进，仓库级长尾仍需持续清理）。
+
+## 2026-05-09 Wave-10 收口（残留债务专项清理）
+
+### 本轮交付
+
+- ✅ **Lane A（TD-024）**：大规模移除测试 module-scope 环境写入，迁移到 fixture/configure 作用域；补齐 env purity focused 回归。
+- ✅ **Lane B（TD-021）**：D-Governance 测试 bootstrap 全量收敛到共享 resolver（`tests.unit.organs._compat_loader`），去除重复本地加载块。
+- ✅ **Lane C（TD-023）**：`check_import_topology.py` 增强 assigned alias 动态导入识别（`importlib.import_module` / `__import__`）并支持重绑定降噪。
+- ✅ **Lane D（TD-002）**：`rwlock` 与 `metrics_collector` 契约/类型加固；新增 underflow 与 label fallback focused 回归。
+- ✅ **Lane E（持久化机制）**：`debt_prioritizer` 新增 baseline-vs-current 残留差异产物（`residual_baseline_vs_current.json`）与 manifest 纳管。
+- ✅ **Closeout hardening**：`metadata_audit` 忽略已知生成型 `law_unit_fn_*` 产物，避免测试生成文件污染 strict 门禁；补齐对应回归。
+
+### 统一验收结果（w10-r3）
+
+- ✅ `.venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
+  - `14205 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+- ✅ `.venv/bin/ruff check . --ignore E902`
+- ✅ `.venv/bin/python bin/metadata_audit.py --strict`
+- ✅ `.venv/bin/python bin/validate_layer_isolation.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests`
+- ✅ `.venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations`
+
+### 债务残留审计（w10-r4）
+
+- 审计工件：`analysis/wave10_evidence/debt_zero_audit.json`、`analysis/wave10_evidence/debt_zero_residuals.json`、`analysis/wave10_evidence/debt_zero_manifest.json`、`analysis/wave10_evidence/residual_baseline_vs_current.json`
+- 统计结果：`total_active=20`，`resolved=16`，`residual=4`，清零率 `80%`
+- 残留债务：`TD-002 (IN_PROGRESS)`、`TD-021 (PARTIAL)`、`TD-023 (PARTIAL)`、`TD-024 (PARTIAL)`
+- 合并提交：`7bc1404f8`、`78a336be0`
+
+### 波次结论
+
+- `TD-002`：保持 `IN_PROGRESS`（关键运行路径类型/契约质量提升，仍有存量长尾）。
+- `TD-021`：保持 `PARTIAL`（治理测试入口已明显收敛，历史迁移仍需持续推进）。
+- `TD-023`：保持 `PARTIAL`（拓扑检测可分析性继续提升，静态分析余量仍在）。
+- `TD-024`：保持 `PARTIAL`（环境纯度治理显著前进，仓库级副作用长尾仍需波次化清理）。
 
 ## 2026-04-02 M4 稳定性阶段进展
 
