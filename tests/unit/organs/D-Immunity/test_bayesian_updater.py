@@ -24,10 +24,8 @@ Authority: organs/D-Immunity/AGENTS.md
 # 功能 ⊢ {ValidateBayes, ValidateDB, ValidateIngest}
 # =============================================================================
 
-import importlib.util
 import sqlite3
 import time
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import patch
 

@@ -29,10 +29,7 @@ Run from repo root:
     python3 -m pytest tests/unit/organs/D-Economy/test_metabolic_model.py -v
 """
 
-import importlib.util
 from dataclasses import dataclass
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 

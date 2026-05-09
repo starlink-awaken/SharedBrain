@@ -24,11 +24,8 @@ from __future__ import annotations
 # 功能 ⊢ {Test_P2p, P2p_Discovery, Discovery_Init}
 # =============================================================================
 import asyncio
-import importlib.util
 import logging
 import unittest
-from importlib import import_module
-from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 _log = logging.getLogger(__name__)

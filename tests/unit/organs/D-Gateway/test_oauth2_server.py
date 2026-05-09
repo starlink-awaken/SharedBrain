@@ -25,11 +25,8 @@ TDD-compliant per Nine Articles, Article III.
 Covers: issuance, validation, expiry, revocation, cleanup, thread safety.
 """
 
-import importlib.util
 import threading
 import time
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 

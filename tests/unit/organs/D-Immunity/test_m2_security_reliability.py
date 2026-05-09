@@ -28,13 +28,10 @@ Covers:
   - M2-T4: BaseMembrane _discover_security_gateway
   - M2-T5: MetabolicWatchdog _write_postmortem + _freeze_agent
 """
-import importlib.util
 import os
 import tempfile
 import time
 from contextlib import closing
-from importlib import import_module
-from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper

@@ -12,14 +12,11 @@ Summary: 'ConsensusMonitor chaos/load tests — 50+ workers, early-stopping, fai
 
 from __future__ import annotations
 
-import importlib.util
 import random
 import threading
 import time
 import unittest
 from dataclasses import dataclass
-from importlib import import_module
-from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 

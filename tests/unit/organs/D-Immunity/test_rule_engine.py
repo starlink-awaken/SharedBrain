@@ -18,11 +18,9 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestRuleEngine)}
 # 功能 ⊢ {Test_Rule, Rule_Engine, Engine_Init}
 # =============================================================================
-import importlib.util
 import logging
 import time
 from datetime import datetime, timedelta
-from importlib import import_module
 from pathlib import Path
 
 import pytest

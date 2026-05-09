@@ -7,11 +7,9 @@ from __future__ import annotations
 
 """Smoke tests for zero-coverage D-Economy modules (Wave 22)."""
 
-import importlib.util
 import os
 import tempfile
 from importlib import import_module
-from pathlib import Path
 
 import pytest
 

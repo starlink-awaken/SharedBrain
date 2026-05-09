@@ -13,8 +13,6 @@ Authority: organs/D-Economy/AGENTS.md
 
 from __future__ import annotations
 
-import importlib.util
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,8 +22,6 @@ import importlib.util
 # 功能 ⊢ {Lifecycle, Methods, EdgeCases}
 # =============================================================================
 import time
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 

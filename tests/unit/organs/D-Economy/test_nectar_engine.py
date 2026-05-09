@@ -18,10 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestNectarEngine)}
 # 功能 ⊢ {Test_Nectar, Nectar_Engine, Engine_Init}
 # =============================================================================
-import importlib.util
-from importlib import import_module
-from pathlib import Path
-
 import pytest
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper

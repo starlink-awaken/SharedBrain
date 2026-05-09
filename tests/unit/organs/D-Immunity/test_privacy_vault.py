@@ -14,8 +14,6 @@ and not production-ready.
 
 from __future__ import annotations
 
-import importlib.util
-from importlib import import_module
 from pathlib import Path
 
 import pytest

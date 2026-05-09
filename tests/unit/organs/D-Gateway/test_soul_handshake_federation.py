@@ -46,11 +46,8 @@ Unit tests for SoulHandshake P2P federation extensions:
   - SoulHandshake.get_cluster_status()
   - SoulHandshake.sync_state() (HTTP mocked)
 """
-import importlib.util
 import time
 import unittest.mock as mock
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 

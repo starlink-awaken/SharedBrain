@@ -20,8 +20,6 @@ from __future__ import annotations
 # 功能 ⊢ {Verify_Inheritance, Check_Metadata, Smoke_Test}
 # =============================================================================
 # Tests that D-Immunity organs inherit BaseMembrane correctly
-import importlib.util
-from importlib import import_module
 from pathlib import Path
 
 import pytest

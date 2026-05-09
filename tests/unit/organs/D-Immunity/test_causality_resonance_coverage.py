@@ -8,11 +8,9 @@ and the module-level convenience functions.
 
 from __future__ import annotations
 
-import importlib.util
 import os
 import tempfile
 import unittest
-from importlib import import_module
 from pathlib import Path
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper

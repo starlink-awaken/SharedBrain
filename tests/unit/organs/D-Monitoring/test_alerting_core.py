@@ -18,9 +18,7 @@ from __future__ import annotations
 # Target: 12+ tests
 # =============================================================================
 import asyncio
-import importlib.util
 import time
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock
 

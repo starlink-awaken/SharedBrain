@@ -9,16 +9,13 @@ Summary: 'Unit tests for AMMPool constant-product market maker.'
 
 from __future__ import annotations
 
-import importlib.util
 import math
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 
 # ── Bootstrap (identical to sibling test modules) ─────────────────────────────
-
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 
 ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __package__)

@@ -39,9 +39,6 @@ Covers:
 - PermissionChecker / RolePermissionManager graceful fallback
 """
 
-import importlib.util
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 

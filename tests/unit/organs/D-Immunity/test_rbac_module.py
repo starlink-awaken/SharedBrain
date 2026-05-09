@@ -11,8 +11,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 from __future__ import annotations
 
-import importlib.util
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,9 +19,6 @@ import importlib.util
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestRbacModule)}
 # 功能 ⊢ {Test_Rbac, Rbac_Module, Module_Init}
 # =============================================================================
-from importlib import import_module
-from pathlib import Path
-
 import pytest
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper

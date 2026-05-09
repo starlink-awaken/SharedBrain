@@ -18,10 +18,7 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestMappingEngineSemantic)}
 # 功能 ⊢ {Test_Mapping, Mapping_Engine, Engine_Init}
 # =============================================================================
-import importlib.util
 import os
-from importlib import import_module
-from pathlib import Path
 from unittest.mock import patch
 
 import pytest

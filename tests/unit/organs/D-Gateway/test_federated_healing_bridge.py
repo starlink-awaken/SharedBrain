@@ -22,10 +22,7 @@ Summary: >
 # 功能 ⊢ {Propose, Vote, Consensus, Apply, Broadcast, Timeout}
 # =============================================================================
 
-import importlib.util
 import time
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 

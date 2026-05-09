@@ -11,8 +11,6 @@ Authority: organs/D-Economy/AGENTS.md
 
 from __future__ import annotations
 
-import importlib.util
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,8 +21,6 @@ import importlib.util
 # =============================================================================
 # Tests that D-Economy organs inherit BaseMembrane correctly
 import os
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 

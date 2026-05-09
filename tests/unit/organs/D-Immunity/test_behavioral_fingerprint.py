@@ -14,7 +14,6 @@ import importlib.util
 import sys
 import time
 import types
-from importlib import import_module
 from pathlib import Path
 
 import pytest

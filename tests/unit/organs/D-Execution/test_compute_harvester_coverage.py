@@ -7,14 +7,12 @@ cc-switch DB, antigravity config, cognitive DB).
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import sqlite3
 import subprocess
 import tempfile
 import unittest
-from importlib import import_module
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
