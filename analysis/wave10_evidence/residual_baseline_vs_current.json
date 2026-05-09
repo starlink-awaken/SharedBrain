@@ -1,7 +1,7 @@
 {
-  "wave": "wave-10",
-  "lane": "lane-e",
-  "generated_at": "2026-05-09T10:59:26.292889+08:00",
+  "wave": "wave10",
+  "lane": "closeout",
+  "generated_at": "2026-05-09T12:28:33.042762+08:00",
   "baseline": {
     "path": "/Users/xiamingxing/.copilot/session-state/7363a1fe-3142-4357-955e-6821f494980f/files/w10_preflight/debt_residual_baseline.json",
     "sha256": "c2390932a10aaa3bb8b09ae900767f149c5455976487efc116c601f217dc2133",

@@ -1,7 +1,7 @@
 {
-  "wave": "wave-10",
-  "lane": "lane-e",
-  "generated_at": "2026-05-09T10:59:26.292889+08:00",
+  "wave": "wave10",
+  "lane": "closeout",
+  "generated_at": "2026-05-09T12:28:33.042762+08:00",
   "source": {
     "register_path": "docs/25-implementation/milestones/tech-debt-tracker.md",
     "register_sha256": "7ec4026b97773e1e9d89a5bdf0639b9857bdf149d0a6ffd68800595f297db24c"
