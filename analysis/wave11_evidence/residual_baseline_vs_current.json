@@ -1,0 +1,52 @@
+{
+  "wave": "wave11",
+  "lane": "closeout",
+  "generated_at": "2026-05-09T15:50:47.403156+08:00",
+  "baseline": {
+    "path": "/Users/xiamingxing/.copilot/session-state/7363a1fe-3142-4357-955e-6821f494980f/files/w11_preflight/debt_residual_baseline.json",
+    "sha256": "6a0a9eece33c05466328a430948bc1a6e58e2444e95c7d3cfebc7273ae90bd1b",
+    "residual_count": 4
+  },
+  "current": {
+    "residual_count": 4
+  },
+  "summary": {
+    "resolved_since_baseline_count": 0,
+    "new_since_baseline_count": 0,
+    "changed_since_baseline_count": 0,
+    "unchanged_since_baseline_count": 4
+  },
+  "resolved_since_baseline": [],
+  "new_since_baseline": [],
+  "changed_since_baseline": [],
+  "unchanged_since_baseline": [
+    {
+      "id": "TD-002",
+      "title": "`organs/` 部分模块缺乏类型注解",
+      "priority": "P2",
+      "status": "in_progress",
+      "residual_reason": "in_progress"
+    },
+    {
+      "id": "TD-021",
+      "title": "传统测试仍依赖顶层模块导入，但 organs 已逐步切到包内相对导入",
+      "priority": "P1",
+      "status": "partial",
+      "residual_reason": "partial"
+    },
+    {
+      "id": "TD-023",
+      "title": "包拓扑与别名目录仍阻塞全仓静态分析（`D-*` 命名、symlink 目标缺失、别名层）",
+      "priority": "P1",
+      "status": "partial",
+      "residual_reason": "partial"
+    },
+    {
+      "id": "TD-024",
+      "title": "测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏",
+      "priority": "P1",
+      "status": "partial",
+      "residual_reason": "partial"
+    }
+  ]
+}
