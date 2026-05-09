@@ -1,0 +1,22 @@
+{
+  "wave": "wave-10",
+  "lane": "lane-e",
+  "generated_at": "2026-05-09T10:59:26.292889+08:00",
+  "artifacts": [
+    {
+      "path": "analysis/wave10_evidence/debt_zero_audit.json",
+      "sha256": "190cfab8f254d417aad0603f875417c09f106abb90e1f8621684d23ddca03d17",
+      "bytes": 5017
+    },
+    {
+      "path": "analysis/wave10_evidence/debt_zero_residuals.json",
+      "sha256": "17aa88e1b8a93892198007755c9f01a3521308ac529b822ac01ccdb19aa95fd8",
+      "bytes": 1118
+    },
+    {
+      "path": "analysis/wave10_evidence/residual_baseline_vs_current.json",
+      "sha256": "1c4f6c1e3559d9a225e40ee6d7999701c80dae279ab60f0b66c4a40805b4df54",
+      "bytes": 1594
+    }
+  ]
+}

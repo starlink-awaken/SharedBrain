@@ -451,6 +451,92 @@ class DebtPrioritizer:
     def _compute_sha256(path: Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
+    @staticmethod
+    def _normalize_residual_row(row: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "id": str(row.get("id", "")).strip(),
+            "title": str(row.get("title", "")).strip(),
+            "priority": str(row.get("priority", "")).strip(),
+            "status": str(row.get("status", "")).strip(),
+            "residual_reason": str(row.get("residual_reason", "none")).strip() or "none",
+        }
+
+    def _build_residual_baseline_diff_payload(
+        self,
+        *,
+        baseline_residual_path: str,
+        current_residual_payload: dict[str, Any],
+        wave: str,
+        lane: str,
+        generated_at: str,
+    ) -> dict[str, Any]:
+        baseline_path = Path(baseline_residual_path)
+        baseline_payload: dict[str, Any] = {}
+        if baseline_path.exists():
+            baseline_payload = json.loads(baseline_path.read_text(encoding="utf-8"))
+
+        baseline_rows = [
+            self._normalize_residual_row(row)
+            for row in baseline_payload.get("residuals", [])
+            if isinstance(row, dict)
+        ]
+        current_rows = [
+            self._normalize_residual_row(row)
+            for row in current_residual_payload.get("residuals", [])
+            if isinstance(row, dict)
+        ]
+        baseline_rows = sorted(baseline_rows, key=lambda row: row["id"])
+        current_rows = sorted(current_rows, key=lambda row: row["id"])
+
+        baseline_map = {row["id"]: row for row in baseline_rows if row["id"]}
+        current_map = {row["id"]: row for row in current_rows if row["id"]}
+        baseline_ids = set(baseline_map)
+        current_ids = set(current_map)
+
+        resolved_ids = sorted(baseline_ids - current_ids)
+        new_ids = sorted(current_ids - baseline_ids)
+        unchanged_ids = sorted(
+            debt_id
+            for debt_id in (baseline_ids & current_ids)
+            if baseline_map[debt_id] == current_map[debt_id]
+        )
+        changed_ids = sorted(
+            debt_id
+            for debt_id in (baseline_ids & current_ids)
+            if baseline_map[debt_id] != current_map[debt_id]
+        )
+
+        return {
+            "wave": wave,
+            "lane": lane,
+            "generated_at": generated_at,
+            "baseline": {
+                "path": baseline_path.as_posix(),
+                "sha256": self._compute_sha256(baseline_path) if baseline_path.exists() else None,
+                "residual_count": len(baseline_rows),
+            },
+            "current": {
+                "residual_count": len(current_rows),
+            },
+            "summary": {
+                "resolved_since_baseline_count": len(resolved_ids),
+                "new_since_baseline_count": len(new_ids),
+                "changed_since_baseline_count": len(changed_ids),
+                "unchanged_since_baseline_count": len(unchanged_ids),
+            },
+            "resolved_since_baseline": [baseline_map[debt_id] for debt_id in resolved_ids],
+            "new_since_baseline": [current_map[debt_id] for debt_id in new_ids],
+            "changed_since_baseline": [
+                {
+                    "id": debt_id,
+                    "baseline": baseline_map[debt_id],
+                    "current": current_map[debt_id],
+                }
+                for debt_id in changed_ids
+            ],
+            "unchanged_since_baseline": [current_map[debt_id] for debt_id in unchanged_ids],
+        }
+
     def _build_debt_zero_audit_payload(
         self, register_path: str, wave: str, lane: str, generated_at: str
     ) -> dict[str, Any]:
@@ -502,6 +588,7 @@ class DebtPrioritizer:
         artifact_dir: str,
         wave: str,
         lane: str,
+        residual_baseline_path: str | None = None,
     ) -> dict[str, str]:
         generated_at = datetime.now().astimezone().isoformat()
         output_dir = Path(artifact_dir)
@@ -537,33 +624,61 @@ class DebtPrioritizer:
             encoding="utf-8",
         )
 
+        residual_diff_path: Path | None = None
+        if residual_baseline_path:
+            residual_diff_path = output_dir / "residual_baseline_vs_current.json"
+            residual_diff_payload = self._build_residual_baseline_diff_payload(
+                baseline_residual_path=residual_baseline_path,
+                current_residual_payload=json.loads(residual_path.read_text(encoding="utf-8")),
+                wave=wave,
+                lane=lane,
+                generated_at=generated_at,
+            )
+            residual_diff_path.write_text(
+                json.dumps(residual_diff_payload, indent=2, ensure_ascii=False) + "\n",
+                encoding="utf-8",
+            )
+
+        artifacts = [
+            {
+                "path": audit_path.as_posix(),
+                "sha256": self._compute_sha256(audit_path),
+                "bytes": audit_path.stat().st_size,
+            },
+            {
+                "path": residual_path.as_posix(),
+                "sha256": self._compute_sha256(residual_path),
+                "bytes": residual_path.stat().st_size,
+            },
+        ]
+        if residual_diff_path is not None:
+            artifacts.append(
+                {
+                    "path": residual_diff_path.as_posix(),
+                    "sha256": self._compute_sha256(residual_diff_path),
+                    "bytes": residual_diff_path.stat().st_size,
+                }
+            )
+
         manifest_path = output_dir / "debt_zero_manifest.json"
         manifest = {
             "wave": wave,
             "lane": lane,
             "generated_at": generated_at,
-            "artifacts": [
-                {
-                    "path": audit_path.as_posix(),
-                    "sha256": self._compute_sha256(audit_path),
-                    "bytes": audit_path.stat().st_size,
-                },
-                {
-                    "path": residual_path.as_posix(),
-                    "sha256": self._compute_sha256(residual_path),
-                    "bytes": residual_path.stat().st_size,
-                },
-            ],
+            "artifacts": artifacts,
         }
         manifest_path.write_text(
             json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
-        return {
+        output_paths = {
             "audit": audit_path.as_posix(),
             "residuals": residual_path.as_posix(),
             "manifest": manifest_path.as_posix(),
         }
+        if residual_diff_path is not None:
+            output_paths["residual_baseline_vs_current"] = residual_diff_path.as_posix()
+        return output_paths
 
 
 def main():
@@ -594,6 +709,11 @@ def main():
     )
     parser.add_argument("--audit-wave", default="wave-8", help="审计所属 wave 标签")
     parser.add_argument("--audit-lane", default="lane-f", help="审计所属 lane 标签")
+    parser.add_argument(
+        "--residual-baseline-path",
+        default=None,
+        help="baseline residual JSON 路径，用于生成 residual_baseline_vs_current.json",
+    )
 
     args = parser.parse_args()
 
@@ -621,6 +741,7 @@ def main():
             artifact_dir=args.audit_artifact_dir,
             wave=args.audit_wave,
             lane=args.audit_lane,
+            residual_baseline_path=args.residual_baseline_path,
         )
         click.echo("Debt-zero audit artifacts written:")
         for artifact_name, artifact_path in artifact_paths.items():

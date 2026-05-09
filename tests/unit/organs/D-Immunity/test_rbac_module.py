@@ -21,9 +21,10 @@ import importlib.util
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestRbacModule)}
 # 功能 ⊢ {Test_Rbac, Rbac_Module, Module_Init}
 # =============================================================================
-import os
 from importlib import import_module
 from pathlib import Path
+
+import pytest
 
 if __package__ in {None, ""}:
     bootstrap_path = Path(__file__).with_name("bootstrap.py")
@@ -41,7 +42,9 @@ else:
         f"{__package__}.bootstrap"
     ).ensure_project_root_on_sys_path
 
-os.environ.setdefault("BOS_TEST_MODE", "1")
+@pytest.fixture(autouse=True)
+def _set_bos_test_mode(monkeypatch):
+    monkeypatch.setenv("BOS_TEST_MODE", "1")
 
 from organs.D_Immunity.organs.rbac import (
     ACTIONS,

@@ -64,3 +64,23 @@ def test_daemon_worker_wire_has_no_module_scope_bos_root_mutation() -> None:
 def test_e2e_fullchain_scenarios_has_no_module_scope_env_mutation() -> None:
     path = PROJECT_ROOT / "tests/integration/test_e2e_fullchain_scenarios.py"
     assert not _has_module_scope_setdefault(path, "BOS_ROOT")
+
+
+def test_control_plane_e2e_has_no_module_scope_env_mutation() -> None:
+    path = PROJECT_ROOT / "tests/integration/test_control_plane_e2e.py"
+    assert not _has_module_scope_setdefault(path, "BOS_ROOT")
+
+
+def test_daemon_api_compat_has_no_module_scope_env_mutation() -> None:
+    path = PROJECT_ROOT / "tests/unit/nucleus/Z-Microkernel/organs/test_daemon_api_compat.py"
+    assert not _has_module_scope_setdefault(path, "BOS_ROOT")
+
+
+def test_dgenesis_evolution_has_no_module_scope_env_mutation() -> None:
+    path = PROJECT_ROOT / "tests/integration/test_p12_dgenesis_evolution.py"
+    assert not _has_module_scope_setdefault(path, "BOS_ROOT")
+
+
+def test_global_conftest_has_no_module_scope_env_mutation() -> None:
+    path = PROJECT_ROOT / "tests/conftest.py"
+    assert not _has_module_scope_setdefault(path, "BOS_TEST_MODE")

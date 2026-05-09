@@ -1,4 +1,3 @@
-import os
 from pathlib import Path
 
 import pytest
@@ -7,7 +6,11 @@ from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
 
 # [PB-5] Set BOS_ROOT to the real project root
 PROJECT_ROOT = Path(__file__).parents[2]
-os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(PROJECT_ROOT))
 
 
 def test_no_extreme_latencies():

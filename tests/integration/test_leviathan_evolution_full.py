@@ -23,8 +23,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
 from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
 from organs.D_Economy.organs.energy_ledger import EnergyLedger
@@ -33,6 +34,11 @@ from organs.D_Execution.organs.intent_particle import IntentParticle, MetabolicS
 from organs.D_Execution.organs.metabolic_monitor import MetabolicMonitor
 from organs.D_Genesis.organs.refactoring_engine import RefactoringEngine
 from organs.D_Immunity.organs.metabolic_lock import MetabolicLock
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 
 class TestLeviathanEvolutionFull(unittest.TestCase):

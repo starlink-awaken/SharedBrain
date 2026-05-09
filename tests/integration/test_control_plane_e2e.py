@@ -14,10 +14,8 @@ decisions propagate correctly through all layers and leave the expected
 audit trail in the durable outbox.
 """
 
-import os
 
-os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-integration-test")
-
+import pytest
 from fastapi.testclient import TestClient
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
@@ -29,6 +27,12 @@ from nucleus.Z_Microkernel.syscall.decision_state_machine import (
 )
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 from nucleus.Z_Microkernel.syscall.role_policy_gate import RolePolicyDecision
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", "/tmp/sharedbrain-integration-test")
+
 
 # ---------------------------------------------------------------------------
 # Test doubles

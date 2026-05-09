@@ -24,10 +24,10 @@ from nucleus.Z_Microkernel.mesh.synapse.hub import SynapseHub
 from organs.D_Economy.organs.energy_ledger import EnergyLedger
 
 BOS_ROOT = os.getcwd()
-os.environ["BOS_ROOT"] = BOS_ROOT
 
 
 def test_loop():
+    os.environ["BOS_ROOT"] = BOS_ROOT
     print("\n--- [B-OS Architectural Deduction Loop] ---")
 
     # 1. Initialize Economy (Rule-R)

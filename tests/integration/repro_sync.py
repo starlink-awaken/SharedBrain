@@ -10,7 +10,6 @@ else:
     from tests.integration.bootstrap import ensure_project_root_on_sys_path
 
 PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
-os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
 
 broadcast_called = None
 
@@ -23,6 +22,7 @@ async def side_effect(uri, params):
 
 async def run_test():
     global broadcast_called
+    os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
     logging.basicConfig(level=logging.INFO)
     print("--- [Standalone] Stimulated Sync Test ---")
 

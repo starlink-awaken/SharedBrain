@@ -25,6 +25,7 @@ Layer: L3
 import logging
 import threading
 from contextlib import AbstractContextManager
+from types import TracebackType
 
 _log = logging.getLogger(__name__)
 
@@ -58,6 +59,8 @@ class RWLock:
         """释放读锁"""
         self._read_ready.acquire()
         try:
+            if self._readers <= 0:
+                raise RuntimeError("Cannot release read lock that is not acquired")
             self._readers -= 1
             if self._readers == 0:
                 self._read_ready.notify_all()
@@ -81,6 +84,8 @@ class RWLock:
         """释放写锁"""
         self._write_ready.acquire()
         try:
+            if self._writers <= 0:
+                raise RuntimeError("Cannot release write lock that is not acquired")
             self._writers -= 1
             if self._writers == 0:
                 self._read_ready.acquire()
@@ -106,11 +111,16 @@ class _ReadLockContext:
     def __init__(self, lock: RWLock):
         self._lock = lock
 
-    def __enter__(self):
+    def __enter__(self) -> _ReadLockContext:
         self._lock.acquire_read()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool:
         self._lock.release_read()
         return False
 
@@ -121,11 +131,16 @@ class _WriteLockContext:
     def __init__(self, lock: RWLock):
         self._lock = lock
 
-    def __enter__(self):
+    def __enter__(self) -> _WriteLockContext:
         self._lock.acquire_write()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool:
         self._lock.release_write()
         return False
 

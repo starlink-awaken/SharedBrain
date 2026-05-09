@@ -236,6 +236,58 @@ def test_module_scope_rebound_import_module_alias_is_not_treated_as_dynamic_impo
     assert topology.check_file(module) == []
 
 
+def test_module_scope_assigned_import_module_alias_is_treated_as_dynamic_import(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib\n"
+        "loader = importlib.import_module\n"
+        "sys_mod = loader('sys')\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-sys-path-mutation"
+
+
+def test_module_scope_assigned_builtin_import_alias_is_treated_as_dynamic_import(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "loader = __import__\n"
+        "sys_mod = loader('sys')\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-sys-path-mutation"
+
+
+def test_module_scope_rebound_assigned_import_module_alias_is_not_treated_as_dynamic_import(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib\n"
+        "loader = importlib.import_module\n"
+        "loader = lambda name: object()\n"
+        "sys_mod = loader('sys')\n"
+        "sys_mod.path.append('x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module) == []
+
+
 def test_module_scope_sys_path_alias_name_rebind_is_allowed(tmp_path, monkeypatch) -> None:
     monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
     module = tmp_path / "test_module.py"

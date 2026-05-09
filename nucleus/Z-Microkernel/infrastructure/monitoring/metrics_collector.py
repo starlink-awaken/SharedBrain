@@ -32,7 +32,8 @@ import functools
 import logging
 import time
 from collections.abc import Callable
-from typing import TypeVar
+from types import TracebackType
+from typing import Any, ParamSpec, TypeVar, cast
 
 # prometheus_client is an optional dependency — use stubs when unavailable so
 # the module can be imported without it (the daemon's /metrics endpoint uses
@@ -98,7 +99,8 @@ HEALTH_STATUS = Gauge(
 )
 
 # Type variable definition
-F = TypeVar("F", bound=Callable[..., any])
+P = ParamSpec("P")
+R = TypeVar("R")
 
 
 class MetricsCollector(IOrgan):
@@ -112,7 +114,7 @@ class MetricsCollector(IOrgan):
     - Monitor system health
     """
 
-    def __init__(self, config: dict[str, any] | None = None):
+    def __init__(self, config: dict[str, Any] | None = None):
         """
         Initialize the MetricsCollector.
 
@@ -157,11 +159,16 @@ class MetricsCollector(IOrgan):
         HEALTH_STATUS.labels(component=component).set(status)
 
 
+def _has_labelnames(metric: object) -> bool:
+    label_names = getattr(metric, "_labelnames", ())
+    return bool(label_names)
+
+
 def measure_latency(
     histogram: Histogram,
     label_value: str | None = None,
-    label_getter: Callable[..., str] | None = None,
-) -> Callable[[F], F]:
+    label_getter: Callable[P, str] | None = None,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
     Decorator to measure function execution time
 
@@ -174,9 +181,9 @@ def measure_latency(
         Decorated function
     """
 
-    def decorator(func: F) -> F:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             start_time = time.perf_counter()
             try:
                 return func(*args, **kwargs)
@@ -189,27 +196,29 @@ def measure_latency(
                         label = label_getter(*args, **kwargs)
                     except (ValueError, AttributeError, TypeError):
                         label = "unknown"
+                    if not isinstance(label, str):
+                        label = "unknown"
                 elif label_value:
                     label = label_value
                 else:
                     label = "default"
 
                 # Record metric
-                if histogram._labelnames:
+                if _has_labelnames(histogram):
                     histogram.labels(label).observe(duration)
                 else:
                     histogram.observe(duration)
 
-        return wrapper  # type: ignore[return-value]
+        return wrapper
 
     return decorator
 
 
 def count_requests(
     counter: Counter,
-    label_values: dict | None = None,
-    label_getter: Callable[..., dict] | None = None,
-) -> Callable[[F], F]:
+    label_values: dict[str, str] | None = None,
+    label_getter: Callable[P, dict[str, str]] | None = None,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
     Decorator to count function calls
 
@@ -222,9 +231,9 @@ def count_requests(
         Decorated function
     """
 
-    def decorator(func: F) -> F:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @functools.wraps(func)
-        def wrapper(*args, **kwargs):
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             try:
                 return func(*args, **kwargs)
             finally:
@@ -238,14 +247,24 @@ def count_requests(
                     labels = label_values
                 else:
                     labels = {}
+                if not isinstance(labels, dict):
+                    labels = {}
+                labels = cast(
+                    dict[str, str],
+                    {
+                        str(key): str(value)
+                        for key, value in labels.items()
+                        if isinstance(key, str)
+                    },
+                )
 
                 # Record metric
-                if counter._labelnames:
+                if _has_labelnames(counter):
                     counter.labels(**labels).inc()
                 else:
                     counter.inc()
 
-        return wrapper  # type: ignore[return-value]
+        return wrapper
 
     return decorator
 
@@ -260,19 +279,24 @@ class LatencyContext:
         self.label = label
         self.start_time: float | None = None
 
-    def __enter__(self):
+    def __enter__(self) -> LatencyContext:
         self.start_time = time.perf_counter()
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if self.start_time is not None:
             duration = time.perf_counter() - self.start_time
-            if self.label and self.histogram._labelnames:
+            if self.label and _has_labelnames(self.histogram):
                 self.histogram.labels(self.label).observe(duration)
             else:
                 self.histogram.observe(duration)
 
 
-def get_metrics_collector(config: dict[str, any] | None = None) -> MetricsCollector:
+def get_metrics_collector(config: dict[str, Any] | None = None) -> MetricsCollector:
     """Get a MetricsCollector instance."""
     return MetricsCollector(config)

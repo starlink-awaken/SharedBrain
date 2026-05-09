@@ -36,8 +36,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pytest
+
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.parent.resolve()
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 # ── Pre-mock ImmunityGuard ─────────────────────────────────────────────────────
 _IMMUNITY_MOCK_KEYS = [

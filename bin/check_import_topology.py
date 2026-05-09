@@ -366,6 +366,19 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     and node.value.id in self._builtin_import_aliases
                 ):
                     self._builtin_import_aliases.discard(target.id)
+                value_is_import_module_alias = (
+                    isinstance(node.value, ast.Name)
+                    and node.value.id in self._import_module_aliases
+                ) or (
+                    isinstance(node.value, ast.Attribute)
+                    and node.value.attr == "import_module"
+                    and isinstance(node.value.value, ast.Name)
+                    and node.value.value.id in self._importlib_aliases
+                )
+                if value_is_import_module_alias:
+                    self._import_module_aliases.add(target.id)
+                if isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases:
+                    self._builtin_import_aliases.add(target.id)
                 if dynamic_imported_module == "sys":
                     self._sys_runtime_aliases.add(target.id)
                 elif target.id in self._sys_runtime_aliases:

@@ -13,10 +13,6 @@ Summary: "Unit tests for approval-blocking in daemon control-plane gate"
 
 from __future__ import annotations
 
-import os
-
-os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
-
 from fastapi.testclient import TestClient
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api

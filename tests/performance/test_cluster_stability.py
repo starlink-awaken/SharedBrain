@@ -1,5 +1,4 @@
 import asyncio
-import os
 import socket
 from pathlib import Path
 
@@ -18,7 +17,11 @@ def find_free_port():
 
 # [PB-5] Set BOS_ROOT
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(PROJECT_ROOT))
 
 
 @pytest.mark.asyncio
