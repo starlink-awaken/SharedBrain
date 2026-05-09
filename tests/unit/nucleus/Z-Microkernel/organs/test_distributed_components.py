@@ -31,9 +31,10 @@ import os
 import unittest
 from pathlib import Path
 
+import pytest
+
 # Setup paths
 BOS_ROOT = str(Path(__file__).parent.parent.parent.parent.parent)
-os.environ["BOS_ROOT"] = BOS_ROOT
 
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import agent_send_envelope
 from nucleus.Z_Spore.interfaces.rate_limiter import register_rate_limiter
@@ -43,6 +44,11 @@ from organs.D_Immunity.organs.persistent_rate_limiter import (
     PersistentRateLimiter,
     RateLimitConfig,
 )
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", BOS_ROOT)
 
 
 class TestPersistentRateLimiter(unittest.TestCase):

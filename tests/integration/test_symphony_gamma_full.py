@@ -25,8 +25,9 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
 from organs.D_Execution.organs.arbitrator import ConflictArbitrator
@@ -40,6 +41,11 @@ from organs.D_Memory.organs.role_profile import (
     RoleState,
     RoleType,
 )
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 
 class TestSymphonyGammaFull(unittest.TestCase):

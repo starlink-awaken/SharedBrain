@@ -18,7 +18,6 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
 # 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
 # =============================================================================
-import os
 import sys
 from pathlib import Path
 
@@ -29,7 +28,11 @@ from organs.D_Execution.organs.intent_digestor import Digestor
 
 # --- 🚀 B-OS 环境神经接驳 ---
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 
 @pytest.mark.xfail(

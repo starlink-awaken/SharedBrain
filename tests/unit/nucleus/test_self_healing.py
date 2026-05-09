@@ -1,5 +1,4 @@
 import asyncio
-import os
 from pathlib import Path
 
 import pytest
@@ -9,7 +8,11 @@ from nucleus.Z_Microkernel.engine.self_healer import SelfHealer
 
 # [PB-5] Set BOS_ROOT
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(PROJECT_ROOT))
 
 
 @pytest.mark.asyncio

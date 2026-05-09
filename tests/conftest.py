@@ -24,6 +24,9 @@ PROJECT_ROOT = Path(__file__).parent.parent
 
 def pytest_configure(config):
     """Register custom pytest markers."""
+    os.environ.setdefault("BOS_ROOT", str(PROJECT_ROOT))
+    os.environ.setdefault("BOS_TEST_MODE", "1")
+    os.environ.setdefault("BOS_AUDIT_DB", ":memory:")
     config.addinivalue_line(
         "markers", "chaos: mark test as chaos engineering test"
     )
@@ -57,11 +60,6 @@ try:
     import organs as _organs  # noqa: F401
 except ImportError:
     pass
-
-# Force in-memory DB for all tests — prevents corruption of real repo DBs
-os.environ.setdefault("BOS_TEST_MODE", "1")
-os.environ.setdefault("BOS_AUDIT_DB", ":memory:")
-
 
 @pytest.fixture(scope="session", autouse=True)
 def global_test_root(tmp_path_factory):

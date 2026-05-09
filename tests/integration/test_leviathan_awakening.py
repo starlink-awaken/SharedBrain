@@ -23,14 +23,20 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import pytest
+
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
 from organs.D_Execution.organs.engine.phagocyte_core import PhagocyteCore
 from organs.D_Execution.organs.intent_digestor import Digestor
 from organs.D_Execution.organs.intent_particle import MetabolicStage
 from organs.D_Execution.organs.metabolic_monitor import MetabolicMonitor
 from organs.D_Execution.organs.role_matcher import CapabilityMatcher
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 
 class TestLeviathanAwakening(unittest.TestCase):

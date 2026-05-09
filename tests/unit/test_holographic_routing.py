@@ -20,33 +20,36 @@ from __future__ import annotations
 # =============================================================================
 # test_holographic_routing.py
 import importlib.util
-import os
 import sys
 import unittest
 from pathlib import Path
 
-# Set BOS_ROOT before importing any modules that use it
+import pytest
+
+# From tests/unit/ -> tests/ -> project root
 ROOT = Path(__file__).parent.parent.parent  # From tests/unit/ -> tests/ -> project root
-os.environ["BOS_ROOT"] = str(ROOT)
 
-# Setup paths and load modules directly
-distributed_discovery_path = ROOT / "nucleus/Z-Microkernel/mesh/discovery/distributed_discovery.py"
 
-# Load module directly
-spec = importlib.util.spec_from_file_location(
-    "distributed_discovery", str(distributed_discovery_path)
-)
-module = importlib.util.module_from_spec(spec)
-sys.modules["distributed_discovery"] = module
-spec.loader.exec_module(module)
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(ROOT))
 
-from distributed_discovery import DistributedDiscovery
+
+def _load_distributed_discovery():
+    distributed_discovery_path = ROOT / "nucleus/Z-Microkernel/mesh/discovery/distributed_discovery.py"
+    spec = importlib.util.spec_from_file_location("distributed_discovery", str(distributed_discovery_path))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["distributed_discovery"] = module
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module.DistributedDiscovery
 
 
 class TestHolographicRouting(unittest.TestCase):
     """测试全域寻址与分布式发现"""
 
     def test_cross_node_lookup(self):
+        DistributedDiscovery = _load_distributed_discovery()
         # 模拟节点 A 注册经济服务
         node_a = DistributedDiscovery(node_id="Host-Alpha")
         node_a.register("bos://economy/ledger", "tcp://192.168.1.10:8080")

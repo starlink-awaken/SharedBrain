@@ -32,15 +32,15 @@ from __future__ import annotations
 # 外延 ≝ {t | t ∈ Tests ∧ covers(t, D-Genesis)}
 # 功能 ⊢ {Verify_Evolver, Verify_Extractor, Verify_Gate, Verify_Engines}
 # =============================================================================
-import os
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import pytest
+
 # ── B-OS environment wiring ────────────────────────────────────────────────────
 BOS_ROOT = Path(__file__).parent.parent.parent.resolve()
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
 
 # ── Pre-mock ImmunityGuard (activates sqlite3 audit hooks that fail in tests) ──
 _IMMUNITY_MOCK_KEYS = [
@@ -84,6 +84,11 @@ _ORCH_METADATA = "organs/D-Genesis/organs/learning_orchestrator.py"
 # LearningOrchestrator persists under the canonical genesis DB directory.
 _ORCH_DB_DIR = BOS_ROOT / "data" / "db" / "organs" / "genesis"
 _ORCH_DB_DIR.mkdir(parents=True, exist_ok=True)
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────

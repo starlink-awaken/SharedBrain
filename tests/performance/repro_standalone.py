@@ -9,11 +9,9 @@ else:
 
 PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
 
-# [PB-5] Set BOS_ROOT to the real project root
-os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
-
-
 def run_repro():
+    # [PB-5] Set BOS_ROOT to the real project root
+    os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
     print("--- B-OS Performance RCA Repro ---")
     print(f"Project Root: {PROJECT_ROOT}")
 

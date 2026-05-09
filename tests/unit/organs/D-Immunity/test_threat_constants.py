@@ -19,9 +19,12 @@ from __future__ import annotations
 # 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestThreatConstants)}
 # 功能 ⊢ {Test_Threat, Threat_Constants, Constants_Init}
 # =============================================================================
-import os
+import pytest
 
-os.environ.setdefault("BOS_TEST_MODE", "1")
+
+@pytest.fixture(autouse=True)
+def _set_bos_test_mode(monkeypatch):
+    monkeypatch.setenv("BOS_TEST_MODE", "1")
 
 from organs.D_Immunity.organs.immunity_guard import (
     _AUTO_HEAL_THRESHOLD,

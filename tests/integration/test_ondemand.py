@@ -21,9 +21,14 @@ from __future__ import annotations
 import os
 import time
 
+import pytest
+
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 
-os.environ["BOS_ROOT"] = project_root
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", project_root)
 
 
 def test_ondemand_spawning():

@@ -29,14 +29,16 @@ Neural-Pulsar Daemon 健康检查测试 (P5④)
 - /call 能通过 BOS-URI 调用 execution/coordinator
 """
 
-import os
 from pathlib import Path
 
 import pytest
 
 BOS_ROOT = Path(__file__).parent.parent.parent.parent.resolve()
 
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 
 @pytest.fixture(scope="module")

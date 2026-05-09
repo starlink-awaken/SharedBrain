@@ -28,6 +28,8 @@ and metrics Counter/Histogram behaviour.
 
 import threading
 
+import pytest
+
 # ===========================================================================
 # URI Router tests
 # ===========================================================================
@@ -110,6 +112,22 @@ def test_rwlock_acquire_release_write():
     assert lock._writers >= 1
     lock.release_write()
     assert lock._writers == 0
+
+
+def test_rwlock_release_read_without_acquire_raises():
+    from nucleus.Z_Spore.engine.rwlock import RWLock
+
+    lock = RWLock()
+    with pytest.raises(RuntimeError, match="not acquired"):
+        lock.release_read()
+
+
+def test_rwlock_release_write_without_acquire_raises():
+    from nucleus.Z_Spore.engine.rwlock import RWLock
+
+    lock = RWLock()
+    with pytest.raises(RuntimeError, match="not acquired"):
+        lock.release_write()
 
 
 def test_rwlock_context_manager_read():

@@ -29,14 +29,17 @@ Unit Tests for ExecutionCoordinator
 
 测试执行协调器的核心功能
 """
-import os
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
-os.makedirs("/tmp/sharedbrain-test/data/db/organs/execution", exist_ok=True)
+
+@pytest.fixture(autouse=True)
+def _set_execution_env(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", "/tmp/sharedbrain-test")
+    Path("/tmp/sharedbrain-test/data/db/organs/execution").mkdir(parents=True, exist_ok=True)
 
 import organs.D_Execution.organs.agent_orchestrator_impl as agent_orchestrator_impl_module
 from organs.D_Execution.organs.agent_orchestrator_impl import AgentOrchestrator

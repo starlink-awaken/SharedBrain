@@ -37,7 +37,11 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 BOS_ROOT = Path(os.getcwd())
-os.environ.setdefault("BOS_ROOT", str(BOS_ROOT))
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(BOS_ROOT))
 
 # ── Mock ImmunityGuard BEFORE importing crystallization_gate ──────────────────
 # The ImmunityGuard module activates sqlite3 audit hooks that fail in tests

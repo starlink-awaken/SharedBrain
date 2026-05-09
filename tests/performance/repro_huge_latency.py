@@ -1,5 +1,4 @@
 import asyncio
-import os
 import time
 from pathlib import Path
 
@@ -9,7 +8,11 @@ from organs.D_Memory.organs.fact_graph import FactGraph
 
 # [PB-5] Set BOS_ROOT to the real project root for MetricsOracle
 PROJECT_ROOT = Path(__file__).parents[2]
-os.environ["BOS_ROOT"] = str(PROJECT_ROOT)
+
+
+@pytest.fixture(autouse=True)
+def _set_bos_root(monkeypatch):
+    monkeypatch.setenv("BOS_ROOT", str(PROJECT_ROOT))
 
 
 @pytest.mark.asyncio

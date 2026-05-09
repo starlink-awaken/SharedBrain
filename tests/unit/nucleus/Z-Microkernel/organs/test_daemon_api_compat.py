@@ -10,11 +10,7 @@ Layer: L3
 
 from __future__ import annotations
 
-import os
-
 from fastapi.testclient import TestClient
-
-os.environ.setdefault("BOS_ROOT", "/tmp/sharedbrain-test")
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import control_plane as daemon_control_plane
