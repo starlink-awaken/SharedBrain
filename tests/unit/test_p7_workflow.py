@@ -220,6 +220,14 @@ class TestWorkflowEngine:
         assert "PASSED" in report
         assert "verify" in report
 
+    def test_phase_tolerates_non_trace_context_objects(self) -> None:
+        engine = WorkflowEngine(name="Gamma", trace_ctx=object())  # type: ignore[arg-type]
+        with engine.phase(WorkflowPhase.OBSERVE) as ctx:
+            ctx.record("safe", True)
+        phase = engine.get_phase(WorkflowPhase.OBSERVE)
+        assert phase is not None
+        assert phase.data["safe"] is True
+
     def test_add_gate_review(self) -> None:
         engine = WorkflowEngine(name="Test")
         gate = GateReview(phase_name="verify")

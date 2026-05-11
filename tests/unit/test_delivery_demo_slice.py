@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -15,36 +17,27 @@ Tags:
   - governance
   - economy
   - learning
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Delivery Demo Slice ≡ Test
+# 内涵 ≝ {Test, Delivery, Demo, Slice}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDeliveryDemoSlice)}
+# 功能 ⊢ {Test_Delivery, Delivery_Demo, Demo_Init}
+# =============================================================================
 
-from __future__ import annotations
 
-import importlib.util
-from importlib import import_module
-from pathlib import Path
 
 import pytest
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 # =============================================================================
 # 0. Bootstrap
 # =============================================================================
-
-if __package__ in {None, ""}:
-    bootstrap_path = Path(__file__).with_name("bootstrap.py")
-    spec = importlib.util.spec_from_file_location(
-        "tests_unit_bootstrap",
-        bootstrap_path,
-    )
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load bootstrap from {bootstrap_path}")
-    bootstrap_module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bootstrap_module)
-    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
-else:
-    ensure_project_root_on_sys_path = import_module(
-        f"{__package__}.bootstrap"
-    ).ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
 

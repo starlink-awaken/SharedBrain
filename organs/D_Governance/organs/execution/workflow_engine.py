@@ -31,12 +31,28 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+from typing import Any, Protocol, TypedDict
+
+
+class TraceContextProtocol(Protocol):
+    def add_span(self, name: str, **metadata: object) -> object: ...
+
+    def finish_span(self, span: object) -> None: ...
+
+
+class WorkflowSummary(TypedDict):
+    name: str
+    workflow_id: str
+    phases_completed: list[str]
+    workstreams: int
+    gate_reviews: int
+    retrospectives: int
+    total_tests_added: int
+    duration_s: float
 
 try:
     from nucleus.Z_Microkernel.organs.traced_decorator import traced
     from nucleus.Z_Spore.interfaces.trace_context import (
-        TraceContext,
         get_current_trace,
         start_trace,
     )
@@ -44,12 +60,11 @@ try:
     _TRACING_AVAILABLE = True
 except ImportError:
     _TRACING_AVAILABLE = False
-    TraceContext = Any
 
-    def get_current_trace() -> Any | None:
+    def get_current_trace() -> TraceContextProtocol | None:
         return None
 
-    def start_trace(name: str = "root") -> Any | None:
+    def start_trace(name: str = "root") -> TraceContextProtocol | None:
         return None
 
     def traced(
@@ -194,7 +209,7 @@ class WorkflowEngine:
         self,
         name: str,
         description: str = "",
-        trace_ctx: TraceContext | None = None,
+        trace_ctx: TraceContextProtocol | None = None,
     ) -> None:
         self.name = name
         self.description = description
@@ -205,13 +220,13 @@ class WorkflowEngine:
         self._current_phase: WorkflowPhase | None = None
         self._started_at = time.time()
         # Optional TraceContext for cross-domain tracing propagation.
-        self.trace_ctx: TraceContext | None = trace_ctx or get_current_trace()
+        self.trace_ctx: TraceContextProtocol | None = trace_ctx or get_current_trace()
 
     @contextmanager
     def phase(
         self,
         phase: WorkflowPhase,
-        trace_ctx: TraceContext | None = None,
+        trace_ctx: TraceContextProtocol | None = None,
     ) -> Generator[PhaseContext]:
         """Context manager to run a workflow phase.
 
@@ -220,9 +235,13 @@ class WorkflowEngine:
             trace_ctx: Optional TraceContext for distributed tracing.  Falls
                        back to self.trace_ctx then the ambient context var.
         """
-        effective_trace: TraceContext | None = trace_ctx or self.trace_ctx or get_current_trace()
+        effective_trace: TraceContextProtocol | None = trace_ctx or self.trace_ctx or get_current_trace()
         span = None
-        if effective_trace is not None:
+        if (
+            effective_trace is not None
+            and hasattr(effective_trace, "add_span")
+            and hasattr(effective_trace, "finish_span")
+        ):
             span = effective_trace.add_span(f"workflow.{phase.value}", workflow_id=self.workflow_id)
 
         ctx = PhaseContext(phase=phase)
@@ -264,7 +283,7 @@ class WorkflowEngine:
     def total_tests_added(self) -> int:
         return sum(ws.tests_added for ws in self.get_all_workstreams())
 
-    def get_summary(self) -> dict[str, Any]:
+    def get_summary(self) -> WorkflowSummary:
         return {
             "name": self.name,
             "workflow_id": self.workflow_id,

@@ -31,25 +31,59 @@ from __future__ import annotations
 # 提供 Role→Synapse 路由桥梁、上下文合成、会话管理和 EU 追踪。
 import importlib
 import logging
+import sqlite3
 import threading
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol, TypedDict, cast
 
 _log = logging.getLogger(__name__)
 
 from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 
 
-def _get_synapse_registry_factory() -> Any:
+class _SynapseRegistry(Protocol):
+    def list_all(self) -> list[dict[str, Any]]: ...
+
+
+class _SynapseRouter(Protocol):
+    def route(self, envelope: MessageEnvelope) -> tuple[bool, Any]: ...
+
+
+class SessionCloseSummary(TypedDict):
+    session_id: str
+    role_id: str
+    eu_consumed: float
+    eu_budget: float
+    duration_s: float
+
+
+class SessionCloseError(TypedDict):
+    error: str
+
+
+class SessionSnapshot(TypedDict):
+    session_id: str
+    role_id: str
+    eu_remaining: float
+    eu_consumed: float
+    age_s: float
+
+
+SynapseRegistryFactory = Callable[[], _SynapseRegistry]
+SynapseRouterFactory = Callable[[], _SynapseRouter]
+
+
+def _get_synapse_registry_factory() -> SynapseRegistryFactory:
     module = importlib.import_module("nucleus.Z_Microkernel.mesh.synapse.registry")
-    return module.get_synapse_registry
+    return cast(SynapseRegistryFactory, module.get_synapse_registry)
 
 
-def _get_synapse_router_factory() -> Any:
+def _get_synapse_router_factory() -> SynapseRouterFactory:
     module = importlib.import_module("nucleus.Z_Microkernel.mesh.synapse.router")
-    return module.get_synapse_router
+    return cast(SynapseRouterFactory, module.get_synapse_router)
 
 
 @dataclass
@@ -121,7 +155,7 @@ class RoleExecutionEngine:
         with self._lock:
             return self._sessions.get(session_id)
 
-    def close_session(self, session_id: str) -> dict[str, Any]:
+    def close_session(self, session_id: str) -> SessionCloseSummary | SessionCloseError:
         """Close session and return consumption summary."""
         with self._lock:
             session = self._sessions.pop(session_id, None)
@@ -229,7 +263,7 @@ class RoleExecutionEngine:
 
     # ── Introspection ─────────────────────────────────────────────────────
 
-    def list_sessions(self) -> list[dict[str, Any]]:
+    def list_sessions(self) -> list[SessionSnapshot]:
         with self._lock:
             sessions = list(self._sessions.values())
         return [
@@ -277,7 +311,7 @@ class SimpleRoleExecutor:
         """Execute a task. kwargs forwarded to execute_task."""
         return self._engine.execute_task(session_id, task, **kwargs)
 
-    def logout(self, session_id: str) -> dict[str, Any]:
+    def logout(self, session_id: str) -> SessionCloseSummary | SessionCloseError:
         """End session and return summary."""
         return self._engine.close_session(session_id)
 
@@ -300,7 +334,7 @@ def get_role_execution_engine() -> RoleExecutionEngine:
     )
 
     try:
-        return resolve_service(RoleExecutionEngine)
+        return cast(RoleExecutionEngine, resolve_service(RoleExecutionEngine))
     except ValueError:
         # 首次调用时注册到DI容器
         engine = RoleExecutionEngine()

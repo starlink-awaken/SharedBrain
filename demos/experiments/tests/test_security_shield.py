@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Security Shield ≡ Test
+# 内涵 ≝ {Test, Security, Shield}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSecurityShield)}
+# 功能 ⊢ {Test_Security, Security_Shield, Shield_Init}
+# =============================================================================
+
 import os
 
 # 必须首先导入 BaseMembrane 以安装 sys.addaudithook

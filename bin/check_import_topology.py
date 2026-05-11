@@ -561,6 +561,31 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         if self._scope_depth == 0 and node.value is not None and isinstance(node.target, ast.Name):
+            value_is_importlib_alias = (
+                isinstance(node.value, ast.Name) and node.value.id in self._importlib_aliases
+            )
+            value_is_import_module_alias = (
+                isinstance(node.value, ast.Name) and node.value.id in self._import_module_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "import_module"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._importlib_aliases
+            )
+            if node.target.id in self._import_module_aliases and not value_is_import_module_alias:
+                self._import_module_aliases.discard(node.target.id)
+            if value_is_import_module_alias:
+                self._import_module_aliases.add(node.target.id)
+            if node.target.id in self._builtin_import_aliases and not (
+                isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases
+            ):
+                self._builtin_import_aliases.discard(node.target.id)
+            if isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases:
+                self._builtin_import_aliases.add(node.target.id)
+            if node.target.id in self._importlib_aliases and not value_is_importlib_alias:
+                self._importlib_aliases.discard(node.target.id)
+            if value_is_importlib_alias:
+                self._importlib_aliases.add(node.target.id)
             value_is_os_environ = (
                 isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
             ) or (
