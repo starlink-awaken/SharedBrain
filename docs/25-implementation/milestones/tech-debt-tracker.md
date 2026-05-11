@@ -429,6 +429,23 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 - `TD-023`：保持 `PARTIAL`（静态拓扑可分析性继续提升，别名/边缘模式仍有余量）。
 - `TD-024`：保持 `PARTIAL`（测试环境纯度进一步提升，长尾副作用仍需波次治理）。
 
+## 2026-05-11 Wave-11 持续推进（并行 lane 续作）
+
+### 本轮增量
+
+- ✅ **Lane A（TD-024）**：`demos/experiments*` 系列脚本移除 module-scope `BOS_PRIME_TOKEN` 注入，统一为作用域上下文设置/恢复，降低测试环境污染。
+- ✅ **Lane B（TD-021）**：`test_quantum_crypto_pycryptodome.py`、`test_delivery_demo_slice.py` 统一迁移到 `tests.unit.bootstrap`；新增遗留 ad-hoc bootstrap importlib 反回归断言。
+- ✅ **Lane C（TD-023）**：`check_import_topology.py` 增强 `AnnAssign` 场景动态导入 alias 识别；新增契约回归用例。
+- ✅ **Lane D（TD-002）**：`role_execution_engine.py` 与 `workflow_engine.py` 继续类型/契约切片；新增非 trace context 容错回归。
+
+### 验证与阻断说明
+
+- ✅ focused 验证通过：`test_import_topology_contract`、`test_test_env_purity_contract`、`test_legacy_test_import_hygiene`（局部）与 strict topology/mypy/ruff（改动文件）。
+- ✅ 阻断已处置：恢复基线删除项（含 `nucleus/Z-Core/L0-Genome/path_resolver.py`）后，`w11-r3` 全量统一门禁已通过：
+  - `14233 passed, 103 skipped, 1 xfailed, 5 subtests passed`
+  - `ruff check . 2>&1 | grep -v E902` clean
+  - `metadata_audit --strict` / `validate_layer_isolation --strict` / `check_import_topology`（default + include-organ-tests + env-mutations）通过
+
 ## 2026-04-02 M4 稳定性阶段进展
 
 ### 完成工作

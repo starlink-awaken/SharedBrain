@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Quantum Crypto Pycryptodome ≡ Test
+# 内涵 ≝ {Test, Quantum, Crypto, Pycryptodome}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestQuantumCryptoPycryptodome)}
+# 功能 ⊢ {Test_Quantum, Quantum_Crypto, Crypto_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: security
@@ -9,30 +29,15 @@ Phase 0b: Quantum Crypto Security Tests
 Tests for pycryptodome PQC integration with backward compatibility.
 """
 
-from __future__ import annotations
 
-import importlib.util
 import os
 import sys
-from importlib import import_module
-from pathlib import Path
 
 import pytest
 
-if __package__ in {None, ""}:
-    bootstrap_path = Path(__file__).resolve().parents[1] / "unit" / "bootstrap.py"
-    spec = importlib.util.spec_from_file_location("tests_security_bootstrap", bootstrap_path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
-    bootstrap_module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(bootstrap_module)
-    ensure_project_root_on_sys_path = bootstrap_module.ensure_project_root_on_sys_path
-else:
-    ensure_project_root_on_sys_path = import_module(
-        "tests.unit.bootstrap"
-    ).ensure_project_root_on_sys_path
+from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
-_PROJECT_ROOT = ensure_project_root_on_sys_path(Path(__file__).resolve().parents[2])
+_PROJECT_ROOT = ensure_project_root_on_sys_path()
 
 
 class TestQuantumCryptoBackwardCompatibility:

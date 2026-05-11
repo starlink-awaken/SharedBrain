@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Pulse Archetype ≡ Test
+# 内涵 ≝ {Test, Pulse, Archetype}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPulseArchetype)}
+# 功能 ⊢ {Test_Pulse, Pulse_Archetype, Archetype_Init}
+# =============================================================================
+
 import asyncio
 
 from nucleus.Z_Spore.init.base_membrane import _TRACE_CONTEXT

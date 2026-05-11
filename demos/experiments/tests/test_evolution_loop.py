@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Evolution Loop ≡ Test
+# 内涵 ≝ {Test, Evolution, Loop}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestEvolutionLoop)}
+# 功能 ⊢ {Test_Evolution, Evolution_Loop, Loop_Init}
+# =============================================================================
+
 import asyncio
 import logging
 import os

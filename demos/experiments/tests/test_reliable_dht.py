@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Reliable Dht ≡ Test
+# 内涵 ≝ {Test, Reliable, Dht}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestReliableDht)}
+# 功能 ⊢ {Test_Reliable, Reliable_Dht, Dht_Init}
+# =============================================================================
+
 import asyncio
 import os
 

@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Discovery Persistence ≡ Test
+# 内涵 ≝ {Test, Discovery, Persistence}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDiscoveryPersistence)}
+# 功能 ⊢ {Test_Discovery, Discovery_Persistence, Persistence_Init}
+# =============================================================================
+
 import os
 
 from organs.D_Gateway.organs.dht_routing_table import DHTNode, DHTRoutingTable
