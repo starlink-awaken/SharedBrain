@@ -60,7 +60,13 @@ layer-check: ## Validate layer isolation (no reverse imports)
 import-check: ## Validate import topology
 	$(PYTHON) bin/check_import_topology.py
 
-ci-gates: lint-ci layer-check import-check audit ## Run all CI quality gates
+import-check-organ: ## Validate import topology including organs/**/tests
+	$(PYTHON) bin/check_import_topology.py --include-organ-tests
+
+import-check-env: ## Validate module-scope env mutations in test topology
+	$(PYTHON) bin/check_import_topology.py --include-organ-tests --check-env-mutations
+
+ci-gates: lint-ci layer-check import-check import-check-organ import-check-env audit ## Run all CI quality gates
 	@echo "All CI quality gates passed ✓"
 
 ci-full: ci-gates test-unit ## Full CI pipeline (gates + unit tests)

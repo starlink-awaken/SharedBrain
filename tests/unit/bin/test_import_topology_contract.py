@@ -9,7 +9,6 @@ Summary: Regression guard for shared import bootstrap usage across legacy tests.
 Authority: bin/AGENTS.md
 ---
 """
-
 from __future__ import annotations
 
 import importlib
@@ -453,6 +452,23 @@ def test_module_scope_os_environ_dynamic_import_alias_mutation_is_reported_when_
     assert violations[0].code == "module-scope-os-environ-mutation"
 
 
+def test_module_scope_os_environ_dynamic_import_alias_with_keyword_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import importlib\n"
+        "os_mod = importlib.import_module(name='os')\n"
+        "os_mod.environ['BOS_ROOT'] = 'x'\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
 def test_module_scope_rebound_os_environ_alias_mutation_is_allowed_when_enabled(
     tmp_path, monkeypatch
 ) -> None:
@@ -495,6 +511,72 @@ def test_module_scope_os_environ_update_call_is_reported_when_enabled(
     violations = topology.check_file(module, check_env_mutations=True)
     assert len(violations) == 1
     assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_os_environ_setdefault_alias_call_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import os\n"
+        "set_default = os.environ.setdefault\n"
+        "set_default('BOS_ROOT', 'x')\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_rebound_os_environ_setdefault_alias_is_allowed_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import os\n"
+        "set_default = os.environ.setdefault\n"
+        "set_default = lambda *args: None\n"
+        "set_default('BOS_ROOT', 'x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module, check_env_mutations=True) == []
+
+
+def test_module_scope_os_environ_setdefault_annassign_alias_call_is_reported_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import os\n"
+        "set_default: object = os.environ.setdefault\n"
+        "set_default('BOS_ROOT', 'x')\n",
+        encoding="utf-8",
+    )
+
+    violations = topology.check_file(module, check_env_mutations=True)
+    assert len(violations) == 1
+    assert violations[0].code == "module-scope-os-environ-mutation"
+
+
+def test_module_scope_rebound_os_environ_setdefault_annassign_alias_is_allowed_when_enabled(
+    tmp_path, monkeypatch
+) -> None:
+    monkeypatch.setattr(topology, "PROJECT_ROOT", tmp_path)
+    module = tmp_path / "test_module.py"
+    module.write_text(
+        "import os\n"
+        "set_default: object = os.environ.setdefault\n"
+        "set_default = lambda *args: None\n"
+        "set_default('BOS_ROOT', 'x')\n",
+        encoding="utf-8",
+    )
+
+    assert topology.check_file(module, check_env_mutations=True) == []
 
 
 def test_module_scope_os_environ_assigned_alias_mutation_is_reported_when_enabled(
