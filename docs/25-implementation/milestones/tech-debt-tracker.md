@@ -441,6 +441,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 ### 验证与阻断说明
 
 - ✅ focused 验证通过：`test_import_topology_contract`、`test_test_env_purity_contract`、`test_legacy_test_import_hygiene`（局部）与 strict topology/mypy/ruff（改动文件）。
+- ✅ 原子提交：`4f4b68bad`（Wave-11 lane A/B/C/D + docs closeout）。
 - ✅ 阻断已处置：恢复基线删除项（含 `nucleus/Z-Core/L0-Genome/path_resolver.py`）后，`w11-r3` 全量统一门禁已通过：
   - `14233 passed, 103 skipped, 1 xfailed, 5 subtests passed`
   - `ruff check . 2>&1 | grep -v E902` clean
