@@ -134,9 +134,15 @@ def _is_os_environ_target(
 
 
 def _is_os_environ_mutation_call(
-    node: ast.Call, *, os_aliases: set[str], os_environ_aliases: set[str]
+    node: ast.Call,
+    *,
+    os_aliases: set[str],
+    os_environ_aliases: set[str],
+    os_environ_mutation_aliases: set[str],
 ) -> bool:
     func = node.func
+    if isinstance(func, ast.Name):
+        return func.id in os_environ_mutation_aliases
     if not isinstance(func, ast.Attribute) or func.attr not in {
         "update",
         "setdefault",
@@ -163,9 +169,15 @@ def _literal_module_from_dynamic_import_call(
     import_module_aliases: set[str],
     builtin_import_aliases: set[str],
 ) -> str | None:
-    if not isinstance(node, ast.Call) or not node.args:
+    if not isinstance(node, ast.Call):
         return None
-    module_name_arg = node.args[0]
+    module_name_arg: ast.expr | None = node.args[0] if node.args else None
+    if module_name_arg is None:
+        keyword_name_arg = next((kw.value for kw in node.keywords if kw.arg == "name"), None)
+        if isinstance(keyword_name_arg, ast.expr):
+            module_name_arg = keyword_name_arg
+    if module_name_arg is None:
+        return None
     if not isinstance(module_name_arg, ast.Constant) or not isinstance(module_name_arg.value, str):
         return None
     func = node.func
@@ -200,6 +212,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self._os_putenv_aliases: set[str] = set()
         self._os_unsetenv_aliases: set[str] = set()
         self._os_environ_aliases: set[str] = set()
+        self._os_environ_mutation_aliases: set[str] = set()
         self._importlib_aliases: set[str] = {"importlib", "_importlib"}
         self._import_module_aliases: set[str] = set()
         self._builtin_import_aliases: set[str] = {"__import__"}
@@ -331,6 +344,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 node,
                 os_aliases=self._os_aliases | self._os_runtime_aliases,
                 os_environ_aliases=self._os_environ_aliases,
+                os_environ_mutation_aliases=self._os_environ_mutation_aliases,
             ):
                 self.violations.append(
                     ImportTopologyViolation(
@@ -409,6 +423,25 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 and isinstance(node.value.value, ast.Name)
                 and node.value.value.id in self._os_aliases | self._os_runtime_aliases
             )
+            value_is_os_environ_mutation_alias = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._os_environ_mutation_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr in {"update", "setdefault", "__setitem__", "pop", "popitem", "clear"}
+                and (
+                    (
+                        isinstance(node.value.value, ast.Name)
+                        and node.value.value.id in self._os_environ_aliases
+                    )
+                    or (
+                        isinstance(node.value.value, ast.Attribute)
+                        and node.value.value.attr == "environ"
+                        and isinstance(node.value.value.value, ast.Name)
+                        and node.value.value.value.id in self._os_aliases | self._os_runtime_aliases
+                    )
+                )
+            )
             for target in node.targets:
                 if not isinstance(target, ast.Name):
                     continue
@@ -479,6 +512,13 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     self._os_environ_aliases.discard(target.id)
                 if self._check_env_mutations and value_is_os_environ:
                     self._os_environ_aliases.add(target.id)
+                if (
+                    target.id in self._os_environ_mutation_aliases
+                    and not value_is_os_environ_mutation_alias
+                ):
+                    self._os_environ_mutation_aliases.discard(target.id)
+                if self._check_env_mutations and value_is_os_environ_mutation_alias:
+                    self._os_environ_mutation_aliases.add(target.id)
             if any(
                 _is_sys_path_target(
                     target,
@@ -517,6 +557,48 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                         ),
                     )
                 )
+        self.generic_visit(node)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        if self._scope_depth == 0 and node.value is not None and isinstance(node.target, ast.Name):
+            value_is_os_environ = (
+                isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr == "environ"
+                and isinstance(node.value.value, ast.Name)
+                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
+            )
+            value_is_os_environ_mutation_alias = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._os_environ_mutation_aliases
+            ) or (
+                isinstance(node.value, ast.Attribute)
+                and node.value.attr in {"update", "setdefault", "__setitem__", "pop", "popitem", "clear"}
+                and (
+                    (
+                        isinstance(node.value.value, ast.Name)
+                        and node.value.value.id in self._os_environ_aliases
+                    )
+                    or (
+                        isinstance(node.value.value, ast.Attribute)
+                        and node.value.value.attr == "environ"
+                        and isinstance(node.value.value.value, ast.Name)
+                        and node.value.value.value.id in self._os_aliases | self._os_runtime_aliases
+                    )
+                )
+            )
+            if node.target.id in self._os_environ_aliases and not value_is_os_environ:
+                self._os_environ_aliases.discard(node.target.id)
+            if self._check_env_mutations and value_is_os_environ:
+                self._os_environ_aliases.add(node.target.id)
+            if (
+                node.target.id in self._os_environ_mutation_aliases
+                and not value_is_os_environ_mutation_alias
+            ):
+                self._os_environ_mutation_aliases.discard(node.target.id)
+            if self._check_env_mutations and value_is_os_environ_mutation_alias:
+                self._os_environ_mutation_aliases.add(node.target.id)
         self.generic_visit(node)
 
     def visit_AugAssign(self, node: ast.AugAssign) -> None:

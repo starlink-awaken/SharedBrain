@@ -71,6 +71,14 @@ jobs:
       - name: Metadata audit (strict)
         run: python3 bin/metadata_audit.py --strict
 
+      - name: Import topology gate (organ tests)
+        run: |
+          python3 bin/check_import_topology.py --include-organ-tests
+
+      - name: Strict import topology gate
+        run: |
+          python3 bin/check_import_topology.py --include-organ-tests --check-env-mutations
+
       - name: Stub Scanner (NotImplementedError check)
         run: python3 bin/devtools/governance/scanners/stub_scanner.py --fail-count=20
 
@@ -169,7 +177,7 @@ jobs:
     timeout-minutes: 5
     defaults:
       run:
-        working-directory: /Volumes/Workspace/SharedBrain
+        working-directory: .
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

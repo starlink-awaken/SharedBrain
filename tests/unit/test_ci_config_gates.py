@@ -42,17 +42,20 @@ def _workflow_run_blocks(workflow: Path) -> list[tuple[int, str]]:
     blocks: list[tuple[int, str]] = []
     lines = workflow.read_text().splitlines()
     for index, line in enumerate(lines):
-        match = re.match(r"^(?P<indent>\s*)run:\s*\|\s*$", line)
-        if match is None:
+        multiline_match = re.match(r"^(?P<indent>\s*)run:\s*[|>][+-]?\s*$", line)
+        if multiline_match is not None:
+            run_indent = len(multiline_match.group("indent"))
+            block_lines: list[str] = []
+            for child in lines[index + 1 :]:
+                if child.strip() and len(child) - len(child.lstrip()) <= run_indent:
+                    break
+                block_lines.append(child)
+            blocks.append((index + 1, "\n".join(block_lines)))
             continue
 
-        run_indent = len(match.group("indent"))
-        block_lines: list[str] = []
-        for child in lines[index + 1 :]:
-            if child.strip() and len(child) - len(child.lstrip()) <= run_indent:
-                break
-            block_lines.append(child)
-        blocks.append((index + 1, "\n".join(block_lines)))
+        single_line_match = re.match(r"^(?P<indent>\s*)run:\s*(?P<command>\S.*)\s*$", line)
+        if single_line_match is not None:
+            blocks.append((index + 1, single_line_match.group("command")))
     return blocks
 
 
@@ -71,6 +74,28 @@ def _has_ignore_justification(run_block: str) -> bool:
         ):
             return True
     return False
+
+
+def test_workflow_run_blocks_includes_single_line_run_entries(tmp_path) -> None:
+    workflow = tmp_path / "workflow.yml"
+    workflow.write_text(
+        "name: test\n"
+        "jobs:\n"
+        "  demo:\n"
+        "    runs-on: ubuntu-latest\n"
+        "    steps:\n"
+        "      - name: single\n"
+        "        run: python3 bin/check_import_topology.py --include-organ-tests\n"
+        "      - name: block\n"
+        "        run: |\n"
+        "          echo block\n",
+        encoding="utf-8",
+    )
+
+    blocks = _workflow_run_blocks(workflow)
+    commands = [block for _, block in blocks]
+    assert any("check_import_topology.py --include-organ-tests" in block for block in commands)
+    assert any("echo block" in block for block in commands)
 
 
 # ── Coverage gate ───────────────────────────────────────────────────
@@ -220,6 +245,51 @@ def test_ci_unit_pytest_gate_has_no_ignore_drift() -> None:
             offenders.append("missing --override-ini addopts reset in tests/unit gate")
 
     assert not offenders, "Unit pytest gate drift detected: " + ", ".join(offenders)
+
+
+def test_ci_runs_dual_import_topology_gates() -> None:
+    """ci.yml must run both organ-only and organ+env topology gates."""
+    if not CI_YML.exists():
+        return
+
+    run_blocks = [block for _, block in _workflow_run_blocks(CI_YML)]
+
+    has_organ_only_gate = any(
+        "bin/check_import_topology.py" in block
+        and "--include-organ-tests" in block
+        and "--check-env-mutations" not in block
+        for block in run_blocks
+    )
+    assert has_organ_only_gate, (
+        "ci.yml must run bin/check_import_topology.py with --include-organ-tests"
+    )
+
+    has_env_mutation_gate = any(
+        "bin/check_import_topology.py" in block
+        and "--include-organ-tests" in block
+        and "--check-env-mutations" in block
+        for block in run_blocks
+    )
+    assert has_env_mutation_gate, (
+        "ci.yml must run bin/check_import_topology.py with "
+        "--include-organ-tests --check-env-mutations"
+    )
+
+
+def test_ci_personal_ingestion_working_directory_is_repo_relative() -> None:
+    if not CI_YML.exists():
+        return
+
+    data = yaml.safe_load(CI_YML.read_text())
+    job = data.get("jobs", {}).get("personal-ingestion-tests", {})
+    run_defaults = job.get("defaults", {}).get("run", {})
+    working_directory = run_defaults.get("working-directory")
+    if working_directory is None:
+        return
+
+    assert not Path(working_directory).is_absolute(), (
+        "personal-ingestion-tests working-directory must be repo-relative on GitHub runners"
+    )
 
 
 def test_ci_pytest_ignore_usage_requires_justification() -> None:
@@ -459,6 +529,43 @@ def test_makefile_lint_ci_preserves_legacy_debt_ignores() -> None:
     command = target_match.group("command")
     for rule in ("B008", "UP040", "UP046", "UP047"):
         assert rule in command, f"Makefile lint-ci must ignore {rule} until legacy debt is paid"
+
+
+def test_makefile_import_check_targets_cover_organ_tests_and_env_mutations() -> None:
+    """Import topology gates must include organ-local tests and env mutation checks."""
+    makefile = MAKEFILE.read_text()
+
+    import_check_organ_match = re.search(
+        r"^import-check-organ:.*\n(?P<command>\t[^\n]+)",
+        makefile,
+        flags=re.MULTILINE,
+    )
+    assert import_check_organ_match is not None, "Makefile must define an import-check-organ target"
+    assert "--include-organ-tests" in import_check_organ_match.group("command")
+
+    import_check_env_match = re.search(
+        r"^import-check-env:.*\n(?P<command>\t[^\n]+)",
+        makefile,
+        flags=re.MULTILINE,
+    )
+    assert import_check_env_match is not None, "Makefile must define an import-check-env target"
+    command = import_check_env_match.group("command")
+    assert "--include-organ-tests" in command
+    assert "--check-env-mutations" in command
+
+
+def test_makefile_ci_gates_depends_on_strict_import_checks() -> None:
+    """ci-gates must execute strict import topology checks, not just legacy scan."""
+    makefile = MAKEFILE.read_text()
+    target_match = re.search(
+        r"^ci-gates:\s*(?P<deps>[^\n]+)",
+        makefile,
+        flags=re.MULTILINE,
+    )
+    assert target_match is not None, "Makefile must define a ci-gates target"
+    deps = target_match.group("deps")
+    assert "import-check-organ" in deps
+    assert "import-check-env" in deps
 
 
 def test_makefile_install_dev_uses_venv_pre_commit_after_install() -> None:
