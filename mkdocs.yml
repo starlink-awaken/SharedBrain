@@ -45,6 +45,12 @@ plugins:
         - zh
   - tags
 
+validation:
+  nav:
+    omitted_files: ignore
+  links:
+    not_found: info
+
 markdown_extensions:
   - abbr
   - admonition
@@ -144,6 +150,8 @@ nav:
     - 路线图: 04-releases/roadmap.md
     - v8.0.0: 04-releases/v8.0.0.md
     - Phase 5+: 04-releases/roadmap-phase5.md
+    - 发布片段工件: 04-releases/_fragments/README.md
+    - 成熟度注册表: 04-releases/_maturity/README.md
 
 extra:
   social:
