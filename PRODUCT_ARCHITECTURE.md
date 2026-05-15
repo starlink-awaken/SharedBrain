@@ -1,6 +1,13 @@
+---
+Type: Document
+Status: ACTIVE
+Decision: architecture-semantic-layer-contract-v1
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # SharedBrain B-OS 产品架构梳理
 
-> **版本**: v10.0.0 | **更新日期**: 2026-04-01
+> **产品基线**: v10.x 运行时主线（具体发布版本见 `version.json`） | **刷新日期**: 2026-05-15
+> **成熟度提醒**: 当前最成熟的是 runtime core 主链（CLI → daemon / control plane → BOS-URI routing → execution / swarm / workers）；frontend、demo 等 surface 仍处于较低成熟度。
 
 ---
 
@@ -403,7 +410,7 @@ bos memory share "experiment-results"
 
 ## 🚀 演进路线图
 
-### 当前 (v10.0.0)
+### 当前产品基线 (v10.x runtime mainline)
 - ✅ 7-Chakra 架构
 - ✅ 15+ D-Domains
 - ✅ P2P 联邦
@@ -430,5 +437,5 @@ bos memory share "experiment-results"
 
 ---
 
-**最后更新**: 2026-04-01  
+**最后更新**: 2026-05-15
 **维护者**: @Prime
