@@ -1,6 +1,25 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M12 Doctor ≡ Test
+# 内涵 ≝ {Test, M12, Doctor}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM12Doctor)}
+# 功能 ⊢ {Test_M12, M12_Doctor, Doctor_Init}
+# =============================================================================
+
 """Tests for bos doctor diagnostics — M12 Workstream V."""
 
-from __future__ import annotations
 
 import time
 from pathlib import Path
@@ -241,7 +260,7 @@ class TestSystemDoctor:
         assert report.results[0].duration_ms >= 0.0
 
     def test_get_system_doctor_singleton(self) -> None:
-        import nucleus.interfaces.diagnostics as diag
+        import nucleus.Z_Spore.interfaces.diagnostics as diag
 
         diag._doctor = None  # reset singleton
         d1 = get_system_doctor()

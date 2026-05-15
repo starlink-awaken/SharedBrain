@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -15,8 +17,16 @@ Tags:
 Authority: EPOCH DELTA Wave 1-B committee resolution
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Wave1 Doctor Expanded ≡ Test
+# 内涵 ≝ {Test, Wave1, Doctor, Expanded}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestWave1DoctorExpanded)}
+# 功能 ⊢ {Test_Wave1, Wave1_Doctor, Doctor_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
@@ -260,7 +270,7 @@ class TestDoctorRunIntegration:
     def test_singleton_doctor_includes_new_checks(self) -> None:
         """The global singleton (get_system_doctor) must also include new checks."""
         # Reset singleton to force re-registration
-        import nucleus.interfaces.diagnostics as diag_mod
+        import nucleus.Z_Spore.interfaces.diagnostics as diag_mod
 
         diag_mod._doctor = None
         doc = get_system_doctor()
