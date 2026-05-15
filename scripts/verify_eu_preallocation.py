@@ -1,15 +1,43 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Verify Eu Preallocation ≡ Module
+# 内涵 ≝ {Verify, Eu, Preallocation}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, VerifyEuPreallocation)}
+# 功能 ⊢ {Verify_Eu, Eu_Preallocation, Preallocation_Init}
+# =============================================================================
+
+import importlib.util
 import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
-# Add project root to sys.path
-sys.path.append(str(Path(__file__).parent.parent))
-
-from nucleus.interfaces.synapse import ISynapseWorker
-from nucleus.Z_Microkernel.mesh.synapse.registry import AgentCard, SynapseRegistry
+if __package__ in {None, ""}:
+    _bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    _bootstrap_spec = importlib.util.spec_from_file_location("scripts_bootstrap", _bootstrap_path)
+    assert _bootstrap_spec is not None
+    assert _bootstrap_spec.loader is not None
+    _bootstrap_module = importlib.util.module_from_spec(_bootstrap_spec)
+    _bootstrap_spec.loader.exec_module(_bootstrap_module)
+    ensure_project_root_on_sys_path = _bootstrap_module.ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
 
 
 def main():
+    ensure_project_root_on_sys_path()
+    from nucleus.Z_Microkernel.mesh.synapse.registry import AgentCard, SynapseRegistry
+    from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker
+
     print("🔋 Verifying EU Pre-allocation Gate (US-26 Aligned)...")
 
     # We use in-memory DB for pure logic check
