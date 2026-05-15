@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "updated": "2026-05-15",
+  "slice_budget": {
+    "max_changed_files": 300,
+    "max_runtime_changed_files": 180,
+    "runtime_roots": [
+      "bin/",
+      "nucleus/",
+      "organs/",
+      "scripts/",
+      "workflows/",
+      "config/"
+    ]
+  },
+  "notes": "Use PR diff surface as default measurement. Keep runtime-impacting changes intentionally sliced."
+}

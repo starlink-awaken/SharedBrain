@@ -82,6 +82,60 @@ jobs:
       - name: Stub Scanner (NotImplementedError check)
         run: python3 bin/devtools/governance/scanners/stub_scanner.py --fail-count=20
 
+      - name: SSOT conflict gate
+        run: |
+          python3 scripts/governance/check_ssot_conflicts.py \
+            --ssot ARCHITECTURE.md \
+            --surfaces PRODUCT_ARCHITECTURE.md FEATURES_OVERVIEW.md docs/01-users/02-core-concepts/comprehensive-product-solution.md docs/01-users/03-guides/comprehensive-user-guide.md \
+            --strict \
+            --format text
+
+      - name: Required checks manifest sync gate
+        run: |
+          current_checks_json='[
+            "B-OS Immune System (CI) / Governance & Architecture Review",
+            "Architecture Governance / Architecture Compliance Check",
+            "Architecture Governance / Technical Debt Report",
+            "Architecture Governance / ADR Validation",
+            "Architecture Governance / Governance Summary",
+            "Documentation Quality Gate / Check documentation quality",
+            "文档 - 实现验证 / verify-doc-alignment",
+            "Documentation Sync Check / doc-sync-check"
+          ]'
+          python3 scripts/governance/sync_required_checks.py \
+            --manifest .github/required-checks-main.yaml \
+            --current-json "$current_checks_json" \
+            --check-only \
+            --fail-close
+
+      - name: Capability baseline gate
+        run: |
+          python3 scripts/governance/validate_capability_baseline.py \
+            --baseline docs/04-releases/_truth/cli-capability-baseline.json \
+            --strict \
+            --format text
+
+      - name: Release fragment governance gate
+        run: |
+          python3 scripts/governance/validate_release_fragments.py \
+            --fragments-dir docs/04-releases/_fragments \
+            --strict \
+            --format text
+
+      - name: Maturity registry governance gate
+        run: |
+          python3 scripts/governance/validate_maturity_registry.py \
+            --registry docs/04-releases/_maturity/registry.json \
+            --strict \
+            --format text
+
+      - name: Change-slice baseline governance gate
+        run: |
+          python3 scripts/governance/validate_change_slice_baseline.py \
+            --baseline docs/04-releases/_truth/change-slice-baseline.json \
+            --strict \
+            --format text
+
       - name: Run Architecture Review
         run: |
           python bin/devtools/architecture_review.py --format json --output /tmp/architecture_review.json
