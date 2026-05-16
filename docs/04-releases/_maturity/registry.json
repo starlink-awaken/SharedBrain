@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "surface": "release-governance-fragments",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_fragments/2026-05-prod-lane-c-ssot-gate-upgrade.json",
+      "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "release-governance-maturity-registry",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_maturity/registry.json",
+      "evidence": "tests/unit/test_ci_config_gates.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "release-role-ecosystem-packaging-truth",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_truth/role-ecosystem-packaging.json",
+      "evidence": "tests/unit/test_release_role_ecosystem_packaging.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "ecosystem-scenario-proof-bundle",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "evidence": "tests/unit/test_ecosystem_scenario_proof_bundle.py",
+      "last_reviewed": "2026-05-16"
+    },
+    {
+      "surface": "ecosystem-adoption-gate",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_truth/ecosystem-adoption-gate.json",
+      "evidence": "tests/unit/test_ecosystem_adoption_gate.py",
+      "last_reviewed": "2026-05-16"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "artifact": "federation-productization-profile",
+  "version": 1,
+  "updated": "2026-05-15",
+  "default_tier": "single-node",
+  "tiers": {
+    "single-node": {
+      "default_path": true,
+      "risk_boundary": {
+        "trust_model": "single control plane and data plane owner",
+        "failure_blast_radius": "contained to one node/instance",
+        "change_window_expectation": "single-team coordinated change window"
+      },
+      "slo_expectations": {
+        "availability_target": "99.5%",
+        "p95_request_latency_ms": 500,
+        "error_budget_policy": "weekly review",
+        "rto_minutes": 30,
+        "rpo_minutes": 15
+      },
+      "governance_posture": "core"
+    },
+    "trusted-cluster": {
+      "default_path": false,
+      "risk_boundary": {
+        "trust_model": "shared governance across trusted operators in one administrative domain",
+        "failure_blast_radius": "cluster scope with controlled failover domains",
+        "change_window_expectation": "coordinated maintenance with rollback rehearsal"
+      },
+      "slo_expectations": {
+        "availability_target": "99.9%",
+        "p95_request_latency_ms": 350,
+        "error_budget_policy": "daily burn-rate checks",
+        "rto_minutes": 20,
+        "rpo_minutes": 10
+      },
+      "governance_posture": "mature"
+    },
+    "wan-federation": {
+      "default_path": false,
+      "risk_boundary": {
+        "trust_model": "multi-domain federation with explicit trust contracts",
+        "failure_blast_radius": "cross-region/cross-domain partitions and degraded routing risk",
+        "change_window_expectation": "staged rollout with explicit fallback contracts per domain"
+      },
+      "slo_expectations": {
+        "availability_target": "99.95%",
+        "p95_request_latency_ms": 700,
+        "error_budget_policy": "continuous burn-rate and partition health monitoring",
+        "rto_minutes": 45,
+        "rpo_minutes": 20
+      },
+      "governance_posture": "usable-but-narrow"
+    }
+  },
+  "promotion_path": [
+    "single-node",
+    "trusted-cluster",
+    "wan-federation"
+  ],
+  "golden_path": {
+    "journey_id": "federation-min-supported-journey",
+    "steps": [
+      "single-node-baseline",
+      "promotion-review",
+      "trusted-cluster-rollout",
+      "tier-health-check"
+    ],
+    "description": "Canonical operator sequence from first deployment through trusted rollout. Federation is an ecosystem growth surface — never runtime core."
+  },
+  "demotion_path": {
+    "target": "single-node",
+    "steps": [
+      "detect-trigger",
+      "open-demotion-record",
+      "rollback-to-lower-tier",
+      "confirm-slo-recovery",
+      "notify-domain-owners",
+      "close-incident"
+    ],
+    "runbook": "docs/03-operations/ecosystem-rollback-runbook.md"
+  },
+  "acceptance_checks": {
+    "single-node-baseline": [
+      "bos health",
+      "bos pulse --follow --metrics --slo"
+    ],
+    "promotion-review": [
+      "bos health",
+      "ls analysis/wave5_evidence/S11_federation_multinode.log"
+    ],
+    "trusted-cluster-rollout": [
+      "kubectl get pods -n sharedbrain",
+      "bos pulse --follow --metrics --slo"
+    ],
+    "tier-health-check": [
+      "bos pulse --follow --metrics --slo",
+      "bos health",
+      "kubectl get pods -n sharedbrain"
+    ]
+  },
+  "proof_requirements": {
+    "artifacts": [
+      "analysis/wave5_evidence/S11_federation_multinode.log",
+      "governance_approval_record",
+      "rollback_rehearsal_record",
+      "health_snapshot"
+    ],
+    "readiness_fields": [
+      "surface",
+      "journey_id",
+      "readiness_level",
+      "owner",
+      "on_call",
+      "default_path",
+      "fallback_path",
+      "fail_close_mode",
+      "proof_artifacts",
+      "rollback_rehearsed",
+      "operator_runbook",
+      "governance_approval_record"
+    ]
+  },
+  "machine_contracts": {
+    "ops_profile_doc": "docs/03-operations/federation-productization-profile.md",
+    "ops_governance_workflow": "docs/03-operations/ops-governance-workflow.md",
+    "slo_baseline": "docs/40-operations/43-slo-baseline.md",
+    "ecosystem_readiness_policy": "docs/04-releases/_truth/ecosystem-readiness-policy.json"
+  }
+}

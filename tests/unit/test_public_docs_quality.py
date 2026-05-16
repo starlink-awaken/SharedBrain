@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,20 +11,31 @@ Summary: Guardrails for public user-guide and operations documentation quality.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Public Docs Quality ≡ Test
+# 内涵 ≝ {Test, Public, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPublicDocsQuality)}
+# 功能 ⊢ {Test_Public, Public_Docs, Docs_Init}
+# =============================================================================
 
-from __future__ import annotations
 
+
+import json
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 PUBLIC_DOCS = [
+    "docs/01-users/03-guides/role-ecosystem-packaging.md",
     "docs/30-user-guides/33-cli-guide.md",
     "docs/40-operations/40-prerequisites.md",
     "docs/40-operations/42-deployment-guide.md",
     "docs/40-operations/43-slo-baseline.md",
     "docs/40-operations/46-health-check-guide.md",
     "docs/40-operations/46-runbook.md",
+    "docs/40-operations/47-ops-governance-workflow.md",
     "docs/40-operations/60-troubleshooting-guide.md",
 ]
 
@@ -44,17 +57,47 @@ def test_public_docs_indexes_point_to_live_entrypoints() -> None:
 
     assert "[42-deployment-guide.md](42-deployment-guide.md)" in operations_index
     assert "[46-runbook.md](46-runbook.md)" in operations_index
+    assert "[47-ops-governance-workflow.md](47-ops-governance-workflow.md)" in operations_index
     assert "[43-slo-baseline.md](43-slo-baseline.md)" in operations_index
     assert "45-detailed-deployment.md" not in operations_index
     assert "50-deployment-guide.md" not in operations_index
+
+
+def test_ops_governance_workflow_compatibility_entrypoints_are_consistent() -> None:
+    canonical_workflow = (
+        PROJECT_ROOT / "docs/03-operations/ops-governance-workflow.md"
+    ).read_text(encoding="utf-8")
+    operations_compat = (
+        PROJECT_ROOT / "docs/40-operations/47-ops-governance-workflow.md"
+    ).read_text(encoding="utf-8")
+    operations_index = (PROJECT_ROOT / "docs/03-operations/README.md").read_text(encoding="utf-8")
+
+    assert "ops/governance/workflow" in canonical_workflow
+    assert "docs/40-operations/47-ops-governance-workflow.md" in canonical_workflow
+    assert "docs/03-operations/runbook.md" in canonical_workflow
+    assert "[治理工作流](ops-governance-workflow.md)" in operations_index
+    assert "../03-operations/ops-governance-workflow.md" in operations_compat
+    assert "../03-operations/runbook.md" in operations_compat
+
+
+def test_ops_governance_workflow_has_executable_closure_chain() -> None:
+    canonical_workflow = (
+        PROJECT_ROOT / "docs/03-operations/ops-governance-workflow.md"
+    ).read_text(encoding="utf-8")
+
+    assert "Executable command chain (copy/paste baseline)" in canonical_workflow
+    assert "bos pulse --follow" in canonical_workflow
+    assert "kubectl rollout restart deploy/sharedbrain-bos -n sharedbrain" in canonical_workflow
+    assert "kubectl rollout status deploy/sharedbrain-bos -n sharedbrain" in canonical_workflow
 
 
 def test_cli_docs_explain_primary_and_compatibility_surfaces() -> None:
     readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
     cli_guide = (PROJECT_ROOT / "docs/01-users/03-guides/cli-guide.md").read_text(encoding="utf-8")
     runbook = (PROJECT_ROOT / "docs/03-operations/runbook.md").read_text(encoding="utf-8")
+    runbook_compat = (PROJECT_ROOT / "docs/40-operations/46-runbook.md").read_text(encoding="utf-8")
 
-    assert "./bin/bos pulse --follow" in readme
+    assert "bin/bos pulse --follow" in readme
 
     assert "Primary live observability stream" in cli_guide
     assert "Compatibility alias for `bos pulse --follow`" in cli_guide
@@ -63,3 +106,298 @@ def test_cli_docs_explain_primary_and_compatibility_surfaces() -> None:
 
     assert "Use `bos pulse --follow` for canonical live monitoring." in runbook
     assert "`bos monitor` remains available as a compatibility alias." in runbook
+    assert "../03-operations/runbook.md" in runbook_compat
+    assert "../03-operations/ops-governance-workflow.md" in runbook_compat
+
+
+def test_compatibility_docs_redirect_to_canonical_pages_without_command_duplication() -> None:
+    cli_compat = (PROJECT_ROOT / "docs/30-user-guides/33-cli-guide.md").read_text(encoding="utf-8")
+    deployment_compat = (PROJECT_ROOT / "docs/40-operations/42-deployment-guide.md").read_text(
+        encoding="utf-8"
+    )
+    health_compat = (PROJECT_ROOT / "docs/40-operations/46-health-check-guide.md").read_text(
+        encoding="utf-8"
+    )
+    runbook_compat = (PROJECT_ROOT / "docs/40-operations/46-runbook.md").read_text(
+        encoding="utf-8"
+    )
+    workflow_compat = (
+        PROJECT_ROOT / "docs/40-operations/47-ops-governance-workflow.md"
+    ).read_text(encoding="utf-8")
+    troubleshooting_compat = (
+        PROJECT_ROOT / "docs/40-operations/60-troubleshooting-guide.md"
+    ).read_text(encoding="utf-8")
+
+    assert "[../01-users/03-guides/cli-guide.md](../01-users/03-guides/cli-guide.md)" in cli_compat
+    assert "[../03-operations/deployment.md](../03-operations/deployment.md)" in deployment_compat
+    assert "[../03-operations/health-check.md](../03-operations/health-check.md)" in health_compat
+    assert "[../03-operations/runbook.md](../03-operations/runbook.md)" in runbook_compat
+    assert "../03-operations/ops-governance-workflow.md" in runbook_compat
+    assert (
+        "[../03-operations/ops-governance-workflow.md](../03-operations/ops-governance-workflow.md)"
+        in workflow_compat
+    )
+    assert "[../03-operations/runbook.md](../03-operations/runbook.md)" in workflow_compat
+    assert (
+        "[../03-operations/troubleshooting.md](../03-operations/troubleshooting.md)"
+        in troubleshooting_compat
+    )
+
+    for content in (
+        cli_compat,
+        deployment_compat,
+        health_compat,
+        runbook_compat,
+        workflow_compat,
+        troubleshooting_compat,
+    ):
+        assert "```" not in content
+        assert "bos pulse --follow" not in content
+        assert "kubectl " not in content
+
+
+def test_role_ecosystem_packaging_guide_and_release_pointers_are_consistent() -> None:
+    guide = (
+        PROJECT_ROOT / "docs/01-users/03-guides/role-ecosystem-packaging.md"
+    ).read_text(encoding="utf-8")
+    users_index = (PROJECT_ROOT / "docs/01-users/README.md").read_text(encoding="utf-8")
+    releases_index = (PROJECT_ROOT / "docs/04-releases/README.md").read_text(encoding="utf-8")
+
+    assert "operator" in guide
+    assert "builder" in guide
+    assert "governance" in guide
+    assert "knowledge" in guide
+    assert "Extension" in guide
+    assert "MCP" in guide
+    assert "docs/04-releases/_truth/role-ecosystem-packaging.json" in guide
+    assert "docs/04-releases/_maturity/registry.json" in guide
+    assert "human-facing narrative" in guide.lower()
+    assert "machine-readable governance artifacts" in guide.lower()
+
+    assert (
+        "[03-guides/role-ecosystem-packaging.md](03-guides/role-ecosystem-packaging.md)"
+        in users_index
+    )
+    assert (
+        "[_truth/role-ecosystem-packaging.json](_truth/role-ecosystem-packaging.json)"
+        in releases_index
+    )
+
+
+def test_ecosystem_entry_unification_exposes_single_quickstart_source_map() -> None:
+    guide = (
+        PROJECT_ROOT / "docs/01-users/03-guides/role-ecosystem-packaging.md"
+    ).read_text(encoding="utf-8")
+    productization_profile = (
+        PROJECT_ROOT / "docs/03-operations/ecosystem-productization-profile.md"
+    ).read_text(encoding="utf-8")
+    journeys = json.loads(
+        (
+            PROJECT_ROOT / "docs/04-releases/_truth/ecosystem-supported-journeys.json"
+        ).read_text(encoding="utf-8")
+    )
+    by_surface = {entry["surface"]: entry for entry in journeys["journeys"]}
+
+    assert "Ecosystem quickstart source map" in guide
+    assert "When should I choose Plugin?" in guide
+    assert "When should I choose MCP?" in guide
+    assert "When should I choose Federation?" in guide
+    assert "When should I stay on the runtime core path?" in guide
+
+    assert "config/plugins/examples/file_reader/" in guide
+    assert "bos mcp start" in guide
+    assert "single-node-baseline" in guide
+    assert "ecosystem-supported-journeys.json" in guide
+
+    assert (
+        "docs/01-users/03-guides/role-ecosystem-packaging.md"
+        in productization_profile
+    )
+
+    assert by_surface["plugin"]["starter_sample_ref"] == "config/plugins/examples/file_reader/"
+    assert by_surface["mcp"]["starter_sample_ref"] == (
+        "docs/02-developers/03-api/66-mcp-resources-and-prompts.md"
+    )
+    assert by_surface["federation"]["starter_sample_ref"] == (
+        "docs/03-operations/federation-productization-profile.md"
+    )
+
+    for surface in ("plugin", "mcp", "federation"):
+        assert by_surface[surface]["smoke_commands"], surface
+
+
+def test_onboarding_docs_keep_first_success_path_consistent_with_cli_contract() -> None:
+    root_quickstart = (PROJECT_ROOT / "QUICKSTART.md").read_text(encoding="utf-8")
+    getting_started_quickstart = (
+        PROJECT_ROOT / "docs/01-users/01-getting-started/02-quick-start.md"
+    ).read_text(encoding="utf-8")
+    first_task = (
+        PROJECT_ROOT / "docs/01-users/01-getting-started/03-first-task.md"
+    ).read_text(encoding="utf-8")
+    comprehensive = (
+        PROJECT_ROOT / "docs/01-users/03-guides/comprehensive-user-guide.md"
+    ).read_text(encoding="utf-8")
+    cli_guide = (PROJECT_ROOT / "docs/01-users/03-guides/cli-guide.md").read_text(
+        encoding="utf-8"
+    )
+
+    assert "bin/bos init" in root_quickstart
+    assert "bin/bos doctor" in root_quickstart
+    assert "bin/bos daemon start" in root_quickstart
+    assert "bin/bos task submit --intent" in root_quickstart
+    assert "bin/bos task list" in root_quickstart
+    assert "bin/bos task status <task_id>" in root_quickstart
+    assert "bin/bos pulse --follow" in root_quickstart
+    assert "bin/bos approval pending --limit 10" in root_quickstart
+
+    assert "daemon-backed" in getting_started_quickstart
+    assert "bin/bos task submit --intent" in getting_started_quickstart
+    assert "bin/bos approval pending --limit 10" in getting_started_quickstart
+
+    assert "bos task submit --intent \"echo Hello, SharedBrain!\" --yes" in first_task
+    assert "bos task list" in first_task
+    assert "bos pulse --follow" in first_task
+    assert "bos approval submit <proposal_id> --approver you --reason \"looks good\"" in first_task
+
+    assert "bos task submit --intent \"echo Hello, SharedBrain!\" --yes" in comprehensive
+    assert "bos approval pending/show/submit" in comprehensive
+
+    assert (
+        "bin/bos task submit [--intent <text> | --file <path>] [--yes] [--json] [--headless] [--param KEY=VALUE]"
+        in cli_guide
+    )
+    assert "### bos task list" in cli_guide
+    assert "bin/bos approval pending [--limit <n>] [--json]" in cli_guide
+    assert "approval pending/show/submit" in cli_guide
+
+    for content in (first_task, comprehensive):
+        assert "daemon start --detach" not in content
+        assert "task list --limit" not in content
+        assert "bos logs" not in content
+        assert "memory list" not in content
+
+
+def test_continuity_observability_contract_aligns_runbook_acceptance_semantics() -> None:
+    contract_path = PROJECT_ROOT / "docs/04-releases/_truth/continuity-observability-contract.json"
+    runbook = (PROJECT_ROOT / "docs/03-operations/runbook.md").read_text(encoding="utf-8")
+
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+    assert contract["artifact"] == "continuity-observability-contract"
+    assert contract["version"] == 1
+    assert contract["steps"] == ["store", "sync", "restore", "recover"]
+    assert contract["observability"]["primary_cli_stream"] == "bos pulse --follow"
+
+    assert "Continuity chain (store -> sync -> restore -> recover)" in runbook
+    assert "Observability acceptance (CLI-first)" in runbook
+    assert "store evidence" in runbook
+    assert "sync evidence" in runbook
+    assert "restore evidence" in runbook
+    assert "recover evidence" in runbook
+
+
+def test_operator_entrypoint_matrix_is_frozen_in_ops_readme() -> None:
+    """Verify the canonical operator entrypoint surface matrix lives in ops README."""
+    readme = (PROJECT_ROOT / "docs/03-operations/README.md").read_text(encoding="utf-8")
+
+    # The matrix must distinguish all canonical surfaces
+    for surface in ("bos health", "bos status", "bos pulse", "bos monitor", "bos dashboard"):
+        assert surface in readme, f"ops README missing surface entry: {surface}"
+
+    # pulse must be described as primary; monitor must be described as compatibility
+    assert "primary" in readme.lower()
+    assert "compatibility" in readme.lower()
+
+    # Operator navigation router: one-click paths for common operator needs
+    assert "health check" in readme.lower() or "quick health" in readme.lower()
+    assert "live pulse" in readme.lower() or "pulse" in readme.lower()
+    assert "incident" in readme.lower() or "recovery" in readme.lower()
+
+
+def test_bin_agents_md_describes_pulse_as_primary_not_monitor() -> None:
+    """bin/AGENTS.md must not claim monitor replaces/supersedes pulse."""
+    agents = (PROJECT_ROOT / "bin/AGENTS.md").read_text(encoding="utf-8")
+
+    # Must not claim monitor takes over from pulse (Chinese replacement phrase + pulse)
+    assert "取代旧版 `pulse`" not in agents and "取代旧版 pulse" not in agents, (
+        "bin/AGENTS.md still claims monitor replaces/supersedes pulse — fix to make pulse primary"
+    )
+
+    # pulse must be mentioned as primary or canonical live stream
+    assert "pulse" in agents.lower()
+
+
+def test_continuity_contract_has_failure_modes_and_recovery_links() -> None:
+    """The continuity contract JSON must include failure_modes and recovery_links for each step."""
+    contract_path = PROJECT_ROOT / "docs/04-releases/_truth/continuity-observability-contract.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+
+    assert "failure_modes" in contract, "contract missing failure_modes section"
+    assert "recovery_links" in contract, "contract missing recovery_links section"
+
+    for step in ("store", "sync", "restore", "recover"):
+        assert step in contract["failure_modes"], f"failure_modes missing step: {step}"
+        assert step in contract["recovery_links"], f"recovery_links missing step: {step}"
+
+
+def test_continuity_contract_has_entrypoints_section() -> None:
+    """The contract must document the canonical observability entrypoints."""
+    contract_path = PROJECT_ROOT / "docs/04-releases/_truth/continuity-observability-contract.json"
+    contract = json.loads(contract_path.read_text(encoding="utf-8"))
+
+    assert "entrypoints" in contract, "contract missing entrypoints section"
+    entrypoints = contract["entrypoints"]
+    for surface in ("health", "status", "pulse", "monitor", "dashboard", "runbook"):
+        assert surface in entrypoints, f"entrypoints missing surface: {surface}"
+
+
+def test_runbook_has_failure_mode_section() -> None:
+    """runbook.md must document failure modes for the continuity chain."""
+    runbook = (PROJECT_ROOT / "docs/03-operations/runbook.md").read_text(encoding="utf-8")
+
+    assert "Failure modes" in runbook or "failure mode" in runbook.lower(), (
+        "runbook.md missing failure mode section"
+    )
+    # Each step must have a failure entry
+    for step in ("store", "sync", "restore", "recover"):
+        assert step in runbook.lower()
+
+
+def test_monitoring_doc_states_truth_vs_projection_boundary() -> None:
+    """monitoring.md must clarify that pulse/dashboard are projections, not truth sources."""
+    monitoring = (PROJECT_ROOT / "docs/03-operations/monitoring.md").read_text(encoding="utf-8")
+
+    assert "projection" in monitoring.lower(), (
+        "monitoring.md must state that observability surfaces are projections, not truth sources"
+    )
+    assert "truth" in monitoring.lower()
+    assert "continuity-observability-contract" in monitoring or "contract" in monitoring.lower()
+
+
+def test_growth_consistency_baseline_freezes_growth_governance_tracks() -> None:
+    baseline = json.loads(
+        (PROJECT_ROOT / "docs/04-releases/_truth/growth-consistency-baseline.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    roadmap = (
+        PROJECT_ROOT / "docs/99-internal/02-plans/2026-05-16-next-phase-growth-governance-roadmap.md"
+    ).read_text(encoding="utf-8")
+
+    track_ids = {track["track_id"] for track in baseline["growth_governance_tracks"]}
+    assert track_ids == {
+        "track-a-baseline-kpi-freeze",
+        "track-b-observability-continuity",
+        "track-c-ecosystem-productization",
+        "track-d-docs-convergence-scenario-proof",
+    }
+
+    for track in baseline["growth_governance_tracks"]:
+        assert track["owner_scope"]
+        assert track["canonical_docs"]
+        assert track["truth_objects"]
+        assert track["success_kpis"]
+        assert track["dod"]
+        assert track["evidence_commands"]
+        assert track["proof_artifacts"]
+
+    assert "docs/04-releases/_truth/growth-consistency-baseline.json" in roadmap

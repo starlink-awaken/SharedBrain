@@ -1,0 +1,28 @@
+{
+  "artifact": "ecosystem-fail-close-contract",
+  "version": 1,
+  "updated": "2026-05-16",
+  "production_critical_policy": "fail-close",
+  "shared_triggers": [
+    "owner or on-call is undefined",
+    "readiness level is below allowed threshold",
+    "rollback path is missing or unverified",
+    "compatibility or integrity evidence is missing",
+    "sustained critical degradation is detected"
+  ],
+  "surface_contracts": {
+    "plugin": {
+      "rollback_target": "disable plugin / restore known-good version / core task-call route",
+      "fail_close_triggers": ["signature failure", "scorecard failure", "policy violation", "error budget breach"]
+    },
+    "mcp": {
+      "rollback_target": "disable MCP-dependent route / use CLI-API-core path",
+      "fail_close_triggers": ["health check failure", "schema/compatibility mismatch", "high-risk request without approval", "bridge instability"],
+      "never_sole_production_critical_policy": "fail-close immediately if MCP is the only production-critical route; always keep CLI/API/core call path as an active, reachable fallback"
+    },
+    "federation": {
+      "rollback_target": "demote tier toward single-node",
+      "fail_close_triggers": ["partition health breach", "tier promotion evidence missing", "cross-domain trust contract gap", "rollback rehearsal missing"]
+    }
+  }
+}

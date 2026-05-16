@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "updated": "2026-05-16",
+  "records": [
+    {
+      "surface": "observability-cli-pulse",
+      "maturity": "mature",
+      "owner_domain": "D-Monitoring",
+      "truth_source": "docs/01-users/03-guides/cli-guide.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "continuity-recovery-operations",
+      "maturity": "usable-but-narrow",
+      "owner_domain": "D-Continuity",
+      "truth_source": "docs/03-operations/runbook.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "ecosystem-extension-lifecycle",
+      "maturity": "usable-but-narrow",
+      "owner_domain": "D-Gateway",
+      "truth_source": "docs/01-users/03-guides/extension-dev.md",
+      "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "role-ecosystem-packaging",
+      "maturity": "mature",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/01-users/03-guides/role-ecosystem-packaging.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "docs-canonical-routing",
+      "maturity": "emerging",
+      "owner_domain": "D-Logos",
+      "truth_source": "docs/01-users/03-guides/canonical-routing-table.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    }
+  ],
+  "growth_governance_tracks": [
+    {
+      "track_id": "track-a-baseline-kpi-freeze",
+      "owner_scope": "docs/99-internal/02-plans owner freezes the cross-track owner map, truth objects, KPI language, and DoD with @Prime as final release/governance approver.",
+      "canonical_docs": [
+        "docs/99-internal/02-plans/2026-05-16-next-phase-growth-governance-roadmap.md"
+      ],
+      "truth_objects": [
+        "docs/04-releases/_truth/growth-consistency-baseline.json",
+        "docs/25-implementation/milestones/tech-debt-tracker.md",
+        "docs/99-internal/02-plans/2026-04-27-module-maturity-uplift-plan.md"
+      ],
+      "success_kpis": [
+        "all four growth tracks freeze owner_scope, canonical_docs, truth_objects, success_kpis, dod, evidence_commands, and proof_artifacts",
+        "track definitions stay aligned with the roadmap and tech-debt tracker"
+      ],
+      "dod": [
+        "no growth track remains with TBD owner, KPI, truth object, or proof artifact",
+        "the roadmap and release truth index both point to this baseline artifact"
+      ],
+      "evidence_commands": [
+        "python3 scripts/governance/validate_growth_consistency_baseline.py --baseline docs/04-releases/_truth/growth-consistency-baseline.json --strict --format text",
+        "python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/02-plans/2026-05-16-next-phase-growth-governance-roadmap.md"
+      ],
+      "proof_artifacts": [
+        "docs/04-releases/_truth/growth-consistency-baseline.json",
+        "docs/99-internal/02-plans/2026-05-16-next-phase-growth-governance-roadmap.md"
+      ]
+    },
+    {
+      "track_id": "track-b-observability-continuity",
+      "owner_scope": "D-Monitoring, continuity contract owners, and operations docs maintainers own the operator-ready observability/continuity slice without changing runtime core ownership.",
+      "canonical_docs": [
+        "docs/03-operations/README.md",
+        "docs/03-operations/monitoring.md",
+        "docs/03-operations/runbook.md"
+      ],
+      "truth_objects": [
+        "docs/04-releases/_truth/continuity-observability-contract.json"
+      ],
+      "success_kpis": [
+        "operators can complete the store -> sync -> restore -> recover acceptance chain with CLI-first evidence",
+        "pulse remains the primary live stream and monitor remains a compatibility alias"
+      ],
+      "dod": [
+        "canonical operator entrypoints, failure modes, recovery links, and truth-vs-projection guidance are frozen in canonical docs and truth",
+        "continuity acceptance records can be expressed with step, status, proof, and timestamp"
+      ],
+      "evidence_commands": [
+        "bos pulse --follow",
+        "bos daemon status",
+        "kubectl rollout status deploy/sharedbrain-bos -n sharedbrain"
+      ],
+      "proof_artifacts": [
+        "analysis/wave5_evidence/S16_governance_observability_bridge.log",
+        "analysis/wave5_evidence/S18_e2e_fullchain.log",
+        "tests/unit/test_public_docs_quality.py"
+      ]
+    },
+    {
+      "track_id": "track-c-ecosystem-productization",
+      "owner_scope": "D-Gateway, ecosystem packaging, and release governance own the plugin/MCP/federation growth path, including readiness, rollback, fail-close, and default path boundaries.",
+      "canonical_docs": [
+        "docs/01-users/03-guides/role-ecosystem-packaging.md",
+        "docs/03-operations/ecosystem-productization-profile.md",
+        "docs/03-operations/ecosystem-rollback-runbook.md",
+        "docs/03-operations/ecosystem-governance-readiness.md"
+      ],
+      "truth_objects": [
+        "docs/04-releases/_truth/ecosystem-supported-journeys.json",
+        "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "docs/04-releases/_truth/ecosystem-operator-readiness.json"
+      ],
+      "success_kpis": [
+        "plugin, MCP, and federation each expose at least one minimum supported journey",
+        "operator and governance readers can identify rollback and fail-close decisions without reading implementation internals"
+      ],
+      "dod": [
+        "ecosystem docs state the runtime core path versus growth path boundary",
+        "supported journeys, fail-close behavior, and operator readiness are machine-readable and routeable from canonical docs"
+      ],
+      "evidence_commands": [
+        "python3 -m json.tool docs/04-releases/_truth/ecosystem-supported-journeys.json",
+        "python3 -m json.tool docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "python3 -m json.tool docs/04-releases/_truth/ecosystem-operator-readiness.json"
+      ],
+      "proof_artifacts": [
+        "analysis/wave5_evidence/S11_federation_multinode.log",
+        "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
+        "analysis/wave5_evidence/S14_synapse_http.log"
+      ]
+    },
+    {
+      "track_id": "track-d-docs-convergence-scenario-proof",
+      "owner_scope": "D-Logos, docs hub maintainers, and role-entry maintainers own source-map convergence, role routing, and scenario-proof evidence packaging.",
+      "canonical_docs": [
+        "docs/README.md",
+        "docs/01-users/README.md",
+        "docs/02-developers/README.md",
+        "docs/03-operations/README.md",
+        "docs/04-releases/README.md",
+        "docs/50-reference/whitepapers/30-sharedbrain-bos-comprehensive-whitepaper.md"
+      ],
+      "truth_objects": [
+        "docs/04-releases/_truth/growth-consistency-baseline.json"
+      ],
+      "success_kpis": [
+        "new user, developer, operator, and governance owner each have a canonical route to evidence",
+        "docs clearly separate truth, process, and history surfaces"
+      ],
+      "dod": [
+        "role-entry pages and the whitepaper expose proof status and evidence pointers",
+        "source maps converge without treating process or history pages as active truth"
+      ],
+      "evidence_commands": [
+        ".venv/bin/python -m pytest tests/unit/test_docs_role_entry_routing.py -q --tb=no",
+        ".venv/bin/python -m pytest tests/unit/test_public_docs_quality.py -q --tb=no"
+      ],
+      "proof_artifacts": [
+        "analysis/wave5_evidence/S01_cli_init.log",
+        "analysis/wave5_evidence/S03_bos_uri_cross_domain.log",
+        "analysis/wave5_evidence/S04_governance_flow.log",
+        "analysis/wave5_evidence/S16_governance_observability_bridge.log",
+        "analysis/wave5_evidence/S18_e2e_fullchain.log"
+      ]
+    }
+  ]
+}

@@ -1,15 +1,87 @@
 ---
 Type: Documentation
 Status: ACTIVE
-Version: 1.1.0
+Version: 1.2.0
 Owner: "@Prime"
 Layer: L3
 Domain: Developer-Guide
-Summary: Migration Guide - Convert BosPlugin/ISynapseWorker to UnifiedExtension
+Summary: Migration Guide - Convert BosPlugin/ISynapseWorker to UnifiedExtension with productized lifecycle controls
 Tags: [migration, extension, plugin, worker, upgrade, cli]
+Authority: docs/AGENTS.md
 ---
 
 # Extension Migration Guide
+
+## Ecosystem boundary notice
+
+> **Runtime core default path**: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
+>
+> Plugin/extension is an **ecosystem growth surface** (`emerging` maturity). It is opt-in via package lifecycle, not baseline runtime core. Keep the core task/daemon route as the production fallback.
+>
+> **Minimum supported journey — Plugin**: `discover -> install -> verify -> activate`  
+> **Fallback**: disable plugin, restore known-good version, return to core task/call route  
+> **Journey ID**: `plugin-min-supported-journey`  
+> **Primary actor**: builder  
+> **Proof artifact**: `docs/04-releases/_truth/plugin-lifecycle-productization.json`
+>
+> For readiness, rollback, and fail-close posture, see:
+> - `docs/03-operations/ecosystem-productization-profile.md`
+> - `docs/03-operations/ecosystem-rollback-runbook.md` (Plugin rollback path section)
+
+## Plugin Golden Path
+
+> One-stop reference for a builder starting from scratch.
+
+| Element | Value |
+|---|---|
+| **Canonical entrypoint** | `docs/02-developers/04-plugin-dev/plugin-migration.md` (this file) |
+| **Starter sample** | `config/plugins/examples/file_reader/` — minimal `plugin.yaml` + `__init__.py` you can copy |
+| **Smoke validation commands** | See block below |
+| **Rollback / fail-close path** | `docs/03-operations/ecosystem-rollback-runbook.md` → Plugin rollback path section |
+| **Readiness / governance cues** | `docs/03-operations/ecosystem-governance-readiness.md` |
+| **Proof artifact** | `docs/04-releases/_truth/plugin-lifecycle-productization.json` |
+| **Ecosystem boundary** | Plugin is bounded ecosystem growth (`emerging`), **not** baseline runtime core. Core path: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`. |
+
+### Smoke validation commands
+
+```bash
+# 1. Validate manifest and package before any activation
+bos ext validate ./my-extension
+
+# 2. Install without activating (safe staging step)
+bos ext install ./my-extension --no-activate
+
+# 3. Confirm installation status
+bos ext info my-extension
+
+# 4. Activate once validate and info both pass
+bos ext activate my-extension
+```
+
+### Rollback route (summary)
+
+If anything goes wrong after activation, fail close immediately:
+
+```bash
+bos ext deactivate <plugin-id>   # stop plugin exposure
+bos pulse --follow               # confirm traffic returned to core path
+bos health                       # confirm system healthy
+```
+
+Full rollback decision tree: `docs/03-operations/ecosystem-rollback-runbook.md`
+
+---
+
+## Fail-close and rollback
+
+| Condition | Fail-close or degrade? | Operator action | Rollback target | Required evidence |
+|---|---|---|---|---|
+| Production-critical plugin + signature/scorecard/policy failure | Fail-close | Deactivate plugin immediately | Core task/call route | Incident record + owner ack |
+| Production-critical plugin + error budget breach | Fail-close | Deactivate plugin; restore known-good | Core task/call route | Error budget snapshot |
+| Non-critical pilot plugin + degradation signal | Degrade allowed with explicit risk label | Add risk label; document CLI fallback | Core task/call route | Risk declaration + fallback doc |
+| Rollback rehearsal missing for production-critical | Fail-close | Block promotion; require rehearsal | n/a | Rollback rehearsal record |
+
+Machine-readable contract: `docs/04-releases/_truth/ecosystem-fail-close-contract.json`
 
 ## Overview
 
@@ -47,6 +119,22 @@ Week 4: Publish to market
 □ Test locally
 □ Sign and publish
 ```
+
+## Plugin Lifecycle Productization (G7)
+
+Use this lifecycle contract for production-facing plugin rollout decisions:
+
+| Phase | Goal | Risk Levels | Governance Hook | Rollback Condition |
+|---|---|---|---|---|
+| discover | Confirm plugin fit, owner, and blast radius | low, medium | Catalog review + owner assignment | Owner missing or discovery evidence incomplete |
+| install | Install artifact without activation | low, medium | Package integrity + compatibility check | Install validation fails |
+| verify | Validate runtime, security, and policy gates | medium, high | Governance scorecard + smoke verification | Health/regression/policy checks fail |
+| activate | Enable plugin for declared route/audience | medium, high, critical | Change approval + runtime monitoring hook | Error budget breach, sustained degradation, or policy violation |
+| rollback | Return to known-good baseline | high, critical | Incident/operations acknowledgment + post-rollback verification | Rollback incomplete or baseline health not restored |
+
+Machine-readable source of truth:
+
+- `docs/04-releases/_truth/plugin-lifecycle-productization.json`
 
 ## Step-by-Step Migration
 
@@ -593,7 +681,7 @@ bos ext publish ./my-extension
 
 ## See Also
 
-- [Extension User Guide](../30-user-guides/README.md)
-- [Extension CLI Reference](../50-reference/extension-cli.md)
-- [Extension API Reference](../60-api/extension-api.md)
-- [Security Best Practices](../40-operations/security.md)
+- Extension User Guide
+- Extension CLI Reference
+- Extension API Reference
+- Security Best Practices
