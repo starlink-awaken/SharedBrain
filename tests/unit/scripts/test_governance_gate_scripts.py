@@ -29,6 +29,12 @@ FRAGMENT_MODULE_PATH = PROJECT_ROOT / "scripts" / "governance" / "validate_relea
 MATURITY_MODULE_PATH = PROJECT_ROOT / "scripts" / "governance" / "validate_maturity_registry.py"
 SCORECARD_MODULE_PATH = PROJECT_ROOT / "scripts" / "governance" / "product_governance_scorecard.py"
 CHANGE_SLICE_MODULE_PATH = PROJECT_ROOT / "scripts" / "governance" / "validate_change_slice_baseline.py"
+GROWTH_BASELINE_MODULE_PATH = (
+    PROJECT_ROOT / "scripts" / "governance" / "validate_growth_consistency_baseline.py"
+)
+GROWTH_LANE_TRUTHS_MODULE_PATH = (
+    PROJECT_ROOT / "scripts" / "governance" / "validate_growth_lane_truths.py"
+)
 
 
 def _load_enforce_module():
@@ -59,6 +65,20 @@ def _load_change_slice_module():
     return load_module_from_path(
         "validate_change_slice_baseline_under_test",
         CHANGE_SLICE_MODULE_PATH,
+    )
+
+
+def _load_growth_baseline_module():
+    return load_module_from_path(
+        "validate_growth_consistency_baseline_under_test",
+        GROWTH_BASELINE_MODULE_PATH,
+    )
+
+
+def _load_growth_lane_truths_module():
+    return load_module_from_path(
+        "validate_growth_lane_truths_under_test",
+        GROWTH_LANE_TRUTHS_MODULE_PATH,
     )
 
 
@@ -135,6 +155,164 @@ def _write_valid_change_slice_baseline(path: Path) -> None:
                     "max_runtime_changed_files": 10,
                     "runtime_roots": ["bin/", "nucleus/", "organs/", "scripts/", "workflows/"],
                 },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_growth_baseline(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "records": [
+                    {
+                        "surface": "continuity-observability-cli",
+                        "maturity": "mature",
+                        "owner_domain": "D-Execution",
+                        "truth_source": "docs/01-users/03-guides/cli-guide.md",
+                        "evidence": "tests/unit/test_public_docs_quality.py",
+                        "last_reviewed": "2026-05-15",
+                    },
+                    {
+                        "surface": "ecosystem-extension-lifecycle",
+                        "maturity": "usable-but-narrow",
+                        "owner_domain": "D-Gateway",
+                        "truth_source": "docs/01-users/03-guides/extension-dev.md",
+                        "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+                        "last_reviewed": "2026-05-15",
+                    },
+                ],
+                "growth_governance_tracks": [
+                    {
+                        "track_id": "track-b-observability-continuity",
+                        "owner_scope": "D-Monitoring operators and runbook maintainers own the operator-ready continuity slice.",
+                        "canonical_docs": [
+                            "docs/03-operations/monitoring.md",
+                            "docs/03-operations/runbook.md",
+                        ],
+                        "truth_objects": [
+                            "docs/04-releases/_truth/continuity-observability-contract.json"
+                        ],
+                        "success_kpis": [
+                            "operator can record CLI-first continuity acceptance for store, sync, restore, and recover"
+                        ],
+                        "dod": [
+                            "canonical operator entrypoints are documented",
+                            "continuity failure modes and recovery links are frozen"
+                        ],
+                        "evidence_commands": [
+                            "bos pulse --follow",
+                            "bos daemon status"
+                        ],
+                        "proof_artifacts": [
+                            "tests/unit/test_public_docs_quality.py"
+                        ],
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_growth_lane_truths(truth_dir: Path) -> None:
+    truth_dir.mkdir(parents=True, exist_ok=True)
+    (truth_dir / "continuity-observability-contract.json").write_text(
+        json.dumps(
+            {
+                "artifact": "continuity-observability-contract",
+                "version": 1,
+                "steps": ["store", "sync"],
+                "observability": {
+                    "primary_cli_stream": "bos pulse --follow",
+                    "required_evidence_fields": ["step", "status", "proof", "timestamp"],
+                },
+                "acceptance": {
+                    "store": {"status": "pass", "proof": "ok"},
+                    "sync": {"status": "pass", "proof": "ok"},
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (truth_dir / "ecosystem-readiness-policy.json").write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-readiness-policy",
+                "version": 1,
+                "scope": ["extension", "mcp"],
+                "readiness_levels": {"r3-production": {"intent": "prod"}},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (truth_dir / "federation-productization-profile.json").write_text(
+        json.dumps(
+            {
+                "artifact": "federation-productization-profile",
+                "version": 1,
+                "default_tier": "single-node",
+                "tiers": {"single-node": {}, "trusted-cluster": {}},
+                "promotion_path": ["single-node", "trusted-cluster"],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (truth_dir / "plugin-lifecycle-productization.json").write_text(
+        json.dumps(
+            {
+                "artifact": "plugin-lifecycle-productization",
+                "version": 1,
+                "lifecycle_phases": [
+                    {"phase": "discover", "governance_hooks": ["plugin inventory registration"]},
+                    {"phase": "verify", "governance_hooks": ["governance scorecard strict pass"]},
+                ],
+                "risk_levels": {"low": "ok", "high": "ok"},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (truth_dir / "role-federation-plugin-mapping.json").write_text(
+        json.dumps(
+            {
+                "artifact": "role-federation-plugin-mapping",
+                "version": 1,
+                "role_mappings": {
+                    "operator": {
+                        "role_package_ref": "roles.operator",
+                        "federation_productization": {
+                            "preferred_tiers": ["single-node"],
+                            "conditional_tiers": ["trusted-cluster"],
+                        },
+                        "plugin_productization": {
+                            "lifecycle_sequence": ["discover", "verify"],
+                            "max_risk_level": "high",
+                            "required_hooks": [
+                                "plugin inventory registration",
+                                "governance scorecard strict pass",
+                            ],
+                        },
+                    }
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    (truth_dir / "role-ecosystem-packaging.json").write_text(
+        json.dumps(
+            {
+                "artifact": "role-ecosystem-packaging",
+                "version": 1,
+                "roles": {"operator": {}},
             },
             ensure_ascii=False,
         ),
@@ -570,23 +748,184 @@ def test_validate_change_slice_baseline_main_json_output_is_machine_readable(
     assert payload["counts"]["changed_files"] == 2
 
 
+def test_validate_growth_consistency_baseline_fails_on_duplicate_surfaces(tmp_path: Path) -> None:
+    module = _load_growth_baseline_module()
+    baseline = tmp_path / "growth-consistency-baseline.json"
+    baseline.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "records": [
+                    {
+                        "surface": "dup-surface",
+                        "maturity": "mature",
+                        "owner_domain": "D-Execution",
+                        "truth_source": "docs/01-users/03-guides/cli-guide.md",
+                        "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+                        "last_reviewed": "2026-05-15",
+                    },
+                    {
+                        "surface": "dup-surface",
+                        "maturity": "mature",
+                        "owner_domain": "D-Execution",
+                        "truth_source": "docs/01-users/03-guides/cli-guide.md",
+                        "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+                        "last_reviewed": "2026-05-15",
+                    },
+                ],
+                "growth_governance_tracks": [
+                    {
+                        "track_id": "track-b-observability-continuity",
+                        "owner_scope": "D-Monitoring operators own the continuity slice.",
+                        "canonical_docs": [
+                            "docs/03-operations/monitoring.md",
+                            "docs/03-operations/runbook.md",
+                        ],
+                        "truth_objects": [
+                            "docs/04-releases/_truth/continuity-observability-contract.json"
+                        ],
+                        "success_kpis": [
+                            "operator can record CLI-first continuity acceptance"
+                        ],
+                        "dod": [
+                            "canonical operator entrypoints are documented"
+                        ],
+                        "evidence_commands": [
+                            "bos pulse --follow"
+                        ],
+                        "proof_artifacts": [
+                            "tests/unit/test_public_docs_quality.py"
+                        ],
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    payload = module.validate_growth_consistency_baseline(
+        baseline_path=baseline,
+        strict=True,
+        check_paths=True,
+    )
+
+    assert payload["status"] == "fail"
+    assert payload["exit_code"] == 3
+    assert payload["invalid_records"]
+    assert "duplicate surface" in payload["invalid_records"][0]["reason"]
+
+
+def test_validate_growth_consistency_baseline_requires_growth_governance_tracks(
+    tmp_path: Path,
+) -> None:
+    module = _load_growth_baseline_module()
+    baseline = tmp_path / "growth-consistency-baseline.json"
+    baseline.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "records": [
+                    {
+                        "surface": "continuity-observability-cli",
+                        "maturity": "mature",
+                        "owner_domain": "D-Execution",
+                        "truth_source": "docs/01-users/03-guides/cli-guide.md",
+                        "evidence": "tests/unit/test_public_docs_quality.py",
+                        "last_reviewed": "2026-05-15",
+                    }
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    payload = module.validate_growth_consistency_baseline(
+        baseline_path=baseline,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert payload["exit_code"] == 4
+    assert payload["structural_issues"]
+    assert "growth_governance_tracks" in payload["structural_issues"][0]["reason"]
+
+
+def test_validate_growth_consistency_baseline_passes_for_valid_baseline(tmp_path: Path) -> None:
+    module = _load_growth_baseline_module()
+    baseline = tmp_path / "growth-consistency-baseline.json"
+    _write_valid_growth_baseline(baseline)
+
+    payload = module.validate_growth_consistency_baseline(
+        baseline_path=baseline,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "pass"
+    assert payload["exit_code"] == 0
+    assert payload["record_count"] == 2
+
+
+def test_validate_growth_lane_truths_fails_on_unknown_lifecycle_phase(tmp_path: Path) -> None:
+    module = _load_growth_lane_truths_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_growth_lane_truths(truth_dir)
+    mapping_path = truth_dir / "role-federation-plugin-mapping.json"
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    mapping["role_mappings"]["operator"]["plugin_productization"]["lifecycle_sequence"] = [
+        "discover",
+        "missing-phase",
+    ]
+    mapping_path.write_text(json.dumps(mapping, ensure_ascii=False), encoding="utf-8")
+
+    payload = module.validate_growth_lane_truths(truth_dir=truth_dir, strict=True)
+
+    assert payload["status"] == "fail"
+    assert payload["exit_code"] == 3
+    assert payload["violations"]
+    assert "unknown lifecycle phase" in payload["violations"][0]["reason"]
+
+
+def test_validate_growth_lane_truths_passes_for_valid_truth_artifacts(tmp_path: Path) -> None:
+    module = _load_growth_lane_truths_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_growth_lane_truths(truth_dir)
+
+    payload = module.validate_growth_lane_truths(truth_dir=truth_dir, strict=True)
+
+    assert payload["status"] == "pass"
+    assert payload["exit_code"] == 0
+    assert payload["missing_artifacts"] == []
+    assert payload["structural_issues"] == []
+    assert payload["violations"] == []
+
+
 def test_product_governance_scorecard_fails_when_any_gate_fails(tmp_path: Path) -> None:
     module = _load_scorecard_module()
     baseline = tmp_path / "baseline.json"
     registry = tmp_path / "registry.json"
     fragments_dir = tmp_path / "_fragments"
     change_slice = tmp_path / "change-slice-baseline.json"
+    growth_baseline = tmp_path / "growth-consistency-baseline.json"
+    growth_lane_truths_dir = tmp_path / "_truth"
     fragments_dir.mkdir()
 
     _write_valid_baseline(baseline)
     _write_valid_registry(registry)
     _write_valid_change_slice_baseline(change_slice)
+    _write_valid_growth_baseline(growth_baseline)
+    _write_valid_growth_lane_truths(growth_lane_truths_dir)
 
     payload = module.build_scorecard(
         baseline_path=baseline,
         registry_path=registry,
         fragments_dir=fragments_dir,
         change_slice_baseline_path=change_slice,
+        growth_consistency_baseline_path=growth_baseline,
+        growth_lane_truths_dir=growth_lane_truths_dir,
         changed_files=[],
         strict=True,
     )
@@ -604,18 +943,24 @@ def test_product_governance_scorecard_passes_when_all_gates_pass(tmp_path: Path)
     registry = tmp_path / "registry.json"
     fragments_dir = tmp_path / "_fragments"
     change_slice = tmp_path / "change-slice-baseline.json"
+    growth_baseline = tmp_path / "growth-consistency-baseline.json"
+    growth_lane_truths_dir = tmp_path / "_truth"
     fragments_dir.mkdir()
 
     _write_valid_baseline(baseline)
     _write_valid_registry(registry)
     _write_valid_fragment(fragments_dir / "feature-a.json")
     _write_valid_change_slice_baseline(change_slice)
+    _write_valid_growth_baseline(growth_baseline)
+    _write_valid_growth_lane_truths(growth_lane_truths_dir)
 
     payload = module.build_scorecard(
         baseline_path=baseline,
         registry_path=registry,
         fragments_dir=fragments_dir,
         change_slice_baseline_path=change_slice,
+        growth_consistency_baseline_path=growth_baseline,
+        growth_lane_truths_dir=growth_lane_truths_dir,
         changed_files=[],
         strict=True,
     )
@@ -626,6 +971,8 @@ def test_product_governance_scorecard_passes_when_all_gates_pass(tmp_path: Path)
     assert payload["passing_checks"] == [
         "capability_baseline",
         "change_slice_baseline",
+        "growth_consistency_baseline",
+        "growth_lane_truths",
         "maturity_registry",
         "release_fragments",
     ]
@@ -640,6 +987,8 @@ def test_product_governance_scorecard_main_json_output_is_machine_readable(
     registry = tmp_path / "registry.json"
     fragments_dir = tmp_path / "_fragments"
     change_slice = tmp_path / "change-slice-baseline.json"
+    growth_baseline = tmp_path / "growth-consistency-baseline.json"
+    growth_lane_truths_dir = tmp_path / "_truth"
     changed_files = tmp_path / "changed-files.json"
     fragments_dir.mkdir()
 
@@ -647,6 +996,8 @@ def test_product_governance_scorecard_main_json_output_is_machine_readable(
     registry.write_text(json.dumps({"version": 1, "entries": []}, ensure_ascii=False), encoding="utf-8")
     _write_valid_fragment(fragments_dir / "feature-a.json")
     _write_valid_change_slice_baseline(change_slice)
+    _write_valid_growth_baseline(growth_baseline)
+    _write_valid_growth_lane_truths(growth_lane_truths_dir)
     changed_files.write_text(json.dumps(["docs/README.md"], ensure_ascii=False), encoding="utf-8")
 
     exit_code = module.main(
@@ -659,6 +1010,10 @@ def test_product_governance_scorecard_main_json_output_is_machine_readable(
             str(fragments_dir),
             "--change-slice-baseline",
             str(change_slice),
+            "--growth-consistency-baseline",
+            str(growth_baseline),
+            "--growth-lane-truths-dir",
+            str(growth_lane_truths_dir),
             "--changed-files-json",
             str(changed_files),
             "--strict",

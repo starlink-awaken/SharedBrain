@@ -1,0 +1,127 @@
+{
+  "artifact": "plugin-lifecycle-productization",
+  "version": 1,
+  "updated": "2026-05-15",
+  "scope": [
+    "plugin"
+  ],
+  "lifecycle_phases": [
+    {
+      "phase": "discover",
+      "objective": "Determine plugin fit, ownership, compatibility intent, and blast radius before installation.",
+      "allowed_risk_levels": [
+        "low",
+        "medium"
+      ],
+      "governance_hooks": [
+        "plugin inventory registration",
+        "owner and on-call assignment",
+        "initial risk declaration"
+      ],
+      "rollback_conditions": [
+        "owner is undefined",
+        "plugin purpose or target route is undefined",
+        "risk declaration is missing"
+      ]
+    },
+    {
+      "phase": "install",
+      "objective": "Install package and dependencies without exposing traffic to plugin execution path.",
+      "allowed_risk_levels": [
+        "low",
+        "medium"
+      ],
+      "governance_hooks": [
+        "signature/integrity verification",
+        "version compatibility check",
+        "install runbook confirmation"
+      ],
+      "rollback_conditions": [
+        "signature or integrity validation fails",
+        "dependency or compatibility check fails",
+        "install lifecycle hook reports failure"
+      ]
+    },
+    {
+      "phase": "verify",
+      "objective": "Prove operational safety and policy compliance prior to activation.",
+      "allowed_risk_levels": [
+        "medium",
+        "high"
+      ],
+      "governance_hooks": [
+        "governance scorecard strict pass",
+        "plugin health and smoke test verification",
+        "security/policy gate review"
+      ],
+      "rollback_conditions": [
+        "governance scorecard fails",
+        "health or smoke tests fail",
+        "policy or security review is required but missing"
+      ]
+    },
+    {
+      "phase": "activate",
+      "objective": "Enable plugin in a controlled route with explicit owner approval and observability.",
+      "allowed_risk_levels": [
+        "medium",
+        "high",
+        "critical"
+      ],
+      "governance_hooks": [
+        "change approval record",
+        "progressive exposure guardrail",
+        "runtime monitoring + alert hooks"
+      ],
+      "rollback_conditions": [
+        "critical errors exceed SLO/error budget threshold",
+        "sustained runtime degradation is detected",
+        "policy violation is detected post-activation"
+      ]
+    },
+    {
+      "phase": "rollback",
+      "objective": "Revert to a known-good baseline and verify service health recovery.",
+      "allowed_risk_levels": [
+        "high",
+        "critical"
+      ],
+      "governance_hooks": [
+        "incident acknowledgment and command trace",
+        "fallback route re-enable",
+        "post-rollback verification evidence"
+      ],
+      "rollback_conditions": [
+        "known-good baseline cannot be restored",
+        "fallback route fails to recover expected behavior",
+        "post-rollback verification remains unhealthy"
+      ]
+    }
+  ],
+  "risk_levels": {
+    "low": "Non-critical impact; bounded blast radius; rollback can be immediate without user-visible disruption.",
+    "medium": "Moderate impact; controlled exposure required; rollback must be rehearsed and documented.",
+    "high": "High impact to key workflows; requires explicit governance signoff and active monitoring.",
+    "critical": "Production-critical path impact; fail-close posture and immediate rollback readiness required."
+  },
+  "machine_contracts": {
+    "developer_guide": "docs/02-developers/04-plugin-dev/plugin-migration.md",
+    "governance_scorecard": "scripts/governance/product_governance_scorecard.py"
+  },
+  "golden_path": {
+    "canonical_entrypoint": "docs/02-developers/04-plugin-dev/plugin-migration.md",
+    "starter_sample_ref": "config/plugins/examples/file_reader/",
+    "smoke_commands": [
+      "bos ext validate ./my-extension",
+      "bos ext install ./my-extension --no-activate",
+      "bos ext info my-extension",
+      "bos ext activate my-extension"
+    ],
+    "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md#plugin-rollback-path",
+    "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+    "proof_artifacts": [
+      "docs/04-releases/_truth/plugin-lifecycle-productization.json"
+    ],
+    "ecosystem_boundary": "Plugin is bounded ecosystem growth (maturity: emerging), not baseline runtime core. Core path: CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers."
+  }
+}

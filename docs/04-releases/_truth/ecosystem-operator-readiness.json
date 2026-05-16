@@ -1,0 +1,26 @@
+{
+  "artifact": "ecosystem-operator-readiness",
+  "version": 1,
+  "updated": "2026-05-16",
+  "required_fields": [
+    "surface",
+    "journey_id",
+    "readiness_level",
+    "owner",
+    "on_call",
+    "default_path",
+    "fallback_path",
+    "fail_close_mode",
+    "proof_artifacts",
+    "rollback_rehearsed",
+    "operator_runbook",
+    "governance_approval_record"
+  ],
+  "production_critical_requires": [
+    "readiness_level = r3-production or explicitly approved equivalent",
+    "rollback_rehearsed = true",
+    "operator_runbook present",
+    "governance_approval_record present",
+    "proof_artifacts present"
+  ]
+}

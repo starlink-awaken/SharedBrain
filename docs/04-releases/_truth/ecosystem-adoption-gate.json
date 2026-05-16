@@ -1,0 +1,103 @@
+{
+  "artifact": "ecosystem-adoption-gate",
+  "version": 1,
+  "updated": "2026-05-16",
+  "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+  "rollout_classes": {
+    "recommended-default-trial": "Can be recommended as the default first ecosystem trial for its primary actor, but remains a growth surface rather than runtime core or an automatic production-critical route.",
+    "limited-trial": "Allowed only for bounded pilots or reviewed integrations. Requires named owner, explicit fallback, and promotion evidence before broader rollout.",
+    "experimental-only": "Visible for specialized rollout planning only. Do not recommend as a default trial; require explicit operator/governance sponsorship and stricter limiting conditions."
+  },
+  "surfaces": {
+    "plugin": {
+      "adoption_class": "recommended-default-trial",
+      "journey_id": "plugin-min-supported-journey",
+      "scorecard": {
+        "builder": 5,
+        "operator": 4,
+        "governance": 4
+      },
+      "promotion_criteria": [
+        "starter/sample route is available and validated from config/plugins/examples/file_reader/",
+        "smoke validation completes through validate -> install --no-activate -> info -> activate",
+        "rollback route to core task/call path is rehearsed and documented",
+        "plugin-lifecycle-productization.json and ecosystem-scenario-proof-bundle.json stay current"
+      ],
+      "required_truth_refs": [
+        "docs/04-releases/_truth/ecosystem-supported-journeys.json",
+        "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "docs/04-releases/_truth/ecosystem-operator-readiness.json",
+        "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+        "docs/04-releases/_truth/plugin-lifecycle-productization.json"
+      ]
+    },
+    "mcp": {
+      "adoption_class": "limited-trial",
+      "journey_id": "mcp-min-supported-journey",
+      "scorecard": {
+        "builder": 4,
+        "operator": 3,
+        "governance": 4
+      },
+      "promotion_criteria": [
+        "bos mcp start and smoke validation commands succeed with CLI/API/core fallback still active",
+        "high-risk request approval handling is documented and enforced",
+        "never-sole-production-critical policy remains explicit in fail-close contract and proof bundle",
+        "MCP proof artifacts and rollback path stay current for the bounded bridge journey"
+      ],
+      "required_truth_refs": [
+        "docs/04-releases/_truth/ecosystem-supported-journeys.json",
+        "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "docs/04-releases/_truth/ecosystem-operator-readiness.json",
+        "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json"
+      ]
+    },
+    "federation": {
+      "adoption_class": "experimental-only",
+      "journey_id": "federation-min-supported-journey",
+      "scorecard": {
+        "builder": 2,
+        "operator": 4,
+        "governance": 5
+      },
+      "promotion_criteria": [
+        "single-node baseline remains the only default baseline and higher tiers require explicit approval",
+        "trusted-cluster rollout proof and rollback rehearsal exist before any broadened adoption",
+        "partition health and demotion commands are available to operators before promotion",
+        "federation productization truth and ecosystem-scenario-proof-bundle.json remain aligned"
+      ],
+      "required_truth_refs": [
+        "docs/04-releases/_truth/ecosystem-supported-journeys.json",
+        "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "docs/04-releases/_truth/ecosystem-operator-readiness.json",
+        "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+        "docs/04-releases/_truth/federation-productization-profile.json"
+      ]
+    }
+  },
+  "release_readiness_checklist": [
+    "runtime_core_default_path remains unchanged and the route is still described as a growth surface",
+    "journey_id exists in ecosystem-supported-journeys.json and required truth refs resolve",
+    "proof_bundle_ref resolves to docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+    "owner, on_call, readiness_level, fail_close_mode, and rollback_rehearsed are present or the promotion is blocked",
+    "fail-close triggers, rollback target, and fallback path are explicit for the surface being reviewed",
+    "promotion decision records the adoption_class and any limiting conditions"
+  ],
+  "next_rollout_backlog": [
+    {
+      "surface": "plugin",
+      "target_class": "recommended-default-trial",
+      "next_action": "Promote the starter/sample + smoke path as the default builder ecosystem try while keeping the core task/call route explicit."
+    },
+    {
+      "surface": "mcp",
+      "target_class": "limited-trial",
+      "next_action": "Keep the bounded bridge in limited trial until schema-drift handling and approval discipline remain stable across more integrations."
+    },
+    {
+      "surface": "federation",
+      "target_class": "experimental-only",
+      "next_action": "Keep higher-tier federation rollout experimental until trusted-cluster rehearsal and adoption evidence extend beyond single-node baseline."
+    }
+  ]
+}

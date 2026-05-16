@@ -1,0 +1,147 @@
+{
+  "artifact": "ecosystem-scenario-proof-bundle",
+  "version": 1,
+  "updated": "2026-05-16",
+  "purpose": "Reusable source-map of scenario-proof and observability evidence for plugin, MCP, and federation ecosystem surfaces. Each entry provides explicit success, fail-close, and rollback evidence references so an operator or governance reviewer can confirm readiness in a single pass. Runtime core default path is preserved unchanged.",
+  "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+  "surfaces": {
+    "plugin": {
+      "journey_id": "plugin-min-supported-journey",
+      "success_evidence": {
+        "description": "Plugin is enabled for a bounded route with owner, monitoring, and fallback documented. All four golden-path steps (discover, install, verify, activate) complete without scorecard failure or policy violation.",
+        "success_condition": "plugin is enabled for a bounded route with owner, monitoring, and fallback documented",
+        "smoke_commands": [
+          "bos ext validate ./my-extension",
+          "bos ext install ./my-extension --no-activate",
+          "bos ext info my-extension",
+          "bos ext activate my-extension"
+        ],
+        "proof_artifacts": [
+          "docs/04-releases/_truth/plugin-lifecycle-productization.json"
+        ]
+      },
+      "fail_close_evidence": {
+        "contract_ref": "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "triggers": [
+          "signature failure",
+          "scorecard failure",
+          "policy violation",
+          "error budget breach"
+        ],
+        "rollback_target": "disable plugin / restore known-good version / core task-call route"
+      },
+      "rollback_evidence": {
+        "runbook_ref": "docs/03-operations/ecosystem-rollback-runbook.md#plugin-rollback-path",
+        "runbook_section": "## Plugin rollback path",
+        "verification_commands": [
+          "bos ext deactivate <plugin-id>",
+          "bos ext info <plugin-id>",
+          "bos pulse --follow",
+          "bos health"
+        ],
+        "fallback_target": "disable plugin and return all traffic to core task/call route"
+      }
+    },
+    "mcp": {
+      "journey_id": "mcp-min-supported-journey",
+      "success_evidence": {
+        "description": "MCP bridge responds for a bounded integration without becoming the sole production-critical route. All four journey steps (start, health-check, list-resources, invoke-bounded-request) succeed with CLI/API/core fallback active.",
+        "success_condition": "MCP bridge responds for a bounded integration without becoming the sole production-critical route",
+        "smoke_commands": [
+          "curl -s http://localhost:7421/health",
+          "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/list\",\"params\":{}}'",
+          "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"prompts/get\",\"params\":{\"name\":\"bos_query\",\"arguments\":{\"query\":\"system status\"}}}'"
+        ],
+        "proof_artifacts": [
+          "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
+          "analysis/wave5_evidence/S14_synapse_http.log"
+        ]
+      },
+      "fail_close_evidence": {
+        "contract_ref": "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "triggers": [
+          "health check failure",
+          "schema/compatibility mismatch",
+          "high-risk request without approval",
+          "bridge instability"
+        ],
+        "rollback_target": "disable MCP-dependent route / use CLI-API-core path",
+        "never_sole_production_critical_note": "fail-close immediately if MCP is the only production-critical route; always keep CLI/API/core call path as an active, reachable fallback"
+      },
+      "rollback_evidence": {
+        "runbook_ref": "docs/03-operations/ecosystem-rollback-runbook.md#mcp-rollback-path",
+        "runbook_section": "## MCP rollback path",
+        "verification_commands": [
+          "bos mcp stop",
+          "bos mcp status",
+          "curl http://localhost:7421/health",
+          "bos health"
+        ],
+        "fallback_target": "stop MCP bridge and route via CLI/API/core call path"
+      }
+    },
+    "federation": {
+      "journey_id": "federation-min-supported-journey",
+      "success_evidence": {
+        "description": "A promoted federation tier runs with explicit governance approval, health evidence, and a lower-tier fallback rehearsed. All four golden-path steps (single-node-baseline, promotion-review, trusted-cluster-rollout, tier-health-check) complete with SLO baseline evidence.",
+        "success_condition": "a promoted federation tier runs with explicit approval, health evidence, and lower-tier fallback",
+        "smoke_commands": [
+          "bos health",
+          "bos pulse --follow --metrics --slo",
+          "kubectl get pods -n sharedbrain"
+        ],
+        "proof_artifacts": [
+          "analysis/wave5_evidence/S11_federation_multinode.log"
+        ]
+      },
+      "fail_close_evidence": {
+        "contract_ref": "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+        "triggers": [
+          "partition health breach",
+          "tier promotion evidence missing",
+          "cross-domain trust contract gap",
+          "rollback rehearsal missing"
+        ],
+        "rollback_target": "demote tier toward single-node"
+      },
+      "rollback_evidence": {
+        "runbook_ref": "docs/03-operations/ecosystem-rollback-runbook.md#federation-rollback-path",
+        "runbook_section": "## Federation rollback path",
+        "verification_commands": [
+          "bos pulse --follow --metrics --slo",
+          "bos health",
+          "kubectl get pods -n sharedbrain",
+          "kubectl rollout restart deploy/sharedbrain-bos -n sharedbrain"
+        ],
+        "fallback_target": "demote from current tier to lower-risk tier, ending at single-node"
+      }
+    }
+  },
+  "operator_acceptance_view": {
+    "description": "Quick readiness checklist for an operator or governance reviewer to confirm each ecosystem surface is proof-complete before a production-critical promotion. All three surfaces (plugin, mcp, federation) must pass every check.",
+    "required_checks": [
+      "plugin: success proof_artifact exists (plugin-lifecycle-productization.json) and smoke commands are documented",
+      "plugin: fail-close contract is referenced and triggers are enumerated",
+      "plugin: rollback runbook section (Plugin rollback path) is reachable and verification commands are listed",
+      "mcp: success proof artifacts exist (S14_mcp_synapse_hello.log, S14_synapse_http.log) and smoke commands are documented",
+      "mcp: never-sole-production-critical policy is stated in fail-close evidence",
+      "mcp: rollback runbook section (MCP rollback path) is reachable and bos mcp stop is listed",
+      "federation: success proof artifact exists (S11_federation_multinode.log) and smoke commands are documented",
+      "federation: fail-close triggers include partition health breach and tier promotion evidence missing",
+      "federation: rollback evidence fallback ends at single-node and bos pulse --follow --metrics --slo is listed",
+      "all surfaces: runtime_core_default_path is unchanged (CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers)",
+      "all surfaces: journey_ids match ecosystem-supported-journeys.json",
+      "all surfaces: contract_ref points to ecosystem-fail-close-contract.json",
+      "all surfaces: runbook_ref starts with docs/03-operations/ecosystem-rollback-runbook.md"
+    ],
+    "ssot_refs": [
+      "docs/04-releases/_truth/ecosystem-supported-journeys.json",
+      "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
+      "docs/04-releases/_truth/ecosystem-operator-readiness.json",
+      "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "docs/03-operations/ecosystem-rollback-runbook.md",
+      "docs/03-operations/ecosystem-governance-readiness.md",
+      "docs/03-operations/ecosystem-productization-profile.md"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="760" viewBox="0 0 1100 760">
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;fill:#111827}
+.small{font-size:12px;fill:#4b5563}
+.label{font-size:14px;font-weight:600}
+.title{font-size:24px;font-weight:700}
+.subtitle{font-size:13px;fill:#6b7280}
+.ring{fill:none;stroke:#d1d5db;stroke-width:1}
+.axis{stroke:#9ca3af;stroke-width:1}
+.legend text{font-size:13px}
+</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="32" y="40" class="title">SharedBrain 项目总体雷达</text>
+<text x="32" y="64" class="subtitle">6 维口径：产品价值 / 成熟度 / 可用性 / 可运维性 / 治理可控性 / 生态扩展性</text>
+<polygon class="ring" points="330.0,346.0 368.1,368.0 368.1,412.0 330.0,434.0 291.9,412.0 291.9,368.0"/>
+<polygon class="ring" points="330.0,302.0 406.2,346.0 406.2,434.0 330.0,478.0 253.8,434.0 253.8,346.0"/>
+<polygon class="ring" points="330.0,258.0 444.3,324.0 444.3,456.0 330.0,522.0 215.7,456.0 215.7,324.0"/>
+<polygon class="ring" points="330.0,214.0 482.4,302.0 482.4,478.0 330.0,566.0 177.6,478.0 177.6,302.0"/>
+<polygon class="ring" points="330.0,170.0 520.5,280.0 520.5,500.0 330.0,610.0 139.5,500.0 139.5,280.0"/>
+<line class="axis" x1="330" y1="390" x2="330.0" y2="170.0"/>
+<line class="axis" x1="330" y1="390" x2="520.5" y2="280.0"/>
+<line class="axis" x1="330" y1="390" x2="520.5" y2="500.0"/>
+<line class="axis" x1="330" y1="390" x2="330.0" y2="610.0"/>
+<line class="axis" x1="330" y1="390" x2="139.5" y2="500.0"/>
+<line class="axis" x1="330" y1="390" x2="139.5" y2="280.0"/>
+<text x="336" y="350.0" class="small">1</text>
+<text x="336" y="306.0" class="small">2</text>
+<text x="336" y="262.0" class="small">3</text>
+<text x="336" y="218.0" class="small">4</text>
+<text x="336" y="174.0" class="small">5</text>
+<text x="330.0" y="136.0" text-anchor="middle" class="label">产品价值</text>
+<text x="550.0" y="263.0" text-anchor="start" class="label">成熟度</text>
+<text x="550.0" y="517.0" text-anchor="start" class="label">可用性</text>
+<text x="330.0" y="644.0" text-anchor="middle" class="label">可运维性</text>
+<text x="110.0" y="517.0" text-anchor="end" class="label">治理可控性</text>
+<text x="110.0" y="263.0" text-anchor="end" class="label">生态扩展性</text>
+<polygon points="330.0,187.6 471.0,308.6 459.6,464.8 330.0,557.2 170.0,482.4 215.7,324.0" fill="#2563eb" fill-opacity="0.14" stroke="#2563eb" stroke-width="2.5"/>
+<circle cx="330.0" cy="187.6" r="3.5" fill="#2563eb"/>
+<circle cx="471.0" cy="308.6" r="3.5" fill="#2563eb"/>
+<circle cx="459.6" cy="464.8" r="3.5" fill="#2563eb"/>
+<circle cx="330.0" cy="557.2" r="3.5" fill="#2563eb"/>
+<circle cx="170.0" cy="482.4" r="3.5" fill="#2563eb"/>
+<circle cx="215.7" cy="324.0" r="3.5" fill="#2563eb"/>
+<g class="legend">
+<rect x="650" y="140" width="14" height="14" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="672" y="151">SharedBrain Overall</text>
+</g>
+</svg>

@@ -1,157 +1,139 @@
 ---
-Type: Index
+Type: DomainNavigator
 Status: ACTIVE
-Version: 1.0.0
+Decision: architecture-semantic-layer-contract-v1
+Version: 1.1.0
 Owner: '@Prime'
-Updated: '2026-03-21'
-Authority: docs/AGENTS.md
+Updated: '2026-05-15'
+Authority: docs/README.md
 Layer: L1
-Summary: User documentation index - getting started guides, core concepts, tutorials, and FAQ for SharedBrain B-OS users.
+Domain: docs/users
+Summary: User documentation index for onboarding, usage, tutorials, and FAQ.
 Tags:
   - users
   - index
-  - getting-started
+  - onboarding
 ---
 
-# 👤 User Documentation
+# User Documentation
 
-Welcome to SharedBrain B-OS! This section contains everything you need to get started and use the system effectively.
+Canonical onboarding starts at [仓库根目录 QUICKSTART.md](../../QUICKSTART.md).
 
----
+## 🗺️ 位置与职责
 
-## 📚 Documentation Sections
+本页是 SharedBrain 的用户文档入口，负责把用户路由到 onboarding、核心概念、指南、教程和 FAQ。
 
-### [01-getting-started/](01-getting-started/) - Start Here
+## Route class
 
-New to B-OS? Start here:
+- **Truth / Canonical**: this page and the linked user docs below are the active user route.
+- **Process / In Flight**: `docs/25-implementation/`, `docs/99-internal/`.
+- **History / Compatibility**: `docs/30-user-guides/`, `docs/archive/`, `docs/beta/`.
 
-| Document | Description | Time |
-|----------|-------------|------|
-| [01-installation.md](01-getting-started/01-installation.md) | Complete installation guide | 15 min |
-| [02-quick-start.md](01-getting-started/02-quick-start.md) | 5-minute quick start | 5 min |
-| [03-first-task.md](01-getting-started/03-first-task.md) | Run your first task | 5 min |
+## Canonical Source Map
 
-### [02-core-concepts/](02-core-concepts/) - Understand the System
+| Topic | Canonical route | Supporting route | Historical / process route |
+|---|---|---|---|
+| Product | this page + [02-core-concepts/comprehensive-product-solution.md](02-core-concepts/comprehensive-product-solution.md) | [../../QUICKSTART.md](../../QUICKSTART.md) | `docs/99-internal/`, `docs/archive/` |
+| Architecture | [../20-architecture/README.md](../20-architecture/README.md) | [../../ARCHITECTURE.md](../../ARCHITECTURE.md) | `docs/archive/`, `docs/99-internal/` |
+| Operations | [../03-operations/README.md](../03-operations/README.md) | [../03-operations/runbook.md](../03-operations/runbook.md) | `docs/40-operations/` |
+| FAQ | [04-faq/faq.md](04-faq/faq.md) | [04-faq/glossary.md](04-faq/glossary.md) | `docs/beta/`, `docs/archive/` |
+| Governance / truth | [../04-releases/README.md](../04-releases/README.md) | [03-guides/role-ecosystem-packaging.md](03-guides/role-ecosystem-packaging.md) | `docs/25-implementation/`, `docs/99-internal/` |
 
-Learn the fundamentals:
+## Role entry
 
-| Document | Description | For |
-|----------|-------------|-----|
-| [what-is-sharedbrain.md](02-core-concepts/what-is-sharedbrain.md) | System overview | Everyone |
-| [key-concepts.md](02-core-concepts/key-concepts.md) | Essential terminology | Everyone |
-| [architecture-intro.md](02-core-concepts/architecture-intro.md) | How it works | Curious users |
+- **New user**: [../../QUICKSTART.md](../../QUICKSTART.md) -> [01-getting-started/02-quick-start.md](01-getting-started/02-quick-start.md) -> [01-getting-started/03-first-task.md](01-getting-started/03-first-task.md)  
+  Evidence: `analysis/wave5_evidence/S01_cli_init.log`
+  Proof status: available
+- **Governance owner**: [../04-releases/README.md](../04-releases/README.md) -> `docs/04-releases/_truth/`  
+  Evidence: `analysis/wave5_evidence/S04_governance_flow.log`
+  Proof status: available
 
-### [03-docs/archive/root_cleanup_20260428/tutorials/](03-docs/archive/root_cleanup_20260428/tutorials/) - Learn by Doing
+## 📁 路由表
 
-Hands-on tutorials:
+| Route | Purpose | When to use |
+|---|---|---|
+| [01-getting-started/](01-getting-started/01-installation.md) | 安装与 first success | 首次进入项目 |
+| [02-core-concepts/README.md](02-core-concepts/README.md) | 产品定义、术语与能力地图 | 需要理解系统是什么 |
+| [03-guides/](03-guides/cli-guide.md) | 日常使用与角色包装 | 已完成 first success 后 |
+| [03-tutorials/README.md](03-tutorials/README.md) | 目标导向学习路径 | 需要按场景选路线 |
+| [04-faq/faq.md](04-faq/faq.md) | 常见问题与术语 | 遇到问题时 |
 
-| Tutorial | Level | Time | Topic |
-|----------|-------|------|-------|
-| [tutorial-01-basic.md](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-01-basic.md) | Beginner | 10 min | CLI basics |
-| [tutorial-02-swarm.md](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-02-swarm.md) | Beginner | 15 min | Distributed execution |
-| [tutorial-03-custom.md](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-03-custom.md) | Intermediate | 20 min | Custom roles |
+## Recommended reading order
 
-### [04-faq/](04-faq/) - Common Questions
+1. [01-getting-started/02-quick-start.md](01-getting-started/02-quick-start.md)
+2. [01-getting-started/03-first-task.md](01-getting-started/03-first-task.md)
+3. [02-core-concepts/comprehensive-product-solution.md](02-core-concepts/comprehensive-product-solution.md)
+4. [Product Capability Map](02-core-concepts/product-capability-map.md)
+5. [User Journeys and Stories](03-tutorials/user-journeys-and-stories.md)
+6. [03-guides/comprehensive-user-guide.md](03-guides/comprehensive-user-guide.md)
+7. [03-guides/cli-guide.md](03-guides/cli-guide.md)
+8. [03-guides/role-ecosystem-packaging.md](03-guides/role-ecosystem-packaging.md)
+9. [03-guides/canonical-routing-table.md](03-guides/canonical-routing-table.md)
+10. [02-user-manual/user-manual.md](02-user-manual/user-manual.md)
 
-- [common-issues.md](04-faq/common-issues.md) - Troubleshooting guide
-- [glossary.md](04-faq/glossary.md) - Terminology reference
+## Sections
 
----
+| Section | Entry | Purpose |
+|---|---|---|
+| Getting started | [01-getting-started/](01-getting-started/01-installation.md) | Install and run first successful workflow |
+| Core concepts | [02-core-concepts/README.md](02-core-concepts/README.md) | Understand terminology and system model; use the [Product Capability Map](02-core-concepts/product-capability-map.md) for a capability taxonomy that is not a replacement overview |
+| Guides | [03-guides/cli-guide.md](03-guides/cli-guide.md) | Practical day-to-day usage |
+| Canonical docs routing | [03-guides/canonical-routing-table.md](03-guides/canonical-routing-table.md) | Canonical vs compatibility entrypoint mapping |
+| Role + ecosystem packaging | [03-guides/role-ecosystem-packaging.md](03-guides/role-ecosystem-packaging.md) | Choose role-based command surfaces and read maturity-governed ecosystem guidance |
+| Comprehensive docs | [02-core-concepts/comprehensive-product-solution.md](02-core-concepts/comprehensive-product-solution.md) · [03-guides/comprehensive-user-guide.md](03-guides/comprehensive-user-guide.md) | End-to-end product context and practical user playbook |
+| Tutorials | [03-tutorials/README.md](03-tutorials/README.md) | Hands-on learning paths, including the [User Journeys and Stories](03-tutorials/user-journeys-and-stories.md) tutorial router |
+| FAQ & glossary | [04-faq/faq.md](04-faq/faq.md) | Common problems and terms |
 
-## 🎯 Quick Start Paths
+## I want to...
 
-### Path 1: Just Want to Try It
+| Goal | Go to |
+|---|---|
+| Install the system | [01-getting-started/01-installation.md](01-getting-started/01-installation.md) |
+| Complete first task | [01-getting-started/03-first-task.md](01-getting-started/03-first-task.md) |
+| Use CLI effectively | [03-guides/cli-guide.md](03-guides/cli-guide.md) |
+| Understand current product capabilities | [Product Capability Map](02-core-concepts/product-capability-map.md) |
+| Choose the right path for my goal | [User Journeys and Stories](03-tutorials/user-journeys-and-stories.md) |
+| Find canonical doc entrypoints | [03-guides/canonical-routing-table.md](03-guides/canonical-routing-table.md) |
+| Pick the right role package | [03-guides/role-ecosystem-packaging.md](03-guides/role-ecosystem-packaging.md) |
+| Build extensions as a user | [03-guides/extension-dev.md](03-guides/extension-dev.md) |
+| Troubleshoot issues | [04-faq/faq.md](04-faq/faq.md) |
 
+## Support
+
+- Docs hub: [../README.md](../README.md)
+- Discussions: <https://github.com/starlink-awaken/SharedBrain/discussions>
+- Issues: <https://github.com/starlink-awaken/SharedBrain/issues>
+
+## ✍️ 操作规范
+
+- 用户入口只保留当前有效路径，不把 compatibility 页当并行真相源。
+- role packaging、tutorials、FAQ 彼此互链，但不互相替代 SSOT。
+- 需要治理真值时直接回指 `docs/04-releases/`。
+
+## 🔗 依赖关系
+
+- 上级入口：`docs/README.md`
+- onboarding：`../../QUICKSTART.md`
+- 治理入口：`../04-releases/README.md`
+- 兼容入口：`../30-user-guides/README.md`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/01-users/README.md
+python3 -m pytest tests/unit/test_product_docs_navigation.py tests/unit/test_user_journeys_and_stories_docs.py tests/unit/test_docs_role_entry_routing.py -q --tb=no
 ```
-Installation → First Task → Done!
-```
 
-1. [Install B-OS](01-getting-started/01-installation.md)
-2. [Run First Task](01-getting-started/03-first-task.md)
+## 📚 文档位置
 
-**Time**: 20 minutes
+- getting started：`docs/01-users/01-getting-started/`
+- core concepts：`docs/01-users/02-core-concepts/`
+- guides：`docs/01-users/03-guides/`
+- tutorials：`docs/01-users/03-tutorials/`
+- faq：`docs/01-users/04-faq/`
 
-### Path 2: Want to Understand It
+## 🔄 如何更新本文件
 
-```
-Installation → Core Concepts → Tutorials → User Manual
-```
-
-1. [Install B-OS](01-getting-started/01-installation.md)
-2. [What is SharedBrain?](02-core-concepts/what-is-sharedbrain.md)
-3. [Key Concepts](02-core-concepts/key-concepts.md)
-4. [Tutorials](03-docs/archive/root_cleanup_20260428/tutorials/)
-5. [User Manual](02-user-manual/user-manual.md)
-
-**Time**: 2-3 hours
-
-### Path 3: Need It for Work
-
-```
-Installation → Quick Start → CLI Guide → Operations
-```
-
-1. [Install B-OS](01-getting-started/01-installation.md)
-2. [Quick Start](01-getting-started/02-quick-start.md)
-3. [CLI Guide](../03-guides/cli-guide.md)
-4. [Operations](../../03-operations/)
-
-**Time**: 1-2 hours
-
----
-
-## 📖 Essential Reading
-
-### Must Read (Everyone)
-
-- ✅ [Installation](01-getting-started/01-installation.md)
-- ✅ [First Task](01-getting-started/03-first-task.md)
-- ✅ [What is SharedBrain?](02-core-concepts/what-is-sharedbrain.md)
-
-### Should Read (Regular Users)
-
-- 📖 [Key Concepts](02-core-concepts/key-concepts.md)
-- 📖 [Basic CLI Tutorial](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-01-basic.md)
-- 📖 [CLI Guide](../03-guides/cli-guide.md)
-
-### Nice to Have (Power Users)
-
-- 📚 [Architecture Intro](02-core-concepts/architecture-intro.md)
-- 📚 [Swarm Tutorial](03-docs/archive/root_cleanup_20260428/tutorials/tutorial-02-swarm.md)
-- 📚 [User Manual](02-user-manual/user-manual.md)
-
----
-
-## 🔍 Find What You Need
-
-| I want to... | See |
-|--------------|-----|
-| Install B-OS | [Installation](01-getting-started/01-installation.md) |
-| Run my first task | [First Task](01-getting-started/03-first-task.md) |
-| Understand terminology | [Key Concepts](02-core-concepts/key-concepts.md) |
-| Learn CLI commands | [CLI Guide](../03-guides/cli-guide.md) |
-| Fix a problem | [Common Issues](04-faq/common-issues.md) |
-| Deploy to production | [Operations](../../03-operations/) |
-
----
-
-## 💬 Getting Help
-
-- 📖 [Documentation](../README.md) - Full docs index
-- 💬 [GitHub Discussions](https://github.com/starlink-awaken/SharedBrain/discussions) - Community help
-- 🐛 [Issue Tracker](https://github.com/starlink-awaken/SharedBrain/issues) - Report bugs
-- 🤖 Run `bos help` - CLI assistance
-
----
-
-## 🆕 Recently Added
-
-- 🆕 [Installation Guide](01-getting-started/01-installation.md) - Complete setup instructions
-- 🆕 [First Task Tutorial](01-getting-started/03-first-task.md) - Step-by-step first task
-- 🆕 [Core Concepts](02-core-concepts/) - Understand B-OS fundamentals
-- 🆕 [Tutorials](03-docs/archive/root_cleanup_20260428/tutorials/) - Hands-on learning
-
----
-
-*Last Updated: 2026-03-21*  
-*Return to [Documentation Center](../README.md)*
+- 新增用户主路线时更新 recommended reading 与路由表。
+- canonical source map 变化时同步更新 `docs/README.md`。
+- 修改后运行结构校验和用户入口聚焦测试。

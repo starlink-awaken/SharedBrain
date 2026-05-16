@@ -14,6 +14,31 @@ Tags:
 - prompts
 ---
 
+## Ecosystem boundary notice
+
+> **Runtime core default path**: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
+>
+> MCP is an **ecosystem growth surface** (`emerging` maturity). It is a bounded integration bridge, not baseline runtime core. Never make MCP the sole production-critical route.
+>
+> **Minimum supported MCP journey**: `start -> health-check -> list-resources -> invoke-bounded-request`  
+> **Fallback to core**: stop MCP-dependent route and use CLI/API/core call path  
+> **Journey ID**: `mcp-min-supported-journey`
+>
+> For readiness, rollback, and fail-close posture, see:
+> - `docs/03-operations/ecosystem-productization-profile.md`
+> - `docs/03-operations/ecosystem-rollback-runbook.md` (MCP rollback path section)
+
+## Fail-close and rollback
+
+| Condition | Fail-close or degrade? | Operator action | Rollback target | Required evidence |
+|---|---|---|---|---|
+| Production-critical MCP route + health/schema/approval missing | Fail-close | Stop MCP bridge immediately | CLI/API/core call path | Incident record + health snapshot |
+| Non-critical MCP integration + degradation | Degrade allowed with documented CLI/API fallback | Document fallback route; add risk label | CLI/API/core call path | Fallback declaration + owner ack |
+| High-risk MCP request without approval | Fail-close | Reject request; stop route | CLI/API/core call path | Approval gap record |
+| Bridge instability | Fail-close | Stop bridge; confirm core path | CLI/API/core call path | Incident record |
+
+Machine-readable contract: `docs/04-releases/_truth/ecosystem-fail-close-contract.json`
+
 ## 0. 形式化摘要 ≝
 
 ```logic
@@ -218,6 +243,27 @@ prompt = rpc("prompts/get", {
 }, req_id=3)
 print(prompt["result"]["messages"][0]["content"]["text"])
 ```
+## Smoke validation
+
+Copy-paste these commands after `bos mcp start` to verify the bridge is alive and responding. All three steps map to the `mcp-min-supported-journey` steps: `health-check`, `list-resources`, `invoke-bounded-request`.
+
+```bash
+# Step 1 — health-check: bridge must return {"status": "ok"}
+curl -s http://localhost:7421/health
+
+# Step 2 — list-resources: JSON-RPC resources/list must return a resources array
+curl -s -X POST http://localhost:7421 \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"resources/list","params":{}}'
+
+# Step 3 — invoke-bounded-request: run a bounded prompts/get with bos_query
+curl -s -X POST http://localhost:7421 \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":2,"method":"prompts/get","params":{"name":"bos_query","arguments":{"query":"system status"}}}'
+```
+
+> **Fail-close posture**: If step 1 fails, stop the MCP bridge immediately and route via `CLI/API/core call path`. MCP must never become the sole production-critical path — always keep the CLI/API/core fallback reachable.
+
 ## Error Codes
 
 | Code    | Meaning                                             |

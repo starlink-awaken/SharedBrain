@@ -1,0 +1,63 @@
+{
+  "artifact": "ecosystem-supported-journeys",
+  "version": 1,
+  "updated": "2026-05-16",
+  "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+  "journeys": [
+    {
+      "surface": "plugin",
+      "journey_id": "plugin-min-supported-journey",
+      "primary_actor": "builder",
+      "entrypoint": "docs/02-developers/04-plugin-dev/plugin-migration.md",
+      "starter_sample_ref": "config/plugins/examples/file_reader/",
+      "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "steps": ["discover", "install", "verify", "activate"],
+      "smoke_commands": [
+        "bos ext validate ./my-extension",
+        "bos ext install ./my-extension --no-activate",
+        "bos ext info my-extension",
+        "bos ext activate my-extension"
+      ],
+      "success_condition": "plugin is enabled for a bounded route with owner, monitoring, and fallback documented",
+      "fallback_target": "disable plugin and return traffic to the core task/call route",
+      "proof_artifacts": ["docs/04-releases/_truth/plugin-lifecycle-productization.json"]
+    },
+    {
+      "surface": "mcp",
+      "journey_id": "mcp-min-supported-journey",
+      "primary_actor": "builder",
+      "entrypoint": "docs/02-developers/03-api/66-mcp-resources-and-prompts.md",
+      "starter_sample_ref": "docs/02-developers/03-api/66-mcp-resources-and-prompts.md",
+      "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "steps": ["start", "health-check", "list-resources", "invoke-bounded-request"],
+      "success_condition": "MCP bridge responds for a bounded integration without becoming the sole production-critical route",
+      "fallback_target": "route via CLI/API/core call path",
+      "smoke_commands": [
+        "curl -s http://localhost:7421/health",
+        "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/list\",\"params\":{}}'",
+        "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"prompts/get\",\"params\":{\"name\":\"bos_query\",\"arguments\":{\"query\":\"system status\"}}}'"
+      ],
+      "proof_artifacts": [
+        "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
+        "analysis/wave5_evidence/S14_synapse_http.log"
+      ]
+    },
+    {
+      "surface": "federation",
+      "journey_id": "federation-min-supported-journey",
+      "primary_actor": "operator",
+      "entrypoint": "docs/03-operations/federation-productization-profile.md",
+      "starter_sample_ref": "docs/03-operations/federation-productization-profile.md",
+      "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "steps": ["single-node-baseline", "promotion-review", "trusted-cluster-rollout", "tier-health-check"],
+      "smoke_commands": [
+        "bos health",
+        "bos pulse --follow --metrics --slo",
+        "kubectl get pods -n sharedbrain"
+      ],
+      "success_condition": "a promoted federation tier runs with explicit approval, health evidence, and lower-tier fallback",
+      "fallback_target": "demote from current tier to a lower-risk tier, ending at single-node",
+      "proof_artifacts": ["analysis/wave5_evidence/S11_federation_multinode.log"]
+    }
+  ]
+}
