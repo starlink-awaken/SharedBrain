@@ -46,6 +46,31 @@ def _assert_module_fails_fast(
         spec.loader.exec_module(module)  # type: ignore[union-attr]
 
 
+def _assert_module_imports_without_base_membrane_dependency(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    module_name: str,
+    relative_path: str,
+) -> None:
+    module_path = Path(__file__).parents[4] / relative_path
+    original_import = __import__
+
+    def _failing_import(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == "nucleus.Z_Microkernel.organs.base_membrane":
+            raise ImportError("synthetic missing BaseMembrane")
+        return original_import(name, globals, locals, fromlist, level)
+
+    monkeypatch.delitem(sys.modules, module_name, raising=False)
+    monkeypatch.setattr("builtins.__import__", _failing_import)
+
+    spec = importlib.util.spec_from_file_location(module_name, module_path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, module_name, module)
+    spec.loader.exec_module(module)  # type: ignore[union-attr]
+
+
 def test_knowledge_linker_import_fails_fast_when_base_membrane_missing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -265,14 +290,13 @@ def test_health_check_probe_import_fails_fast_when_base_membrane_missing(
     )
 
 
-def test_service_discovery_registry_import_fails_fast_when_base_membrane_missing(
+def test_service_discovery_registry_import_does_not_require_base_membrane(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _assert_module_fails_fast(
+    _assert_module_imports_without_base_membrane_dependency(
         monkeypatch,
         module_name="nucleus.Z_Microkernel.organs.service_discovery_registry",
         relative_path="nucleus/Z_Microkernel/organs/service_discovery_registry.py",
-        expected_message="ServiceDiscoveryRegistry requires BaseMembrane",
     )
 
 

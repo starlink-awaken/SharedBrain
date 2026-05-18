@@ -1,15 +1,32 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dependency Graph Registry ≡ Module
+# 内涵 ≝ {Dependency, Graph, Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DependencyGraphRegistry)}
+# 功能 ⊢ {Dependency_Graph, Graph_Registry, Registry_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 from collections import deque
 from dataclasses import dataclass, field
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +41,8 @@ class DependencyNode:
     dependencies: list[str] = field(default_factory=list)
 
 
-class DependencyGraphRegistry(BaseMembrane):
+class DependencyGraphRegistry:
     def __init__(self) -> None:
-        super().__init__(metadata_path=__file__)
         self._nodes: dict[str, DependencyNode] = {}
 
     def register_module(self, node: DependencyNode) -> None:

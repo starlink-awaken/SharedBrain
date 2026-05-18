@@ -1,22 +1,32 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Service Discovery Registry ≡ Service
+# 内涵 ≝ {Service, Discovery, Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ServiceDiscoveryRegistry)}
+# 功能 ⊢ {Service_Discovery, Discovery_Registry, Registry_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time
 from dataclasses import dataclass, field
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError as exc:
-    raise RuntimeError(
-        "ServiceDiscoveryRegistry requires BaseMembrane; refusing to degrade silently "
-        "to an in-module stub."
-    ) from exc
-
 
 logger = logging.getLogger(__name__)
 
@@ -34,11 +44,11 @@ class ServiceEndpoint:
     last_seen: float = field(default_factory=time.time)
 
 
-class ServiceDiscoveryRegistry(BaseMembrane):
+class ServiceDiscoveryRegistry:
     """Registry for discovering and managing service endpoints."""
 
     def __init__(self, metadata_path: str = "service_discovery_registry") -> None:
-        super().__init__(metadata_path=metadata_path)
+        self._metadata_path = metadata_path
         self._services: dict[str, ServiceEndpoint] = {}
 
     def register(self, endpoint: ServiceEndpoint) -> None:

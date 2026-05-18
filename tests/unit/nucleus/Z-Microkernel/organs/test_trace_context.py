@@ -1,12 +1,32 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Trace Context ≡ Test
+# 内涵 ≝ {Test, Trace, Context}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTraceContext)}
+# 功能 ⊢ {Test_Trace, Trace_Context, Context_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import pytest
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.trace_context import (
     TraceContext,
     TraceContextManager,
@@ -21,6 +41,9 @@ def mgr() -> TraceContextManager:
 
 
 class TestTraceContextDataclass:
+    def test_manager_is_not_a_base_membrane_consumer(self, mgr: TraceContextManager):
+        assert not isinstance(mgr, BaseMembrane)
+
     def test_defaults(self):
         ctx = TraceContext(trace_id="t1", span_id="s1")
         assert ctx.sampled is True

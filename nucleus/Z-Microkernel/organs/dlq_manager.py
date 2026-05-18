@@ -1,16 +1,33 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dlq Manager ≡ Manager
+# 内涵 ≝ {Dlq, Manager}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DlqManager)}
+# 功能 ⊢ {Dlq_Manager, Init_Dlq, Validate_Manager}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time
 import uuid
 from dataclasses import dataclass, field
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger = logging.getLogger(__name__)
 
@@ -26,11 +43,11 @@ class DeadLetter:
     max_retries: int = 3
 
 
-class DLQManager(BaseMembrane):
+class DLQManager:
     """Dead-letter queue for messages that failed processing."""
 
     def __init__(self, metadata_path: str = "dlq_manager"):
-        super().__init__(metadata_path=metadata_path)
+        self._metadata_path = metadata_path
         self._letters: dict[str, DeadLetter] = {}
 
     # ------------------------------------------------------------------

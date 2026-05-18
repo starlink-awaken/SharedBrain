@@ -1,16 +1,33 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trace Context ≡ Module
+# 内涵 ≝ {Trace, Context}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TraceContext)}
+# 功能 ⊢ {Trace_Context, Init_Trace, Validate_Context}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
 @dataclass
@@ -34,11 +51,11 @@ class Span:
     status: str = "ok"
 
 
-class TraceContextManager(BaseMembrane):
+class TraceContextManager:
     """W3C-compatible distributed trace context propagation."""
 
     def __init__(self) -> None:
-        super().__init__(metadata_path=__file__)
+        self.status = "CREATED"
         self._spans: dict[str, list[Span]] = {}  # trace_id -> spans
 
     # -- BaseMembrane abstract methods --

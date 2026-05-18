@@ -1,15 +1,27 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
 Status: ACTIVE
 Layer: L0
 Summary: 'Unit tests for Schema Version Registry'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Schema Version Registry ≡ Test
+# 内涵 ≝ {Test, Schema, Version, Registry}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSchemaVersionRegistry)}
+# 功能 ⊢ {Test_Schema, Schema_Version, Version_Init}
+# =============================================================================
+
 
 import pytest
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.schema_version_registry import (
     MigrationPath,
     SchemaVersionRegistry,
@@ -17,6 +29,10 @@ from nucleus.Z_Microkernel.organs.schema_version_registry import (
 
 
 class TestSchemaVersionRegistration:
+
+    def test_registry_is_not_a_base_membrane_consumer(self) -> None:
+        reg = SchemaVersionRegistry()
+        assert not isinstance(reg, BaseMembrane)
 
     def test_register_version(self) -> None:
         reg = SchemaVersionRegistry()
