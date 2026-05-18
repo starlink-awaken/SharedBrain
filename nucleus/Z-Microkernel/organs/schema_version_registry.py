@@ -1,17 +1,34 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Schema Version Registry ≡ Module
+# 内涵 ≝ {Schema, Version, Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SchemaVersionRegistry)}
+# 功能 ⊢ {Schema_Version, Version_Registry, Registry_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger = logging.getLogger(__name__)
 
@@ -33,10 +50,9 @@ class MigrationPath:
     reversible: bool = False
 
 
-class SchemaVersionRegistry(BaseMembrane):
+class SchemaVersionRegistry:
 
     def __init__(self) -> None:
-        super().__init__(metadata_path=__file__)
         self._versions: dict[tuple[str, str], SchemaVersion] = {}
         self._migrations: dict[tuple[str, str, str], MigrationPath] = {}
 

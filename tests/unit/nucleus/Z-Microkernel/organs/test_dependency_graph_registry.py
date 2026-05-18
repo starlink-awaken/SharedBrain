@@ -1,15 +1,27 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
 Status: ACTIVE
 Layer: L0
 Summary: 'Unit tests for Dependency Graph Registry'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Dependency Graph Registry ≡ Test
+# 内涵 ≝ {Test, Dependency, Graph, Registry}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDependencyGraphRegistry)}
+# 功能 ⊢ {Test_Dependency, Dependency_Graph, Graph_Init}
+# =============================================================================
+
 
 import pytest
 
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.dependency_graph_registry import (
     DependencyGraphRegistry,
     DependencyNode,
@@ -22,6 +34,11 @@ def registry() -> DependencyGraphRegistry:
 
 
 class TestRegisterModule:
+    def test_registry_is_not_a_base_membrane_consumer(
+        self, registry: DependencyGraphRegistry
+    ) -> None:
+        assert not isinstance(registry, BaseMembrane)
+
     def test_register_module(self, registry: DependencyGraphRegistry) -> None:
         node = DependencyNode(module_name="auth", layer="organ", domain="D-Immunity")
         registry.register_module(node)
