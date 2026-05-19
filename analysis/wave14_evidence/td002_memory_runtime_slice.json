@@ -1,0 +1,56 @@
+{
+  "todo_id": "td002-slice-memory-runtime",
+  "mission": "Focused TD-002 typing slice on memory runtime modules",
+  "hotspot_modules": [
+    "organs/D_Memory/organs/memory_manager.py",
+    "organs/D_Memory/organs/role_memory_manager.py",
+    "organs/D_Memory/organs/unified_memory_api.py"
+  ],
+  "typing_deltas": [
+    {
+      "file": "organs/D_Memory/organs/memory_manager.py",
+      "changes": [
+        "Introduced JSONScalar/JSONValue TypeAlias and SecurityManagerProtocol to bound write/read value contracts",
+        "Replaced Any-based SQLite connection annotations with SQLiteConnectionProtocol",
+        "Narrowed read/write/read_unified signatures and transient store to JSONValue-based types"
+      ],
+      "any_delta": "28 -> 0"
+    },
+    {
+      "file": "organs/D_Memory/organs/role_memory_manager.py",
+      "changes": [
+        "Introduced JSONValue and MemoryMetadata aliases for working/episodic memory insertion helpers",
+        "Narrowed add_working_memory/add_episodic_memory content + metadata parameters",
+        "Typed _row_to_memory input as mapping-like row contract"
+      ],
+      "any_delta": "3 -> 0"
+    },
+    {
+      "file": "organs/D_Memory/organs/unified_memory_api.py",
+      "changes": [
+        "Introduced JSONValue/MemoryMetadata aliases for MemoryItem.metadata payload",
+        "Replaced Any-param handler contracts with TypedDict payloads for write/query/forget/resolve actions",
+        "Narrowed handler return dictionaries to object/string payload maps"
+      ],
+      "any_delta": "10 -> 0"
+    }
+  ],
+  "tests_added_or_updated": [
+    "tests/unit/organs/D-Memory/test_role_memory_manager.py",
+    "tests/unit/organs/D-Memory/test_unified_memory_api_regression.py"
+  ],
+  "validation": {
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no -k \"memory\"",
+      "status": "pass",
+      "result": "1284 passed, 13 skipped, 13080 deselected, 1 warning in 48.61s"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check organs/D_Memory/organs/memory_manager.py organs/D_Memory/organs/role_memory_manager.py organs/D_Memory/organs/unified_memory_api.py tests/unit/organs/D-Memory/test_role_memory_manager.py tests/unit/organs/D-Memory/test_unified_memory_api_regression.py",
+      "status": "pass"
+    }
+  },
+  "notes": [
+    "Initial attempt imported sqlite3 directly for typing; reverted to protocol-based annotation after runtime import hygiene test failure."
+  ]
+}

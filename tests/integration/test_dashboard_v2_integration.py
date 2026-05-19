@@ -5,8 +5,18 @@ Layer: L0
 Domain: test
 Status: ACTIVE
 Summary: Integration tests for Dashboard V2
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Dashboard V2 Integration ≡ Test
+# 内涵 ≝ {Test, Dashboard, V2, Integration}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDashboardV2Integration)}
+# 功能 ⊢ {Test_Dashboard, Dashboard_V2, V2_Init}
+# =============================================================================
+
 
 import asyncio
 

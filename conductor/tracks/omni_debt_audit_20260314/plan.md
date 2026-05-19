@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 全项债务分析与治理 (Omni-Debt Audit & Remediation)
 
 ## Phase 1: 深度审计与问题识别 (Audit & Identification)

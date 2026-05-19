@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
@@ -10,7 +12,6 @@ Summary: 'Unit tests for Workstream J: cross-node routing, BOS-URI extension, Ho
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

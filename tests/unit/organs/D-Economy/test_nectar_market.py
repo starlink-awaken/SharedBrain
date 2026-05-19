@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
 Status: ACTIVE
 Layer: L3
 Summary: 'Unit tests for NectarMarket dynamic weight adjustment.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Nectar Market ≡ Test
+# 内涵 ≝ {Test, Nectar, Market}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestNectarMarket)}
+# 功能 ⊢ {Test_Nectar, Nectar_Market, Market_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 

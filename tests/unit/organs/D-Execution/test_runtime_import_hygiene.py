@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,8 +8,16 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Runtime Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Runtime, Import, Hygiene}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestRuntimeImportHygiene)}
+# 功能 ⊢ {Test_Runtime, Runtime_Import, Import_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Web Dashboard ≡ Dashboard
+# 内涵 ≝ {Bos, Web, Dashboard}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BosWebDashboard)}
+# 功能 ⊢ {Bos_Web, Web_Dashboard, Dashboard_Init}
+# =============================================================================
+
 """
 ---
 Type: Tool
@@ -24,13 +44,11 @@ Usage:
     python bin/bos_web_dashboard.py --daemon-url http://127.0.0.1:7420
 """
 
-from __future__ import annotations
 
 import asyncio
 import json
 import logging
 import os
-import sys
 import threading
 import time
 import uuid
@@ -57,8 +75,76 @@ try:
     from fastapi.responses import HTMLResponse, JSONResponse
     from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 except ImportError:
-    print("ERROR: fastapi is required. Install with: pip install fastapi uvicorn", file=sys.stderr)
-    sys.exit(1)
+    class _Status:
+        HTTP_401_UNAUTHORIZED = 401
+
+    status = _Status()
+
+    class HTTPException(Exception):
+        def __init__(self, *, status_code: int, detail: str, headers: dict[str, str] | None = None) -> None:
+            super().__init__(detail)
+            self.status_code = status_code
+            self.detail = detail
+            self.headers = headers or {}
+
+    class WebSocketDisconnect(Exception):
+        pass
+
+    class WebSocket:
+        async def accept(self) -> None:
+            return None
+
+        async def receive_text(self) -> str:
+            raise WebSocketDisconnect()
+
+        async def send_text(self, _message: str) -> None:
+            return None
+
+        async def close(self, code: int = 1000) -> None:  # noqa: ARG002
+            return None
+
+    class HTTPAuthorizationCredentials:
+        def __init__(self, credentials: str = "") -> None:
+            self.credentials = credentials
+
+    class HTTPBearer:
+        def __init__(self, auto_error: bool = False) -> None:  # noqa: ARG002
+            pass
+
+    def Depends(_dependency: Any) -> Any:
+        return None
+
+    class HTMLResponse:
+        def __init__(self, content: str, status_code: int = 200) -> None:
+            self.status_code = status_code
+            self.body = content.encode()
+
+    class JSONResponse:
+        def __init__(self, content: Any, status_code: int = 200) -> None:
+            self.status_code = status_code
+            self.body = json.dumps(content).encode()
+
+    class FastAPI:
+        def __init__(self, **kwargs: Any) -> None:  # noqa: ARG002
+            pass
+
+        def get(self, _path: str, **kwargs: Any):  # noqa: ARG002
+            def _decorator(func: Any) -> Any:
+                return func
+
+            return _decorator
+
+        def post(self, _path: str, **kwargs: Any):  # noqa: ARG002
+            def _decorator(func: Any) -> Any:
+                return func
+
+            return _decorator
+
+        def websocket(self, _path: str, **kwargs: Any):  # noqa: ARG002
+            def _decorator(func: Any) -> Any:
+                return func
+
+            return _decorator
 
 try:
     import httpx

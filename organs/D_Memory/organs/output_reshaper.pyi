@@ -85,6 +85,6 @@ def reshape_output(
     output: str,
     llm_provider: Callable[[str], str] | None = None,
     context: dict[str, Any] | None = None,
-    **kwargs,
+    **kwargs: object,
 ) -> ReshapeResult: ...
 def get_reshaper() -> OutputReshaper: ...

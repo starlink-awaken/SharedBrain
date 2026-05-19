@@ -48,12 +48,12 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 ## 📚 文档位置
 
-- [phase-1-foundation/](phase-1-foundation/)
-- [phase-2-mapping/](phase-2-mapping/)
-- [phase-3-memory/](phase-3-memory/)
-- [phase-4-security/](phase-4-security/)
-- [phase-5-interaction/](phase-5-interaction/)
-- [phase-6-migration/](phase-6-migration/)
+- phase-1-foundation/
+- phase-2-mapping/
+- phase-3-memory/
+- phase-4-security/
+- phase-5-interaction/
+- phase-6-migration/
 
 ## 🔄 如何更新本文件
 

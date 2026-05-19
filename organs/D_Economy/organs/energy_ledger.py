@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,13 +10,13 @@ Purpose: Energy ledger with idempotency support for duplicate billing prevention
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import os
 import sqlite3 as _sqlite3
 import weakref
 from enum import Enum
+from types import TracebackType
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
@@ -71,11 +73,11 @@ class _PersistentConn(BaseMembrane):
     multiple get_connection() calls on the same EnergyLedger instance.
     """
 
-    def __init__(self, conn: Any) -> None:
+    def __init__(self, conn: _sqlite3.Connection) -> None:
         super().__init__()
         self._conn = conn
 
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> object:
         return getattr(self._conn, name)
 
     def close(self) -> None:
@@ -84,7 +86,12 @@ class _PersistentConn(BaseMembrane):
     def __enter__(self) -> _PersistentConn:
         return self
 
-    def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> bool:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool:
         if exc_type is None:
             self._conn.commit()
         else:
@@ -131,7 +138,7 @@ class EnergyLedger(BaseMembrane):
         if raw_path == ":memory:":
             _raw_conn = _sqlite3.connect(":memory:", check_same_thread=False)
             _raw_conn.row_factory = _sqlite3.Row
-            self._mem_conn: Any = _PersistentConn(_raw_conn)
+            self._mem_conn: _PersistentConn | None = _PersistentConn(_raw_conn)
             self._mem_conn_finalizer: weakref.finalize | None = weakref.finalize(
                 self, _raw_conn.close
             )
@@ -153,7 +160,7 @@ class EnergyLedger(BaseMembrane):
             self._mem_conn_finalizer()
         self._mem_conn = None
 
-    def _get_connection(self) -> Any:
+    def _get_connection(self) -> _PersistentConn | _sqlite3.Connection:
         if self._mem_conn is not None:
             return self._mem_conn
         return PersistenceProvider.get_connection(self.db_path)
@@ -633,7 +640,7 @@ def reset_ledger() -> None:
 
 
 class _LedgerProxy:
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> object:
         return getattr(get_ledger(), name)
 
 

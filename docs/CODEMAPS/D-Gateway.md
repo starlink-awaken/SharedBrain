@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # D-Gateway Code Map
 
 > P2P communication and federation gateway
@@ -192,7 +197,7 @@ python3 -m pytest organs/D_Gateway/tests/test_mcp.py -v
 ## Related Architecture
 
 - [BOS-URI Protocol](../20-architecture/30-bos-uri-contract-protocol.md)
-- [Node Identity Contract](../20-architecture/protocols/node-identity-contract.md)
+- Node Identity Contract
 
 ---
 

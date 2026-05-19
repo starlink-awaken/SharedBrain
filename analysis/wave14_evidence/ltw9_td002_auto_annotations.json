@@ -1,0 +1,36 @@
+{
+  "todo_id": "ltw9-r1-merge-validate",
+  "wave": "wave14",
+  "lane": "LTW9",
+  "debt": "TD-002",
+  "generated_at": "2026-05-13T05:39:19Z",
+  "scope": {
+    "lanes": [
+      {
+        "name": "td002-knowledgeintegration-ann",
+        "artifact": "analysis/wave14_evidence/ltw9_td002_knowledgeintegration_ann.json",
+        "before": 65,
+        "after": 0
+      },
+      {
+        "name": "td002-harness-ann",
+        "artifact": "analysis/wave14_evidence/ltw9_td002_harness_ann.json",
+        "before": 63,
+        "after": 0
+      },
+      {
+        "name": "td002-monitoring-ann",
+        "artifact": "analysis/wave14_evidence/ltw9_td002_monitoring_ann.json",
+        "before": 118,
+        "after": 0
+      }
+    ],
+    "global_ann_debt": {
+      "before": 2945,
+      "after": 2699,
+      "delta": -246
+    }
+  },
+  "status": "partial_reduction",
+  "result": "TD-002 remains IN_PROGRESS with reduced ANN backlog."
+}

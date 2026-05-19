@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Integration Web Connector ≡ Test
+# 内涵 ≝ {Test, Integration, Web, Connector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestIntegrationWebConnector)}
+# 功能 ⊢ {Test_Integration, Integration_Web, Web_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 WebSourceConnector集成测试 - 验证orchestrator与connector的完整集成
@@ -30,7 +49,7 @@ except ImportError as e:
     sys.exit(1)
 
 
-async def test_web_connector_integration():
+async def test_web_connector_integration() -> bool:
     """测试WebSourceConnector完整集成流程"""
     print("=" * 60)
     print("WebSourceConnector集成测试")
@@ -96,7 +115,7 @@ async def test_web_connector_integration():
         return False
 
 
-async def test_connector_cache():
+async def test_connector_cache() -> bool:
     """测试connector缓存机制"""
     print("\n" + "=" * 60)
     print("Connector缓存测试")
@@ -134,7 +153,7 @@ async def test_connector_cache():
         return False
 
 
-async def main():
+async def main() -> int:
     """运行所有测试"""
     print("\n🚀 开始WebSourceConnector集成测试套件\n")
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Cross-Context Association (TRK-030-ASSOCIATION)
 
 ## Phase 1: 内存守护体系 (Memory Shield Foundation)

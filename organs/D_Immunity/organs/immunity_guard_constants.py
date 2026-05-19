@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Immunity Guard Constants ≡ Module
+# 内涵 ≝ {Immunity, Guard, Constants}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ImmunityGuardConstants)}
+# 功能 ⊢ {Immunity_Guard, Guard_Constants, Constants_Init}
+# =============================================================================
+
 """ImmunityGuard module-level constants — single source of truth.
 
 ---
@@ -12,7 +32,6 @@ that module so all existing ``from organs.D_Immunity.organs.immunity_guard
 import <CONST>`` statements continue to work unchanged.
 """
 
-from __future__ import annotations
 
 from pathlib import Path
 

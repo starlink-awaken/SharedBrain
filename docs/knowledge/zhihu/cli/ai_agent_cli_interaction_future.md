@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 当 AI Agent 遇见命令行界面：两个开源项目如何重新定义人机交互的未来
 
 ## 核心观点

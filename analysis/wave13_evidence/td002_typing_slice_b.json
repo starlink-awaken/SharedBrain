@@ -1,0 +1,51 @@
+{
+  "wave": "wave13",
+  "lane": "D",
+  "task_id": "w13-lane-d-td002-typing-slice-b",
+  "debt_id": "TD-002",
+  "generated_at": "2026-05-12T01:48:23Z",
+  "batch": "B",
+  "selected_modules": [
+    {
+      "path": "organs/D_Governance/organs/governance/consensus/committee_hall.py",
+      "why_selected": "Runtime governance deliberation hub with multiple partially typed public methods and Any-heavy metadata/audit structures."
+    },
+    {
+      "path": "organs/D_Memory/organs/role_runtime_state.py",
+      "why_selected": "Runtime state persistence path for memory role scheduling/checkpoint recovery with weak payload typing and partially typed methods."
+    }
+  ],
+  "typing_changes": [
+    "committee_hall.py: replaced broad Any contracts with focused aliases (RFCMetadata, AuditLogEntry), added explicit return annotations for lifecycle/vote/deliberation APIs, and normalized get_role_names to list[str].",
+    "role_runtime_state.py: introduced TypedDict payload contract for runtime state serialization, tightened from_dict input contract to Mapping[str, object] with runtime type validation, added missing return annotations, and narrowed checkpoint listing/deletion typing."
+  ],
+  "test_safety_changes": [
+    "tests/unit/test_m10_role_runtime_state.py: annotated fixture tmp_path type and added payload validation tests for datetime acceptance and invalid role_id rejection."
+  ],
+  "validation": {
+    "required_mypy_contracts": {
+      "command": ".venv/bin/python -m mypy nucleus/interfaces/contracts/ --config-file pyproject.toml --follow-imports=skip",
+      "result": "pass",
+      "summary": "Success: no issues found in 8 source files."
+    },
+    "required_pytest_targeted": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no -k \"workflow or execution or governance or memory\"",
+      "result": "pass",
+      "summary": "4615 passed, 98 skipped, 9642 deselected."
+    },
+    "focused_pytest_changed_areas": {
+      "command": ".venv/bin/python -m pytest tests/unit/test_m10_role_runtime_state.py tests/unit/organs/D-Governance/test_committee_hall.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no",
+      "result": "pass",
+      "summary": "23 passed."
+    },
+    "ruff_changed_files": {
+      "command": ".venv/bin/ruff check organs/D_Memory/organs/role_runtime_state.py organs/D_Governance/organs/governance/consensus/committee_hall.py tests/unit/test_m10_role_runtime_state.py",
+      "result": "pass"
+    },
+    "targeted_mypy_changed_modules": {
+      "command": ".venv/bin/python -m mypy organs/D_Memory/organs/role_runtime_state.py organs/D_Governance/organs/governance/consensus/committee_hall.py --config-file pyproject.toml --follow-imports=skip",
+      "result": "fail",
+      "summary": "Repository-wide pre-existing .pyi debt is pulled by current mypy config; failures are dominated by unrelated stub modules."
+    }
+  }
+}

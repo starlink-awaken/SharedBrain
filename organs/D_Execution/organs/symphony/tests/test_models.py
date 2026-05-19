@@ -48,7 +48,7 @@ Symphony Protocol 模型测试
 class TestSymphonyStage:
     """测试 SymphonyStage 枚举"""
 
-    def test_stage_enum_values(self):
+    def test_stage_enum_values(self) -> None:
         """测试阶段枚举值"""
         assert SymphonyStage.ANCHORING.value == 1
         assert SymphonyStage.SCAFFOLDING.value == 2
@@ -56,7 +56,7 @@ class TestSymphonyStage:
         assert SymphonyStage.POLISHING.value == 4
         assert SymphonyStage.COMPLETE.value == 5
 
-    def test_stage_order(self):
+    def test_stage_order(self) -> None:
         """测试阶段顺序"""
         stages = list(SymphonyStage)
         assert stages == [
@@ -71,7 +71,7 @@ class TestSymphonyStage:
 class TestStageTransition:
     """测试 StageTransition 枚举"""
 
-    def test_transition_enum_values(self):
+    def test_transition_enum_values(self) -> None:
         """测试转换枚举值"""
         assert StageTransition.S1_TO_S2.value == "ANCHORING_TO_SCAFFOLDING"
         assert StageTransition.S2_TO_S3.value == "SCAFFOLDING_TO_IMPLEMENTATION"
@@ -82,7 +82,7 @@ class TestStageTransition:
 class TestTransitionCondition:
     """测试 TransitionCondition 数据类"""
 
-    def test_condition_creation(self):
+    def test_condition_creation(self) -> None:
         """测试条件创建"""
         condition = TransitionCondition(
             name="test_condition",
@@ -95,7 +95,7 @@ class TestTransitionCondition:
         assert condition.threshold == 0.5
         assert condition.description == "测试条件"
 
-    def test_condition_evaluation(self):
+    def test_condition_evaluation(self) -> None:
         """测试条件评估"""
         condition = TransitionCondition(
             name="test_condition",
@@ -110,7 +110,7 @@ class TestTransitionCondition:
 class TestStageInvariant:
     """测试 StageInvariant 数据类"""
 
-    def test_invariant_creation(self):
+    def test_invariant_creation(self) -> None:
         """测试不变量创建"""
         invariant = StageInvariant(
             name="test_invariant",
@@ -121,7 +121,7 @@ class TestStageInvariant:
         assert invariant.name == "test_invariant"
         assert invariant.violation_action == "WARN"
 
-    def test_invariant_evaluation(self):
+    def test_invariant_evaluation(self) -> None:
         """测试不变量评估"""
         invariant = StageInvariant(
             name="test_invariant",
@@ -135,7 +135,7 @@ class TestStageInvariant:
 class TestTransitionResult:
     """测试 TransitionResult 数据类"""
 
-    def test_successful_transition(self):
+    def test_successful_transition(self) -> None:
         """测试成功转换"""
         result = TransitionResult(
             success=True,
@@ -151,7 +151,7 @@ class TestTransitionResult:
         assert len(result.conditions_met) == 2
         assert isinstance(result.timestamp, datetime)
 
-    def test_failed_transition(self):
+    def test_failed_transition(self) -> None:
         """测试失败转换"""
         result = TransitionResult(
             success=False,
@@ -168,7 +168,7 @@ class TestTransitionResult:
 class TestStageOutput:
     """测试 StageOutput 数据类"""
 
-    def test_stage_output_creation(self):
+    def test_stage_output_creation(self) -> None:
         """测试阶段输出创建"""
         output = StageOutput(
             stage=SymphonyStage.ANCHORING,
@@ -186,7 +186,7 @@ class TestStageOutput:
 class TestAgentCapability:
     """测试 AgentCapability 枚举"""
 
-    def test_capability_enum_values(self):
+    def test_capability_enum_values(self) -> None:
         """测试能力枚举值"""
         assert AgentCapability.CODE_GENERATION.value == "code_generation"
         assert AgentCapability.CODE_REVIEW.value == "code_review"
@@ -197,7 +197,7 @@ class TestAgentCapability:
 class TestAgentProfile:
     """测试 AgentProfile 数据类"""
 
-    def test_agent_profile_creation(self):
+    def test_agent_profile_creation(self) -> None:
         """测试 Agent 画像创建"""
         profile = AgentProfile(
             agent_id="agent_001",
@@ -211,7 +211,7 @@ class TestAgentProfile:
         assert profile.current_load == 0.3
         assert profile.specialization == "backend"
 
-    def test_agent_overall_score(self):
+    def test_agent_overall_score(self) -> None:
         """测试综合能力评分"""
         profile = AgentProfile(
             agent_id="agent_001",
@@ -221,7 +221,7 @@ class TestAgentProfile:
         expected_score = (0.9 + 0.7) / 2
         assert profile.get_overall_score() == expected_score
 
-    def test_agent_overall_score_empty(self):
+    def test_agent_overall_score_empty(self) -> None:
         """测试空能力列表的评分"""
         profile = AgentProfile(agent_id="agent_001")
         assert profile.get_overall_score() == 0.0
@@ -230,7 +230,7 @@ class TestAgentProfile:
 class TestTaskRequirement:
     """测试 TaskRequirement 数据类"""
 
-    def test_task_requirement_creation(self):
+    def test_task_requirement_creation(self) -> None:
         """测试任务需求创建"""
         task = TaskRequirement(
             task_id="task_001",
@@ -249,7 +249,7 @@ class TestTaskRequirement:
 class TestTriggerType:
     """测试 TriggerType 枚举"""
 
-    def test_trigger_type_enum_values(self):
+    def test_trigger_type_enum_values(self) -> None:
         """测试触发器类型枚举值"""
         assert TriggerType.CONDITION_MET.value == "condition_met"
         assert TriggerType.TIMEOUT.value == "timeout"
@@ -260,7 +260,7 @@ class TestTriggerType:
 class TestTrigger:
     """测试 Trigger 数据类"""
 
-    def test_trigger_creation(self):
+    def test_trigger_creation(self) -> None:
         """测试触发器创建"""
         trigger = Trigger(
             id="trigger_001",
@@ -278,7 +278,7 @@ class TestTrigger:
         assert trigger.priority == 100
         assert trigger.enabled is True
 
-    def test_trigger_evaluation(self):
+    def test_trigger_evaluation(self) -> None:
         """测试触发器评估"""
         trigger = Trigger(
             id="trigger_001",
@@ -295,7 +295,7 @@ class TestTrigger:
 class TestMatchResult:
     """测试 MatchResult 数据类"""
 
-    def test_match_result_creation(self):
+    def test_match_result_creation(self) -> None:
         """测试匹配结果创建"""
         result = MatchResult(
             task_id="task_001",

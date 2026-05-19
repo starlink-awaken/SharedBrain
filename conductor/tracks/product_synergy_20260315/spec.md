@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: SharedBrain B-OS 产品化与全链路体系化 (Productization & Swarm Synergy)
 
 ## 1. Overview

@@ -1,6 +1,10 @@
 ---
-Type: Document
+Type: LeafNavigator
 Status: ACTIVE
+Layer: L1
+Domain: repo-root/product
+Updated: 2026-05-17
+Summary: Product architecture narrative for SharedBrain, preserving the runtime-core truth seams, subsystem framing, and product-level topology routes.
 Decision: architecture-semantic-layer-contract-v1
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
@@ -54,6 +58,59 @@ flowchart TB
 | L3 | Z-Microkernel (微内核) | 路由、协调、消息总线 | `nucleus/Z-Microkernel/` |
 | L4+ | D-Domains (器官) | 业务功能子系统 | `organs/D-*/` |
 | L7 | Hive (蜂巢) | 联邦网络、集体智能 | P2P 网络层 |
+
+---
+
+## ✅ Runtime truth seams（当前默认真相）
+
+### runtime core default path
+
+当前推荐的 operator 默认路径不是 frontend/demo，而是 **runtime core default path**：
+
+```text
+bin/bos init
+→ bin/bos doctor
+→ bin/bos daemon start
+→ bin/bos task submit --intent "..."
+→ bin/bos task status <task_id>
+→ bin/bos results show <task_id>
+→ bin/bos pulse --follow
+```
+
+如果任务被角色策略拦截，则进入 canonical **task → approval** 分支，而不是重试任务：
+
+```text
+bin/bos approval guide
+→ bin/bos approval doctor
+→ bin/bos approval pending --limit 10
+→ bin/bos approval show <proposal_id>
+→ bin/bos approval submit <proposal_id> --approver you --reason "looks good"
+```
+
+### Memory default wiring
+
+记忆层默认接线已经收敛到 `UnifiedMemoryAPI` 的共享工厂：
+
+- `get_default_unified_memory_api()`：runtime 默认共享实例
+- `build_default_unified_memory_api()`：为测试/隔离流程创建新实例
+- `reset_default_unified_memory_api()`：清理默认单例，主要用于测试
+
+同步查询默认走 `query_sync(...)`，这是 execution / microkernel 集成所依赖的同步契约：
+
+```python
+from organs.D_Memory.organs.unified_memory_api import get_default_unified_memory_api
+
+api = get_default_unified_memory_api()
+result = api.query_sync("current runtime path", limit=5)
+```
+
+### BOS-URI `_control_plane` / fallback matrix
+
+- `bos://execution/*`：`session_auto_attach_and_gate`
+- 其他 `bos://*`：`passthrough_only`
+- 只有 `bos://execution/swarm/governance_action` 允许 unresolved fallback
+
+这意味着 `_control_plane` 不是所有 URI 的通用 gate；execution slice 会自动附着 session 并进入治理 gate，其他 URI 只有显式传入 `_control_plane` 时才会透传。
 
 ---
 
@@ -437,5 +494,51 @@ bos memory share "experiment-results"
 
 ---
 
-**最后更新**: 2026-05-15
-**维护者**: @Prime
+## 🗺️ 位置与职责
+
+本页位于仓库根目录，承担 SharedBrain 的产品架构叙事：用产品语言解释分层模型、运行时主链、核心子系统、联邦/经济/安全/用户场景等整体图景。
+
+它保留 runtime truth seams 作为当前默认真相，但不替代更细粒度的 API、运维、用户 onboarding 或能力地图文档。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|---|---|---|
+| `PRODUCT_ARCHITECTURE.md` | 产品架构总叙事 | 需要理解 SharedBrain 产品级架构与 runtime 主链时 |
+| `FEATURES_OVERVIEW.md` | 历史能力全景 / panorama | 需要查看更宽的能力面与历史表达时 |
+| `docs/01-users/02-core-concepts/product-capability-map.md` | 当前能力族与成熟度地图 | 需要按能力族/入口路由时 |
+| `docs/20-architecture/README.md` | 架构文档入口 | 需要进入更细的架构专题时 |
+| `docs/02-developers/02-architecture/system-architecture.md` | 开发者架构细节 | 需要工程实现视角时 |
+
+## ✍️ 操作规范
+
+- 保持本页为产品架构 narrative，不把它改写成 CLI 手册、API 参考或 implementation plan。
+- `## ✅ Runtime truth seams（当前默认真相）` 必须与当前运行时主链保持一致：优先描述 `CLI → daemon / control plane → BOS-URI routing → execution / swarm / workers`。
+- 不要把 frontend、demo 或其他低成熟度 surface 写成与 runtime core 同等级默认路径。
+
+## 🔗 依赖关系
+
+- 依赖于：`version.json`、`docs/01-users/02-core-concepts/product-capability-map.md`、`docs/20-architecture/README.md`
+- 被依赖于：`docs/reports/2026-05-16-capability-radar-assessment.md`、`tests/unit/test_public_docs_quality.py`、产品叙事/汇报材料
+- 对外接口：仓库根级产品架构入口、runtime truth seams、产品级 subsystem framing
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate PRODUCT_ARCHITECTURE.md
+python3 -m pytest tests/unit/test_product_architecture_docs_quality.py tests/unit/test_public_docs_quality.py tests/unit/test_backlog_doc_truth_refresh.py -q --override-ini="addopts=" --tb=no
+```
+
+## 📚 文档位置
+
+- 产品总览：`README.md`
+- 产品架构：`PRODUCT_ARCHITECTURE.md`
+- 能力全景：`FEATURES_OVERVIEW.md`
+- 能力地图：`docs/01-users/02-core-concepts/product-capability-map.md`
+- 架构专题入口：`docs/20-architecture/README.md`
+
+## 🔄 如何更新本文件
+
+- 当 runtime truth seams、核心子系统分层或产品默认路径变化时，先更新对应真值内容，再同步本页叙事。
+- 新增相关产品入口时，只补充路由表与相关文档，不重写无关章节。
+- 修改后运行本页中的结构校验与聚焦文档测试。

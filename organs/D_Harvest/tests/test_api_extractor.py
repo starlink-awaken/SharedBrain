@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Api Extractor ≡ Test
+# 内涵 ≝ {Test, Api, Extractor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestApiExtractor)}
+# 功能 ⊢ {Test_Api, Api_Extractor, Extractor_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 API JSON Extractor测试 - 验证JSONPath表达式和各种JSON结构
@@ -25,7 +44,7 @@ from organs.D_Harvest.extractors.api_extractor import (
 from organs.D_Harvest.sources.connectors import RawContent
 
 
-async def test_jsonpath_basic():
+async def test_jsonpath_basic() -> bool:
     """测试基础JSONPath表达式"""
     print("\n[Test 1] 基础JSONPath表达式")
     try:
@@ -54,7 +73,7 @@ async def test_jsonpath_basic():
         return False
 
 
-async def test_jsonpath_nested():
+async def test_jsonpath_nested() -> bool:
     """测试嵌套JSONPath表达式"""
     print("\n[Test 2] 嵌套JSONPath表达式")
     try:
@@ -87,7 +106,7 @@ async def test_jsonpath_nested():
         return False
 
 
-async def test_api_extractor_basic():
+async def test_api_extractor_basic() -> bool:
     """测试基础API提取"""
     print("\n[Test 3] 基础API提取")
     try:
@@ -121,7 +140,7 @@ async def test_api_extractor_basic():
         return False
 
 
-async def test_api_extractor_complex():
+async def test_api_extractor_complex() -> bool:
     """测试复杂API提取 - 嵌套字段和元数据"""
     print("\n[Test 4] 复杂API提取（嵌套+元数据）")
     try:
@@ -168,7 +187,7 @@ async def test_api_extractor_complex():
         return False
 
 
-async def test_api_extractor_array():
+async def test_api_extractor_array() -> bool:
     """测试数组提取"""
     print("\n[Test 5] 数组提取")
     try:
@@ -223,7 +242,7 @@ async def test_api_extractor_array():
         return False
 
 
-async def test_required_fields_validation():
+async def test_required_fields_validation() -> bool:
     """测试必需字段验证"""
     print("\n[Test 6] 必需字段验证")
     try:
@@ -262,7 +281,7 @@ async def test_required_fields_validation():
         return False
 
 
-async def test_error_handling():
+async def test_error_handling() -> bool:
     """测试错误处理"""
     print("\n[Test 7] 错误处理")
     try:
@@ -292,7 +311,7 @@ async def test_error_handling():
         return False
 
 
-async def run_all_tests():
+async def run_all_tests() -> bool:
     """运行所有测试"""
     print("=" * 60)
     print("API JSON Extractor 测试套件")

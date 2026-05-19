@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Synthesis Engine ≡ Test
+# 内涵 ≝ {Test, Synthesis, Engine}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestSynthesisEngine)}
+# 功能 ⊢ {Test_Synthesis, Synthesis_Engine, Engine_Init}
+# =============================================================================
+
 from unittest.mock import MagicMock, patch
 
 import pytest

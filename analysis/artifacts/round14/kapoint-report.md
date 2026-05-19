@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Round14 综合场景卡点报告
 
 **日期**: Round14 完成  

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 2.1.0
 Summary: >
   AMM (Automated Market Maker) controller — constant-product pool for EU⇄Reputation
   swaps, plus the legacy DynamicPricingEngine for load-aware Nectar pricing.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Amm Controller ≡ Module
+# 内涵 ≝ {Amm, Controller}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AmmController)}
+# 功能 ⊢ {Amm_Controller, Init_Amm, Validate_Controller}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import math
@@ -117,7 +128,7 @@ class AMMPool:
             self.invariant,
         )
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         import sqlite3
 
         with sqlite3.connect(self.db_path) as conn:
@@ -147,7 +158,7 @@ class AMMPool:
                 return True
         return False
 
-    def _save_state(self):
+    def _save_state(self) -> None:
         import sqlite3
         import time
 
@@ -288,7 +299,7 @@ class AMMPool:
 class AMMController(BaseMembrane):
     """[Evolution V4] Controller for AMM operations via BOS-URI."""
 
-    def __init__(self, energy_ledger: Any | None = None):
+    def __init__(self, energy_ledger: object | None = None) -> None:
         super().__init__(metadata_path="organs/D-Economy/organs/amm_controller.py")
         self.rep_pool = AMMPool("Reputation", energy_ledger=energy_ledger)
         self.nectar_pool = AMMPool(

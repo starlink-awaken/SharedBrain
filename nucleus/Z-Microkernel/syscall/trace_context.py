@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trace Context ≡ Module
+# 内涵 ≝ {Trace, Context}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TraceContext)}
+# 功能 ⊢ {Trace_Context, Init_Trace, Validate_Context}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: syscall
@@ -14,7 +34,6 @@ at the entry point and downstream helpers (e.g. ``stream_worker_event``)
 pick it up automatically.
 """
 
-from __future__ import annotations
 
 import threading
 import uuid

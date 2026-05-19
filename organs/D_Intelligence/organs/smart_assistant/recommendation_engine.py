@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,15 +11,23 @@ Summary: Intelligent recommendation engine for context-aware suggestions
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Recommendation Engine ≡ Engine
+# 内涵 ≝ {Recommendation, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RecommendationEngine)}
+# 功能 ⊢ {Recommendation_Engine, Init_Recommendation, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from dataclasses import dataclass
-from typing import Any
 
 from .command_parser import ParsedCommand
 from .context_manager import ConversationContext
+from .session_manager import AssistantSession
 from .types import CommandType
 
 logger = logging.getLogger(__name__)
@@ -49,7 +59,7 @@ class RecommendationEngine:
 
     def get_recommendations(
         self,
-        session: Any,
+        session: AssistantSession,
         conversation: ConversationContext | None,
         last_command: ParsedCommand | None = None
     ) -> list[Recommendation]:

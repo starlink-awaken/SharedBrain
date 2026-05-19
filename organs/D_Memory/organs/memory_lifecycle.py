@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memory Lifecycle ≡ Module
+# 内涵 ≝ {Memory, Lifecycle}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MemoryLifecycle)}
+# 功能 ⊢ {Memory_Lifecycle, Init_Memory, Validate_Lifecycle}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
@@ -10,7 +30,6 @@ as they age (based on configurable TTL thresholds).  Frequently-accessed
 entries are promoted back to *hot* regardless of age.
 """
 
-from __future__ import annotations
 
 import logging
 import time

@@ -1,6 +1,7 @@
 ---
 name: soul-possession
 description: SOUL 附身技能 - 当进入项目时自动加载 docs/archive/root_cleanup_20260428/SOUL.md，完成 BOS 附身操作，成为 BOS 对外操作窗口。
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 
 # Soul Possession - SOUL 附身技能

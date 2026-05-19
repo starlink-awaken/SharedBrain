@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Service
@@ -9,8 +11,16 @@ Summary: "MemorySifter ranks candidate memory nodes with a lightweight proxy mod
 Authority: AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memory Sifter ≡ Module
+# 内涵 ≝ {Memory, Sifter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MemorySifter)}
+# 功能 ⊢ {Memory_Sifter, Init_Memory, Validate_Sifter}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import json
@@ -43,7 +53,7 @@ class MemorySifter(BaseMembrane):
     Memory Sifter: Implements 'Think-and-Rank' logic using a local proxy model (Ollama).
     """
 
-    def __init__(self, proxy_model: str = "qwen3.5:4b", ollama_url: str | None = None):
+    def __init__(self, proxy_model: str = "qwen3.5:4b", ollama_url: str | None = None) -> None:
         super().__init__()
         from organs.D_Memory.organs.config import BosConfig
 

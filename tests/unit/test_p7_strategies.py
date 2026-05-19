@@ -1,14 +1,35 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P7 Strategies ≡ Test
+# 内涵 ≝ {Test, P7, Strategies}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestP7Strategies)}
+# 功能 ⊢ {Test_P7, P7_Strategies, Strategies_Init}
+# =============================================================================
+
 """Tests for Workstream C: Execution Strategy Library + Thinking Path Library.
 
 ≥ 20 tests covering nucleus/governance/execution_strategy.py
 and nucleus/governance/thinking_paths.py.
 """
 
-from __future__ import annotations
 
 from organs.D_Governance.organs.execution_strategy import (
+    STRATEGY_TYPE_TO_MODE,
     ExecutionStrategyLibrary,
     OrgForm,
+    StrategyMode,
     StrategyType,
 )
 from organs.D_Governance.organs.thinking_paths import (
@@ -129,6 +150,27 @@ class TestExecutionStrategy:
         for name in names:
             result = ExecutionStrategyLibrary.from_name(name)
             assert result is not None, f"from_name('{name}') returned None"
+
+    def test_selector_mode_for_direct_mappings(self):
+        assert (
+            ExecutionStrategyLibrary.parallel_workstream().selector_mode()
+            == StrategyMode.PARALLEL_WORKSTREAM
+        )
+        assert ExecutionStrategyLibrary.agile_sprint().selector_mode() == StrategyMode.AGILE_SPRINT
+        assert ExecutionStrategyLibrary.waterfall().selector_mode() == StrategyMode.WATERFALL
+        assert ExecutionStrategyLibrary.swarm().selector_mode() == StrategyMode.SWARM
+
+    def test_selector_mode_for_library_only_strategies(self):
+        assert ExecutionStrategyLibrary.kanban().selector_mode() is None
+        assert ExecutionStrategyLibrary.adaptive().selector_mode() is None
+
+    def test_public_selector_mapping_matches_direct_strategy_types(self):
+        assert STRATEGY_TYPE_TO_MODE == {
+            StrategyType.PARALLEL_WORKSTREAM: StrategyMode.PARALLEL_WORKSTREAM,
+            StrategyType.AGILE_SPRINT: StrategyMode.AGILE_SPRINT,
+            StrategyType.WATERFALL: StrategyMode.WATERFALL,
+            StrategyType.SWARM: StrategyMode.SWARM,
+        }
 
     def test_strategy_summary_contains_name(self):
         s = ExecutionStrategyLibrary.parallel_workstream()

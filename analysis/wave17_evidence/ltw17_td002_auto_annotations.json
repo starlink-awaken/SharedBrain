@@ -1,0 +1,39 @@
+{
+  "wave": "LTW17",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-13T21:45:18Z",
+  "baseline_ann_total": 1029,
+  "final_ann_total": 958,
+  "reduced_total": 71,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 313,
+      "final_ann": 290,
+      "reduced": 23,
+      "evidence": "analysis/wave17_evidence/ltw17_td002_execution_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 288,
+      "final_ann": 261,
+      "reduced": 27,
+      "evidence": "analysis/wave17_evidence/ltw17_td002_memory_ann.json"
+    },
+    {
+      "lane": "harvest",
+      "domain": "D_Harvest",
+      "baseline_ann": 192,
+      "final_ann": 171,
+      "reduced": 21,
+      "evidence": "analysis/wave17_evidence/ltw17_td002_harvest_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and preserve runtime behavior.",
+    "LTW17 focused on the two highest residual domains (Execution/Memory) plus continued Harvest reduction."
+  ]
+}

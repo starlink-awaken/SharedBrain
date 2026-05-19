@@ -1,0 +1,4930 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Omni-Sovereign Digital Organism Operating System">
+      
+      
+        <meta name="author" content="@Prime">
+      
+      
+        <link rel="canonical" href="https://starlink-awaken.github.io/SharedBrain/50-reference/whitepapers/30-sharedbrain-bos-comprehensive-whitepaper/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>SharedBrain B-OS 综合白皮书 - SharedBrain B-OS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#sharedbrain-b-os" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../../.." title="SharedBrain B-OS" class="md-header__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SharedBrain B-OS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              SharedBrain B-OS 综合白皮书
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../01-users/" class="md-tabs__link">
+          
+  
+  
+  用户文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../02-developers/" class="md-tabs__link">
+          
+  
+  
+  开发者文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../03-operations/" class="md-tabs__link">
+          
+  
+  
+  运维文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../04-releases/" class="md-tabs__link">
+          
+  
+  
+  发布与路线
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="SharedBrain B-OS" class="md-nav__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    SharedBrain B-OS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    快速开始
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/01-getting-started/02-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/01-getting-started/detailed-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    详细入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户手册
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/02-user-manual/user-manual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    操作指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    操作指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/03-guides/cli-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI 指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/03-guides/holo-swarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Holo Swarm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/03-guides/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/03-guides/canonical-routing-table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    规范路由表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    常见问题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    常见问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/04-faq/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../01-users/04-faq/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    开发者文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    贡献指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    贡献指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/01-contributing/03-contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    如何贡献
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/01-contributing/04-code-of-conduct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    行为准则
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    架构设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/02-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构概览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/02-architecture/system-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/02-architecture/bos-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B-OS 核心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/02-architecture/functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    功能架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/00-api-versioning-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    版本策略
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/60-openapi-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenAPI 指南
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/60-bos-capabilities-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能力目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/61-nks-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NKS API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/62-worker-pool-scaling-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Pool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/63-llm-provider-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM 集成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/64-tool-registry-and-tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/65-monitoring-and-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控 API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/66-mcp-resources-and-prompts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP 资源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/03-api/67-memory-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件开发
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    插件开发
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/04-plugin-dev/plugin-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件迁移
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/04-plugin-dev/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    参考文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/05-reference/51-developer-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/05-reference/52-devtools-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发工具目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../02-developers/05-reference/53-architecture-simplified/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简化架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运维文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-operations/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-operations/bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bootstrap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-operations/runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维手册
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-operations/health-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    健康检查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-operations/monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控看板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../03-operations/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故障排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布与路线
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    发布与路线
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../04-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../04-releases/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    变更日志
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../04-releases/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路线图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../04-releases/v8.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v8.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../04-releases/roadmap-phase5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase 5+
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../04-releases/_fragments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布片段工件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../04-releases/_maturity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    成熟度注册表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        零、执行摘要
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="零、执行摘要">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#01" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1 报告结论
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#02" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2 核心判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#03" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3 关键发现
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#04" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.4 建议阅读顺序
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        阅读导航
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sharedbrain" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        一、一页读懂 SharedBrain
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="一、一页读懂 SharedBrain">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 项目定义
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 一页摘要
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 一页架构总图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 为什么它重要
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        二、愿景、使命与战略目标
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="二、愿景、使命与战略目标">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 愿景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 使命
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 战略目标
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 非目标与约束
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 战略判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        三、应用场景、用户旅程与产品价值
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="三、应用场景、用户旅程与产品价值">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 主要应用场景
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 用户角色与旅程
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 用户旅程图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 产品价值主张
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 场景层面的判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        四、功能架构与能力成熟度
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="四、功能架构与能力成熟度">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 功能架构总览
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 能力成熟度地图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 能力到用户的映射
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 功能架构图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 关键判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        五、业务流程与运行闭环
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="五、业务流程与运行闭环">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 首次成功闭环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 核心执行闭环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 知识沉淀闭环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 治理发布闭环
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 业务闭环关系图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 闭环层面的主要风险
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        六、系统架构
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="六、系统架构">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 分层架构
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 各层职责
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 系统架构图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 跨域调用原则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 架构判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        七、数据架构
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="七、数据架构">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 数据对象类型
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 数据流主线
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 数据分层关系图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#74" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.4 数据架构价值
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#75" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.5 数据层面的主要挑战
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        八、信息架构
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="八、信息架构">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#81" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.1 信息分层
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#82" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.2 信息架构图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#83" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.3 信息架构原则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#84" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8.4 信息架构判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        九、部署与运行架构
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="九、部署与运行架构">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#91" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.1 部署模式
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#92" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.2 运行组成
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#93" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.3 部署架构图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#94" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.4 运行架构建议
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#95" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9.5 运行层面的关键观察
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十、技术模块地图
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="十、技术模块地图">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#101" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.1 核心业务器官域
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#102" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.2 内核层模块
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#103" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.3 技术模块关系图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#104" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10.4 模块地图判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十一、接口与 API 版图
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="十一、接口与 API 版图">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#111" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.1 接口层级
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#112-api" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.2 接口与 API 版图图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#113" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.3 接口设计原则
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#114" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11.4 接口层面的关键判断
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_12" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十二、用户、帮助、运维与治理体系
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="十二、用户、帮助、运维与治理体系">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#121" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.1 用户支持体系
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#122" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.2 运行与治理协同图
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#123" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.3 运营与帮助机制
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#124" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.4 治理体系价值
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#125" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12.5 当前最需要持续强化的点
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        十三、案例、FAQ 与规范来源映射
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="十三、案例、FAQ 与规范来源映射">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#131" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.1 典型案例
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#132-faq" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.2 FAQ 主题
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#133" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.3 规范来源映射
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#134" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.4 建议后续增强方向
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#135" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        13.5 结语
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/starlink-awaken/SharedBrain/edit/main/docs/50-reference/whitepapers/30-sharedbrain-bos-comprehensive-whitepaper.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="sharedbrain-b-os">SharedBrain B-OS 综合白皮书<a class="headerlink" href="#sharedbrain-b-os" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>中文版 / Research Report Edition</strong><br />
+<strong>主题</strong>：从愿景目标到产品能力、业务流程、系统架构、数据与信息架构、部署、接口、治理与运维的一体化全景说明<br />
+<strong>适用对象</strong>：管理者、产品负责人、架构师、开发者、运维人员、治理负责人、生态合作方<br />
+<strong>文档定位</strong>：整合与路由，不替代实现级 SSOT</p>
+</blockquote>
+<hr />
+<h2 id="_1">零、执行摘要<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<h3 id="01">0.1 报告结论<a class="headerlink" href="#01" title="Permanent link">&para;</a></h3>
+<p>SharedBrain B-OS 当前已经不是“若干 AI 能力的松散集合”，而是一个<strong>具备明确 runtime 主链、严格架构边界、初步治理体系与持续扩展方向</strong>的 AI Operating System。</p>
+<p>项目最重要的主链是：</p>
+<blockquote>
+<p><strong>CLI → daemon / control plane → BOS-URI routing → execution / swarm / workers</strong></p>
+</blockquote>
+<p>围绕这条主链，SharedBrain 正在把任务执行、知识沉淀、观测运维、治理审批和生态扩展逐步收敛进同一个可持续运行框架中。</p>
+<h3 id="02">0.2 核心判断<a class="headerlink" href="#02" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>评估维度</th>
+<th>当前判断</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>产品主线</td>
+<td>已经清晰</td>
+<td>以 runtime 主链为核心，不再是分散功能展示</td>
+</tr>
+<tr>
+<td>架构骨架</td>
+<td>已经形成</td>
+<td>分层架构与域边界是当前最稳定资产之一</td>
+</tr>
+<tr>
+<td>知识沉淀能力</td>
+<td>已具价值</td>
+<td>memory / harvest / knowledge integration 已形成复用闭环</td>
+</tr>
+<tr>
+<td>治理能力</td>
+<td>已有基础</td>
+<td>approval、release truth、质量门禁开始形成可信边界</td>
+</tr>
+<tr>
+<td>生态产品化</td>
+<td>仍待增强</td>
+<td>federation、plugin、MCP 深度仍低于核心 runtime 主链</td>
+</tr>
+<tr>
+<td>连续性与观测</td>
+<td>属于增长带</td>
+<td>continuity 与 richer observability 仍需持续打磨</td>
+</tr>
+</tbody>
+</table>
+<h3 id="03">0.3 关键发现<a class="headerlink" href="#03" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>主链比外围更成熟</strong>：CLI、daemon、路由、执行链路是项目的事实主战场。</li>
+<li><strong>知识与治理是差异化能力</strong>：SharedBrain 的价值不止于“执行”，还在于“沉淀”和“可控”。</li>
+<li><strong>文档与历史面很大</strong>：需要持续做信息收敛，否则会影响理解成本和产品表达。</li>
+<li><strong>增长带与核心带需要持续分层</strong>：联邦、插件、MCP、连续性和 richer observability 需要发展，但不能稀释主链。</li>
+</ol>
+<h3 id="04">0.4 建议阅读顺序<a class="headerlink" href="#04" title="Permanent link">&para;</a></h3>
+<ol>
+<li>决策者优先看：<strong>一页读懂 SharedBrain</strong>、<strong>愿景、使命与战略目标</strong>、<strong>应用场景、用户旅程与产品价值</strong>。</li>
+<li>架构与研发优先看：<strong>功能架构与能力成熟度</strong>、<strong>系统架构</strong>、<strong>技术模块地图</strong>、<strong>接口与 API 版图</strong>。</li>
+<li>运维与治理优先看：<strong>业务流程与运行闭环</strong>、<strong>部署与运行架构</strong>、<strong>用户、帮助、运维与治理体系</strong>。</li>
+<li>需要钻取真相源时，直接看：<strong>案例、FAQ 与规范来源映射</strong>。</li>
+</ol>
+<hr />
+<h2 id="_2">阅读导航<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p>本白皮书面向<strong>业务、技术、用户、运维与治理</strong>五类视角，采用“研究报告体”组织方式：先给结论，再展开结构，最后提供来源映射与落地建议。</p>
+<p>如果你希望一页掌握项目，请重点阅读以下三段：</p>
+<ul>
+<li>SharedBrain 到底是什么；</li>
+<li>它现在最有价值的场景与能力；</li>
+<li>它为什么能在自治与治理之间保持平衡。</li>
+</ul>
+<hr />
+<h2 id="sharedbrain">一、一页读懂 SharedBrain<a class="headerlink" href="#sharedbrain" title="Permanent link">&para;</a></h2>
+<h3 id="11">1.1 项目定义<a class="headerlink" href="#11" title="Permanent link">&para;</a></h3>
+<p><strong>SharedBrain B-OS</strong> 是一个采用“器官域 + 微内核 + 治理约束”模型构建的 AI Operating System。<br />
+它试图把原本碎片化的 AI 能力——包括任务执行、知识沉淀、治理审批、观测运维和生态扩展——收敛到同一套运行时框架中。</p>
+<p>这意味着 SharedBrain 不是单一 Agent，也不是单纯的脚本集合，而是一个具备以下特征的系统：</p>
+<ul>
+<li>有稳定入口；</li>
+<li>有统一路由；</li>
+<li>有状态与记忆；</li>
+<li>有治理边界；</li>
+<li>有持续扩展能力。</li>
+</ul>
+<h3 id="12">1.2 一页摘要<a class="headerlink" href="#12" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>摘要</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目定位</td>
+<td>面向 AI 原生工作流的运行时系统、控制面和知识沉淀底座</td>
+</tr>
+<tr>
+<td>核心价值</td>
+<td>持续性、可治理性、可观测性、可扩展性</td>
+</tr>
+<tr>
+<td>主产品主线</td>
+<td>CLI/daemon/runtime 主链</td>
+</tr>
+<tr>
+<td>关键差异点</td>
+<td>不止执行任务，还沉淀知识、保留治理、支持生态扩展</td>
+</tr>
+<tr>
+<td>当前强项</td>
+<td>任务编排、域路由、知识沉淀、治理纪律、架构约束</td>
+</tr>
+<tr>
+<td>主要增长带</td>
+<td>联邦、插件、连续性、对外产品化表达、 richer observability</td>
+</tr>
+</tbody>
+</table>
+<h3 id="13">1.3 一页架构总图<a class="headerlink" href="#13" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>+---------------------------+
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>| User / CLI / API / Tools  |
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>+-------------+-------------+
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>              |
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>              v
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>+---------------------------+
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>| daemon / control plane    |
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>+-------------+-------------+
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>              |
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>              v
+</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>+---------------------------+
+</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>| BOS-URI routing layer     |
+</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>+------+------+------+------+
+</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>       |      |      |      |
+</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>       v      v      v      v
+</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  +---------+ +---------+ +---------+ +-----------+
+</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  |Execution| | Memory  | |Govern.  | |Monitoring |
+</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  | /Swarm  | | /Knowl. | | /Approval| | /Pulse   |
+</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>  +----+----+ +----+----+ +----+----+ +-----+-----+
+</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>       |           |           |            |
+</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a>       +-----------+-----------+------------+
+</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>                           |
+</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a>                           v
+</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>                 +-------------------+
+</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a>                 | Ecosystem Growth  |
+</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>                 | Plugin / MCP /    |
+</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a>                 | Federation        |
+</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>                 +-------------------+
+</span></code></pre></div>
+<h3 id="14">1.4 为什么它重要<a class="headerlink" href="#14" title="Permanent link">&para;</a></h3>
+<p>传统 AI 工具往往面临四类问题：</p>
+<ol>
+<li>一次性：任务结束即上下文丢失；</li>
+<li>无治理：高风险动作没有边界；</li>
+<li>不可追踪：很难知道系统如何得出结果；</li>
+<li>难复用：结果无法沉淀为后续能力。</li>
+</ol>
+<p>SharedBrain 的目标，是把这些问题收敛为系统层能力，而不是靠临时流程和人工约定去兜底。</p>
+<hr />
+<h2 id="_3">二、愿景、使命与战略目标<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h3 id="21">2.1 愿景<a class="headerlink" href="#21" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 的长期愿景，是把“AI 助手”升级为“AI 运行时系统”。<br />
+在这个系统里，AI 不是一次性对话或某个模型 API 的包装，而是一个可持续运行、可治理、可扩展的数字基础设施。</p>
+<h3 id="22">2.2 使命<a class="headerlink" href="#22" title="Permanent link">&para;</a></h3>
+<p>当前阶段的使命偏工程化与产品化落地，主要体现在四个方向：</p>
+<ol>
+<li>建立稳定、统一的任务运行主线；</li>
+<li>建立可追踪、可积累的知识与上下文体系；</li>
+<li>建立对高风险动作可解释、可审计、可审批的治理边界；</li>
+<li>在不破坏核心 runtime 的前提下，逐步发展生态与联邦能力。</li>
+</ol>
+<h3 id="23">2.3 战略目标<a class="headerlink" href="#23" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>战略目标</th>
+<th>对应含义</th>
+<th>对外价值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>统一运行时</td>
+<td>让入口、路由、执行、状态回写保持一致</td>
+<td>降低系统复杂度与学习成本</td>
+</tr>
+<tr>
+<td>持续知识化</td>
+<td>让结果进入 memory / knowledge，而不是停留在一次输出里</td>
+<td>提升复用率与长期价值</td>
+</tr>
+<tr>
+<td>治理包裹自治</td>
+<td>用审批、truth、质量门禁保护自治能力</td>
+<td>提升可信度与可审计性</td>
+</tr>
+<tr>
+<td>运维可持续</td>
+<td>让 pulse、health、status、恢复流程成为系统组成部分</td>
+<td>降低运行风险</td>
+</tr>
+<tr>
+<td>生态可增长</td>
+<td>在受控前提下发展插件、MCP、联邦</td>
+<td>打开平台能力边界</td>
+</tr>
+</tbody>
+</table>
+<h3 id="24">2.4 非目标与约束<a class="headerlink" href="#24" title="Permanent link">&para;</a></h3>
+<p>为了避免误解，当前阶段也有明确非目标：</p>
+<ul>
+<li>不把所有实验能力包装成“已经成熟的产品功能”；</li>
+<li>不用生态扩展面取代核心 runtime 主链；</li>
+<li>不牺牲架构边界换取短期功能堆叠；</li>
+<li>不用文档堆积掩盖产品定位不清的问题。</li>
+</ul>
+<h3 id="25">2.5 战略判断<a class="headerlink" href="#25" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 当前最真实的状态是：<br />
+<strong>主链清晰、结构严格、增长方向明确，但生态产品化深度仍需进一步建设。</strong></p>
+<hr />
+<h2 id="_4">三、应用场景、用户旅程与产品价值<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<h3 id="31">3.1 主要应用场景<a class="headerlink" href="#31" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 适合“AI 工作需要持续存在”的场景，而不仅仅是一次问答。</p>
+<table>
+<thead>
+<tr>
+<th>应用场景</th>
+<th>典型问题</th>
+<th>SharedBrain 提供的价值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首次接入与快速验证</td>
+<td>如何快速完成 first success</td>
+<td>提供 CLI、daemon、health、task 等标准链路</td>
+</tr>
+<tr>
+<td>AI 任务编排</td>
+<td>如何把模糊意图变成可追踪任务</td>
+<td>通过提交、路由、执行、状态跟踪形成闭环</td>
+</tr>
+<tr>
+<td>知识沉淀与复用</td>
+<td>如何避免每次从零开始</td>
+<td>将结果沉淀到 memory / harvest / knowledge integration</td>
+</tr>
+<tr>
+<td>治理与审批</td>
+<td>如何让自治系统可控</td>
+<td>通过 approval、release truth、质量门禁降低风险</td>
+</tr>
+<tr>
+<td>运行监控与恢复</td>
+<td>如何发现异常并恢复</td>
+<td>通过 status、health、pulse、runbook 形成观测面</td>
+</tr>
+<tr>
+<td>平台扩展与联邦</td>
+<td>如何在不破坏主链下扩展</td>
+<td>通过 gateway、plugin、MCP、federation 形成增长面</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32">3.2 用户角色与旅程<a class="headerlink" href="#32" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>用户角色</th>
+<th>关注点</th>
+<th>典型旅程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新用户</td>
+<td>快速理解、快速跑通</td>
+<td>安装 → 初始化 → 启动 daemon → 提交首个任务 → 看结果</td>
+</tr>
+<tr>
+<td>开发者</td>
+<td>架构边界、API、扩展点</td>
+<td>阅读架构 → 接口接入 → 修改模块 → 测试与治理门禁</td>
+</tr>
+<tr>
+<td>运维人员</td>
+<td>运行状态、恢复、容量与质量</td>
+<td>启动服务 → 观察 pulse / health → 执行 runbook</td>
+</tr>
+<tr>
+<td>治理负责人</td>
+<td>风险边界、审批路径、发布真相</td>
+<td>审核高风险动作 → 检查 truth / baseline → 放行发布</td>
+</tr>
+<tr>
+<td>生态合作方</td>
+<td>插件、MCP、联邦入口</td>
+<td>查看接口与集成 → 扩展能力 → 在受控边界内接入</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33">3.3 用户旅程图<a class="headerlink" href="#33" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>New User
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  -&gt; install / init
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  -&gt; daemon up
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  -&gt; first task
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  -&gt; observe result
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>  -&gt; understand value
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Developer
+</span><span id="__span-1-9"><a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>  -&gt; architecture reading
+</span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>  -&gt; API / BOS-URI understanding
+</span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>  -&gt; feature or plugin integration
+</span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>  -&gt; test / quality gates
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>  -&gt; governed delivery
+</span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>
+</span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>Operator
+</span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>  -&gt; health / status / pulse
+</span><span id="__span-1-17"><a id="__codelineno-1-17" name="__codelineno-1-17" href="#__codelineno-1-17"></a>  -&gt; issue detection
+</span><span id="__span-1-18"><a id="__codelineno-1-18" name="__codelineno-1-18" href="#__codelineno-1-18"></a>  -&gt; runbook execution
+</span><span id="__span-1-19"><a id="__codelineno-1-19" name="__codelineno-1-19" href="#__codelineno-1-19"></a>  -&gt; recovery / follow-up
+</span><span id="__span-1-20"><a id="__codelineno-1-20" name="__codelineno-1-20" href="#__codelineno-1-20"></a>
+</span><span id="__span-1-21"><a id="__codelineno-1-21" name="__codelineno-1-21" href="#__codelineno-1-21"></a>Governance Owner
+</span><span id="__span-1-22"><a id="__codelineno-1-22" name="__codelineno-1-22" href="#__codelineno-1-22"></a>  -&gt; review change
+</span><span id="__span-1-23"><a id="__codelineno-1-23" name="__codelineno-1-23" href="#__codelineno-1-23"></a>  -&gt; inspect truth / baselines
+</span><span id="__span-1-24"><a id="__codelineno-1-24" name="__codelineno-1-24" href="#__codelineno-1-24"></a>  -&gt; approval decision
+</span><span id="__span-1-25"><a id="__codelineno-1-25" name="__codelineno-1-25" href="#__codelineno-1-25"></a>  -&gt; release confidence
+</span></code></pre></div>
+<h3 id="34">3.4 产品价值主张<a class="headerlink" href="#34" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 的价值不在于“回答更多问题”，而在于：</p>
+<ol>
+<li><strong>把 AI 工作变成系统性工作对象</strong>；</li>
+<li><strong>把 AI 结果变成可复用知识资产</strong>；</li>
+<li><strong>把自治行为包裹进治理与运维体系</strong>；</li>
+<li><strong>把平台增长控制在可演进、可审计、可恢复的边界内。</strong></li>
+</ol>
+<h3 id="35">3.5 场景层面的判断<a class="headerlink" href="#35" title="Permanent link">&para;</a></h3>
+<p>从场景成熟度看，当前最强的是：</p>
+<ul>
+<li>first success 路径；</li>
+<li>任务提交与执行主链；</li>
+<li>知识沉淀与治理闭环。</li>
+</ul>
+<p>仍需进一步产品化的，是：</p>
+<ul>
+<li>richer observability 体验；</li>
+<li>联邦场景的产品包装；</li>
+<li>插件与 MCP 的“开发者可上手”深度。</li>
+</ul>
+<hr />
+<h2 id="_5">四、功能架构与能力成熟度<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
+<h3 id="41">4.1 功能架构总览<a class="headerlink" href="#41" title="Permanent link">&para;</a></h3>
+<p>从产品能力看，SharedBrain 可以抽象为六大功能层：</p>
+<table>
+<thead>
+<tr>
+<th>功能层</th>
+<th>说明</th>
+<th>代表入口</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务与编排</td>
+<td>接收任务、分发任务、跟踪任务状态</td>
+<td><code>bos task submit</code>, <code>bos task list</code>, <code>bos task status</code></td>
+</tr>
+<tr>
+<td>路由与控制面</td>
+<td>把意图和调用映射到具体域能力</td>
+<td><code>bos call</code>, BOS-URI, daemon</td>
+</tr>
+<tr>
+<td>记忆与知识</td>
+<td>存储结果、查询历史、沉淀知识</td>
+<td><code>bos memory query</code>、memory APIs</td>
+</tr>
+<tr>
+<td>观测与运维</td>
+<td>查看状态、脉冲、健康、恢复</td>
+<td><code>bos status</code>, <code>bos health</code>, <code>bos pulse --follow</code></td>
+</tr>
+<tr>
+<td>治理与审批</td>
+<td>对重要或高风险动作做包裹</td>
+<td><code>bos approval ...</code></td>
+</tr>
+<tr>
+<td>生态与扩展</td>
+<td>插件、扩展、MCP、联邦</td>
+<td><code>bos plugin</code>, <code>bos ext</code>, gateway / federation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42">4.2 能力成熟度地图<a class="headerlink" href="#42" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>能力族</th>
+<th>现状判断</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI / daemon / routing / execution 主链</td>
+<td><code>core</code></td>
+<td>是当前产品与工程事实上的核心中枢</td>
+</tr>
+<tr>
+<td>Memory / Harvest / Knowledge</td>
+<td><code>mature</code></td>
+<td>已形成持续知识化能力</td>
+</tr>
+<tr>
+<td>Immunity / Governance / Release Truth</td>
+<td><code>mature</code></td>
+<td>治理和质量门禁开始形成体系</td>
+</tr>
+<tr>
+<td>Monitoring / Dashboard</td>
+<td><code>usable-but-narrow</code></td>
+<td>已可用，但 richer 观测面仍需扩展</td>
+</tr>
+<tr>
+<td>Continuity / Session</td>
+<td><code>emerging</code></td>
+<td>连续性思路清晰，产品深度仍在完善</td>
+</tr>
+<tr>
+<td>Plugin / MCP / Federation</td>
+<td><code>emerging</code></td>
+<td>扩展方向明确，产品化深度仍在爬坡</td>
+</tr>
+<tr>
+<td>Demo / Frontend / Experimental Surface</td>
+<td><code>experimental</code></td>
+<td>适合展示与探索，不应混同为核心稳定面</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43">4.3 能力到用户的映射<a class="headerlink" href="#43" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>用户角色</th>
+<th>最核心能力</th>
+<th>价值体现</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新用户</td>
+<td>task / status / pulse</td>
+<td>快速看到系统真的在工作</td>
+</tr>
+<tr>
+<td>开发者</td>
+<td>BOS-URI / API / plugin / MCP</td>
+<td>理解结构并安全扩展</td>
+</tr>
+<tr>
+<td>运维人员</td>
+<td>health / pulse / monitoring / runbook</td>
+<td>可观测、可诊断、可恢复</td>
+</tr>
+<tr>
+<td>治理负责人</td>
+<td>approval / truth / baseline</td>
+<td>可审核、可放行、可追责</td>
+</tr>
+<tr>
+<td>合作方</td>
+<td>gateway / federation / extension</td>
+<td>在边界内接入生态能力</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44">4.4 功能架构图<a class="headerlink" href="#44" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>                +----------------------+
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>                |  User / Operator     |
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>                +----------+-----------+
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>                           |
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>                           v
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>        +------------------------------------------+
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>        |          Runtime Mainline                |
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>        | task submit -&gt; route -&gt; execute -&gt; state |
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>        +------------------+-----------------------+
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>                           |
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>      +--------------------+--------------------+
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>      |                    |                    |
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>      v                    v                    v
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>+------------+      +-------------+      +-------------+
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>| Memory     |      | Governance  |      | Monitoring  |
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>| Knowledge  |      | Approval    |      | Pulse       |
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>+------------+      +-------------+      +-------------+
+</span><span id="__span-2-18"><a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>      |                    |                    |
+</span><span id="__span-2-19"><a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>      +--------------------+--------------------+
+</span><span id="__span-2-20"><a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>                           |
+</span><span id="__span-2-21"><a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>                           v
+</span><span id="__span-2-22"><a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>               +---------------------------+
+</span><span id="__span-2-23"><a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a>               | Ecosystem / Federation    |
+</span><span id="__span-2-24"><a id="__codelineno-2-24" name="__codelineno-2-24" href="#__codelineno-2-24"></a>               | Plugin / MCP / Gateway    |
+</span><span id="__span-2-25"><a id="__codelineno-2-25" name="__codelineno-2-25" href="#__codelineno-2-25"></a>               +---------------------------+
+</span></code></pre></div>
+<h3 id="45">4.5 关键判断<a class="headerlink" href="#45" title="Permanent link">&para;</a></h3>
+<p>项目当前最重要的产品策略，是：<br />
+<strong>坚持主链稳定，把增长面与实验面分层管理。</strong></p>
+<p>如果把所有能力都描述成“同等成熟”，会破坏用户预期；<br />
+如果只强调主链而不建设增长带，又会让平台失去长期演进空间。</p>
+<hr />
+<h2 id="_6">五、业务流程与运行闭环<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<h3 id="51">5.1 首次成功闭环<a class="headerlink" href="#51" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>发现项目 -&gt; 安装与初始化 -&gt; 启动 daemon -&gt; 提交首个任务 -&gt; 查看 pulse / status -&gt; 获得结果
+</span></code></pre></div>
+<p>这是 SharedBrain 的最小可验证价值链，也是用户是否愿意继续探索平台的关键门槛。</p>
+<h3 id="52">5.2 核心执行闭环<a class="headerlink" href="#52" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>用户意图 -&gt; CLI / API 入口 -&gt; daemon / control plane -&gt; BOS-URI 路由 -&gt; execution / swarm / workers -&gt; 结果输出 -&gt; 状态回写
+</span></code></pre></div>
+<p>这是整个系统最重要的业务流程，也是最需要持续保持稳定的主链。</p>
+<h3 id="53">5.3 知识沉淀闭环<a class="headerlink" href="#53" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>执行结果 -&gt; memory 写入 -&gt; harvest / knowledge integration -&gt; 后续查询与复用
+</span></code></pre></div>
+<p>SharedBrain 与普通自动化脚本最大的差异之一，在于它试图让“结果”变成“资产”。</p>
+<h3 id="54">5.4 治理发布闭环<a class="headerlink" href="#54" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>变更提案 -&gt; 审批 / 治理检查 -&gt; 基线与 truth 更新 -&gt; 测试与质量门禁 -&gt; 部署 / 运维放行
+</span></code></pre></div>
+<p>这条闭环保证系统不会因为自治能力的增强而失去约束。</p>
+<h3 id="55">5.5 业务闭环关系图<a class="headerlink" href="#55" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>            +----------------+
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>            | User Intention |
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>            +-------+--------+
+</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>                    |
+</span><span id="__span-7-5"><a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>                    v
+</span><span id="__span-7-6"><a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>            +----------------+
+</span><span id="__span-7-7"><a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>            | Runtime Action |
+</span><span id="__span-7-8"><a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>            +-------+--------+
+</span><span id="__span-7-9"><a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>                    |
+</span><span id="__span-7-10"><a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>        +-----------+------------+
+</span><span id="__span-7-11"><a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>        |                        |
+</span><span id="__span-7-12"><a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>        v                        v
+</span><span id="__span-7-13"><a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>+---------------+         +---------------+
+</span><span id="__span-7-14"><a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>| Result Output |         | State / Event |
+</span><span id="__span-7-15"><a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>+-------+-------+         +-------+-------+
+</span><span id="__span-7-16"><a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>        |                         |
+</span><span id="__span-7-17"><a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>        v                         v
+</span><span id="__span-7-18"><a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>+---------------+         +---------------+
+</span><span id="__span-7-19"><a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>| Memory / Know.|         | Monitoring    |
+</span><span id="__span-7-20"><a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>+-------+-------+         +-------+-------+
+</span><span id="__span-7-21"><a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>        |                         |
+</span><span id="__span-7-22"><a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>        +-----------+-------------+
+</span><span id="__span-7-23"><a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>                    |
+</span><span id="__span-7-24"><a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>                    v
+</span><span id="__span-7-25"><a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>            +----------------+
+</span><span id="__span-7-26"><a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>            | Governance     |
+</span><span id="__span-7-27"><a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>            | Confidence     |
+</span><span id="__span-7-28"><a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>            +----------------+
+</span></code></pre></div>
+<h3 id="56">5.6 闭环层面的主要风险<a class="headerlink" href="#56" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>风险点</th>
+<th>说明</th>
+<th>当前应对方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>主链漂移</td>
+<td>文档或入口与真实命令面不一致</td>
+<td>文档质量测试、命令一致性治理</td>
+</tr>
+<tr>
+<td>结果不可追踪</td>
+<td>结果没有回写状态或事件</td>
+<td>status / pulse / monitoring</td>
+</tr>
+<tr>
+<td>知识断裂</td>
+<td>执行结果没有沉淀</td>
+<td>memory / harvest / knowledge integration</td>
+</tr>
+<tr>
+<td>自治失控</td>
+<td>高风险动作缺少治理</td>
+<td>approval / truth / baselines</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_7">六、系统架构<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<h3 id="61">6.1 分层架构<a class="headerlink" href="#61" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 采用严格的单向依赖箭头：</p>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>organs/D-* -&gt; nucleus/Z-Microkernel -&gt; nucleus/Z-Core -&gt; nucleus/Z-Spore
+</span></code></pre></div>
+<h3 id="62">6.2 各层职责<a class="headerlink" href="#62" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>职责</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>organs / D-*</td>
+<td>业务能力域</td>
+<td>承载执行、记忆、治理、网关、监控等具体能力</td>
+</tr>
+<tr>
+<td>Z-Microkernel</td>
+<td>路由与协调</td>
+<td>负责 BOS-URI、调度、控制面和跨域编排</td>
+</tr>
+<tr>
+<td>Z-Core</td>
+<td>法律与规则层</td>
+<td>约束系统行为，保护架构与治理边界</td>
+</tr>
+<tr>
+<td>Z-Spore</td>
+<td>种子与底层抽象</td>
+<td>提供更底层的内核性能力与原型基础</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63">6.3 系统架构图<a class="headerlink" href="#63" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>+--------------------------------------------------------------+
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>|                       External Surfaces                      |
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>| CLI | API | Daemon | Docs | Monitoring Views | Extensions    |
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>+-------------------------------+------------------------------+
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>                                |
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>                                v
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>+--------------------------------------------------------------+
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>|                    nucleus/Z-Microkernel                     |
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>| routing | coordination | syscall seams | control plane       |
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>+-------------------------------+------------------------------+
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>                                |
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>        +-----------------------+-----------------------+
+</span><span id="__span-9-13"><a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>        |                       |                       |
+</span><span id="__span-9-14"><a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>        v                       v                       v
+</span><span id="__span-9-15"><a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>+---------------+      +----------------+      +----------------+
+</span><span id="__span-9-16"><a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>| organs/D-*    |      | nucleus/Z-Core |      | nucleus/Z-Spore|
+</span><span id="__span-9-17"><a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>| execution     |      | rules / law    |      | seed / engine  |
+</span><span id="__span-9-18"><a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>| memory        |      | intent         |      | archetypes     |
+</span><span id="__span-9-19"><a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>| gateway       |      | governance     |      | primitives     |
+</span><span id="__span-9-20"><a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>| monitoring    |      | constraints    |      |                |
+</span><span id="__span-9-21"><a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>| immunity       |      +----------------+      +----------------+
+</span><span id="__span-9-22"><a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>+---------------+
+</span></code></pre></div>
+<h3 id="64">6.4 跨域调用原则<a class="headerlink" href="#64" title="Permanent link">&para;</a></h3>
+<p>系统强调：</p>
+<ol>
+<li>业务能力优先留在器官域；</li>
+<li>跨域编排优先通过 Z-Microkernel；</li>
+<li>不允许反向依赖破坏层级箭头；</li>
+<li>高风险动作要与治理与观测面衔接。</li>
+</ol>
+<h3 id="65">6.5 架构判断<a class="headerlink" href="#65" title="Permanent link">&para;</a></h3>
+<p>当前项目最清晰的架构特征，是<strong>控制面与执行面已经形成骨架</strong>。<br />
+未来需要持续增强的，是：</p>
+<ul>
+<li>richer observability；</li>
+<li>continuity / session consistency；</li>
+<li>federation 与 plugin 的产品化深度；</li>
+<li>文档与历史面的信息收敛。</li>
+</ul>
+<hr />
+<h2 id="_8">七、数据架构<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<h3 id="71">7.1 数据对象类型<a class="headerlink" href="#71" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>数据对象</th>
+<th>作用</th>
+<th>典型消费者</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>任务状态数据</td>
+<td>表示任务生命周期、执行状态、结果摘要</td>
+<td>CLI、dashboard、operators</td>
+</tr>
+<tr>
+<td>记忆与知识数据</td>
+<td>表示可复用上下文、知识条目、检索结果</td>
+<td>runtime、memory query、knowledge flows</td>
+</tr>
+<tr>
+<td>事件与指标数据</td>
+<td>支撑脉冲流、监控、健康检查、运维诊断</td>
+<td>monitoring、operators、automation</td>
+</tr>
+<tr>
+<td>治理与发布真相数据</td>
+<td>支撑 baseline、truth、审批与质量门禁</td>
+<td>governance owners、CI、release</td>
+</tr>
+<tr>
+<td>配置与角色数据</td>
+<td>支撑运行配置、角色、插件、策略信息</td>
+<td>runtime、operators、extenders</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72">7.2 数据流主线<a class="headerlink" href="#72" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>input intention -&gt; task state -&gt; execution output -&gt; memory / knowledge -&gt; event / metrics -&gt; governance evidence
+</span></code></pre></div>
+<h3 id="73">7.3 数据分层关系图<a class="headerlink" href="#73" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>+-------------------+
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>| Intention / Input |
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>+---------+---------+
+</span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>          |
+</span><span id="__span-11-5"><a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>          v
+</span><span id="__span-11-6"><a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>+-------------------+
+</span><span id="__span-11-7"><a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>| Task State Layer  |
+</span><span id="__span-11-8"><a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>+----+---------+----+
+</span><span id="__span-11-9"><a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>     |         |
+</span><span id="__span-11-10"><a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>     v         v
+</span><span id="__span-11-11"><a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>+--------+  +--------+
+</span><span id="__span-11-12"><a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>| Result |  | Events |
+</span><span id="__span-11-13"><a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>+---+----+  +----+---+
+</span><span id="__span-11-14"><a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>    |            |
+</span><span id="__span-11-15"><a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>    v            v
+</span><span id="__span-11-16"><a id="__codelineno-11-16" name="__codelineno-11-16" href="#__codelineno-11-16"></a>+--------+  +-----------+
+</span><span id="__span-11-17"><a id="__codelineno-11-17" name="__codelineno-11-17" href="#__codelineno-11-17"></a>| Memory |  | Metrics   |
+</span><span id="__span-11-18"><a id="__codelineno-11-18" name="__codelineno-11-18" href="#__codelineno-11-18"></a>| /Knowl.|  | Monitoring|
+</span><span id="__span-11-19"><a id="__codelineno-11-19" name="__codelineno-11-19" href="#__codelineno-11-19"></a>+---+----+  +-----+-----+
+</span><span id="__span-11-20"><a id="__codelineno-11-20" name="__codelineno-11-20" href="#__codelineno-11-20"></a>    |               |
+</span><span id="__span-11-21"><a id="__codelineno-11-21" name="__codelineno-11-21" href="#__codelineno-11-21"></a>    +-------+-------+
+</span><span id="__span-11-22"><a id="__codelineno-11-22" name="__codelineno-11-22" href="#__codelineno-11-22"></a>            |
+</span><span id="__span-11-23"><a id="__codelineno-11-23" name="__codelineno-11-23" href="#__codelineno-11-23"></a>            v
+</span><span id="__span-11-24"><a id="__codelineno-11-24" name="__codelineno-11-24" href="#__codelineno-11-24"></a>     +-------------+
+</span><span id="__span-11-25"><a id="__codelineno-11-25" name="__codelineno-11-25" href="#__codelineno-11-25"></a>     | Governance  |
+</span><span id="__span-11-26"><a id="__codelineno-11-26" name="__codelineno-11-26" href="#__codelineno-11-26"></a>     | Evidence    |
+</span><span id="__span-11-27"><a id="__codelineno-11-27" name="__codelineno-11-27" href="#__codelineno-11-27"></a>     +-------------+
+</span></code></pre></div>
+<h3 id="74">7.4 数据架构价值<a class="headerlink" href="#74" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 的数据架构不是为了“留档而留档”，而是为了让系统具备三种核心能力：</p>
+<ol>
+<li>可追踪；</li>
+<li>可复用；</li>
+<li>可审计。</li>
+</ol>
+<h3 id="75">7.5 数据层面的主要挑战<a class="headerlink" href="#75" title="Permanent link">&para;</a></h3>
+<ul>
+<li>状态、记忆、事件、治理数据需要持续保持语义一致；</li>
+<li>多个增长带扩展后，数据边界必须继续清晰；</li>
+<li>文档与实现对数据结构的描述需要持续收敛。</li>
+</ul>
+<hr />
+<h2 id="_9">八、信息架构<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
+<h3 id="81">8.1 信息分层<a class="headerlink" href="#81" title="Permanent link">&para;</a></h3>
+<p>项目当前的信息面较大，因此信息架构本身就很关键。</p>
+<table>
+<thead>
+<tr>
+<th>信息层</th>
+<th>主要位置</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总览与用户资料</td>
+<td><code>docs/00-overview/</code>, <code>docs/01-users/</code></td>
+<td>项目介绍、入门、指南、FAQ</td>
+</tr>
+<tr>
+<td>开发与接口资料</td>
+<td><code>docs/02-developers/</code>, <code>docs/50-reference/</code>, <code>docs/60-api/</code></td>
+<td>架构、API、开发参考</td>
+</tr>
+<tr>
+<td>运维与部署资料</td>
+<td><code>docs/03-operations/</code>, <code>docs/04-deploy/</code></td>
+<td>运行、监控、恢复、部署</td>
+</tr>
+<tr>
+<td>发布与治理资料</td>
+<td><code>docs/04-releases/</code></td>
+<td>版本、truth、治理基线</td>
+</tr>
+<tr>
+<td>过程与历史资料</td>
+<td><code>archive/</code>, <code>reports/</code>, <code>plans/</code> 等</td>
+<td>过程留痕、历史兼容、研究沉淀</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82">8.2 信息架构图<a class="headerlink" href="#82" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>+-------------------------+
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>| Human-facing Docs       |
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>| overview / users / ops  |
+</span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>+-----------+-------------+
+</span><span id="__span-12-5"><a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>            |
+</span><span id="__span-12-6"><a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a>            v
+</span><span id="__span-12-7"><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>+-------------------------+
+</span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>| Technical Reference     |
+</span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>| architecture / API /    |
+</span><span id="__span-12-10"><a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>| reference               |
+</span><span id="__span-12-11"><a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>+-----------+-------------+
+</span><span id="__span-12-12"><a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>            |
+</span><span id="__span-12-13"><a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>   +--------+---------+
+</span><span id="__span-12-14"><a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>   |                  |
+</span><span id="__span-12-15"><a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>   v                  v
+</span><span id="__span-12-16"><a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>+---------+      +-----------+
+</span><span id="__span-12-17"><a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>| Release |      | Process   |
+</span><span id="__span-12-18"><a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>| Truth   |      | /History  |
+</span><span id="__span-12-19"><a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>+---------+      +-----------+
+</span></code></pre></div>
+<h3 id="83">8.3 信息架构原则<a class="headerlink" href="#83" title="Permanent link">&para;</a></h3>
+<p>项目在文档治理上强调几组边界：</p>
+<ul>
+<li>人类文档 vs 机器/治理文档</li>
+<li>结果文档 vs 过程文档</li>
+<li>规范文档 vs 历史兼容文档</li>
+</ul>
+<p>因此，本白皮书的职责是<strong>整合、解释、对齐与路由</strong>，而不是“重写一切规范”。</p>
+<h3 id="84">8.4 信息架构判断<a class="headerlink" href="#84" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 的长期挑战之一，不是“资料不够”，而是“资料很多但需要持续收敛”。<br />
+这也是为什么白皮书需要采用研究报告式结构：先给结论，再回指来源。</p>
+<hr />
+<h2 id="_10">九、部署与运行架构<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<h3 id="91">9.1 部署模式<a class="headerlink" href="#91" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>部署模式</th>
+<th>适用情况</th>
+<th>主要特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地单节点</td>
+<td>开发、验证、first success、单机运行</td>
+<td>结构简单、反馈快、最适合理解主链</td>
+</tr>
+<tr>
+<td>受控多节点 / 有界联邦</td>
+<td>内部扩展、受控协同</td>
+<td>需要更清晰的治理和运行边界</td>
+</tr>
+<tr>
+<td>更广域联邦</td>
+<td>高阶阶段</td>
+<td>需要更严格的风险与 SLO 管理</td>
+</tr>
+</tbody>
+</table>
+<h3 id="92">9.2 运行组成<a class="headerlink" href="#92" title="Permanent link">&para;</a></h3>
+<p>部署与运行架构通常由以下要素组成：</p>
+<ul>
+<li>CLI 入口；</li>
+<li>daemon / control plane；</li>
+<li>各业务器官域；</li>
+<li>监控与健康检查面；</li>
+<li>网关与联邦面；</li>
+<li>可选容器化与基础设施编排。</li>
+</ul>
+<h3 id="93">9.3 部署架构图<a class="headerlink" href="#93" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-13-1"><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>                 +------------------+
+</span><span id="__span-13-2"><a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>                 | User / Operator  |
+</span><span id="__span-13-3"><a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>                 +--------+---------+
+</span><span id="__span-13-4"><a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>                          |
+</span><span id="__span-13-5"><a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>                          v
+</span><span id="__span-13-6"><a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>                 +------------------+
+</span><span id="__span-13-7"><a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>                 | CLI / API Layer  |
+</span><span id="__span-13-8"><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>                 +--------+---------+
+</span><span id="__span-13-9"><a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>                          |
+</span><span id="__span-13-10"><a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>                          v
+</span><span id="__span-13-11"><a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>                 +------------------+
+</span><span id="__span-13-12"><a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>                 | daemon / control |
+</span><span id="__span-13-13"><a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>                 | plane            |
+</span><span id="__span-13-14"><a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>                 +---+----------+---+
+</span><span id="__span-13-15"><a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>                     |          |
+</span><span id="__span-13-16"><a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>                     v          v
+</span><span id="__span-13-17"><a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>            +------------+   +-------------+
+</span><span id="__span-13-18"><a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>            | core organ |   | monitoring  |
+</span><span id="__span-13-19"><a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>            | domains    |   | / health    |
+</span><span id="__span-13-20"><a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>            +------+-----+   +------+------+
+</span><span id="__span-13-21"><a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>                   |                |
+</span><span id="__span-13-22"><a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>                   +--------+-------+
+</span><span id="__span-13-23"><a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>                            |
+</span><span id="__span-13-24"><a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>                            v
+</span><span id="__span-13-25"><a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>                    +---------------+
+</span><span id="__span-13-26"><a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>                    | gateway /     |
+</span><span id="__span-13-27"><a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>                    | federation    |
+</span><span id="__span-13-28"><a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>                    +---------------+
+</span></code></pre></div>
+<h3 id="94">9.4 运行架构建议<a class="headerlink" href="#94" title="Permanent link">&para;</a></h3>
+<p>当前最推荐的落地策略仍然是：</p>
+<ol>
+<li>先用单节点或强受控模式稳定主链；</li>
+<li>再逐步开放联邦、插件与生态能力；</li>
+<li>把每一次扩展都放进治理和运维框架里。</li>
+</ol>
+<h3 id="95">9.5 运行层面的关键观察<a class="headerlink" href="#95" title="Permanent link">&para;</a></h3>
+<ul>
+<li>运维面已经具备基本入口，但 richer dashboard 体验仍可继续加强；</li>
+<li>运行时与治理体系已经开始耦合，这是系统可信度的基础；</li>
+<li>扩展到更复杂部署时，最重要的是保持主链不变形。</li>
+</ul>
+<hr />
+<h2 id="_11">十、技术模块地图<a class="headerlink" href="#_11" title="Permanent link">&para;</a></h2>
+<h3 id="101">10.1 核心业务器官域<a class="headerlink" href="#101" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>模块域</th>
+<th>主要职责</th>
+<th>在产品中的角色</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D-Execution</td>
+<td>任务执行、工作流推进、agent orchestration</td>
+<td>运行时心脏</td>
+</tr>
+<tr>
+<td>D-Memory</td>
+<td>记忆生命周期、检索、沉淀与复用</td>
+<td>知识资产中枢</td>
+</tr>
+<tr>
+<td>D-Gateway</td>
+<td>外部接入、网关、联邦、MCP 相关能力</td>
+<td>对外扩展前门</td>
+</tr>
+<tr>
+<td>D-Governance</td>
+<td>规则、审批、策略与治理工作流</td>
+<td>风险包裹层</td>
+</tr>
+<tr>
+<td>D-Immunity</td>
+<td>安全、审计、隔离、防护</td>
+<td>可信运行保护层</td>
+</tr>
+<tr>
+<td>D-Monitoring</td>
+<td>健康、指标、可观测性、告警</td>
+<td>运行反馈层</td>
+</tr>
+<tr>
+<td>D-Harvest</td>
+<td>信息采集、知识收集</td>
+<td>输入与沉淀补给层</td>
+</tr>
+<tr>
+<td>D-KnowledgeIntegration</td>
+<td>语义整合、知识图谱式能力</td>
+<td>知识组织层</td>
+</tr>
+<tr>
+<td>D-Economy</td>
+<td>资源与能量语义</td>
+<td>成本与资源调度层</td>
+</tr>
+<tr>
+<td>D-Genesis</td>
+<td>自举、演化、生成性机制</td>
+<td>生长能力层</td>
+</tr>
+<tr>
+<td>D-Logos</td>
+<td>文档治理、上下文校验与表达层能力</td>
+<td>文档与语义约束层</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102">10.2 内核层模块<a class="headerlink" href="#102" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>职责</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Z-Microkernel</td>
+<td>路由、编排、控制面与 syscall seam</td>
+<td>中央协调层</td>
+</tr>
+<tr>
+<td>Z-Core</td>
+<td>规则、法律、意图与治理约束</td>
+<td>行为法则层</td>
+</tr>
+<tr>
+<td>Z-Spore</td>
+<td>更底层的种子能力、引擎与原型抽象</td>
+<td>基因与底座层</td>
+</tr>
+</tbody>
+</table>
+<h3 id="103">10.3 技术模块关系图<a class="headerlink" href="#103" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>                +----------------------+
+</span><span id="__span-14-2"><a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>                |   Z-Microkernel      |
+</span><span id="__span-14-3"><a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>                | routing / coord.     |
+</span><span id="__span-14-4"><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>                +----------+-----------+
+</span><span id="__span-14-5"><a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>                           |
+</span><span id="__span-14-6"><a id="__codelineno-14-6" name="__codelineno-14-6" href="#__codelineno-14-6"></a>      +--------------------+--------------------+
+</span><span id="__span-14-7"><a id="__codelineno-14-7" name="__codelineno-14-7" href="#__codelineno-14-7"></a>      |                    |                    |
+</span><span id="__span-14-8"><a id="__codelineno-14-8" name="__codelineno-14-8" href="#__codelineno-14-8"></a>      v                    v                    v
+</span><span id="__span-14-9"><a id="__codelineno-14-9" name="__codelineno-14-9" href="#__codelineno-14-9"></a>+-------------+     +-------------+     +-------------+
+</span><span id="__span-14-10"><a id="__codelineno-14-10" name="__codelineno-14-10" href="#__codelineno-14-10"></a>| D-Execution |     | D-Memory    |     | D-Gateway   |
+</span><span id="__span-14-11"><a id="__codelineno-14-11" name="__codelineno-14-11" href="#__codelineno-14-11"></a>+------+------+     +------+------+     +------+------+
+</span><span id="__span-14-12"><a id="__codelineno-14-12" name="__codelineno-14-12" href="#__codelineno-14-12"></a>       |                   |                   |
+</span><span id="__span-14-13"><a id="__codelineno-14-13" name="__codelineno-14-13" href="#__codelineno-14-13"></a>       v                   v                   v
+</span><span id="__span-14-14"><a id="__codelineno-14-14" name="__codelineno-14-14" href="#__codelineno-14-14"></a>+-------------+     +-------------+     +-------------+
+</span><span id="__span-14-15"><a id="__codelineno-14-15" name="__codelineno-14-15" href="#__codelineno-14-15"></a>| D-Monitoring|     | D-Harvest   |     | Federation  |
+</span><span id="__span-14-16"><a id="__codelineno-14-16" name="__codelineno-14-16" href="#__codelineno-14-16"></a>+------+------+     +------+------+     +------+------+
+</span><span id="__span-14-17"><a id="__codelineno-14-17" name="__codelineno-14-17" href="#__codelineno-14-17"></a>       |                   |                   |
+</span><span id="__span-14-18"><a id="__codelineno-14-18" name="__codelineno-14-18" href="#__codelineno-14-18"></a>       +-----------+-------+---------+---------+
+</span><span id="__span-14-19"><a id="__codelineno-14-19" name="__codelineno-14-19" href="#__codelineno-14-19"></a>                   |                 |
+</span><span id="__span-14-20"><a id="__codelineno-14-20" name="__codelineno-14-20" href="#__codelineno-14-20"></a>                   v                 v
+</span><span id="__span-14-21"><a id="__codelineno-14-21" name="__codelineno-14-21" href="#__codelineno-14-21"></a>            +-------------+   +-------------+
+</span><span id="__span-14-22"><a id="__codelineno-14-22" name="__codelineno-14-22" href="#__codelineno-14-22"></a>            | D-Governance|   | D-Immunity  |
+</span><span id="__span-14-23"><a id="__codelineno-14-23" name="__codelineno-14-23" href="#__codelineno-14-23"></a>            +-------------+   +-------------+
+</span></code></pre></div>
+<h3 id="104">10.4 模块地图判断<a class="headerlink" href="#104" title="Permanent link">&para;</a></h3>
+<p>模块地图的意义，不是证明“模块很多”，而是展示：</p>
+<ul>
+<li>业务器官域承载了产品能力；</li>
+<li>微内核保证跨域协调；</li>
+<li>治理与免疫层为系统提供可信边界；</li>
+<li>增长带在结构上有位置，但不应压倒核心主链。</li>
+</ul>
+<hr />
+<h2 id="api">十一、接口与 API 版图<a class="headerlink" href="#api" title="Permanent link">&para;</a></h2>
+<h3 id="111">11.1 接口层级<a class="headerlink" href="#111" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>接口层</th>
+<th>作用</th>
+<th>典型对象</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CLI 命令接口</td>
+<td>人使用的直接入口</td>
+<td>新用户、操作者、研发</td>
+</tr>
+<tr>
+<td>BOS-URI 合约</td>
+<td>域间调用与能力寻址抽象</td>
+<td>内核、器官域、运行时</td>
+</tr>
+<tr>
+<td>API / OpenAPI</td>
+<td>程序接入与系统对接入口</td>
+<td>外部系统、开发者</td>
+</tr>
+<tr>
+<td>Plugin / Extension / MCP</td>
+<td>能力扩展与生态集成入口</td>
+<td>扩展方、合作方</td>
+</tr>
+</tbody>
+</table>
+<h3 id="112-api">11.2 接口与 API 版图图<a class="headerlink" href="#112-api" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>          +------------------------+
+</span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>          | Human Interfaces       |
+</span><span id="__span-15-3"><a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>          | CLI / docs / commands  |
+</span><span id="__span-15-4"><a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>          +-----------+------------+
+</span><span id="__span-15-5"><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>                      |
+</span><span id="__span-15-6"><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>                      v
+</span><span id="__span-15-7"><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>          +------------------------+
+</span><span id="__span-15-8"><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>          | System Interfaces      |
+</span><span id="__span-15-9"><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>          | daemon / BOS-URI / API |
+</span><span id="__span-15-10"><a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>          +-----------+------------+
+</span><span id="__span-15-11"><a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>                      |
+</span><span id="__span-15-12"><a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>          +-----------+------------+
+</span><span id="__span-15-13"><a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>          |                        |
+</span><span id="__span-15-14"><a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>          v                        v
+</span><span id="__span-15-15"><a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a> +------------------+      +------------------+
+</span><span id="__span-15-16"><a id="__codelineno-15-16" name="__codelineno-15-16" href="#__codelineno-15-16"></a> | Internal Domains |      | External Integr. |
+</span><span id="__span-15-17"><a id="__codelineno-15-17" name="__codelineno-15-17" href="#__codelineno-15-17"></a> | organs / runtime |      | plugin / MCP     |
+</span><span id="__span-15-18"><a id="__codelineno-15-18" name="__codelineno-15-18" href="#__codelineno-15-18"></a> +------------------+      +------------------+
+</span></code></pre></div>
+<h3 id="113">11.3 接口设计原则<a class="headerlink" href="#113" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 的接口设计强调：</p>
+<ol>
+<li>用户入口可操作；</li>
+<li>系统内部可路由；</li>
+<li>外部集成可对接；</li>
+<li>扩展生态可受控。</li>
+</ol>
+<h3 id="114">11.4 接口层面的关键判断<a class="headerlink" href="#114" title="Permanent link">&para;</a></h3>
+<p>从平台视角看，<strong>接口与 API 版图</strong>不是附属品，而是 SharedBrain 作为操作系统式平台的关键构成。<br />
+但从成熟度上看，当前最稳定的仍是围绕 runtime 主链的接口面。</p>
+<hr />
+<h2 id="_12">十二、用户、帮助、运维与治理体系<a class="headerlink" href="#_12" title="Permanent link">&para;</a></h2>
+<h3 id="121">12.1 用户支持体系<a class="headerlink" href="#121" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>视角</th>
+<th>主要资料</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新用户</td>
+<td><code>QUICKSTART.md</code>、入门教程、first-task 文档</td>
+<td>建立 first success</td>
+</tr>
+<tr>
+<td>开发者</td>
+<td>开发者文档、架构文档、API 文档</td>
+<td>理解结构与扩展方式</td>
+</tr>
+<tr>
+<td>运维人员</td>
+<td>operations README、runbook、monitoring、troubleshooting</td>
+<td>管理运行、监控与恢复</td>
+</tr>
+<tr>
+<td>治理负责人</td>
+<td>release、truth、baseline、approval 工作流</td>
+<td>做风险控制与发布放行</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122">12.2 运行与治理协同图<a class="headerlink" href="#122" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-16-1"><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Issue / Change
+</span><span id="__span-16-2"><a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>   |
+</span><span id="__span-16-3"><a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>   v
+</span><span id="__span-16-4"><a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>Observe -&gt; Diagnose -&gt; Runbook / Fix -&gt; Validate -&gt; Approval -&gt; Release Confidence
+</span><span id="__span-16-5"><a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>   |            |             |             |           |
+</span><span id="__span-16-6"><a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>   v            v             v             v           v
+</span><span id="__span-16-7"><a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>pulse        health       operator      tests /     truth /
+</span><span id="__span-16-8"><a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>status       monitoring   action        gates       baselines
+</span></code></pre></div>
+<h3 id="123">12.3 运营与帮助机制<a class="headerlink" href="#123" title="Permanent link">&para;</a></h3>
+<p>项目当前已经形成一套分层帮助体系：</p>
+<ol>
+<li>根入口与快速开始；</li>
+<li>用户文档与旅程路由；</li>
+<li>开发与架构资料；</li>
+<li>运维与故障处理资料；</li>
+<li>治理与发布真相资料。</li>
+</ol>
+<h3 id="124">12.4 治理体系价值<a class="headerlink" href="#124" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 之所以能承接更复杂的 AI 运行时能力，不只是因为它能“执行任务”，更因为它逐步建立了：</p>
+<ul>
+<li>质量门禁；</li>
+<li>审批入口；</li>
+<li>发布真相；</li>
+<li>文档规范边界；</li>
+<li>架构层级纪律。</li>
+</ul>
+<p>这些内容共同构成了项目的“可信运行条件”。</p>
+<h3 id="125">12.5 当前最需要持续强化的点<a class="headerlink" href="#125" title="Permanent link">&para;</a></h3>
+<ul>
+<li>运维入口到 richer observability 的产品化衔接；</li>
+<li>连续性与 session 体验的一致性；</li>
+<li>联邦、插件、MCP 的帮助文档深度；</li>
+<li>历史文档与当前规范之间的清晰边界。</li>
+</ul>
+<hr />
+<h2 id="faq">十三、案例、FAQ 与规范来源映射<a class="headerlink" href="#faq" title="Permanent link">&para;</a></h2>
+<h3 id="131">13.1 典型案例<a class="headerlink" href="#131" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>案例</th>
+<th>说明</th>
+<th>主要价值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>首个任务跑通</td>
+<td>验证主链从提交到执行到结果回收是否完整</td>
+<td>建立 first success</td>
+</tr>
+<tr>
+<td>知识复用案例</td>
+<td>验证结果能否沉淀并在后续任务中被使用</td>
+<td>证明长期价值</td>
+</tr>
+<tr>
+<td>治理放行案例</td>
+<td>验证审批、truth、质量门禁如何形成闭环</td>
+<td>建立可信度</td>
+</tr>
+<tr>
+<td>生态扩展案例</td>
+<td>验证插件、MCP、联邦如何在受控前提下接入</td>
+<td>打开平台边界</td>
+</tr>
+</tbody>
+</table>
+<h3 id="132-faq">13.2 FAQ 主题<a class="headerlink" href="#132-faq" title="Permanent link">&para;</a></h3>
+<p>当前最常见的问题主要集中在：</p>
+<ul>
+<li>SharedBrain 到底是什么，和普通 AI 框架有什么不同？</li>
+<li>如何快速启动并完成 first success？</li>
+<li>架构中的 organs / microkernel / core / spore 分别代表什么？</li>
+<li>怎样做接口集成、扩展接入和运维恢复？</li>
+<li>为什么项目如此强调治理、文档边界和 SSOT？</li>
+</ul>
+<h3 id="133">13.3 规范来源映射<a class="headerlink" href="#133" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>主题</th>
+<th>规范来源</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目总览与入口</td>
+<td><code>README.md</code></td>
+</tr>
+<tr>
+<td>产品定位与能力全景</td>
+<td><code>PRODUCT_ARCHITECTURE.md</code>, <code>FEATURES_OVERVIEW.md</code></td>
+</tr>
+<tr>
+<td>产品能力图</td>
+<td><code>docs/01-users/02-core-concepts/product-capability-map.md</code></td>
+</tr>
+<tr>
+<td>用户旅程与故事</td>
+<td><code>docs/01-users/03-tutorials/user-journeys-and-stories.md</code></td>
+</tr>
+<tr>
+<td>用户指南与 CLI</td>
+<td><code>docs/01-users/03-guides/comprehensive-user-guide.md</code>, <code>docs/01-users/03-guides/cli-guide.md</code></td>
+</tr>
+<tr>
+<td>系统架构与技术蓝图</td>
+<td><code>docs/20-architecture/20-system-architecture.md</code>, <code>docs/20-architecture/38-technical-blueprint.md</code></td>
+</tr>
+<tr>
+<td>运维与恢复</td>
+<td><code>docs/03-operations/README.md</code>, <code>docs/03-operations/runbook.md</code></td>
+</tr>
+<tr>
+<td>接口与 API 版图</td>
+<td><code>docs/02-developers/03-api/README.md</code>, <code>docs/50-reference/50-api-reference.md</code>, <code>docs/02-developers/03-api/openapi.yaml</code></td>
+</tr>
+<tr>
+<td>FAQ</td>
+<td><code>docs/01-users/04-faq/faq.md</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="134">13.4 建议后续增强方向<a class="headerlink" href="#134" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>方向</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>观测能力产品化</td>
+<td>从基础监控走向更易读、可决策的可观测体验</td>
+</tr>
+<tr>
+<td>连续性能力</td>
+<td>从技术能力走向稳定用户体验</td>
+</tr>
+<tr>
+<td>联邦与插件产品化</td>
+<td>从“可用”走向“可上手、可复制、可交付”</td>
+</tr>
+<tr>
+<td>文档收敛</td>
+<td>继续压缩历史面与现行规范之间的认知成本</td>
+</tr>
+</tbody>
+</table>
+<h3 id="135">13.5 结语<a class="headerlink" href="#135" title="Permanent link">&para;</a></h3>
+<p>SharedBrain 当前最真实的状态，不是“已经完成”，而是：</p>
+<blockquote>
+<p><strong>已经形成清晰主链、明确边界和持续增长方向的 AI Operating System。</strong></p>
+</blockquote>
+<p>它的优势在于架构纪律、治理意识、知识沉淀和 runtime 主链；<br />
+它的下一阶段挑战，在于把增长带做得更连续、更可观测、更可产品化。</p>
+<p>而本白皮书的作用，就是把这件事讲清楚。</p>
+<hr />
+<p><em>Last Updated: 2026-05-16</em></p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 SharedBrain B-OS — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/starlink-awaken/SharedBrain" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "toc.follow"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

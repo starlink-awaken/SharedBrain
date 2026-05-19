@@ -1,0 +1,111 @@
+{
+  "todo_id": "w12-2-td023-alias-gap-catalog",
+  "scope": [
+    "bin/check_import_topology.py contracts",
+    "tests/unit/bin/test_import_topology_contract.py"
+  ],
+  "method": {
+    "static_reviewed_files": [
+      "bin/check_import_topology.py",
+      "tests/unit/bin/test_import_topology_contract.py"
+    ],
+    "dynamic_validation": "Executed _ModuleScopeMutationVisitor directly against targeted snippets to confirm detection/non-detection."
+  },
+  "confirmed_gaps": [
+    {
+      "id": "td023-gap-001",
+      "pattern": "Non-literal dynamic module name",
+      "classification": "confirmed",
+      "risk": "high",
+      "repro_snippet": "import importlib\nmod = 'sys'\nsys_mod = importlib.import_module(mod)\nsys_mod.path.append('x')",
+      "expected_violation": "module-scope-sys-path-mutation",
+      "observed_violations": [],
+      "why_missed": "_literal_module_from_dynamic_import_call only accepts ast.Constant string module names."
+    },
+    {
+      "id": "td023-gap-002",
+      "pattern": "builtins.__import__ attribute call",
+      "classification": "confirmed",
+      "risk": "high",
+      "repro_snippet": "import builtins\nsys_mod = builtins.__import__('sys')\nsys_mod.path.append('x')",
+      "expected_violation": "module-scope-sys-path-mutation",
+      "observed_violations": [],
+      "why_missed": "Dynamic-import matcher accepts Name('__import__') aliases but not Attribute nodes like builtins.__import__."
+    },
+    {
+      "id": "td023-gap-003",
+      "pattern": "importlib imported via __import__",
+      "classification": "confirmed",
+      "risk": "medium",
+      "repro_snippet": "imp = __import__('importlib')\nsys_mod = imp.import_module('sys')\nsys_mod.path.append('x')",
+      "expected_violation": "module-scope-sys-path-mutation",
+      "observed_violations": [],
+      "why_missed": "Alias tracking does not promote names assigned from __import__('importlib') into _importlib_aliases."
+    },
+    {
+      "id": "td023-gap-004",
+      "pattern": "Tuple/list destructuring assignment for dynamic import result",
+      "classification": "confirmed",
+      "risk": "medium",
+      "repro_snippet": "import importlib\n(sys_mod, _) = (importlib.import_module('sys'), object())\nsys_mod.path.append('x')",
+      "expected_violation": "module-scope-sys-path-mutation",
+      "observed_violations": [],
+      "why_missed": "visit_Assign only updates alias state for Name targets; destructured targets are skipped."
+    },
+    {
+      "id": "td023-gap-005",
+      "pattern": "Walrus assignment (NamedExpr) from dynamic import",
+      "classification": "confirmed",
+      "risk": "medium",
+      "repro_snippet": "import importlib\nif (sys_mod := importlib.import_module('sys')):\n    pass\nsys_mod.path.append('x')",
+      "expected_violation": "module-scope-sys-path-mutation",
+      "observed_violations": [],
+      "why_missed": "No visit_NamedExpr handling for dynamic-import alias propagation."
+    },
+    {
+      "id": "td023-gap-006",
+      "pattern": "Control-flow overwrite can erase hazardous alias",
+      "classification": "confirmed",
+      "risk": "medium",
+      "repro_snippet": "import importlib\nif True:\n    sys_mod = importlib.import_module('sys')\nelse:\n    sys_mod = object()\nsys_mod.path.append('x')",
+      "expected_violation": "module-scope-sys-path-mutation",
+      "observed_violations": [],
+      "why_missed": "Path-insensitive sequential traversal allows later branch assignments to discard prior alias state."
+    },
+    {
+      "id": "td023-gap-007",
+      "pattern": "getattr(importlib, 'import_module') indirection",
+      "classification": "confirmed",
+      "risk": "medium",
+      "repro_snippet": "import importlib\nloader = getattr(importlib, 'import_module')\nsys_mod = loader('sys')\nsys_mod.path.append('x')",
+      "expected_violation": "module-scope-sys-path-mutation",
+      "observed_violations": [],
+      "why_missed": "Alias inference recognizes direct attribute references only; getattr-based extraction is not modeled."
+    }
+  ],
+  "possible_gaps": [
+    {
+      "id": "td023-gap-p01",
+      "pattern": "Interprocedural wrapper helper around importlib.import_module",
+      "classification": "possible",
+      "risk": "medium",
+      "repro_snippet": "import importlib\ndef load(name):\n    return importlib.import_module(name)\nsys_mod = load('sys')\nsys_mod.path.append('x')",
+      "why_possible": "Current checker is intraprocedural and alias-based; helper return-value semantics are not tracked."
+    },
+    {
+      "id": "td023-gap-p02",
+      "pattern": "Exec/eval-mediated dynamic import",
+      "classification": "possible",
+      "risk": "low",
+      "repro_snippet": "exec(\"import importlib\\nsys_mod = importlib.import_module('sys')\")\nsys_mod.path.append('x')",
+      "why_possible": "AST-level static analysis cannot reliably introspect runtime-generated code strings."
+    }
+  ],
+  "coverage_notes": {
+    "existing_contract_strengths": [
+      "Strong coverage for direct imports, import aliases, rebound aliases, importlib.import_module aliases, and __import__ Name aliases.",
+      "Strong coverage for module-scope sys.path/site.addsitedir and optional os.environ mutation checks."
+    ],
+    "tested_reference_file": "tests/unit/bin/test_import_topology_contract.py"
+  }
+}

@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
@@ -72,7 +74,7 @@ class RoleManager(BaseMembrane):
     Combines Storage and Cache layers.
     """
 
-    def __init__(self, db_path: str, cache_size: int = 100):
+    def __init__(self, db_path: str, cache_size: int = 100) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/role_manager.py")
         self.storage = RoleStorage(db_path)
         self.cache = RoleCache(max_size=cache_size)

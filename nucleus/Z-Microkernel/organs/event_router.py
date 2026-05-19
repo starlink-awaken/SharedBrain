@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Event Router ≡ Router
+# 内涵 ≝ {Event, Router}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, EventRouter)}
+# 功能 ⊢ {Event_Router, Init_Event, Validate_Router}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -20,7 +40,6 @@ EventRouter - 事件路由器，统一管理事件订阅和路由
 4. 动态路由配置
 """
 
-from __future__ import annotations
 
 import hashlib
 import json

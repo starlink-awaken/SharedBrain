@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Organ Incubator Spawn ≡ Test
+# 内涵 ≝ {Test, Organ, Incubator, Spawn}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOrganIncubatorSpawn)}
+# 功能 ⊢ {Test_Organ, Organ_Incubator, Incubator_Init}
+# =============================================================================
+
+"""
 Tests for OrganIncubator.spawn_instance functionality.
 
 Phase 1: REPRO Capability - Instance Spawning Tests

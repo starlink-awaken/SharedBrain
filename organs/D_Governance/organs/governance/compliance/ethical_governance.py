@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ethical Governance ≡ Module
+# 内涵 ≝ {Ethical, Governance}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EthicalGovernance)}
+# 功能 ⊢ {Ethical_Governance, Init_Ethical, Validate_Governance}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
@@ -20,7 +40,6 @@ Maturity: 99
 Author: @Sage
 """
 
-from __future__ import annotations
 
 import hashlib
 import logging
@@ -66,7 +85,7 @@ class EthicalReview:
 class FairnessAuditor:
     """AI Fairness Auditor"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.thresholds = {
             FairnessMetric.DEMOGRAPHIC_PARITY: 0.1,
             FairnessMetric.EQUAL_OPPORTUNITY: 0.05,
@@ -257,14 +276,14 @@ class TransparencyEngine:
 class AccountabilityTracker:
     """AI Accountability Tracker"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.decision_chain: dict[str, dict] = {}
 
     def track(self, decision_id: str,
              decision_maker: str,
              input_data: dict,
              output_data: dict,
-             model_version: str):
+             model_version: str) -> None:
         """Track decision for accountability"""
 
         self.decision_chain[decision_id] = {
@@ -292,7 +311,7 @@ class EthicalGovernance(BaseMembrane):
     - Align with organizational values
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         metadata_path = "organs/D-Governance/organs/ethical_governance.py"
         super().__init__(metadata_path=metadata_path)
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine
@@ -11,7 +13,6 @@ Summary: '向量索引器 (VectorIndexer) v2.0：支持全量 bge-m3 索引与�
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Genesis ≡ Module
+# 内涵 ≝ {Genesis}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Genesis)}
+# 功能 ⊢ {Init_Genesis, Execute_Genesis, Validate_Genesis}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -9,7 +29,6 @@ Layer: L3
 Genesis domain handler extracted from ExecutionCoordinator.
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Any

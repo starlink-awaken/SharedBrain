@@ -5,6 +5,7 @@ Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-14'
 Summary: Proposal for converging SharedBrain governance, packaging, and repository boundaries around runtime reality.
+Authority: docs/AGENTS.md
 ---
 
 ## 0. 形式化摘要 ≝

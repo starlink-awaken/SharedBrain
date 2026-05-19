@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -43,7 +44,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -99,15 +100,15 @@ class HarnessLogger(BaseMembrane):
             self._log_file.flush()
         self._event_count += 1
 
-    def log_error(self, message: str, source: str = "harness", **kwargs) -> None:
+    def log_error(self, message: str, source: str = "harness", **kwargs: object) -> None:
         """Log an error-level event."""
         self.log_event("error", source=source, metadata={"message": message, **kwargs})
 
-    def log_warn(self, message: str, source: str = "harness", **kwargs) -> None:
+    def log_warn(self, message: str, source: str = "harness", **kwargs: object) -> None:
         """Log a warning-level event."""
         self.log_event("warning", source=source, metadata={"message": message, **kwargs})
 
-    def get_stats(self) -> dict:
+    def get_stats(self) -> dict[str, int]:
         """Return logging statistics."""
         return {"event_count": self._event_count}
 

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Debug Parser ≡ Test
+# 内涵 ≝ {Test, Debug, Parser}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestDebugParser)}
+# 功能 ⊢ {Test_Debug, Debug_Parser, Parser_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 调试HTML解析器 - 找出为什么extract失败
@@ -20,7 +39,7 @@ from organs.D_Harvest.extractors.html_extractor import TextExtractor
 from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 
 
-async def test_html_parser():
+async def test_html_parser() -> bool:
     """调试HTML解析器"""
     print("=" * 60)
     print("HTML解析器调试")
@@ -77,7 +96,7 @@ async def test_html_parser():
     return len(text) > 0
 
 
-async def main():
+async def main() -> int:
     try:
         success = await test_html_parser()
         if success:

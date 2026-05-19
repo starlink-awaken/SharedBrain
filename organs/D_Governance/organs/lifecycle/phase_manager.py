@@ -5,8 +5,18 @@ from __future__ import annotations
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Phase Manager ≡ Manager
+# 内涵 ≝ {Phase, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PhaseManager)}
+# 功能 ⊢ {Phase_Manager, Init_Phase, Validate_Manager}
+# =============================================================================
+
 
 """Phase lifecycle manager — tracks milestones and gates across project phases.
 

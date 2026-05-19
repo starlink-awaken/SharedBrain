@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Self-RAG：自反思与自决策的RAG系统
 
 来源: https://zhuanlan.zhihu.com/p/2018847812394197913

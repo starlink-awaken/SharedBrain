@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: UnitTest
@@ -13,8 +15,16 @@ Tags:
 - evolution-loop
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Evolution Loop ≡ Test
+# 内涵 ≝ {Test, Evolution, Loop}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestEvolutionLoop)}
+# 功能 ⊢ {Test_Evolution, Evolution_Loop, Loop_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

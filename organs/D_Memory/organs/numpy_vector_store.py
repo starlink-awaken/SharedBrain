@@ -1,15 +1,35 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Numpy Vector Store ≡ Module
+# 内涵 ≝ {Numpy, Vector, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, NumpyVectorStore)}
+# 功能 ⊢ {Numpy_Vector, Vector_Store, Store_Init}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import hashlib
 import json
 import logging
 import threading
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -119,7 +139,7 @@ class NumpyVectorStore:
     def get(self, entry_id: str) -> VectorEntry | None:
         return self._vectors.get(entry_id)
 
-    def stream_entries(self, batch_size: int = 1000):
+    def stream_entries(self, batch_size: int = 1000) -> Iterator[VectorEntry]:
         """[RFC-030] 内存安全的流式游标迭代器。"""
         if self.db_path is not None:
             # 如果有持久化层，直接从 SQLite 流式读取，避免加载到 _vectors 内存

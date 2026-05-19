@@ -1,0 +1,36 @@
+{
+  "todo_id": "ltw8-r1-merge-validate",
+  "wave": "wave14",
+  "lane": "LTW8",
+  "debt": "TD-002",
+  "generated_at": "2026-05-13T04:53:10Z",
+  "scope": {
+    "lanes": [
+      {
+        "name": "td002-economy-ann",
+        "artifact": "analysis/wave14_evidence/ltw8_td002_economy_ann.json",
+        "before": 55,
+        "after": 0
+      },
+      {
+        "name": "td002-intelligence-ann",
+        "artifact": "analysis/wave14_evidence/ltw8_td002_intelligence_ann.json",
+        "before": 43,
+        "after": 0
+      },
+      {
+        "name": "td002-extension-ann",
+        "artifact": "analysis/wave14_evidence/ltw8_td002_extension_ann.json",
+        "before": 35,
+        "after": 0
+      }
+    ],
+    "global_ann_debt": {
+      "before": 3078,
+      "after": 2945,
+      "delta": -133
+    }
+  },
+  "status": "partial_reduction",
+  "result": "TD-002 remains IN_PROGRESS with reduced ANN backlog."
+}

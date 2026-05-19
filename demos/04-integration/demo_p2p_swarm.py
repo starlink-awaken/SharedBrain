@@ -1,3 +1,4 @@
+from __future__ import annotations
 """
 ---
 Type: Module
@@ -7,7 +8,6 @@ Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 Layer: L3
 ---
 """
-from __future__ import annotations
 
 import asyncio
 import importlib.util

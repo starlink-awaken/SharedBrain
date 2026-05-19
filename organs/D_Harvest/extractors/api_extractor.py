@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api Extractor ≡ API
+# 内涵 ≝ {Api, Extractor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ApiExtractor)}
+# 功能 ⊢ {Api_Extractor, Init_Api, Validate_Extractor}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 API JSON Extractor - Extracts structured knowledge from API JSON responses
@@ -45,7 +64,7 @@ class ApiExtractionConfig:
 class JsonPathExtractor:
     """JSONPath表达式解析器 - 支持类似$.field.nested的路径语法"""
 
-    def __init__(self, expression: str):
+    def __init__(self, expression: str) -> None:
         """
         初始化JSONPath表达式
 
@@ -95,7 +114,7 @@ class JsonPathExtractor:
 
         return parts
 
-    def extract(self, data: dict) -> Any:
+    def extract(self, data: dict) -> object | None:
         """
         从数据中提取指定路径的值
 
@@ -156,7 +175,7 @@ class JsonPathExtractor:
 class ApiContentExtractor(IContentExtractor):
     """从API JSON响应中提取结构化知识 - 支持JSONPath表达式"""
 
-    def __init__(self, config: ApiExtractionConfig | None = None):
+    def __init__(self, config: ApiExtractionConfig | None = None) -> None:
         self.config = config or ApiExtractionConfig()
 
     async def extract(self, raw: RawContent) -> list[StructuredKnowledge]:
@@ -305,7 +324,7 @@ class ApiContentExtractor(IContentExtractor):
 
         return self._process_body_value(body)
 
-    def _process_body_value(self, value: Any) -> str:
+    def _process_body_value(self, value: object) -> str:
         """处理正文值"""
         if self.config.body_processor:
             return self.config.body_processor(value)
@@ -330,7 +349,7 @@ class ApiContentExtractor(IContentExtractor):
         else:
             return str(value)
 
-    def _json_to_text(self, data: Any) -> str:
+    def _json_to_text(self, data: object) -> str:
         """将JSON对象转换为文本"""
         if isinstance(data, dict):
             # 按键值对格式化

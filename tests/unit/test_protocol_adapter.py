@@ -5,8 +5,18 @@ Layer: L0
 Domain: test
 Status: ACTIVE
 Summary: Unit tests for UnifiedProtocolAdapter
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Protocol Adapter ≡ Test
+# 内涵 ≝ {Test, Protocol, Adapter}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestProtocolAdapter)}
+# 功能 ⊢ {Test_Protocol, Protocol_Adapter, Adapter_Init}
+# =============================================================================
+
 
 from unittest.mock import MagicMock
 

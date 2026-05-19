@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for visible internal docs entrypoints.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Internal Root Docs Quality ≡ Test
+# 内涵 ≝ {Test, Internal, Root, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestInternalRootDocsQuality)}
+# 功能 ⊢ {Test_Internal, Internal_Root, Root_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

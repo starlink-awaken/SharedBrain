@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Bridge ≡ Module
+# 内涵 ≝ {Evolution, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EvolutionBridge)}
+# 功能 ⊢ {Evolution_Bridge, Init_Evolution, Validate_Bridge}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import json
 import sqlite3
@@ -45,7 +64,7 @@ class HarvestEvolutionBridge:
 
     CONFIDENCE_THRESHOLD = 0.6
 
-    def __init__(self, db_path: Path | None = None):
+    def __init__(self, db_path: Path | None = None) -> None:
         self._db_path = db_path or Path(".omc/store/evolution_proposals.db")
         self._conn: sqlite3.Connection | None = None
         self._findings: dict[str, HarvestFinding] = {}

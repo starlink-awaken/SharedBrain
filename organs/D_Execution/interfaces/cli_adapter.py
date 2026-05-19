@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -6,10 +8,19 @@ Layer: L3
 Domain: D-Execution
 Owner: '@Prime'
 Created: '2026-03-09'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cli Adapter ≡ CLI
+# 内涵 ≝ {Cli, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CliAdapter)}
+# 功能 ⊢ {Cli_Adapter, Init_Cli, Validate_Adapter}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 from abc import abstractmethod

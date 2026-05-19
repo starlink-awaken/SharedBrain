@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Continuity Units ≡ Test
+# 内涵 ≝ {Test, Continuity, Units}
+# 外延 ≝ {e | e ∈ D-Continuity ∧ implements(e, TestContinuityUnits)}
+# 功能 ⊢ {Test_Continuity, Continuity_Units, Units_Init}
+# =============================================================================
+
 # ---
 # domain: D-Continuity
 # layer: test
 # status: active
 # ---
 """Unit tests for D-Continuity session persistence and conflict resolution subsystems."""
-from __future__ import annotations
 
 import json
 import time

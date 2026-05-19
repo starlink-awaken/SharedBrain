@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代4: 自愈系统详细设计
 
 ## 🎯 目标

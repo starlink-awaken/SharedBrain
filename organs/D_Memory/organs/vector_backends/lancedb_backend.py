@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -9,13 +11,20 @@ Layer: L3
 Summary: "Optional LanceDB-backed vector storage implementation."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lancedb Backend ≡ Module
+# 内涵 ≝ {Lancedb, Backend}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LancedbBackend)}
+# 功能 ⊢ {Lancedb_Backend, Init_Lancedb, Validate_Backend}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os
 import time
-from typing import Any
 
 from .base import VectorSearchResult, VectorStoreBackend
 
@@ -75,7 +84,7 @@ class LanceDBBackend(VectorStoreBackend):
 
         # Lazy load embedding model and database connection
         self._model: SentenceTransformer | None = None
-        self._table: Any = None
+        self._table: object | None = None
 
     def _get_model(self) -> SentenceTransformer:
         """Lazy-load the sentence transformer model."""
@@ -84,7 +93,7 @@ class LanceDBBackend(VectorStoreBackend):
             self._model = SentenceTransformer("all-MiniLM-L6-v2")
         return self._model
 
-    def _get_table(self) -> Any:
+    def _get_table(self) -> object:
         """Get or create LanceDB table for this role."""
         if self._table is not None:
             return self._table
@@ -110,7 +119,7 @@ class LanceDBBackend(VectorStoreBackend):
 
         return self._table
 
-    def _ensure_index(self, table: Any) -> None:
+    def _ensure_index(self, table: object) -> None:
         """Create or update IVF-PQ index for large datasets."""
         count = table.count_rows()
         if count >= 1000:
@@ -147,9 +156,9 @@ class LanceDBBackend(VectorStoreBackend):
     def add(
         self,
         entry_id: str,
-        vector: list[float] | Any,
+        vector: list[float] | object,
         content: str,
-        metadata: dict[str, Any] | None = None,
+        metadata: dict[str, object] | None = None,
     ) -> None:
         """Add a vector entry to LanceDB."""
         table = self._get_table()
@@ -171,7 +180,7 @@ class LanceDBBackend(VectorStoreBackend):
 
     def search(
         self,
-        query_vector: list[float] | Any,
+        query_vector: list[float] | object,
         limit: int = 5,
         min_similarity: float = 0.0,
     ) -> list[VectorSearchResult]:

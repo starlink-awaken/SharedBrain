@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Scene 11-13 代码审查报告
 **Project:** SharedBrain B-OS v11.0  
 **Scope:** Knowledge Management → Dashboard v2.0 → System Maintenance  

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS 产品功能评估报告
 
 > **评估日期**: 2026-03-25

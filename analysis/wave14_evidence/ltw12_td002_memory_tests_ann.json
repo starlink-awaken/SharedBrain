@@ -1,0 +1,50 @@
+{
+  "task": "TD-002 LTW12 lane B D_Memory NKS test hotspots ANN reduction",
+  "targets": [
+    "organs/D_Memory/organs/nks/tests/test_smart_test_selector.py",
+    "organs/D_Memory/organs/nks/tests/test_query_cache.py",
+    "organs/D_Memory/organs/nks/tests/test_semantic_search.py"
+  ],
+  "before": {
+    "organs/D_Memory/organs/nks/tests/test_smart_test_selector.py": 46,
+    "organs/D_Memory/organs/nks/tests/test_query_cache.py": 43,
+    "organs/D_Memory/organs/nks/tests/test_semantic_search.py": 34,
+    "total": 123
+  },
+  "after": {
+    "organs/D_Memory/organs/nks/tests/test_smart_test_selector.py": 0,
+    "organs/D_Memory/organs/nks/tests/test_query_cache.py": 0,
+    "organs/D_Memory/organs/nks/tests/test_semantic_search.py": 0,
+    "total": 0
+  },
+  "delta": {
+    "total_reduction": 123
+  },
+  "changed_files": [
+    "organs/D_Memory/organs/nks/tests/test_smart_test_selector.py",
+    "organs/D_Memory/organs/nks/tests/test_query_cache.py",
+    "organs/D_Memory/organs/nks/tests/test_semantic_search.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN --output-format json",
+      "result": "baseline computed: 123 ANN warnings"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN",
+      "result": "pass (0 ANN warnings)"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets>",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/pytest -q <targets>",
+      "result": "failed during collection",
+      "details": "ModuleNotFoundError for nucleus/BaseMembrane imports in current environment"
+    }
+  ],
+  "blockers": [
+    "Focused pytest run blocked by environment import path/dependency setup for nucleus."
+  ]
+}

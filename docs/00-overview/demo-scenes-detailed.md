@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS v10.0.0 演示场景详细技术文档
 
 > 本文档详细阐述每个演示场景的技术实现、架构支撑和扩展能力

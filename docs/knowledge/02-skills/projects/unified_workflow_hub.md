@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Unified-Workflow-Hub：统一工作流中心
 
 来源: https://github.com/starlink-awaken/Unified-Workflow-Hub

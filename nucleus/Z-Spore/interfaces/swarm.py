@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: interface
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

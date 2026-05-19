@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track strategic_evolution_20260321 Context
 
 - [Specification](./spec.md)

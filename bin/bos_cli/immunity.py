@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Immunity ≡ Module
+# 内涵 ≝ {Immunity}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Immunity)}
+# 功能 ⊢ {Init_Immunity, Execute_Immunity, Validate_Immunity}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import json

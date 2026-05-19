@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
@@ -20,27 +22,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -160,7 +162,7 @@ class DocumentAST:
 class DocStatementExtractor(BaseMembrane):
     """文档声明提取器"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Logos/organs/doc_extractor.py")
         self.declarations: list[Declaration] = []
         self.documents: list[DocumentAST] = []
@@ -501,12 +503,12 @@ class DocStatementExtractor(BaseMembrane):
 
         return parameters
 
-    def export_ast(self, output_path: Path):
+    def export_ast(self, output_path: Path) -> None:
         """导出 AST 到 JSON"""
         import json
         from datetime import date, datetime
 
-        def serialize_value(val):
+        def serialize_value(val: object) -> object:
             """序列化特殊类型"""
             if isinstance(val, (datetime, date)):
                 return val.isoformat()
@@ -514,7 +516,7 @@ class DocStatementExtractor(BaseMembrane):
                 return str(val)
             return val
 
-        def serialize_dict(d):
+        def serialize_dict(d: object) -> object:
             """序列化字典"""
             if not isinstance(d, dict):
                 return d

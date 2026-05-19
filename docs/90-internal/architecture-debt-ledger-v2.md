@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 架构技术债务台账 V2（全新审查版）
 Generated: 2026-04-06
 Status: COMPLETE — 108/108 resolved (88 DONE + 17 ACCEPTED + 3 N/A)

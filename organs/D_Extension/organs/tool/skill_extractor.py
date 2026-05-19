@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Extension
 # layer: organ
@@ -7,7 +18,6 @@
 # summary: "Skill extractor — extracts skill prototypes from successful task executions"
 # authority: organs/D-Extension/AGENTS.md
 # ---
-from __future__ import annotations
 
 import asyncio
 import logging

@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import sqlite3
@@ -62,9 +64,9 @@ logger = logging.getLogger(__name__)
 class RateLimitConfig:
     """速率限制配置"""
 
-    requests_per_window: int = 100  # 窗口期内最大请求数
+    requests_per_window: int = 500  # 窗口期内最大请求数
     window_seconds: int = 60  # 窗口大小（秒）
-    burst_size: int = 10  # 突发请求容量
+    burst_size: int = 50  # 突发请求容量
 
 
 class PersistentRateLimiter(BaseMembrane):

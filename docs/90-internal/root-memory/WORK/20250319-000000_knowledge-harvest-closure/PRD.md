@@ -14,7 +14,7 @@ updated: 2026-03-19T00:00:00+08:00
 - 工厂函数: 注册成功 ✅
 - 链式测试: 全部通过 ✅
 - 文档更新: WORK_SUMMARY.md已更新 ✅
-
+Authority: docs/AGENTS.md
 ---
 
 ## Context

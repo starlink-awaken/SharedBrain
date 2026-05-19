@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -15,21 +17,20 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federated Slo Manager ≡ Manager
+# 内涵 ≝ {Federated, Slo, Manager}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, FederatedSloManager)}
+# 功能 ⊢ {Federated_Slo, Slo_Manager, Manager_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time
 from dataclasses import dataclass
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError as exc:
-    raise RuntimeError(
-        "FederatedSLOManager requires BaseMembrane; refusing to degrade silently "
-        "to an in-module stub."
-    ) from exc
-
 
 _log = logging.getLogger(__name__)
 
@@ -58,7 +59,7 @@ class FederatedSLOPolicy:
     node_tolerance: float = 0.1  # 10%容忍度
 
 
-class FederatedSLOManager(BaseMembrane):
+class FederatedSLOManager:
     """联邦SLO管理器
 
     核心能力:
@@ -70,7 +71,7 @@ class FederatedSLOManager(BaseMembrane):
     """
 
     def __init__(self) -> None:
-        super().__init__(metadata_path="nucleus/Z-Microkernel/organs/federated_slo_manager.py")
+        self._metadata_path = "nucleus/Z-Microkernel/organs/federated_slo_manager.py"
 
         # 节点SLO状态
         self._node_status: dict[str, NodeSLOStatus] = {}

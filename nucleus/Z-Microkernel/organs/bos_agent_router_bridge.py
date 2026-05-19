@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Agent Router Bridge ≡ Router
+# 内涵 ≝ {Bos, Agent, Router, Bridge}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, BosAgentRouterBridge)}
+# 功能 ⊢ {Bos_Agent, Agent_Router, Router_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 """
 Re-export shim so that both of these import paths resolve to the same module:

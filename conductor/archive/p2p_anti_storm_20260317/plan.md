@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: P2P Anti-Storm & Congestion Control (TRK-021-STORM)
 
 ## Phase 1: 限流器与熔断器核心实装 (Core Control Logic)

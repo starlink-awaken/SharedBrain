@@ -1,0 +1,13 @@
+{
+  "id": "ecos-perception-bdc11c9e4650",
+  "topic": "state.changed",
+  "publisher": "CAPTURE_WATCHER",
+  "payload": "{\"summary\": \"NEW: report - 20260513-113445_analyze-the-evolution-of-transformer-arc_EN.md\", \"detail\": \"{\\\"path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-113445_analyze-the-evolution-of-transformer-arc_EN.md\\\", \\\"sha256\\\": \\\"bdc11c9e4650ecf2ee87d8c1fbd99d3391a03dd94af0a29340f805468c0322ba\\\", \\\"size\\\": 3538, \\\"mtime\\\": \\\"2026-05-13T11:34:45.618562+08:00\\\", \\\"detected_at\\\": \\\"2026-05-14T00:27:13.588871+08:00\\\", \\\"classification\\\": \\\"report\\\", \\\"readability\\\": {\\\"size\\\": 3538, \\\"approx_lines\\\": 46, \\\"has_structure\\\": true, \\\"is_readable\\\": true}, \\\"full_path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-113445_analyze-the-evolution-of-transformer-arc_EN.md\\\"}\", \"payload\": \"{\\\"summary\\\": \\\"NEW: report - 20260513-113445_analyze-the-evolution-of-transformer-arc_EN.md\\\", \\\"detail\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-113445_analyze-the-evolution-of-transformer-arc_EN.md\\\\\\\", \\\\\\\"sha256\\\\\\\": \\\\\\\"bdc11c9e4650ecf2ee87d8c1fbd99d3391a03dd94af0a29340f805468c0322ba\\\\\\\", \\\\\\\"size\\\\\\\": 3538, \\\\\\\"mtime\\\\\\\": \\\\\\\"2026-05-13T11:34:45.618562+08:00\\\\\\\", \\\\\\\"detected_at\\\\\\\": \\\\\\\"2026-05-14T00:27:13.588871+08:00\\\\\\\", \\\\\\\"classification\\\\\\\": \\\\\\\"report\\\\\\\", \\\\\\\"readability\\\\\\\": {\\\\\\\"size\\\\\\\": 3538, \\\\\\\"approx_lines\\\\\\\": 46, \\\\\\\"has_structure\\\\\\\": true, \\\\\\\"is_readable\\\\\\\": true}, \\\\\\\"full_path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-113445_analyze-the-evolution-of-transformer-arc_EN.md\\\\\\\"}\\\", \\\"action_required\\\": \\\"EXECUTE\\\", \\\"confidence\\\": 0.9, \\\"risk_level\\\": \\\"LOW\\\", \\\"priority\\\": \\\"P2\\\"}\", \"ecos_seq\": 49, \"ecos_timestamp\": \"2026-05-14T00:27:13.588871+08:00\"}",
+  "published_at": "2026-05-14T00:27:13.588871+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "perception-bdc11c9e4650"
+  }
+}

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tts Adapter ≡ Module
+# 内涵 ≝ {Tts, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TtsAdapter)}
+# 功能 ⊢ {Tts_Adapter, Init_Tts, Validate_Adapter}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: tts
@@ -15,7 +35,6 @@ Supported providers:
 - azure: Azure Speech Services
 """
 
-from __future__ import annotations
 
 import logging
 import os
@@ -125,7 +144,7 @@ class GoogleTTSAdapter(BaseVoiceOutput):
         self._sample_rate = config.sample_rate if config else 16000
         self._client = None
 
-    def _get_client(self):
+    def _get_client(self) -> object | None:
         if self._client is not None:
             return self._client
         try:

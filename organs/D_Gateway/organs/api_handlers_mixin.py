@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api Handlers Mixin ≡ Handler
+# 内涵 ≝ {Api, Handlers, Mixin}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ApiHandlersMixin)}
+# 功能 ⊢ {Api_Handlers, Handlers_Mixin, Mixin_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hmac
 import importlib

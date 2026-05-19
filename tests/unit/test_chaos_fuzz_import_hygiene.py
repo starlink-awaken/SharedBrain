@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,8 +8,16 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Chaos Fuzz Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Chaos, Fuzz, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestChaosFuzzImportHygiene)}
+# 功能 ⊢ {Test_Chaos, Chaos_Fuzz, Fuzz_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

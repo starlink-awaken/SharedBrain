@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Deep System Health Check & Robustness Hardening (v10.x.x)
 
 ## Overview

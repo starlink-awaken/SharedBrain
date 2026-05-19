@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -16,8 +18,16 @@ Tags:
   - rate-limiter
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Security Behavioral ≡ Test
+# 内涵 ≝ {Test, Security, Behavioral}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestSecurityBehavioral)}
+# 功能 ⊢ {Test_Security, Security_Behavioral, Behavioral_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # CognitiveCell API 文档
 
 **SharedBrain B-OS** | **版本**: 2.0.0 | **更新日期**: 2026-03-22
@@ -560,10 +565,10 @@ for cell in cells:
 
 ## 相关文档
 
-- [认知细胞架构设计](../architecture/cognitive-cell-v2.md)
-- [系统架构总览](../20-architecture/20-system-architecture.md)
-- [性能优化指南](../performance/optimization.md)
-- [监控和运维指南](../operations/cognitive-cell-ops.md)
+- 认知细胞架构设计
+- 系统架构总览
+- 性能优化指南
+- 监控和运维指南
 
 ---
 

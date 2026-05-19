@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Weighted Voting ≡ Module
+# 内涵 ≝ {Weighted, Voting}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WeightedVoting)}
+# 功能 ⊢ {Weighted_Voting, Init_Weighted, Validate_Voting}
+# =============================================================================
+
 """---
 Type: WeightedVoting
 Layer: L2
@@ -23,7 +41,7 @@ class WeightedBallot:
 class WeightedVoting:
     """加权投票系统"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._weights: dict[str, float] = {}
         self._ballots: dict[str, list[WeightedBallot]] = {}
 

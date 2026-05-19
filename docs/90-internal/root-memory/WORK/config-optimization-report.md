@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain 配置参数审查与优化报告
 
 ## 📊 执行摘要

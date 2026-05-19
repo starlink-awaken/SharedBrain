@@ -1,0 +1,27 @@
+{
+  "lane": "LTW21 lane C",
+  "domain": "D_Harvest",
+  "baseline_ann": 106,
+  "final_ann": 78,
+  "reduced": 28,
+  "changed_files": [
+    "organs/D_Harvest/examples/concurrent_harvest_example.py",
+    "organs/D_Harvest/integration/auto_patch.py",
+    "organs/D_Harvest/observability/metrics_collector.py",
+    "organs/D_Harvest/organs/factgraph_importer.py",
+    "organs/D_Harvest/tests/dynamic_test.py",
+    "organs/D_Harvest/tests/standalone_test.py",
+    "organs/D_Harvest/tests/test_quality_integration.py"
+  ],
+  "commands": [
+    "python3 -m ruff check organs/D_Harvest --select ANN --output-format json",
+    "python3 -m ruff check organs/D_Harvest/observability/metrics_collector.py organs/D_Harvest/integration/auto_patch.py organs/D_Harvest/organs/factgraph_importer.py organs/D_Harvest/tests/dynamic_test.py organs/D_Harvest/tests/standalone_test.py organs/D_Harvest/tests/test_quality_integration.py organs/D_Harvest/examples/concurrent_harvest_example.py --select ANN",
+    "python3 -m pytest organs/D_Harvest/tests/test_quality_integration.py::test_quality_validation_flow -q"
+  ],
+  "notes": [
+    "Edits were annotation-only in organs/D_Harvest scope.",
+    "Primary reductions came from high-density files (5,4,4,4,4,4,3 annotations respectively).",
+    "Focused ruff ANN check on changed files passed.",
+    "Focused pytest target passed (1 selected test)."
+  ]
+}

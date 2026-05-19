@@ -1,15 +1,32 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Idempotency Tracker ≡ Tracker
+# 内涵 ≝ {Idempotency, Tracker}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IdempotencyTracker)}
+# 功能 ⊢ {Idempotency_Tracker, Init_Idempotency, Validate_Tracker}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time
 from dataclasses import dataclass, field
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger = logging.getLogger(__name__)
 
@@ -22,11 +39,10 @@ class IdempotencyRecord:
     ttl_seconds: int = 86400
 
 
-class IdempotencyTracker(BaseMembrane):
+class IdempotencyTracker:
     """Tracks message idempotency keys to prevent duplicate processing."""
 
     def __init__(self, metadata_path: str = "idempotency_tracker"):
-        super().__init__(metadata_path=metadata_path)
         self._records: dict[str, IdempotencyRecord] = {}
         self._duplicates_prevented: int = 0
 

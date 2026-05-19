@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Monitoring ≡ Monitor
+# 内涵 ≝ {Monitoring}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Monitoring)}
+# 功能 ⊢ {Init_Monitoring, Execute_Monitoring, Validate_Monitoring}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # B-OS Monitoring CLI Surface

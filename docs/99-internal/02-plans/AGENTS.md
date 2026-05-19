@@ -25,6 +25,7 @@ Keywords: [plans, roadmap, strategy, execution]
 | `week2-completion-report.md` | Week 2 阶段完成报告 | 核对第二周交付物时 |
 | `digital-twin-evolution-roadmap.md` | 已完成路线图记录 | 查验已落地里程碑时 |
 | `2026-04-27-module-maturity-uplift-plan.md` | 当前模块成熟度提升路线图 | 规划文档迭代、风险修复和各 D-domain 成熟度提升时 |
+| `2026-05-16-next-phase-growth-governance-roadmap.md` | 当前下一阶段增长治理路线图 | 规划 observability / continuity / ecosystem / docs convergence / scenario proof 时 |
 
 ## ✍️ 操作规范
 
@@ -54,6 +55,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/plans/AGENTS.m
 - [product-strategy-v11.md](product-strategy-v11.md) — 产品战略研讨文档
 - [week2-completion-report.md](week2-completion-report.md) — Week 2 完成报告
 - [2026-04-27-module-maturity-uplift-plan.md](2026-04-27-module-maturity-uplift-plan.md) — 当前模块成熟度提升路线图
+- [2026-05-16-next-phase-growth-governance-roadmap.md](2026-05-16-next-phase-growth-governance-roadmap.md) — 当前下一阶段增长治理路线图
 - 其他计划/路线图文件保留为历史上下文；进入实施或归档后请迁移到对应目录
 
 ## 🔄 如何更新本文件

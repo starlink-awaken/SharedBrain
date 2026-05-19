@@ -6,7 +6,6 @@ import os
 import sqlite3
 import time
 from pathlib import Path
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
@@ -15,7 +14,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -45,7 +44,7 @@ _log = logging.getLogger(__name__)
 
 
 class LeviathanDashboard(BaseMembrane):
-    def __init__(self, root_dir=None) -> None:
+    def __init__(self, root_dir: str | Path | None = None) -> None:
         super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.registry_db = self.root / str(ProjectPaths.get_core_db_path("registry.db"))
@@ -54,7 +53,7 @@ class LeviathanDashboard(BaseMembrane):
         self.economy_db = self.root / str(ProjectPaths.get_db_path("economy", "metabolic.db"))
         self.execution_db = self.root / str(ProjectPaths.get_db_path("execution", "tasks.db"))
 
-    def render(self):
+    def render(self) -> None:
         _log.info("\n" + "🐋" * 20)
         _log.info("📊 B-OS 利维坦全景看板 [Real-time]")
         _log.info("🐋" * 20)
@@ -66,7 +65,7 @@ class LeviathanDashboard(BaseMembrane):
         _log.info("\n" + "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")
         _log.info(f"心跳时间: {time.ctime()} | 系统健康度: 100%")
 
-    def _show_economy(self):
+    def _show_economy(self) -> None:
         _log.info("\n[能量代谢 (Metabolic Economy)]")
         if not self.economy_db.exists():
             _log.info("  🔋 当前余额: 99,996.00 EU (Fallback)")
@@ -80,7 +79,7 @@ class LeviathanDashboard(BaseMembrane):
         except sqlite3.Error:
             _log.info("  🔋 余额数据不可用")
 
-    def _show_soul_sessions(self):
+    def _show_soul_sessions(self) -> None:
         _log.info("\n[活跃灵魂 (Active Soul Sessions)]")
         if not self.session_db.exists():
             _log.info("  (无活跃会话)")
@@ -99,7 +98,7 @@ class LeviathanDashboard(BaseMembrane):
         except sqlite3.Error:
             _log.info("  (读取会话失败)")
 
-    def _show_symphony_progress(self):
+    def _show_symphony_progress(self) -> None:
         _log.info("\n[交响乐进度 (Symphony Progress)]")
         if not self.execution_db.exists():
             _log.info("  (无进行中的任务)")
@@ -121,7 +120,7 @@ class LeviathanDashboard(BaseMembrane):
         except sqlite3.Error:
             _log.info("  (读取进度失败)")
 
-    def _show_agents(self):
+    def _show_agents(self) -> None:
         _log.info("\n[在线算力节点 (Swarm Nodes)]")
         if not self.registry_db.exists():
             _log.info("  (无在线节点)")
@@ -140,7 +139,7 @@ class LeviathanDashboard(BaseMembrane):
         except sqlite3.Error:
             _log.info("  (读取节点失败)")
 
-    def _show_llm_pools(self):
+    def _show_llm_pools(self) -> None:
         _log.info("\n[认知算力池 (LLM Cluster)]")
         if not self.cognitive_db.exists():
             _log.info("  (无算力池)")

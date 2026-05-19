@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,8 +11,16 @@ Summary: "Python import alias for the D-Voice organ."
 Authority: AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
 
-from __future__ import annotations
+
 
 from importlib import import_module
 from pathlib import Path

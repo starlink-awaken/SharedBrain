@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Omni-Cognitive Docstring Coverage (TRK-020-DOCS)
 
 ## Overview

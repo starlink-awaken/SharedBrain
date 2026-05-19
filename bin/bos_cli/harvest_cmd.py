@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Harvest Cmd ≡ Module
+# 内涵 ≝ {Harvest, Cmd}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, HarvestCmd)}
+# 功能 ⊢ {Harvest_Cmd, Init_Harvest, Validate_Cmd}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
@@ -6,7 +26,6 @@
 """
 知识收割 CLI 命令
 """
-from __future__ import annotations
 
 import argparse
 import time as _time

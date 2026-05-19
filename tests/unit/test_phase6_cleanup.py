@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Phase6 Cleanup ≡ Test
+# 内涵 ≝ {Test, Phase6, Cleanup}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPhase6Cleanup)}
+# 功能 ⊢ {Test_Phase6, Phase6_Cleanup, Cleanup_Init}
+# =============================================================================
+
 """Phase 6 cleanup verification tests — TD-001/005/007 resolution.
 
 Tests that:
@@ -6,7 +26,6 @@ Tests that:
 - docs/25-implementation/milestones/tech-debt-tracker.md marks TD-001, TD-005, TD-007 as RESOLVED
 """
 
-from __future__ import annotations
 
 import subprocess
 import sys

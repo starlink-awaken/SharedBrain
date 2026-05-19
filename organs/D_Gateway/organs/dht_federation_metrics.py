@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Metrics collection for DHT Federation Router.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dht Federation Metrics ≡ Module
+# 内涵 ≝ {Dht, Federation, Metrics}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DhtFederationMetrics)}
+# 功能 ⊢ {Dht_Federation, Federation_Metrics, Metrics_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time
@@ -140,7 +151,7 @@ class DHTFederationMetrics:
 class InstrumentedDHTFederationRouter(DHTFederationRouter):
     """DHTFederationRouter with built-in metrics collection."""
 
-    def __init__(self, *args, **kwargs) -> None:
+    def __init__(self, *args: object, **kwargs: object) -> None:
         """Initialize with metrics collection."""
         super().__init__(*args, **kwargs)
         self.metrics = DHTFederationMetrics()

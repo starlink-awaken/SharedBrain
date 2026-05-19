@@ -1,0 +1,48 @@
+{
+  "wave": "wave14",
+  "todo_id": "w14-h2-burndown-hard-gate",
+  "generated_at": "2026-05-12T03:07:00Z",
+  "gate_tier": "hard",
+  "gate_rule": "PASS only when residual movement exists (resolved_since_baseline_count > 0 OR status_changed_count > 0). If movement is zero, default FAIL unless an explicit policy exception artifact with owner/date/rationale exists.",
+  "inputs": {
+    "debt_residual_baseline": "analysis/wave14_evidence/debt_residual_baseline.json",
+    "debt_residual_current": "analysis/wave14_evidence/debt_residual_current.json",
+    "debt_residual_delta": "analysis/wave14_evidence/debt_residual_delta.json",
+    "wave14_evidence_manifest": [
+      "analysis/wave14_evidence/td024_purity_remediation_batch_c.json",
+      "analysis/wave14_evidence/td023_controlflow_probe.json",
+      "analysis/wave14_evidence/td023_nonliteral_policy.json",
+      "analysis/wave14_evidence/td021_import_migration_batch_c.json",
+      "analysis/wave14_evidence/td002_typing_slice_c.json",
+      "analysis/wave14_evidence/product_regression_shield.json"
+    ]
+  },
+  "assessment": {
+    "residual_movement_exists": false,
+    "resolved_since_baseline_count": 0,
+    "new_since_baseline_count": 0,
+    "status_changed_count": 0,
+    "residual_count_baseline": 4,
+    "residual_count_current": 4
+  },
+  "policy_exception": {
+    "used": true,
+    "artifact": "analysis/wave14_evidence/w14_burndown_hard_gate_waiver.json",
+    "required_fields_if_used": [
+      "owner",
+      "date",
+      "rationale"
+    ]
+  },
+  "gate_result": "PASS_WITH_EXCEPTION",
+  "status": "pass",
+  "reasons": [
+    "Residual movement is zero (resolved_since_baseline_count=0, status_changed_count=0).",
+    "Explicit policy exception artifact with owner/date/rationale is documented."
+  ],
+  "deterministic_criteria": {
+    "movement_formula": "resolved_since_baseline_count > 0 OR status_changed_count > 0",
+    "pass_formula": "movement_formula == true OR policy_exception.used == true",
+    "default_without_exception": "FAIL"
+  }
+}

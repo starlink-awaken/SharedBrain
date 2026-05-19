@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Archetype
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
 Summary: 'Semantic cache with embedding-based similarity for intent classifications.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Semantic Cache V2 ≡ Module
+# 内涵 ≝ {Semantic, Cache, V2}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SemanticCacheV2)}
+# 功能 ⊢ {Semantic_Cache, Cache_V2, V2_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import logging

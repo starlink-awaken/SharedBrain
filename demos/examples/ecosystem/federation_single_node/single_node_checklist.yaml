@@ -1,0 +1,13 @@
+surface: federation
+starter_id: federation-single-node-starter
+default_tier: single-node
+journey_id: federation-min-supported-journey
+smoke_commands:
+  - bos health
+  - bos pulse --follow --metrics --slo
+  - kubectl get pods -n sharedbrain
+rollback_ref: docs/03-operations/ecosystem-rollback-runbook.md
+readiness_ref: docs/03-operations/ecosystem-governance-readiness.md
+proof_artifacts:
+  - analysis/wave5_evidence/S11_federation_multinode.log
+promotion_boundary: Do not promote beyond single-node without governance approval and rollback rehearsal.

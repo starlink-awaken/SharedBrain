@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS Implementation Gap Analysis
 ## Comprehensive Vision vs. Reality Audit
 

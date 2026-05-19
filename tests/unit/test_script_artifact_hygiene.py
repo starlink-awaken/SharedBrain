@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,15 +8,26 @@ Version: 1.0.0
 Owner: "@Copilot"
 Layer: tests/unit
 Summary: Guard script helper reproducibility and generated artifact hygiene.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Script Artifact Hygiene ≡ Test
+# 内涵 ≝ {Test, Script, Artifact, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestScriptArtifactHygiene)}
+# 功能 ⊢ {Test_Script, Script_Artifact, Artifact_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import subprocess
 import sys
 from pathlib import Path
+
+from tests.unit.bootstrap import load_module_from_path
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -63,6 +76,68 @@ def test_personal_ingest_pipeline_imports_tracker_without_sys_path_mutation() ->
     assert "sys.path.insert" not in source
     assert "from scripts.personal_ingest.tracker import" not in source
     assert "from .tracker import get_changed_files, mark_synced" in source
+
+
+def test_td021_batch_a_scripts_use_shared_bootstrap_helper() -> None:
+    """TD-021 batch A scripts must route import bootstrap through scripts.bootstrap."""
+    targets = [
+        ROOT / "scripts" / "inject_conflicting_facts.py",
+        ROOT / "scripts" / "inject_longevity_facts.py",
+        ROOT / "scripts" / "verify_dlq_routing.py",
+        ROOT / "scripts" / "verify_eu_preallocation.py",
+    ]
+
+    for path in targets:
+        source = path.read_text(encoding="utf-8")
+        lines = source.splitlines()
+        assert "ensure_project_root_on_sys_path" in source
+        assert not any(line.lstrip().startswith("sys.path.insert(") for line in lines), path.as_posix()
+        assert not any(line.lstrip().startswith("sys.path.append(") for line in lines), path.as_posix()
+
+
+def test_factgraph_injection_entrypoints_use_shared_access_seam() -> None:
+    """FactGraph injection/verification entrypoints must use the shared access seam."""
+    targets = [
+        ROOT / "scripts" / "inject_conflicting_facts.py",
+        ROOT / "scripts" / "inject_longevity_facts.py",
+        ROOT / "scripts" / "update_coffee_consensus.py",
+        ROOT / "scripts" / "verify_coffee_consensus.py",
+        ROOT / "scripts" / "verify_knowledge_injection.py",
+        ROOT / "workflows" / "personal_ingest" / "ingest_to_factgraph.py",
+    ]
+
+    missing_access_imports: list[str] = []
+    direct_factgraph_imports: list[str] = []
+    raw_sqlite_usage: list[str] = []
+    sys_path_mutations: list[str] = []
+    for path in targets:
+        source = path.read_text(encoding="utf-8")
+        lines = source.splitlines()
+        if "organs.D_Memory.organs.fact_graph_access" not in source:
+            missing_access_imports.append(path.as_posix())
+        if "from organs.D_Memory.organs.fact_graph import FactGraph" in source:
+            direct_factgraph_imports.append(path.as_posix())
+        if "sqlite3" in source:
+            raw_sqlite_usage.append(path.as_posix())
+        if any(line.lstrip().startswith("sys.path.insert(") for line in lines):
+            sys_path_mutations.append(path.as_posix())
+
+    assert not missing_access_imports, (
+        "FactGraph entrypoints must import the shared access seam: "
+        + ", ".join(missing_access_imports)
+    )
+    assert not direct_factgraph_imports, (
+        "FactGraph entrypoints must not import FactGraph directly: "
+        + ", ".join(direct_factgraph_imports)
+    )
+    assert not raw_sqlite_usage, (
+        "FactGraph entrypoints must not bypass the shared access seam with sqlite3: "
+        + ", ".join(raw_sqlite_usage)
+    )
+    assert not sys_path_mutations, (
+        "FactGraph entrypoints must not mutate sys.path directly: "
+        + ", ".join(sys_path_mutations)
+    )
 
 
 def test_script_workflow_compat_modules_delegate_to_workflows() -> None:
@@ -863,11 +938,10 @@ def test_all_navigator_agents_md_pass_context_compiler() -> None:
     Symlink-aliased duplicates (e.g. ``organs/D-Voice`` vs ``D_Voice``)
     are deduplicated by realpath.
     """
-    sys.path.insert(0, str(ROOT / "organs" / "D-Logos" / "organs"))
-    try:
-        import context_compiler
-    finally:
-        sys.path.pop(0)
+    context_compiler = load_module_from_path(
+        "tests_context_compiler",
+        ROOT / "organs" / "D-Logos" / "organs" / "context_compiler.py",
+    )
 
     result = subprocess.run(
         ["git", "ls-files"],

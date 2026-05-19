@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 仿生反思与高级搜索 (TRK-031-EVO)
 
 ## Phase 1: The DreamEngine [checkpoint: b62483e]

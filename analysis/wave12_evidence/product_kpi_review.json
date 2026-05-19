@@ -1,0 +1,95 @@
+{
+  "wave": "wave12",
+  "review_round": "w12-r4",
+  "created_at": "2026-05-11T00:00:00Z",
+  "scope": [
+    "onboarding",
+    "ops",
+    "governance",
+    "workflow"
+  ],
+  "kpi_dimensions": [
+    {
+      "id": "canonical_path_consistency",
+      "title": "Canonical path consistency",
+      "status": "GREEN",
+      "metric": {
+        "value": 1.0,
+        "numerator": 3,
+        "denominator": 3,
+        "definition": "Canonical workflow declares canonical route and is reachable from both ops index and compatibility entry."
+      },
+      "evidence": [
+        "docs/03-operations/ops-governance-workflow.md:25",
+        "docs/03-operations/README.md:29",
+        "docs/40-operations/47-ops-governance-workflow.md:24"
+      ]
+    },
+    {
+      "id": "command_truthfulness_alignment",
+      "title": "Command truthfulness alignment",
+      "status": "GREEN",
+      "metric": {
+        "value": 1.0,
+        "numerator": 4,
+        "denominator": 4,
+        "definition": "Canonical command and compatibility alias semantics align across CLI guide, runbook, and quality test."
+      },
+      "evidence": [
+        "docs/01-users/03-guides/cli-guide.md:52",
+        "docs/01-users/03-guides/cli-guide.md:53",
+        "docs/03-operations/runbook.md:136",
+        "docs/03-operations/runbook.md:137",
+        "tests/unit/test_public_docs_quality.py:78"
+      ]
+    },
+    {
+      "id": "docs_journey_closure",
+      "title": "Docs journey closure",
+      "status": "GREEN",
+      "metric": {
+        "value": 1.0,
+        "numerator": 8,
+        "denominator": 8,
+        "definition": "Ops/governance workflow has all required steps, done criteria, and root-level journey entrypoints."
+      },
+      "evidence": [
+        "docs/03-operations/ops-governance-workflow.md:33",
+        "docs/03-operations/ops-governance-workflow.md:37",
+        "docs/03-operations/ops-governance-workflow.md:41",
+        "docs/03-operations/ops-governance-workflow.md:43",
+        "docs/03-operations/ops-governance-workflow.md:49",
+        "docs/README.md:20",
+        "docs/README.md:73",
+        "docs/README.md:76"
+      ]
+    },
+    {
+      "id": "compatibility_link_health",
+      "title": "Compatibility link health",
+      "status": "GREEN",
+      "metric": {
+        "value": 1.0,
+        "numerator": 7,
+        "denominator": 7,
+        "definition": "Every compatibility entry in docs/40-operations includes at least one live canonical link."
+      },
+      "evidence": [
+        "docs/40-operations/40-prerequisites.md:23",
+        "docs/40-operations/42-deployment-guide.md:23",
+        "docs/40-operations/43-slo-baseline.md:23",
+        "docs/40-operations/46-health-check-guide.md:23",
+        "docs/40-operations/46-runbook.md:22",
+        "docs/40-operations/47-ops-governance-workflow.md:24",
+        "docs/40-operations/60-troubleshooting-guide.md:23"
+      ]
+    }
+  ],
+  "product_view": {
+    "kpi_green": 4,
+    "kpi_total": 4,
+    "overall_status": "ON_TRACK",
+    "residual_debt_count": 4,
+    "residual_debt_source": "analysis/wave12_evidence/debt_residual_baseline.json"
+  }
+}

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [health, contracts, schema, slo, logging, diagnostics, json-schema]
 Summary: "Formal contract tests for health endpoints, JSON log schema, and bos doctor CLI (Ops 9.5)"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Health Contracts ≡ Test
+# 内涵 ≝ {Test, Health, Contracts}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHealthContracts)}
+# 功能 ⊢ {Test_Health, Health_Contracts, Contracts_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Health Contract Tests — Wave 12 Ops gap closure

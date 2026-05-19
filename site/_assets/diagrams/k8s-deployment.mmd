@@ -1,0 +1,46 @@
+flowchart TB
+    subgraph "External"
+        Users[Users]
+        DNS[DNS]
+    end
+    
+    subgraph "Kubernetes Cluster"
+        Ingress[NGINX Ingress<br/>SSL Termination]
+        
+        subgraph "sharedbrain Namespace"
+            SVC1[API Service<br/>Port: 7420]
+            SVC2[Health Service<br/>Port: 8080]
+            
+            subgraph "B-OS Pods"
+                API1[API Pod 1]
+                API2[API Pod 2]
+                API3[API Pod 3]
+            end
+            
+            subgraph "Dependencies"
+                PG[(PostgreSQL)]
+                Redis[(Redis)]
+            end
+            
+            subgraph "Storage"
+                PVC[Persistent Volume
+Claim]
+            end
+        end
+    end
+    
+    Users --> DNS
+    DNS --> Ingress
+    Ingress --> SVC1
+    Ingress --> SVC2
+    SVC1 --> API1
+    SVC1 --> API2
+    SVC1 --> API3
+    
+    API1 --> PG
+    API1 --> Redis
+    API1 --> PVC
+    API2 --> PG
+    API2 --> Redis
+    API3 --> PG
+    API3 --> Redis

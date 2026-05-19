@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Lead-Sub Agent Synergy (TRK-030-EVO)
 
 ## Phase 1: Cognitive Core - The Lead Agent [checkpoint: f688d9c]

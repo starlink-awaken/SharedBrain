@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Xai Framework ≡ Module
+# 内涵 ≝ {Xai, Framework}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, XaiFramework)}
+# 功能 ⊢ {Xai_Framework, Init_Xai, Validate_Framework}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
@@ -30,7 +48,6 @@ import json
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -51,10 +68,10 @@ class DecisionTrace:
     decision_id: str
     timestamp: float
     decision_type: str
-    input_data: dict[str, Any]
-    execution_path: list[dict[str, Any]]
-    intermediate_results: list[dict[str, Any]]
-    final_output: Any
+    input_data: dict[str, object]
+    execution_path: list[dict[str, object]]
+    intermediate_results: list[dict[str, object]]
+    final_output: object
     model_version: str
     confidence_score: float
 
@@ -64,7 +81,7 @@ class KeyFactor:
     """Key factor affecting a decision"""
 
     name: str
-    value: Any
+    value: object
     importance: float  # 0.0 to 1.0
     direction: str  # 'positive', 'negative', 'neutral'
     contribution: float
@@ -83,10 +100,10 @@ class Explanation:
     confidence: float
     recommendations: list[str]
     alternatives: list[str]
-    audit_info: dict[str, Any]
+    audit_info: dict[str, object]
     timestamp: float = field(default_factory=time.time)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         """Convert explanation to dictionary"""
         return {
             "decision_id": self.decision_id,
@@ -114,11 +131,11 @@ class Explanation:
 class DecisionTracer:
     """Traces the complete decision-making process"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.traces: dict[str, DecisionTrace] = {}
         self.trace_hooks: list[callable] = []
 
-    def start_trace(self, decision_type: str, input_data: dict[str, Any]) -> str:
+    def start_trace(self, decision_type: str, input_data: dict[str, object]) -> str:
         """Start tracing a new decision"""
         decision_id = self._generate_decision_id(input_data)
 
@@ -141,10 +158,10 @@ class DecisionTracer:
         self,
         decision_id: str,
         component: str,
-        input_data: Any,
-        output_data: Any,
-        metadata: dict[str, Any] = None,
-    ):
+        input_data: object,
+        output_data: object,
+        metadata: dict[str, object] = None,
+    ) -> None:
         """Record a step in the decision process"""
         if decision_id not in self.traces:
             return
@@ -159,7 +176,7 @@ class DecisionTracer:
 
         self.traces[decision_id].execution_path.append(step)
 
-    def record_intermediate(self, decision_id: str, stage: str, result: Any):
+    def record_intermediate(self, decision_id: str, stage: str, result: object) -> None:
         """Record intermediate result"""
         if decision_id not in self.traces:
             return
@@ -172,7 +189,7 @@ class DecisionTracer:
             }
         )
 
-    def finalize_trace(self, decision_id: str, final_output: Any, confidence: float):
+    def finalize_trace(self, decision_id: str, final_output: object, confidence: float) -> None:
         """Finalize the decision trace"""
         if decision_id not in self.traces:
             return
@@ -185,13 +202,13 @@ class DecisionTracer:
         """Retrieve a decision trace"""
         return self.traces.get(decision_id)
 
-    def _generate_decision_id(self, input_data: dict[str, Any]) -> str:
+    def _generate_decision_id(self, input_data: dict[str, object]) -> str:
         """Generate unique decision ID"""
         data_str = json.dumps(input_data, sort_keys=True)
         hash_val = hashlib.sha256(data_str.encode()).hexdigest()[:16]
         return f"DEC-{int(time.time())}-{hash_val}"
 
-    def _sanitize_data(self, data: Any) -> Any:
+    def _sanitize_data(self, data: object) -> object:
         """Sanitize data for storage"""
         if isinstance(data, (str, int, float, bool)):
             return data
@@ -205,15 +222,15 @@ class DecisionTracer:
 class KeyFactorAnalyzer:
     """Analyzes key factors influencing decisions (SHAP-like)"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.feature_importance_cache: dict[str, list[KeyFactor]] = {}
 
     def analyze(
         self,
         decision_type: str,
-        input_data: dict[str, Any],
-        output_data: Any,
-        context: dict[str, Any] = None,
+        input_data: dict[str, object],
+        output_data: object,
+        context: dict[str, object] = None,
     ) -> list[KeyFactor]:
         """
         Analyze key factors for a decision
@@ -252,7 +269,7 @@ class KeyFactorAnalyzer:
         return factors[:10]  # Return top 10 factors
 
     def _calculate_importance(
-        self, feature: str, value: Any, output: Any, context: dict[str, Any]
+        self, feature: str, value: object, output: object, context: dict[str, object]
     ) -> float:
         """Calculate feature importance"""
         # Simplified importance calculation
@@ -283,7 +300,7 @@ class KeyFactorAnalyzer:
 
         return round(base_importance, 3)
 
-    def _determine_direction(self, feature: str, value: Any, output: Any) -> str:
+    def _determine_direction(self, feature: str, value: object, output: object) -> str:
         """Determine if feature contributes positively or negatively"""
         # Simplified direction logic
         if isinstance(value, bool):
@@ -303,7 +320,7 @@ class KeyFactorAnalyzer:
         return 0.0
 
     def _generate_factor_description(
-        self, feature: str, value: Any, direction: str, importance: float
+        self, feature: str, value: object, direction: str, importance: float
     ) -> str:
         """Generate human-readable factor description"""
         direction_text = {
@@ -532,7 +549,7 @@ class XAIFramework(BaseMembrane):
     - Resource optimization explanations
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         metadata_path = "organs/D-Governance/organs/xai_framework.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -561,7 +578,7 @@ class XAIFramework(BaseMembrane):
             print(f"Error initializing XAI Framework: {e}")
             return False
 
-    def start_decision(self, decision_type: str, input_data: dict[str, Any]) -> str:
+    def start_decision(self, decision_type: str, input_data: dict[str, object]) -> str:
         """Start tracking a decision"""
         return self.tracer.start_trace(decision_type, input_data)
 
@@ -569,17 +586,17 @@ class XAIFramework(BaseMembrane):
         self,
         decision_id: str,
         component: str,
-        input_data: Any,
-        output_data: Any,
-        metadata: dict[str, Any] = None,
-    ):
+        input_data: object,
+        output_data: object,
+        metadata: dict[str, object] = None,
+    ) -> None:
         """Record a decision step"""
         self.tracer.record_step(decision_id, component, input_data, output_data, metadata)
 
     def explain_decision(
         self,
         decision_id: str,
-        output_data: Any,
+        output_data: object,
         confidence: float,
         level: ExplanationLevel = ExplanationLevel.STANDARD,
     ) -> Explanation:
@@ -638,7 +655,7 @@ class XAIFramework(BaseMembrane):
 
     def export_audit_report(
         self, start_time: float | None = None, end_time: float | None = None
-    ) -> dict[str, Any]:
+    ) -> dict[str, object]:
         """Export audit report of all decisions"""
         explanations = list(self._explanation_cache.values())
 
@@ -657,7 +674,7 @@ class XAIFramework(BaseMembrane):
             "statistics": self.stats,
         }
 
-    def _build_context(self, trace: DecisionTrace) -> dict[str, Any]:
+    def _build_context(self, trace: DecisionTrace) -> dict[str, object]:
         """Build context for factor analysis"""
         context = {}
 
@@ -668,13 +685,13 @@ class XAIFramework(BaseMembrane):
 
         return context
 
-    def _update_avg_factors(self, num_factors: int):
+    def _update_avg_factors(self, num_factors: int) -> None:
         """Update average factors statistic"""
         n = self.stats["explanations_generated"]
         current_avg = self.stats["avg_factors_per_decision"]
         self.stats["avg_factors_per_decision"] = (current_avg * (n - 1) + num_factors) / n
 
-    def get_stats(self) -> dict[str, Any]:
+    def get_stats(self) -> dict[str, object]:
         """Get XAI framework statistics"""
         return {
             **self.stats,
@@ -686,7 +703,7 @@ class XAIFramework(BaseMembrane):
 # ============== Test ==============
 
 
-async def test_xai_framework():
+async def test_xai_framework() -> None:
     """Test XAI framework"""
     print("Testing XAI Framework...")
 

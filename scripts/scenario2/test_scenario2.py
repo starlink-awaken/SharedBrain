@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Scenario2 ≡ Test
+# 内涵 ≝ {Test, Scenario2}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, TestScenario2)}
+# 功能 ⊢ {Test_Scenario2, Init_Test, Validate_Scenario2}
+# =============================================================================
+
 # ---
 # domain: scripts
 # layer: tool
 # status: compatibility
 # ---
 """Compatibility tests for scripts.scenario2 facades."""
-from __future__ import annotations
 
 import importlib
 

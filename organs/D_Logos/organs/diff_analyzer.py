@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -21,27 +23,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -153,7 +155,7 @@ class DiffReport:
 class DiffAnalyzer(BaseMembrane):
     """差异分析器"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Logos/organs/diff_analyzer.py")
         self.matches: list[MatchResult] = []
 
@@ -435,7 +437,7 @@ class DiffAnalyzer(BaseMembrane):
 
         return recommendations
 
-    def export_report(self, report: DiffReport, output_path: Path):
+    def export_report(self, report: DiffReport, output_path: Path) -> None:
         """导出差异报告"""
         data = {
             "summary": {

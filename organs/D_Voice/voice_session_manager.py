@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Voice Session Manager ≡ Manager
+# 内涵 ≝ {Voice, Session, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VoiceSessionManager)}
+# 功能 ⊢ {Voice_Session, Session_Manager, Manager_Init}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: session
@@ -16,7 +36,6 @@ Handles:
 - Speech → Intent routing through VoiceIntentDigestor
 """
 
-from __future__ import annotations
 
 import asyncio
 import logging
@@ -25,9 +44,9 @@ import time
 import uuid
 from collections.abc import Callable
 from enum import Enum
-from typing import Any
+from typing import Any, Protocol
 
-from .interfaces.voice_io import VoiceConfig, VoiceResult
+from .interfaces.voice_io import VoiceConfig, VoiceInputProvider, VoiceOutputProvider, VoiceResult
 
 try:
     from organs.D_Continuity.organs.session.session_sync import SessionSync
@@ -50,6 +69,32 @@ _log = logging.getLogger(__name__)
 _SESSION_REGISTRY_LOCK = threading.RLock()
 _SESSION_REGISTRY: dict[str, Any] = {}
 _VOICE_RESULT_BUS_RUNTIME_ERRORS = (OSError, RuntimeError, TimeoutError, ValueError)
+
+
+class _IntentDigestorProtocol(Protocol):
+    def ingest(self, text: str, context: dict[str, Any] | None = None) -> object: ...
+
+
+class _WorkerDispatcherProtocol(Protocol):
+    def dispatch_queued_particles(
+        self,
+        session_id: str,
+        *,
+        possession_session_manager: object | None = None,
+    ) -> object: ...
+    def record_execution_outcome(
+        self,
+        task_id: str,
+        *,
+        result: object | None = None,
+        error: str | None = None,
+    ) -> dict[str, object]: ...
+    def consume_task_results(
+        self,
+        worker_id: str,
+        *,
+        task_id: str | None = None,
+    ) -> list[dict[str, object]]: ...
 
 
 class SessionState(Enum):
@@ -81,9 +126,9 @@ class VoiceSessionManager:
 
     def __init__(
         self,
-        stt_provider: Any | None = None,
-        tts_provider: Any | None = None,
-        intent_digestor: Any | None = None,
+        stt_provider: VoiceInputProvider | None = None,
+        tts_provider: VoiceOutputProvider | None = None,
+        intent_digestor: _IntentDigestorProtocol | None = None,
         config: VoiceConfig | None = None,
     ) -> None:
         self._session_id = str(uuid.uuid4())
@@ -129,8 +174,8 @@ class VoiceSessionManager:
             if get_default_voice_session_particle_queue
             else None
         )
-        self._worker_dispatcher: Any | None = None
-        self._possession_session_manager: Any | None = None
+        self._worker_dispatcher: _WorkerDispatcherProtocol | None = None
+        self._possession_session_manager: object | None = None
         self._result_bus_subscriptions: set[tuple[str, str]] = set()
         with _SESSION_REGISTRY_LOCK:
             _SESSION_REGISTRY[self._session_id] = self
@@ -220,9 +265,9 @@ class VoiceSessionManager:
 
     def configure_execution_handoff(
         self,
-        worker_dispatcher: Any | None,
+        worker_dispatcher: _WorkerDispatcherProtocol | None,
         *,
-        possession_session_manager: Any | None = None,
+        possession_session_manager: object | None = None,
     ) -> None:
         """Attach an optional live execution handoff bridge for queued particles."""
         self._worker_dispatcher = worker_dispatcher
@@ -372,7 +417,7 @@ class VoiceSessionManager:
         self,
         task_id: str,
         *,
-        result: Any | None = None,
+        result: object | None = None,
         error: str | None = None,
     ) -> dict[str, Any]:
         if self._worker_dispatcher is None or not hasattr(

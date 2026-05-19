@@ -102,7 +102,7 @@ class KnowledgeExtractor(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         db_path = str(
             Path(self.metadata_path).parent.parent
@@ -485,7 +485,7 @@ class KnowledgeExtractor(BaseMembrane):
             else 0,
         }
 
-    def _save_entity(self, entity: ExtractedEntity, source_domain: str):
+    def _save_entity(self, entity: ExtractedEntity, source_domain: str) -> None:
         """保存实体到数据库"""
         db_path = str(
             Path(self.metadata_path).parent.parent
@@ -515,7 +515,7 @@ class KnowledgeExtractor(BaseMembrane):
         finally:
             conn.close()
 
-    def _save_relation(self, relation: ExtractedRelation, source_domain: str):
+    def _save_relation(self, relation: ExtractedRelation, source_domain: str) -> None:
         """保存关系到数据库"""
         db_path = str(
             Path(self.metadata_path).parent.parent
@@ -546,7 +546,7 @@ class KnowledgeExtractor(BaseMembrane):
         finally:
             conn.close()
 
-    def _save_pattern(self, pattern: ExtractedPattern, source_domain: str):
+    def _save_pattern(self, pattern: ExtractedPattern, source_domain: str) -> None:
         """保存模式到数据库"""
         db_path = str(
             Path(self.metadata_path).parent.parent
@@ -575,7 +575,7 @@ class KnowledgeExtractor(BaseMembrane):
         finally:
             conn.close()
 
-    def _save_extraction_history(self, history: dict[str, Any]):
+    def _save_extraction_history(self, history: dict[str, Any]) -> None:
         """保存提取历史到数据库"""
         db_path = str(
             Path(self.metadata_path).parent.parent
@@ -603,7 +603,7 @@ class KnowledgeExtractor(BaseMembrane):
         finally:
             conn.close()
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[KnowledgeExtractor] {message}")
 

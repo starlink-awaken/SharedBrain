@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,8 +9,16 @@ Layer: L3
 Authority: organs/D-Harness/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Harness Config ≡ Module
+# 内涵 ≝ {Harness, Config}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HarnessConfig)}
+# 功能 ⊢ {Harness_Config, Init_Harness, Validate_Config}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 from pathlib import Path
@@ -43,7 +53,7 @@ class HarnessConfig(BaseMembrane):
         except (yaml.YAMLError, ValueError, OSError):
             return cls()
 
-    def get(self, key: str, default: Any = None) -> Any:
+    def get(self, key: str, default: object | None = None) -> object | None:
         """Dot-notation get: 'a.b.c' → data['a']['b']['c']."""
         parts = key.split(".")
         node: Any = self._data

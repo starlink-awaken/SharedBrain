@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: HotLoader Security Hardening (TRK-032-SEC)
 
 ## Phase 1: AST Sanitizer [checkpoint: ceee129]

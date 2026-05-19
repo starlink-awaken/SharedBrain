@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 全面深度分析 - 执行摘要
 
 ## 🎯 分析概要

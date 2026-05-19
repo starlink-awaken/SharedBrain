@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,8 +16,16 @@ Tags:
 - expression
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Phenotype Engine ≡ Engine
+# 内涵 ≝ {Phenotype, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PhenotypeEngine)}
+# 功能 ⊢ {Phenotype_Engine, Init_Phenotype, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import logging

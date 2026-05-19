@@ -1,18 +1,21 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import copy
 import json
 import logging
 import sys
 import uuid
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Protocol
@@ -116,7 +119,7 @@ class SessionCheckpoint:
 class TimedPolicy(BaseMembrane):
     """定时检查点策略"""
 
-    def __init__(self, interval_seconds: int = 60):
+    def __init__(self, interval_seconds: int = 60) -> None:
         super().__init__()
         self.interval = interval_seconds
 
@@ -131,7 +134,7 @@ class TimedPolicy(BaseMembrane):
 class OperationPolicy(BaseMembrane):
     """操作计数检查点策略"""
 
-    def __init__(self, interval: int = 10):
+    def __init__(self, interval: int = 10) -> None:
         super().__init__()
         self.interval = interval
 
@@ -142,7 +145,7 @@ class OperationPolicy(BaseMembrane):
 class MemoryPolicy(BaseMembrane):
     """内存阈值检查点策略"""
 
-    def __init__(self, threshold_mb: float = 10.0):
+    def __init__(self, threshold_mb: float = 10.0) -> None:
         super().__init__()
         self.threshold_bytes = threshold_mb * 1024 * 1024
 
@@ -159,7 +162,7 @@ class HybridPolicy(BaseMembrane):
         interval_seconds: int = 60,
         operation_interval: int = 10,
         memory_threshold_mb: float = 10.0,
-    ):
+    ) -> None:
         super().__init__()
         self.timed = TimedPolicy(interval_seconds)
         self.operation = OperationPolicy(operation_interval)
@@ -190,13 +193,13 @@ class CheckpointStorage(Protocol):
 class SQLiteCheckpointStorage(BaseMembrane):
     """SQLite 检查点存储"""
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         super().__init__()
         self.db_path = db_path
         self._db = SQLiteRelationalProvider(self.db_path)
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         self._db.connect()
         self._db.execute("PRAGMA journal_mode=WAL")
@@ -305,7 +308,7 @@ class SQLiteCheckpointStorage(BaseMembrane):
         except SQLiteError:
             return False
 
-    def _row_to_checkpoint(self, row) -> SessionCheckpoint:
+    def _row_to_checkpoint(self, row: Mapping[str, object] | object) -> SessionCheckpoint:
         """行转检查点"""
         data = row if isinstance(row, dict) else dict(row)
 
@@ -330,7 +333,7 @@ class CheckpointManager(BaseMembrane):
         storage: CheckpointStorage,
         policy: CheckpointPolicy | None = None,
         max_checkpoints: int = 10,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/checkpoint_manager.py")
         self.storage = storage
         self.policy = policy or HybridPolicy()
@@ -401,7 +404,7 @@ class CheckpointManager(BaseMembrane):
             "version": checkpoint.version,
         }
 
-    def _cleanup_old_checkpoints(self, session_id: str):
+    def _cleanup_old_checkpoints(self, session_id: str) -> None:
         """清理旧检查点"""
 
         checkpoints = self.storage.list(session_id)

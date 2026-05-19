@@ -1,0 +1,86 @@
+{
+  "wave": "wave13",
+  "task_id": "w13-r4-product-kpi-review",
+  "evaluated_after_lanes": [
+    "E",
+    "F"
+  ],
+  "generated_at": "2026-05-12T02:08:21Z",
+  "dimensions": {
+    "canonical_path_consistency": {
+      "status": "green",
+      "score": 1.0,
+      "summary": "Onboarding entrypoints consistently route to repository-root QUICKSTART.md across root/docs/user/overview surfaces.",
+      "evidence_refs": [
+        "README.md:42",
+        "docs/README.md:14",
+        "docs/01-users/README.md:20",
+        "docs/00-overview/README.md:22",
+        "tests/unit/test_docs_truth_boundaries.py:88-110"
+      ]
+    },
+    "command_truthfulness_alignment": {
+      "status": "green",
+      "score": 1.0,
+      "summary": "Canonical docs and test guardrails align on executable onboarding and ops/governance command surfaces.",
+      "evidence_refs": [
+        "QUICKSTART.md:43-59",
+        "docs/03-operations/runbook.md:136-143",
+        "docs/03-operations/ops-governance-workflow.md:45-60",
+        "tests/unit/test_docs_truth_boundaries.py:101-105",
+        "tests/unit/test_public_docs_quality.py:81-90,92-109"
+      ]
+    },
+    "docs_journey_closure": {
+      "status": "green",
+      "score": 1.0,
+      "summary": "Ops/governance workflow now provides canonical entrypoint, step artifacts, executable closure chain, and done criteria.",
+      "evidence_refs": [
+        "docs/03-operations/ops-governance-workflow.md:25-33,35-44,64-72",
+        "docs/03-operations/README.md:28-30,50",
+        "analysis/wave13_evidence/product_ops_gov_workflow_productization_b.json:17-21",
+        "tests/unit/test_public_docs_quality.py:64-79,81-90"
+      ]
+    },
+    "compatibility_link_health": {
+      "status": "green",
+      "score": 1.0,
+      "summary": "Legacy compatibility entrypoints explicitly redirect to canonical runbook/workflow/quickstart surfaces.",
+      "evidence_refs": [
+        "docs/40-operations/46-runbook.md:18-27",
+        "docs/40-operations/47-ops-governance-workflow.md:19-29",
+        "docs/00-overview/02-quick-start.md:18-23",
+        "docs/00-overview/05-getting-started.md:18-23",
+        "tests/unit/test_public_docs_quality.py:64-79,107-109"
+      ]
+    }
+  },
+  "product_view": {
+    "kpi_green": 4,
+    "kpi_total": 4,
+    "overall_status": "GREEN_WITH_RESIDUAL_DEBT",
+    "residual_debt_count": 4
+  },
+  "residual_debt": {
+    "count": 4,
+    "ids": [
+      "TD-002",
+      "TD-021",
+      "TD-023",
+      "TD-024"
+    ],
+    "source_refs": [
+      "analysis/wave13_evidence/debt_residual_baseline.json:15-40",
+      "analysis/wave13_evidence/debt_priority_baseline.json:14-42",
+      "analysis/wave13_evidence/product_debt_baseline.json:6-45",
+      "docs/25-implementation/milestones/tech-debt-tracker.md:67,81,83,84"
+    ]
+  },
+  "validation": {
+    "focused_docs_tests": {
+      "command": ".venv/bin/python -m pytest tests/unit/test_docs_truth_boundaries.py tests/unit/test_public_docs_quality.py -q",
+      "status": "pass",
+      "output": ".......... [100%]"
+    }
+  }
+}

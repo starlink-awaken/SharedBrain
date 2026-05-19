@@ -10,6 +10,15 @@ Compiled-From: []
 Keywords: [usage, tracking, metrics, compute, storage, api]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Usage Tracker ≡ Tracker
+# 内涵 ≝ {Usage, Tracker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UsageTracker)}
+# 功能 ⊢ {Usage_Tracker, Init_Usage, Validate_Tracker}
+# =============================================================================
+
 """使用量追踪器
 
 追踪租户资源使用量，支持计算时间、存储、API调用等多种资源类型
@@ -20,7 +29,8 @@ import sqlite3
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from types import TracebackType
+from typing import Any, Self
 
 from .models import ResourceType, UsageRecord, UsageReport
 
@@ -35,7 +45,7 @@ class UsageTracker:
         _conn: 数据库连接
     """
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         """初始化使用量追踪器
 
         Args:
@@ -56,7 +66,7 @@ class UsageTracker:
             self._conn.row_factory = sqlite3.Row
         return self._conn
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库表"""
         conn = self._get_conn()
         conn.execute("""
@@ -186,7 +196,7 @@ class UsageTracker:
         worker_type: str | None = None,
         storage_type: str | None = None,
         endpoint: str | None = None
-    ):
+    ) -> None:
         """保存记录到数据库"""
         conn = self._get_conn()
         record_id = str(uuid.uuid4())
@@ -363,17 +373,22 @@ class UsageTracker:
 
         return records
 
-    def close(self):
+    def close(self) -> None:
         """关闭数据库连接"""
         if self._conn:
             self._conn.close()
             self._conn = None
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> Self:
         """异步上下文管理器入口"""
         return self
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> bool:
         """异步上下文管理器退出"""
         self.close()
         return False

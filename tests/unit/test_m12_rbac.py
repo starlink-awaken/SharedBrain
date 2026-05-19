@@ -1,6 +1,25 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M12 Rbac ≡ Test
+# 内涵 ≝ {Test, M12, Rbac}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM12Rbac)}
+# 功能 ⊢ {Test_M12, M12_Rbac, Rbac_Init}
+# =============================================================================
+
 """Tests for Workstream U: RBAC + Audit Logging (M12)."""
 
-from __future__ import annotations
 
 import json
 import time

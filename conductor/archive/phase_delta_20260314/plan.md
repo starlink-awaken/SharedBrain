@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: SharedBrain Phase Delta — Performance, P2P & Evolution
 
 ## Phase 1: 性能深度治理 (P0) [checkpoint: perf-optimized]

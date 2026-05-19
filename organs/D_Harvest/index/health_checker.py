@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Checker ≡ Module
+# 内涵 ≝ {Health, Checker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HealthChecker)}
+# 功能 ⊢ {Health_Checker, Init_Health, Validate_Checker}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: index
@@ -8,7 +28,6 @@
 
 监控BM25和向量索引的健康状态。
 """
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
@@ -53,10 +72,10 @@ class IndexHealthChecker:
 
     def __init__(
         self,
-        knowledge_store=None,
-        index_manager=None,
+        knowledge_store: object | None = None,
+        index_manager: object | None = None,
         stale_threshold_seconds: int = 3600,
-    ):
+    ) -> None:
         """
         初始化健康检查器
 
@@ -267,7 +286,7 @@ class IndexHealthChecker:
 
 # 便捷函数
 async def check_index_health(
-    knowledge_store=None, index_manager=None
+    knowledge_store: object | None = None, index_manager: object | None = None
 ) -> HealthReport:
     """
     检查索引健康
@@ -284,7 +303,7 @@ async def check_index_health(
 
 
 async def repair_indexes(
-    knowledge_store=None, index_manager=None
+    knowledge_store: object | None = None, index_manager: object | None = None
 ) -> dict[str, Any]:
     """
     修复索引

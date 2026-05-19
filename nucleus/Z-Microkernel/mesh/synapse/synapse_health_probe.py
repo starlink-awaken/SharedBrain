@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Synapse Health Probe ≡ Module
+# 内涵 ≝ {Synapse, Health, Probe}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SynapseHealthProbe)}
+# 功能 ⊢ {Synapse_Health, Health_Probe, Probe_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: mesh
 # status: active
 # description: Health probing for synapse connections in the mesh layer
 # ---
-from __future__ import annotations
 
 import enum
 import threading

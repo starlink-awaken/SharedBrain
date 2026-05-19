@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Connection Pool ≡ Module
+# 内涵 ≝ {Connection, Pool}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ConnectionPool)}
+# 功能 ⊢ {Connection_Pool, Init_Connection, Validate_Pool}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -13,7 +33,6 @@ Connection Pool - 连接池管理
 提供可复用的连接管理，限制并发连接数，防止资源耗尽。
 """
 
-from __future__ import annotations
 
 import asyncio
 import time

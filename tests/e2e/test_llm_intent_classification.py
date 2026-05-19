@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'E2E tests for LLMIntentClassifier - intent recognition accuracy.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Llm Intent Classification ≡ Test
+# 内涵 ≝ {Test, Llm, Intent, Classification}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestLlmIntentClassification)}
+# 功能 ⊢ {Test_Llm, Llm_Intent, Intent_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 大模型Token太贵？用上下文压缩，成本直降90%
 
 ## 核心观点

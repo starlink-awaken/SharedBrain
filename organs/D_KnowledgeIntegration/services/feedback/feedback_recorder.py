@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Feedback Recorder ≡ Module
+# 内涵 ≝ {Feedback, Recorder}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FeedbackRecorder)}
+# 功能 ⊢ {Feedback_Recorder, Init_Feedback, Validate_Recorder}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -9,7 +29,6 @@
 将EvolutionLoop的结果写回FactGraph形成增强循环。
 """
 
-from __future__ import annotations
 
 import logging
 import uuid
@@ -29,7 +48,7 @@ class FeedbackRecorder:
     Evolution结果 → FeedbackRecorder → FactGraph → PatternExtractor → ...
     """
 
-    def __init__(self, fact_graph: FactGraph, namespace: str = "evolution"):
+    def __init__(self, fact_graph: FactGraph, namespace: str = "evolution") -> None:
         """
         初始化反馈记录器
 

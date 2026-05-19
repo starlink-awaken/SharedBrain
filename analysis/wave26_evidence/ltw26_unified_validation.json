@@ -1,0 +1,43 @@
+{
+  "wave": "LTW26",
+  "generated_at": "2026-05-14T01:35:30Z",
+  "validation": [
+    {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "status": "FAIL",
+      "summary": "320 failed, 12207 passed, 111 skipped, 221 errors, 1 xfailed, 5 subtests passed"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "status": "PASS",
+      "summary": "All checks passed."
+    },
+    {
+      "command": ".venv/bin/python bin/metadata_audit.py --strict",
+      "status": "PASS",
+      "summary": "Metadata Audit: 1503 files scanned, 0 missing frontmatter"
+    },
+    {
+      "command": ".venv/bin/python bin/validate_layer_isolation.py",
+      "status": "PASS",
+      "summary": "No layer violations found"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    }
+  ],
+  "gate_state": "PARTIAL_BLOCKED",
+  "blocker": "Full unit pytest has broad pre-existing failures outside TD-002 scope; non-pytest gates are green."
+}

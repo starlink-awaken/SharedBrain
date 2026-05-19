@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Builder'
 Layer: L3
 Summary: 'Neural Growth Circuit - Tool Factory for autonomous code generation, validation, and hot-reloading.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tool Factory ≡ Tool
+# 内涵 ≝ {Tool, Factory}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ToolFactory)}
+# 功能 ⊢ {Tool_Factory, Init_Tool, Validate_Factory}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import importlib.util
@@ -32,7 +43,7 @@ class ToolFactory(BaseMembrane):
     4. Registers the new tool dynamically.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.metadata_path = "organs/D-Logos/organs/tool_factory.py"
         self.organ_name = "ToolFactory"
@@ -57,7 +68,7 @@ class ToolFactory(BaseMembrane):
             return None, "global_forge unavailable"
         return global_forge, None
 
-    def _register_tool(self, tool_name: str, handler: Any) -> dict[str, Any]:
+    def _register_tool(self, tool_name: str, handler: object) -> dict[str, Any]:
         try:
             registry_module = importlib.import_module("organs.D_Execution.organs.tool_registry")
         except (ImportError, ModuleNotFoundError, AttributeError) as exc:

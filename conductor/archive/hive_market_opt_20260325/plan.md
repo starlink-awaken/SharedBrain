@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Hive Market Optimization & Starvation Prevention (TRK-039-EVO)
 
 ## Phase 1: Fairness - Epsilon-Greedy Selection

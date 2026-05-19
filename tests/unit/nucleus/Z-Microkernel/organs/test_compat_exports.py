@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Copilot"
 Layer: tests/unit
 Summary: Compatibility-export guards for nucleus.Z_Microkernel.organs.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Compat Exports ≡ Test
+# 内涵 ≝ {Test, Compat, Exports}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCompatExports)}
+# 功能 ⊢ {Test_Compat, Compat_Exports, Exports_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 

@@ -1,6 +1,24 @@
 #!/usr/bin/env python3
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Create Issues ≡ Module
+# 内涵 ≝ {Create, Issues}
+# 外延 ≝ {e | e ∈ Docs ∧ implements(e, CreateIssues)}
+# 功能 ⊢ {Create_Issues, Init_Create, Validate_Issues}
+# =============================================================================
+
+"""
+---
 Type: Script
 Layer: L0 (Tooling)
 Domain: github-automation

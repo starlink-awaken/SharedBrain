@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -10,10 +12,19 @@ Tags:
 - market
 - economy
 - dynamic-pricing
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nectar Market ≡ Module
+# 内涵 ≝ {Nectar, Market}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, NectarMarket)}
+# 功能 ⊢ {Nectar_Market, Init_Nectar, Validate_Market}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import dataclass, field
 

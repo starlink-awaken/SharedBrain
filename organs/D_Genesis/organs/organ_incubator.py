@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,7 +13,6 @@ Summary: 'OrganIncubator — organ lifecycle manager for the B-OS Genesis domain
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -137,7 +138,7 @@ class OrganIncubator(BaseMembrane):
         self._log.info("📝 [Incubator] Registered organ '%s' (%s)", organ_id, organ_class.__name__)
         return descriptor
 
-    def incubate(self, organ_id: str, **kwargs: Any) -> object | None:
+    def incubate(self, organ_id: str, **kwargs: object) -> object | None:
         """Instantiate and initialise a registered organ.
 
         The organ is constructed via ``organ_class(**kwargs)``.  If the

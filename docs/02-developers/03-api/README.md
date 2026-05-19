@@ -15,6 +15,17 @@ Summary: API reference navigator for BOS capabilities, OpenAPI, memory, tools, a
 
 > `docs/02-developers/03-api/` 存放对外 API、能力目录和接口参考文档。
 
+## Ecosystem productization docs
+
+> **Runtime core default path**: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`  
+> Plugin, MCP, and federation are ecosystem growth surfaces — not runtime core. Use these canonical docs to understand the default route, when to fail closed, and how to roll back.
+
+| Doc | Who uses it | Answers |
+|---|---|---|
+| [ecosystem-productization-profile.md](../03-operations/ecosystem-productization-profile.md) | Builder, operator, governance | What is the default route? What are the minimum supported journeys? |
+| [ecosystem-rollback-runbook.md](../03-operations/ecosystem-rollback-runbook.md) | Operator, on-call | When do we fail closed? Where is the rollback path? |
+| [ecosystem-governance-readiness.md](../03-operations/ecosystem-governance-readiness.md) | Governance owner | Who approves promotion? What evidence is required? |
+
 ## 📁 路由表
 
 | 路径 | 职责 | 何时进入 |

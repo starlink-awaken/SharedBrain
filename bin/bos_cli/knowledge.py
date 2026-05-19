@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,16 @@ Tags:
 Authority: bin/bos_cli/knowledge.py
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge ≡ Module
+# 内涵 ≝ {Knowledge}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Knowledge)}
+# 功能 ⊢ {Init_Knowledge, Execute_Knowledge, Validate_Knowledge}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import json
@@ -24,15 +34,155 @@ from pathlib import Path
 
 import click
 
+from .doctor_presenter import build_continuation_packet, render_doctor_text
+from .knowledge_presenter import render_knowledge_guide_text
+from .memory import _memory_db_defaults
+
 # =============================================================================
 # Default paths
 # =============================================================================
 _PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_GUIDE_GOALS: dict[str, dict[str, object]] = {
+    "find-facts": {
+        "goal": "find-facts",
+        "memory_command": 'bos memory query "D-Execution"',
+        "health_command": "bos knowledge health",
+        "history_command": "bos knowledge history --limit 10",
+        "doctor_command": "bos knowledge doctor --goal find-facts",
+        "next_actions": [
+            "Run `bos knowledge doctor --goal find-facts` when you want a quick readiness summary first.",
+            "Start with `bos memory query <term>` when you need shared or genetic facts.",
+            "Run `bos knowledge health` when you suspect the graph or ingestion path is unhealthy.",
+            "Run `bos knowledge history --limit 10` when you need to inspect recent injection behavior.",
+        ],
+    }
+}
 
 
 # =============================================================================
 # Command handlers
 # =============================================================================
+
+
+def handle_knowledge_guide(args: argparse.Namespace) -> None:
+    payload = _GUIDE_GOALS[args.goal]
+    if getattr(args, "json", False):
+        click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        return
+
+    click.echo(render_knowledge_guide_text(payload))
+
+
+def _load_knowledge_health_snapshot() -> dict[str, object] | None:
+    try:
+        from organs.D_Memory.organs.fact_graph_health_monitor import get_health_monitor
+    except ImportError:
+        return None
+
+    monitor = get_health_monitor()
+    return monitor.check_health(force_refresh=False)
+
+
+def _load_knowledge_history_entries(limit: int = 1) -> list[dict[str, object]] | None:
+    try:
+        from organs.D_KnowledgeIntegration.services.injection_metrics import (
+            get_injection_metrics_collector,
+        )
+    except ImportError:
+        return None
+
+    collector = get_injection_metrics_collector()
+    return collector.get_history(limit=limit)
+
+
+def handle_knowledge_doctor(args: argparse.Namespace) -> None:
+    goal_payload = _GUIDE_GOALS[args.goal]
+    db_defaults = _memory_db_defaults()
+    warm_exists = db_defaults["warm"].exists()
+    cold_exists = db_defaults["cold"].exists()
+    health_snapshot = _load_knowledge_health_snapshot()
+    history_entries = _load_knowledge_history_entries(limit=1)
+    status = "pass"
+    blockers: list[str] = []
+    checks = [
+        "Knowledge guide is available.",
+        "Memory query remains the default first hop for fact lookup.",
+        "Warm memory snapshot present." if warm_exists else "Warm memory snapshot missing.",
+        "Cold fact graph snapshot present." if cold_exists else "Cold fact graph snapshot missing.",
+    ]
+    continuation = build_continuation_packet(
+        branch_id="knowledge.query-default",
+        next_suggested_command=goal_payload["memory_command"],
+        fix_hint=(
+            "Start with the suggested memory query, then run "
+            f"`{goal_payload['health_command']}` if the graph looks unhealthy."
+        ),
+    )
+    if not warm_exists and not cold_exists:
+        status = "fail"
+        blockers.append("Both offline fact sources are missing.")
+        continuation = build_continuation_packet(
+            branch_id="knowledge.both-missing",
+            next_suggested_command=goal_payload["health_command"],
+            fix_hint=(
+                "Both offline fact sources are missing; do not rely on query results until "
+                "health is checked."
+            ),
+        )
+    elif not warm_exists:
+        status = "warn"
+        blockers.append("Warm memory snapshot missing.")
+        continuation = build_continuation_packet(
+            branch_id="knowledge.warm-missing",
+            next_suggested_command=goal_payload["health_command"],
+            fix_hint=(
+                "Warm memory snapshot is missing; verify local knowledge health before "
+                "trusting fact lookup."
+            ),
+        )
+    elif not cold_exists:
+        status = "warn"
+        blockers.append("Cold fact graph snapshot missing.")
+        continuation = build_continuation_packet(
+            branch_id="knowledge.cold-missing",
+            next_suggested_command=goal_payload["health_command"],
+            fix_hint=(
+                "Cold fact graph snapshot is missing; verify graph health before treating "
+                "results as complete."
+            ),
+        )
+    elif isinstance(health_snapshot, dict) and health_snapshot.get("is_healthy") is False:
+        status = "fail"
+        blockers.append("Knowledge graph health check is failing.")
+        continuation = build_continuation_packet(
+            branch_id="knowledge.unhealthy-graph",
+            next_suggested_command=goal_payload["health_command"],
+            fix_hint="The graph is unhealthy; inspect health output before continuing.",
+        )
+    elif isinstance(history_entries, list) and not history_entries:
+        status = "warn"
+        blockers.append("No recent knowledge history is available.")
+        continuation = build_continuation_packet(
+            branch_id="knowledge.empty-history",
+            next_suggested_command=goal_payload["memory_command"],
+            fix_hint=(
+                "No recent knowledge history is available; validate lookup manually from the "
+                "default first-hop query."
+            ),
+        )
+    payload = {
+        "journey": "knowledge",
+        "status": status,
+        "ready_checks": checks,
+        "blocking_findings": blockers,
+        "next_suggested_command": continuation["next_suggested_command"],
+        "fix_hint": continuation["fix_hint"],
+    }
+    if getattr(args, "json", False):
+        click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        return
+
+    click.echo(render_doctor_text(payload))
 
 
 def handle_knowledge_stats(args: argparse.Namespace) -> None:
@@ -230,6 +380,19 @@ def register_knowledge_parser(
     )
     knowledge_sub = knowledge.add_subparsers(dest="knowledge_cmd", metavar="<command>")
     knowledge_sub.required = True
+
+    p_guide = knowledge_sub.add_parser("guide", help="Route users to the right knowledge first-hop")
+    p_guide.add_argument("--goal", choices=sorted(_GUIDE_GOALS), default="find-facts")
+    p_guide.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_guide.set_defaults(func=handle_knowledge_guide)
+
+    p_doctor = knowledge_sub.add_parser(
+        "doctor",
+        help="Check knowledge readiness and suggest the next command",
+    )
+    p_doctor.add_argument("--goal", choices=sorted(_GUIDE_GOALS), default="find-facts")
+    p_doctor.add_argument("--json", action="store_true", help="JSON格式输出")
+    p_doctor.set_defaults(func=handle_knowledge_doctor)
 
     # bos knowledge stats
     p_stats = knowledge_sub.add_parser("stats", help="显示知识注入统计")

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,8 +12,16 @@ Constraint: "[!] COPY_ON_WRITE_SANDBOX_PROTOCOL"
 Summary: 'WorkspaceSandbox: Copy-on-Write 工作空间沙盒，支持 Agent 独立工作空间隔离'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Workspace Sandbox ≡ Module
+# 内涵 ≝ {Workspace, Sandbox}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WorkspaceSandbox)}
+# 功能 ⊢ {Workspace_Sandbox, Init_Workspace, Validate_Sandbox}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import json
@@ -22,7 +32,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from types import TracebackType
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -225,8 +235,8 @@ class WorkspaceSandbox(BaseMembrane):
         base_workspace_dir: Path | None = None,
         base_staging_dir: Path | None = None,
         quota_bytes: int = _AGENT_DISK_QUOTA_BYTES,
-        security_manager: Any | None = None,
-    ):
+        security_manager: object | None = None,
+    ) -> None:
         """
         Args:
             agent_id: Agent 标识符
@@ -314,10 +324,15 @@ class WorkspaceSandbox(BaseMembrane):
         if self.private_path.exists():
             shutil.rmtree(self.private_path, ignore_errors=True)
 
-    def __enter__(self):
+    def __enter__(self) -> WorkspaceSandbox:
         return self.enter()
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         if exc_type is None:
             self.exit()
         self.cleanup()

@@ -1,0 +1,35 @@
+{
+  "wave": "wave12",
+  "lane": "preflight",
+  "created_at": "2026-05-11T08:36:56Z",
+  "prioritized_debt_order": [
+    {
+      "rank": 1,
+      "id": "TD-024",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "rationale": "直接影响 CI 稳定性与诊断效率，阻断面最广。"
+    },
+    {
+      "rank": 2,
+      "id": "TD-021",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "rationale": "测试导入拓扑残留会持续影响收集稳定性与迁移成本。"
+    },
+    {
+      "rank": 3,
+      "id": "TD-023",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "rationale": "静态分析可靠性不足会削弱治理门禁与回归发现能力。"
+    },
+    {
+      "rank": 4,
+      "id": "TD-002",
+      "status": "IN_PROGRESS",
+      "priority": "P2",
+      "rationale": "类型注解债务为长期项，当前风险可控但需持续切片偿还。"
+    }
+  ]
+}

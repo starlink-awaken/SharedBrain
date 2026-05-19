@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Synapse Hot Reload ≡ Test
+# 内涵 ≝ {Test, Synapse, Hot, Reload}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSynapseHotReload)}
+# 功能 ⊢ {Test_Synapse, Synapse_Hot, Hot_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import pytest
 

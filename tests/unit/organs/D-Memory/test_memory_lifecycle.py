@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
 Status: ACTIVE
 Version: 1.0.0
 Summary: Integration tests for Memory Lifecycle Engine.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Lifecycle ≡ Test
+# 内涵 ≝ {Test, Memory, Lifecycle}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemoryLifecycle)}
+# 功能 ⊢ {Test_Memory, Memory_Lifecycle, Lifecycle_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 import time

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for technical reference notes under docs/50-reference/techni
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Reference Technical Notes Quality ≡ Test
+# 内涵 ≝ {Test, Reference, Technical, Notes, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestReferenceTechnicalNotesQuality)}
+# 功能 ⊢ {Test_Reference, Reference_Technical, Technical_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

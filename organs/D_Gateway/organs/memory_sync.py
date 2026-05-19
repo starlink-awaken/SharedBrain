@@ -32,7 +32,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -121,7 +121,7 @@ class MemorySyncManager(BaseMembrane):
 
     # ── Public API ────────────────────────────────────────────────────────────
 
-    def put(self, key: str, value: Any) -> MemoryEntry:
+    def put(self, key: str, value: object) -> MemoryEntry:
         """Write a local entry into HoloMemory."""
         entry = MemoryEntry(
             key=key,
@@ -200,7 +200,7 @@ class MemorySyncManager(BaseMembrane):
             "nodes_synced": list(self._nodes_synced),
         }
 
-    def push(self, key: str, value: Any, importance: float = 0.5) -> None:
+    def push(self, key: str, value: object, importance: float = 0.5) -> None:
         """Push a memory entry to the sync store."""
         entry = self.put(key, value)
         self._persist(entry)

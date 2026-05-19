@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Web Access Skill：Agent通用联网能力增强方案
 
 来源: https://zhuanlan.zhihu.com/p/2019429819641808014

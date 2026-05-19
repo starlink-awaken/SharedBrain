@@ -1,3 +1,4 @@
+from __future__ import annotations
 """
 ---
 Type: IntegrationTest
@@ -20,7 +21,6 @@ Tags:
 ---
 """
 
-from __future__ import annotations
 
 # ruff: noqa: I001
 

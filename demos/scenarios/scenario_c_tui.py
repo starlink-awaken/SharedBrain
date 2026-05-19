@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Demo
 Summary: 'Scenario C: TUI Command Center — Visualizing the Digital Lifeform.'
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Scenario C Tui ≡ Module
+# 内涵 ≝ {Scenario, C, Tui}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ScenarioCTui)}
+# 功能 ⊢ {Scenario_C, C_Tui, Tui_Init}
+# =============================================================================
+
 
 import asyncio
 import sys

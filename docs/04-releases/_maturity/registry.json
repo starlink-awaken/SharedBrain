@@ -40,6 +40,38 @@
       "truth_source": "docs/04-releases/_truth/ecosystem-adoption-gate.json",
       "evidence": "tests/unit/test_ecosystem_adoption_gate.py",
       "last_reviewed": "2026-05-16"
+    },
+    {
+      "surface": "ecosystem-surface-manifest",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+      "evidence": "tests/unit/test_ecosystem_starter_kit_baseline.py",
+      "last_reviewed": "2026-05-16"
+    },
+    {
+      "surface": "ecosystem-decision-rubric",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_truth/ecosystem-decision-rubric.json",
+      "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+      "last_reviewed": "2026-05-17"
+    },
+    {
+      "surface": "ecosystem-starter-kit-baseline",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
+      "evidence": "tests/unit/test_ecosystem_starter_kit_baseline.py",
+      "last_reviewed": "2026-05-16"
+    },
+    {
+      "surface": "ecosystem-operator-readiness",
+      "maturity": "core",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/04-releases/_truth/ecosystem-operator-readiness.json",
+      "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+      "last_reviewed": "2026-05-16"
     }
   ]
 }

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: SharedBrain 性能手术、P2P 演进与闭环自愈 (Phase Delta)
 
 ## 1. Overview

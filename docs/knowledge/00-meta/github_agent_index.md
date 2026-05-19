@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # GitHub Agent Repositories
 
 Collection of AI agent frameworks and orchestration systems from GitHub.

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -18,8 +20,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memory ≡ Module
+# 内涵 ≝ {Memory}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Memory)}
+# 功能 ⊢ {Init_Memory, Execute_Memory, Validate_Memory}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # PRD-006: Memory Surface CLI
@@ -37,6 +47,7 @@ from __future__ import annotations
 # =============================================================================
 import argparse
 import json
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -45,19 +56,29 @@ from typing import Any
 import click
 
 from .api_client import DaemonConnectionError, bos_call
+from .approval import emit_approval_journey_hints, emit_approval_preflight
 
 # ---------------------------------------------------------------------------
-# Default DB paths — resolved relative to the project root (offline mode)
+# Default DB paths — resolved relative to the active BOS runtime root
 # ---------------------------------------------------------------------------
-_PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_CODE_ROOT = Path(__file__).resolve().parents[2]
 
-_HOT_DB_DEFAULT = _PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "memory.db"
-_WARM_DB_DEFAULT = _PROJECT_ROOT / "data" / "db" / "memory" / "warm.db"
-_COLD_DB_DEFAULT = _PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db"
-# NKS Knowledge Graph database
-_KG_DB_DEFAULT = _PROJECT_ROOT / "organs" / "D-Memory" / "data" / "nks_graph.db"
-# Embedding cache for semantic search
-_EMBEDDING_CACHE_DEFAULT = _PROJECT_ROOT / "organs" / "D-Memory" / "data" / "embedding_cache.db"
+
+def _runtime_root() -> Path:
+    """Resolve the active BOS runtime root for offline/daemon-consistent paths."""
+    return Path(os.environ.get("BOS_ROOT", _CODE_ROOT)).resolve()
+
+
+def _memory_db_defaults(root: Path | None = None) -> dict[str, Path]:
+    active_root = root or _runtime_root()
+    return {
+        "hot": active_root / "data" / "db" / "organs" / "memory" / "memory.db",
+        "warm": active_root / "data" / "db" / "memory" / "warm.db",
+        "cold": active_root / "data" / "db" / "organs" / "memory" / "fact_graph.db",
+        "kg": active_root / "organs" / "D-Memory" / "data" / "nks_graph.db",
+        "embedding_cache": active_root / "organs" / "D-Memory" / "data" / "embedding_cache.db",
+        "roles": active_root / "data" / "db" / "organs" / "memory" / "roles.db",
+    }
 
 
 def _load_mount_summary() -> dict[str, Any]:
@@ -79,7 +100,7 @@ def _load_role_mount_summary(role_id: str) -> dict[str, Any]:
     try:
         from organs.D_Memory.organs.role_memory_manager import RoleMemoryManager
 
-        manager = RoleMemoryManager(str(_PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "roles.db"))
+        manager = RoleMemoryManager(str(_memory_db_defaults()["roles"]))
         return manager.summarize_role_mounts(role_id)
     except Exception:  # noqa: BLE001
         return {}
@@ -95,13 +116,15 @@ class _OfflineMemoryReader:
 
     def __init__(
         self,
-        hot_db: Path = _HOT_DB_DEFAULT,
-        warm_db: Path = _WARM_DB_DEFAULT,
-        cold_db: Path = _COLD_DB_DEFAULT,
+        hot_db: Path | None = None,
+        warm_db: Path | None = None,
+        cold_db: Path | None = None,
     ) -> None:
-        self.hot_db = hot_db
-        self.warm_db = warm_db
-        self.cold_db = cold_db
+        defaults = _memory_db_defaults()
+        self.root = _runtime_root()
+        self.hot_db = hot_db or defaults["hot"]
+        self.warm_db = warm_db or defaults["warm"]
+        self.cold_db = cold_db or defaults["cold"]
 
     # -------- low-level helpers --------
 
@@ -241,6 +264,25 @@ class _OfflineMemoryReader:
         )
         return [dict(r, tier="private") for r in rows]
 
+    def describe_query_source(self, include_private: bool = False) -> dict[str, Any]:
+        tiers = [
+            {"tier": "shared", "path": self.warm_db, "status": "available" if self.warm_db.exists() else "offline"},
+            {"tier": "genetic", "path": self.cold_db, "status": "available" if self.cold_db.exists() else "offline"},
+        ]
+        if include_private:
+            tiers.append(
+                {
+                    "tier": "private",
+                    "path": self.hot_db,
+                    "status": "available" if self.hot_db.exists() else "offline",
+                }
+            )
+        return {
+            "root": self.root,
+            "daemon_consulted": False,
+            "tiers": tiers,
+        }
+
 
 # ---------------------------------------------------------------------------
 # Formatting helpers (no rich dependency — plain ASCII table)
@@ -269,6 +311,21 @@ def _print_table(headers: list[str], rows: list[list[str]]) -> None:
     for row in rows:
         click.echo(fmt.format(*[str(c) for c in row]))
     click.echo(sep)
+
+
+def _print_memory_query_source(source: dict[str, Any]) -> None:
+    root = source.get("root")
+    tiers = source.get("tiers", [])
+    tier_labels = ", ".join(str(tier.get("tier", "?")) for tier in tiers) or "none"
+    click.echo(f"Memory query source: local offline snapshot under {root}")
+    click.echo(f"  Daemon not consulted; searched local {tier_labels} tier(s).")
+    missing = [
+        f"{tier.get('tier', '?')}={tier.get('path')}"
+        for tier in tiers
+        if tier.get("status") != "available"
+    ]
+    if missing:
+        click.echo("  Missing local databases: " + ", ".join(missing))
 
 
 # ---------------------------------------------------------------------------
@@ -354,6 +411,7 @@ def handle_memory_query(args: argparse.Namespace) -> None:
 
     reader = _OfflineMemoryReader()
     results: list[dict[str, Any]] = []
+    source = reader.describe_query_source(include_private=include_private)
 
     # Guardian security condition: shared + genetic only by default
     results.extend(reader.query_shared(text, limit))
@@ -373,10 +431,18 @@ def handle_memory_query(args: argparse.Namespace) -> None:
         click.echo(json.dumps(results, indent=2))
         return
 
+    _print_memory_query_source(source)
+
     if not results:
         click.echo(f"No memory entries matching '{text}'.")
         tiers_searched = "shared, genetic" + (", private" if include_private else "")
         click.echo(f"  (Tiers searched: {tiers_searched})")
+        click.echo(
+            "  Tip: use `bos knowledge guide --goal find-facts` when you need a route chooser."
+        )
+        click.echo(
+            "  Then run `bos knowledge doctor --goal find-facts` for a quick readiness summary."
+        )
         return
 
     click.echo(f"Memory query: '{text}'  —  {len(results)} result(s)")
@@ -400,6 +466,9 @@ def handle_memory_query(args: argparse.Namespace) -> None:
             key = r.get("key", "?")
             val = str(r.get("value", ""))[:80]
             click.echo(f"  [{i:3d}] [{tier.upper():<8s}] {key}: {val}")
+    click.echo()
+    click.echo("Tip: use `bos knowledge guide --goal find-facts` when you need a route chooser.")
+    click.echo("Then run `bos knowledge doctor --goal find-facts` for a quick readiness summary.")
 
 
 # ---------------------------------------------------------------------------
@@ -412,9 +481,9 @@ class _KGReader:
 
     def __init__(
         self,
-        kg_db: Path = _KG_DB_DEFAULT,
+        kg_db: Path | None = None,
     ) -> None:
-        self.kg_db = kg_db
+        self.kg_db = kg_db or _memory_db_defaults()["kg"]
 
     def _query(self, sql: str, params: tuple = ()) -> list[dict[str, Any]]:
         """在知识图谱数据库上执行SQL查询"""
@@ -849,10 +918,8 @@ def _emit_legacy_response(result: dict[str, Any], *, as_json: bool) -> None:
                 "[info] Required fields: "
                 + ", ".join(str(field) for field in required_fields if field)
             )
-        click.echo("[info] Inspect with `bos federation approval-show <proposal_id>`")
-        click.echo(
-            "[info] Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
-        )
+        emit_approval_preflight(result, actor_label="legacy continuity")
+        emit_approval_journey_hints()
         return
 
     if result.get("status") != "success":

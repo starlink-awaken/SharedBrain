@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Compute Pool ≡ Module
+# 内涵 ≝ {Compute, Pool}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ComputePool)}
+# 功能 ⊢ {Compute_Pool, Init_Compute, Validate_Pool}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import threading
 import time
@@ -48,7 +67,7 @@ class ComputePool:
         scale_up_threshold: float = 0.8,
         scale_down_threshold: float = 0.2,
         idle_timeout: float = 60.0,
-    ):
+    ) -> None:
         self._min_workers = min_workers
         self._max_workers = max_workers
         self._scale_up_threshold = scale_up_threshold

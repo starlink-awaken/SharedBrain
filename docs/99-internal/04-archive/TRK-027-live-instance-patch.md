@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # TRK-027: LiveInstancePatch Mechanism
 
 **Date:** 2026-03-25

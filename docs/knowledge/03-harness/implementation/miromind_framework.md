@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # MiroFlow V1.7：高性能Agent框架的设计与实现
 
 来源: https://www.zhihu.com/question/2011121050977605025/answer/2016544907850949763

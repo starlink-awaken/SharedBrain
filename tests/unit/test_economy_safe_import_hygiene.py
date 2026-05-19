@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,8 +8,16 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Economy Safe Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Economy, Safe, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestEconomySafeImportHygiene)}
+# 功能 ⊢ {Test_Economy, Economy_Safe, Safe_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 import sys

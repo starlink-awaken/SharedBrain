@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -9,8 +11,16 @@ Summary: Dashboard 2.0 performance profiler and optimizer
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Performance Profiler ≡ Module
+# 内涵 ≝ {Performance, Profiler}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PerformanceProfiler)}
+# 功能 ⊢ {Performance_Profiler, Init_Performance, Validate_Profiler}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging
@@ -67,7 +77,7 @@ class DashboardProfiler:
         logger.debug("[Profiler] %s took %.2fms", operation, duration)
         return metric
 
-    async def profile_dashboard_load(self, dashboard: Any) -> dict[str, Any]:
+    async def profile_dashboard_load(self, dashboard: object) -> dict[str, object]:
         """Profile complete dashboard load sequence."""
         results = {}
 
@@ -168,7 +178,7 @@ class DashboardOptimizer:
         collector: Callable,
         cache_key: str,
         ttl: float | None = None
-    ) -> Any:
+    ) -> object:
         """Cache metric collection results."""
         now = time.time()
         ttl = ttl or self._cache_ttl

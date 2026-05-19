@@ -1,0 +1,40 @@
+{
+  "lane": "A",
+  "domain": "D_Execution",
+  "baseline_ann": 198,
+  "final_ann": 162,
+  "reduced": 36,
+  "changed_files": [
+    "organs/D_Execution/organs/atomic_state_manager.pyi",
+    "organs/D_Execution/organs/engine/lifecycle/manager.pyi",
+    "organs/D_Execution/organs/intent_digestor.py",
+    "organs/D_Execution/organs/isolated_process_runner.py",
+    "organs/D_Execution/organs/llm_provider.pyi",
+    "organs/D_Execution/organs/message_janitor.py",
+    "organs/D_Execution/organs/nks_task_planner.py",
+    "organs/D_Execution/organs/uri_router.py",
+    "organs/D_Execution/organs/uri_router.pyi"
+  ],
+  "commands": [
+    {
+      "cmd": "python3 -m ruff check organs/D_Execution --select ANN --output-format json | jq '{total: length, by_file: (group_by(.filename) | map({file: .[0].filename, count: length}) | sort_by(-.count))}'",
+      "result": "pass (baseline total=198)"
+    },
+    {
+      "cmd": "python3 -m ruff check organs/D_Execution --select ANN --output-format json | jq '{total: length, changed_files_remaining: [ .[] | select(. as $item | [\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/atomic_state_manager.pyi\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/engine/lifecycle/manager.pyi\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/intent_digestor.py\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/isolated_process_runner.py\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/llm_provider.pyi\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/message_janitor.py\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/nks_task_planner.py\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/uri_router.py\",\"/Volumes/Workspace/SharedBrain/organs/D_Execution/organs/uri_router.pyi\"] | index($item.filename)) | {file:.filename, line:.location.row, code, message}]}'",
+      "result": "pass (final total=162, changed_files_remaining=[])"
+    },
+    {
+      "cmd": "python3 -m ruff check --select ANN organs/D_Execution/organs/intent_digestor.py organs/D_Execution/organs/message_janitor.py organs/D_Execution/organs/isolated_process_runner.py organs/D_Execution/organs/uri_router.py organs/D_Execution/organs/uri_router.pyi organs/D_Execution/organs/atomic_state_manager.pyi organs/D_Execution/organs/engine/lifecycle/manager.pyi organs/D_Execution/organs/llm_provider.pyi organs/D_Execution/organs/nks_task_planner.py",
+      "result": "pass"
+    },
+    {
+      "cmd": "pytest tests/unit/organs/D-Execution/test_isolated_process_runner.py -q",
+      "result": "fail (ModuleNotFoundError: httpx)"
+    }
+  ],
+  "notes": [
+    "Edits were annotation-only and limited to organs/D_Execution files.",
+    "Focused pytest could not complete in this environment due to missing runtime dependency (httpx)."
+  ]
+}

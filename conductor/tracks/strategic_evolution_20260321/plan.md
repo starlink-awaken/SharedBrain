@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Strategic Evolution & Entropy Governance (TRK-032-STRATEGIC)
 
 ## Phase 1: 架构手术与依赖解耦 (Decoupling)

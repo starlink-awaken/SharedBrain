@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 架构技术债务台账 V7（深度并行审查版）
 Generated: 2026-04-07
 Status: RALPH ITERATION 3 — 审查完成，93个问题全部处理（70已修复/23接受/0待修复）

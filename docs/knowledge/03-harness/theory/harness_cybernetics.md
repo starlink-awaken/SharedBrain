@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Harness 工程就是控制论
 
 来源: https://mp.weixin.qq.com/s/IISIthpTuztCT5uCGI9KdQ

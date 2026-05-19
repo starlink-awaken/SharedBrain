@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -21,6 +22,7 @@ from __future__ import annotations
 import os
 import tempfile
 import unittest
+from unittest.mock import MagicMock, patch
 
 from organs.D_Execution.organs.worker_abstraction import WorkerAbstract, WorkerType
 from organs.D_Memory.organs.fact_graph import FactGraph
@@ -94,6 +96,72 @@ class TestFactGraphContract(unittest.TestCase):
         desc_facts = self.graph.query(sub=exp_id, pred="description")
         self.assertEqual(len(desc_facts), 1)
         self.assertEqual(desc_facts[0]["obj"], exp_text)
+
+    def test_fact_graph_facade_composes_store_query_and_crdt_boundaries(self):
+        """FactGraph should stay a facade over store/query/crdt ownership seams."""
+        import organs.D_Memory.organs.fact_graph as fact_graph_module
+
+        constructed: dict[str, object] = {}
+
+        class FakeStore:
+            def __init__(self, storage, vc_cache, edge_cache, loop=None):
+                constructed["store_args"] = (storage, vc_cache, edge_cache, loop)
+                self.add_fact = MagicMock(return_value="FACT-123")
+                self.fts_search = MagicMock(return_value=[{"content": "fts"}])
+
+        class FakeQuery:
+            def __init__(self, storage, edge_cache):
+                constructed["query_args"] = (storage, edge_cache)
+                self.query = MagicMock(return_value=[{"content": "query"}])
+
+        class FakeCRDT:
+            def __init__(self, storage, vc_cache, edge_cache):
+                constructed["crdt_args"] = (storage, vc_cache, edge_cache)
+                self.generate_sync_snapshot = MagicMock(return_value={"facts": []})
+
+        with (
+            patch.object(fact_graph_module, "TripleStore", FakeStore),
+            patch.object(fact_graph_module, "FactQueryEngine", FakeQuery),
+            patch.object(fact_graph_module, "CRDTEngine", FakeCRDT),
+        ):
+            graph = fact_graph_module.FactGraph(db_path=self.db_path)
+
+        self.assertIs(constructed["store_args"][0], graph._storage)
+        self.assertIs(constructed["store_args"][1], graph._vc_cache)
+        self.assertIs(constructed["store_args"][2], graph._edge_cache)
+        self.assertEqual(constructed["store_args"][3], graph._loop)
+        self.assertEqual(constructed["query_args"], (graph._storage, graph._edge_cache))
+        self.assertEqual(
+            constructed["crdt_args"],
+            (graph._storage, graph._vc_cache, graph._edge_cache),
+        )
+
+        self.assertEqual(graph.add_fact("A", "relates_to", "B"), "FACT-123")
+        graph._store.add_fact.assert_called_once()
+
+        self.assertEqual(graph.query(sub="A"), [{"content": "query"}])
+        graph._query.query.assert_called_once_with("A", None, None)
+
+        self.assertEqual(graph.generate_sync_snapshot(1.5), {"facts": []})
+        graph._crdt.generate_sync_snapshot.assert_called_once_with(1.5)
+
+    def test_fact_graph_metadata_enrichment_stays_in_single_facade_helper(self):
+        """FactGraph should enrich agent metadata through one facade helper."""
+        graph = FactGraph(db_path=self.db_path)
+
+        with patch.object(graph, "_current_agent_id", return_value="agent-7"):
+            self.assertEqual(
+                graph._with_agent_metadata({"kind": "module"}),  # noqa: SLF001
+                {"kind": "module", "agent_id": "agent-7"},
+            )
+            self.assertEqual(
+                graph._with_agent_metadata({"agent_id": "explicit"}),  # noqa: SLF001
+                {"agent_id": "explicit"},
+            )
+            self.assertEqual(
+                graph._with_agent_metadata(None),  # noqa: SLF001
+                {"agent_id": "agent-7"},
+            )
 
 
 if __name__ == "__main__":

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sli Slo Automation ≡ Module
+# 内涵 ≝ {Sli, Slo, Automation}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SliSloAutomation)}
+# 功能 ⊢ {Sli_Slo, Slo_Automation, Automation_Init}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -19,7 +39,6 @@ Provides comprehensive SLO management:
 - Time-window based SLO assessment
 """
 
-from __future__ import annotations
 
 import logging
 import sqlite3
@@ -244,7 +263,7 @@ class SLISLOAutomation(BaseMembrane):
         with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
-    def _conn(self):
+    def _conn(self) -> object:
         """Get a managed database connection."""
         return managed_connection(sqlite3.connect(self._db_path))
 

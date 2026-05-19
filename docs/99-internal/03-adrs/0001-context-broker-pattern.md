@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-0001: Context Broker Pattern for Organ-to-Organ Communication
 
 **Status:** Accepted

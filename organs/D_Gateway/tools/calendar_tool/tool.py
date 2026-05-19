@@ -1,13 +1,31 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tool ≡ Tool
+# 内涵 ≝ {Tool}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Tool)}
+# 功能 ⊢ {Init_Tool, Execute_Tool, Validate_Tool}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 from datetime import datetime
-from typing import Any
 
 from ...interfaces.base_tool import BaseTool
 from ...interfaces.tool_interface_contract import ToolConfig, ToolRequest, ToolResult, ToolStatus
@@ -31,8 +49,8 @@ class CalendarTool(BaseTool):
         config: ToolConfig | None = None,
         adapter: BaseCalendarAdapter | None = None,
         platform: str = "icloud",
-        fact_graph=None,
-        **adapter_kwargs: Any,
+        fact_graph: object | None = None,
+        **adapter_kwargs: object,
     ) -> None:
         cfg = config or ToolConfig(
             name="calendar",

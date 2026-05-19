@@ -2,6 +2,7 @@
   "artifact": "ecosystem-adoption-gate",
   "version": 1,
   "updated": "2026-05-16",
+  "surface_manifest_ref": "docs/04-releases/_truth/ecosystem-surface-manifest.json",
   "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
   "rollout_classes": {
     "recommended-default-trial": "Can be recommended as the default first ecosystem trial for its primary actor, but remains a growth surface rather than runtime core or an automatic production-critical route.",
@@ -24,6 +25,7 @@
         "plugin-lifecycle-productization.json and ecosystem-scenario-proof-bundle.json stay current"
       ],
       "required_truth_refs": [
+        "docs/04-releases/_truth/ecosystem-surface-manifest.json",
         "docs/04-releases/_truth/ecosystem-supported-journeys.json",
         "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
         "docs/04-releases/_truth/ecosystem-operator-readiness.json",
@@ -46,6 +48,7 @@
         "MCP proof artifacts and rollback path stay current for the bounded bridge journey"
       ],
       "required_truth_refs": [
+        "docs/04-releases/_truth/ecosystem-surface-manifest.json",
         "docs/04-releases/_truth/ecosystem-supported-journeys.json",
         "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
         "docs/04-releases/_truth/ecosystem-operator-readiness.json",
@@ -67,6 +70,7 @@
         "federation productization truth and ecosystem-scenario-proof-bundle.json remain aligned"
       ],
       "required_truth_refs": [
+        "docs/04-releases/_truth/ecosystem-surface-manifest.json",
         "docs/04-releases/_truth/ecosystem-supported-journeys.json",
         "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
         "docs/04-releases/_truth/ecosystem-operator-readiness.json",
@@ -77,7 +81,7 @@
   },
   "release_readiness_checklist": [
     "runtime_core_default_path remains unchanged and the route is still described as a growth surface",
-    "journey_id exists in ecosystem-supported-journeys.json and required truth refs resolve",
+    "journey_id exists in ecosystem-supported-journeys.json, ecosystem-surface-manifest.json, and required truth refs resolve",
     "proof_bundle_ref resolves to docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
     "owner, on_call, readiness_level, fail_close_mode, and rollback_rehearsed are present or the promotion is blocked",
     "fail-close triggers, rollback target, and fallback path are explicit for the surface being reviewed",

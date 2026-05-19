@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Control Plane Work Items ≡ Module
+# 内涵 ≝ {Control, Plane, Work, Items}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ControlPlaneWorkItems)}
+# 功能 ⊢ {Control_Plane, Plane_Work, Work_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: interface
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Control-plane work item contracts for execution, verification, and governance.
@@ -12,7 +31,12 @@ The goal is to define a shared evidence-chain vocabulary without replacing
 existing domain models such as WorkstreamSpec, Decision, or VerificationResult.
 """
 
-from typing import Any, Literal, NotRequired, TypedDict
+from collections.abc import Mapping
+from typing import Final, Literal, NotRequired, TypeAlias, TypedDict
+
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | Mapping[str, "JSONValue"]
+JSONPayload: TypeAlias = Mapping[str, JSONValue]
 
 WorkflowPhaseValue = Literal["observe", "think", "plan", "execute", "verify", "learn"]
 WorkItemStatusValue = Literal[
@@ -65,7 +89,7 @@ class DecisionProposalRecord(TypedDict):
     requested_by: str
     summary: str
     created_at: str | float
-    payload: NotRequired[dict[str, Any]]
+    payload: NotRequired[JSONPayload]
     approval_required: NotRequired[bool]
     trace_id: NotRequired[str]
 
@@ -114,25 +138,48 @@ class RemediationItem(TypedDict):
 class ControlPlaneWorkItemContract:
     """Namespace sentinel for work item contract constants and compatibility hints."""
 
-    PHASES: list[str] = ["observe", "think", "plan", "execute", "verify", "learn"]
-    WORK_ITEM_STATUSES: list[str] = [
+    PHASES: Final[tuple[WorkflowPhaseValue, ...]] = (
+        "observe",
+        "think",
+        "plan",
+        "execute",
+        "verify",
+        "learn",
+    )
+    WORK_ITEM_STATUSES: Final[tuple[WorkItemStatusValue, ...]] = (
         "pending",
         "in_progress",
         "done",
         "blocked",
         "failed",
         "cancelled",
-    ]
-    DELIVERABLE_STATUSES: list[str] = [
+    )
+    DELIVERABLE_STATUSES: Final[tuple[DeliverableStatusValue, ...]] = (
         "draft",
         "submitted",
         "accepted",
         "rejected",
         "superseded",
-    ]
-    DECISION_OUTCOMES: list[str] = ["approved", "rejected", "routed", "cancelled"]
-    VERIFICATION_STATUSES: list[str] = ["pending", "passed", "failed", "waived"]
-    REMEDIATION_STATUSES: list[str] = ["open", "in_progress", "verified", "closed", "rejected"]
+    )
+    DECISION_OUTCOMES: Final[tuple[DecisionOutcomeValue, ...]] = (
+        "approved",
+        "rejected",
+        "routed",
+        "cancelled",
+    )
+    VERIFICATION_STATUSES: Final[tuple[VerificationStatusValue, ...]] = (
+        "pending",
+        "passed",
+        "failed",
+        "waived",
+    )
+    REMEDIATION_STATUSES: Final[tuple[RemediationStatusValue, ...]] = (
+        "open",
+        "in_progress",
+        "verified",
+        "closed",
+        "rejected",
+    )
 
     COMPATIBILITY_HINTS: dict[str, dict[str, str]] = {
         "organs.D_Governance.organs.workflow_engine.WorkstreamSpec": {

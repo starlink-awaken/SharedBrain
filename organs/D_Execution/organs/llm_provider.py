@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Version: 2.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Llm Provider ≡ Module
+# 内涵 ≝ {Llm, Provider}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LlmProvider)}
+# 功能 ⊢ {Llm_Provider, Init_Llm, Validate_Provider}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import json

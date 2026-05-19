@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rollback ≡ Module
+# 内涵 ≝ {Rollback}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Rollback)}
+# 功能 ⊢ {Init_Rollback, Execute_Rollback, Validate_Rollback}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Rollback procedures for D-Harvest operations
@@ -27,7 +46,7 @@ class RollbackManager:
     Provides incremental rollback preserving recent checkpoints.
     """
 
-    def __init__(self, backup_dir: Path | None = None, max_backups: int = 5):
+    def __init__(self, backup_dir: Path | None = None, max_backups: int = 5) -> None:
         """
         Initialize rollback manager
 
@@ -131,7 +150,7 @@ class RollbackManager:
         except (OSError, json.JSONDecodeError) as e:
             return {"success": False, "error": str(e), "source_id": source_id}
 
-    async def _preserve_recent_checkpoints(self, source_id: str, count: int):
+    async def _preserve_recent_checkpoints(self, source_id: str, count: int) -> None:
         """
         Preserve recent checkpoints during rollback
 
@@ -145,7 +164,7 @@ class RollbackManager:
         # For now, just log the action
         _log.info(f"Preserving {count} recent checkpoints for {source_id}")
 
-    async def _cleanup_old_backups(self, source_id: str):
+    async def _cleanup_old_backups(self, source_id: str) -> None:
         """
         Clean up old rollback backups
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Calculator Security ≡ Test
+# 内涵 ≝ {Test, M10, Calculator, Security}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10CalculatorSecurity)}
+# 功能 ⊢ {Test_M10, M10_Calculator, Calculator_Init}
+# =============================================================================
+
 """Security tests for the Calculator plugin safe expression parser (TD-014).
 
 ---
@@ -15,7 +35,6 @@ Verifies that the AST-based ``safe_eval`` function:
 These tests are the authoritative security gate for TD-014.
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib.util

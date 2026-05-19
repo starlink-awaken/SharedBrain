@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Script
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
 if __name__ == "__main__" and __package__ is None:
     import runpy as _runpy
@@ -48,12 +49,13 @@ from organs.D_Execution.organs.engine.internal_llm_worker import InternalLlmWork
 from organs.D_Execution.organs.engine.notifier_worker import NotifierWorker
 from organs.D_Execution.organs.engine.web_scraper_worker import WebScraperWorker
 
-BOS_ROOT = str(ensure_project_root_on_sys_path())
 
-os.environ["BOS_ROOT"] = BOS_ROOT
-os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
-os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
-os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
+def _configure_runtime_env() -> None:
+    bos_root = str(ensure_project_root_on_sys_path())
+    os.environ["BOS_ROOT"] = bos_root
+    os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
+    os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
+    os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
 
 
 def start_workers():
@@ -177,6 +179,7 @@ def wait_for_reply(expected_source, timeout=60):
 
 
 if __name__ == "__main__":
+    _configure_runtime_env()
     print("Initializing DBs...")
     _ensure_db()
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M5 Plugin System ≡ Test
+# 内涵 ≝ {Test, M5, Plugin, System}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM5PluginSystem)}
+# 功能 ⊢ {Test_M5, M5_Plugin, Plugin_Init}
+# =============================================================================
+
 """
 Tests for Workstream K: Plugin Standard — nucleus/interfaces/plugin_*.py
 and bin/bos_cli/plugin.py.
@@ -5,7 +25,6 @@ and bin/bos_cli/plugin.py.
 Test count: 16 (≥15 required)
 """
 
-from __future__ import annotations
 
 import argparse
 import asyncio

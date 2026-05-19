@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Copilot"
 Layer: tests/unit
 Summary: FederationStateSyncer unit tests — CRDT ops, vector clock, sync protocol.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Federation State Syncer ≡ Test
+# 内涵 ≝ {Test, Federation, State, Syncer}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestFederationStateSyncer)}
+# 功能 ⊢ {Test_Federation, Federation_State, State_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 

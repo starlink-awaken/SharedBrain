@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alerting ≡ Module
+# 内涵 ≝ {Alerting}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Alerting)}
+# 功能 ⊢ {Init_Alerting, Execute_Alerting, Validate_Alerting}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: observability
 # status: active
 # ---
-from __future__ import annotations
 
 """
 D-Harvest 告警管理器
@@ -81,7 +100,7 @@ class Alert:
     # 去重
     fingerprint: str = ""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """生成告警指纹用于去重"""
         if not self.fingerprint:
             self.fingerprint = self._compute_fingerprint()
@@ -174,7 +193,7 @@ class AlertRuleEvaluator:
     评估规则条件是否满足，管理告警生命周期。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """初始化评估器"""
         self._rules: list[AlertRule] = []
         self._active_fingerprints: dict[str, Alert] = {}
@@ -360,7 +379,7 @@ class AlertChannel(ABC):
 class LogAlertChannel(AlertChannel):
     """日志告警通道"""
 
-    def __init__(self, logger_instance: logging.Logger | None = None):
+    def __init__(self, logger_instance: logging.Logger | None = None) -> None:
         self.logger = logger_instance or logger
 
     def send(self, alert: Alert) -> bool:
@@ -378,7 +397,7 @@ class LogAlertChannel(AlertChannel):
 class WebhookAlertChannel(AlertChannel):
     """Webhook告警通道"""
 
-    def __init__(self, url: str, timeout: float = 5.0):
+    def __init__(self, url: str, timeout: float = 5.0) -> None:
         self.url = url
         self.timeout = timeout
 
@@ -409,7 +428,7 @@ class WebhookAlertChannel(AlertChannel):
 class EmailAlertChannel(AlertChannel):
     """邮件告警通道（占位实现）"""
 
-    def __init__(self, smtp_host: str, from_addr: str, to_addrs: list[str]):
+    def __init__(self, smtp_host: str, from_addr: str, to_addrs: list[str]) -> None:
         self.smtp_host = smtp_host
         self.from_addr = from_addr
         self.to_addrs = to_addrs
@@ -430,7 +449,7 @@ class AlertHistory:
     持久化存储告警历史，支持查询和统计。
     """
 
-    def __init__(self, storage_path: Path | None = None):
+    def __init__(self, storage_path: Path | None = None) -> None:
         """
         初始化历史记录
 
@@ -565,7 +584,7 @@ class HarvestAlertManager:
         self,
         channels: list[AlertChannel] | None = None,
         history_path: Path | None = None,
-    ):
+    ) -> None:
         """
         初始化告警管理器
 

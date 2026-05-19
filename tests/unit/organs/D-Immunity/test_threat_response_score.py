@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Threat Response Score ≡ Test
+# 内涵 ≝ {Test, Threat, Response, Score}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestThreatResponseScore)}
+# 功能 ⊢ {Test_Threat, Threat_Response, Response_Init}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: test
@@ -6,7 +26,6 @@
 """
 Tests for ThreatResponseHandler.get_threat_score() API (Round14 新增).
 """
-from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 

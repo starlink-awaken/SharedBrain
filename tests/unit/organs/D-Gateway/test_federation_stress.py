@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -19,7 +21,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Test_Federation, Federation_Stress, Stress_Init}
 # =============================================================================
 
-from __future__ import annotations
 
 import asyncio
 import os

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine Component
@@ -10,8 +12,16 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Worker Affinity Scheduler ≡ Worker
+# 内涵 ≝ {Worker, Affinity, Scheduler}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WorkerAffinityScheduler)}
+# 功能 ⊢ {Worker_Affinity, Affinity_Scheduler, Scheduler_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import threading

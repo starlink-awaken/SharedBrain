@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Collective Mind ≡ Module
+# 内涵 ≝ {Collective, Mind}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CollectiveMind)}
+# 功能 ⊢ {Collective_Mind, Init_Collective, Validate_Mind}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -22,7 +42,6 @@ Collective Intelligence (集智) framework for B-OS:
 - Emergent intelligence detection and collective wisdom evaluation
 """
 
-from __future__ import annotations
 
 import logging
 import math
@@ -121,7 +140,7 @@ class MultiTwinDeliberation(BaseMembrane):
     BOS-URI: bos://hive/deliberate
     """
 
-    def __init__(self, metadata_path: str = "organs/D-Governance/organs/collective_mind.py"):
+    def __init__(self, metadata_path: str = "organs/D-Governance/organs/collective_mind.py") -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._sessions: dict[str, DeliberationSession] = {}
@@ -297,7 +316,7 @@ class FederatedLearning(BaseMembrane):
     NOISE_FACTOR: float = 0.1   # Gaussian noise std scale
     GRADIENT_DIM: int = 10      # Simulated gradient vector length
 
-    def __init__(self, metadata_path: str = "organs/D-Governance/organs/collective_mind.py"):
+    def __init__(self, metadata_path: str = "organs/D-Governance/organs/collective_mind.py") -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._rounds: dict[str, FederatedRound] = {}
@@ -457,7 +476,7 @@ class EmergentIntelligence(BaseMembrane):
 
     INSIGHT_THRESHOLD: float = 0.7
 
-    def __init__(self, metadata_path: str = "organs/D-Governance/organs/collective_mind.py"):
+    def __init__(self, metadata_path: str = "organs/D-Governance/organs/collective_mind.py") -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._insights: list[EmergentInsight] = []

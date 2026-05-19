@@ -1,0 +1,39 @@
+{
+  "wave": "LTW24",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-14T00:45:24Z",
+  "baseline_ann_total": 357,
+  "final_ann_total": 254,
+  "reduced_total": 103,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 117,
+      "final_ann": 74,
+      "reduced": 43,
+      "evidence": "analysis/wave24_evidence/ltw24_td002_execution_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 70,
+      "final_ann": 34,
+      "reduced": 36,
+      "evidence": "analysis/wave24_evidence/ltw24_td002_memory_ann.json"
+    },
+    {
+      "lane": "gateway",
+      "domain": "D_Gateway",
+      "baseline_ann": 64,
+      "final_ann": 40,
+      "reduced": 24,
+      "evidence": "analysis/wave24_evidence/ltw24_td002_gateway_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW24 delivered a large reduction while full pytest remains blocked by environment dependency drift."
+  ]
+}

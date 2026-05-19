@@ -1,0 +1,96 @@
+[
+  {
+    "timestamp": "2026-03-13T23:47:56.997412",
+    "benchmark_version": "1.0.0",
+    "performance": {
+      "scan_speed_docs_per_second": 2083.28,
+      "avg_scan_time_ms": 10.56,
+      "min_scan_time_ms": 8.39,
+      "max_scan_time_ms": 14.8,
+      "fix_speed_issues_per_second": 0,
+      "memory_usage_mb": null
+    },
+    "quality": {
+      "total_documents": 22,
+      "average_score": 90.91,
+      "median_score": 85.0,
+      "std_deviation": 7.18,
+      "score_distribution": {
+        "90-100": 10,
+        "85-89": 12,
+        "70-84": 0,
+        "below_70": 0
+      },
+      "pass_rate_85": 100.0,
+      "pass_rate_70": 100.0,
+      "top_issues": [
+        {
+          "type": "frontmatter",
+          "count": 15
+        },
+        {
+          "type": "ai_context",
+          "count": 3
+        }
+      ]
+    },
+    "historical_comparison": null,
+    "recommendations": [
+      "🎯 Most common issue (frontmatter) affects >50% of docs. Fix systematically."
+    ]
+  },
+  {
+    "timestamp": "2026-03-13T23:48:35.737715",
+    "benchmark_version": "1.0.0",
+    "performance": {
+      "scan_speed_docs_per_second": 2860.82,
+      "avg_scan_time_ms": 99.62,
+      "min_scan_time_ms": 78.63,
+      "max_scan_time_ms": 141.45,
+      "fix_speed_issues_per_second": 0.0,
+      "memory_usage_mb": null
+    },
+    "quality": {
+      "total_documents": 285,
+      "average_score": 74.98,
+      "median_score": 80,
+      "std_deviation": 14.24,
+      "score_distribution": {
+        "90-100": 46,
+        "85-89": 89,
+        "70-84": 54,
+        "below_70": 96
+      },
+      "pass_rate_85": 47.37,
+      "pass_rate_70": 66.32,
+      "top_issues": [
+        {
+          "type": "frontmatter",
+          "count": 568
+        },
+        {
+          "type": "naming",
+          "count": 63
+        },
+        {
+          "type": "ai_context",
+          "count": 48
+        },
+        {
+          "type": "formal_summary",
+          "count": 43
+        }
+      ]
+    },
+    "historical_comparison": {
+      "score_delta": -15.93105263157895,
+      "pass_rate_delta": -52.631578947368425,
+      "days_since_last": 0
+    },
+    "recommendations": [
+      "📈 Less than 50% documents pass threshold. Run batch auto-fix campaign.",
+      "🔴 More than 30% documents score below 70. Prioritize critical fixes.",
+      "🎯 Most common issue (frontmatter) affects >50% of docs. Fix systematically."
+    ]
+  }
+]

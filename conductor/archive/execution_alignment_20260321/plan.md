@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Execution Engine Data Alignment (TRK-026-ALIGN)
 
 ## Phase 1: Database Schema ## Phase 1: Database Schema & Migration (Foundation) Migration (Foundation) [checkpoint: b44da56]

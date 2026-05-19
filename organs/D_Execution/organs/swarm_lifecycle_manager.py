@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """
 ---
 Type: Organ
@@ -34,7 +45,6 @@ Note: The implementation was refactored into organs/D_Execution/organs/engine/li
    TOTAL                          2111  (all modules)
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -46,7 +56,6 @@ from __future__ import annotations
 # =============================================================================
 import importlib
 import logging
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -105,7 +114,7 @@ _VALID_TRANSITIONS: dict[str, set[str]] = {
 # ─── Re-export all public names from the refactored implementation ────────────
 
 
-def __getattr__(name: str) -> Any:
+def __getattr__(name: str) -> object:
     """Dynamic re-export from the refactored lifecycle package for backward compatibility."""
     _exports = {
         # Classes

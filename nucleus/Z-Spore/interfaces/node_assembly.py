@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -14,8 +16,16 @@ Tags:
   - governance
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Node Assembly ≡ Module
+# 内涵 ≝ {Node, Assembly}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, NodeAssembly)}
+# 功能 ⊢ {Node_Assembly, Init_Node, Validate_Assembly}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import dataclass, field
 from typing import Any

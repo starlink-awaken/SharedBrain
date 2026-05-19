@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Kiro"
 Layer: L1
 Summary: HealthThresholdTrigger - Autonomous monitoring and self-healing trigger.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Trigger ≡ Module
+# 内涵 ≝ {Health, Trigger}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HealthTrigger)}
+# 功能 ⊢ {Health_Trigger, Init_Health, Validate_Trigger}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import inspect

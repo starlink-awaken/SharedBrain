@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Evolved Tool
 Status: ACTIVE
 Version: 1.0.0
 Description: 'Integrates multiple longevity biomarkers into a unified HealthSpan Index.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Biomarker Integrator ≡ Module
+# 内涵 ≝ {Biomarker, Integrator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, BiomarkerIntegrator)}
+# 功能 ⊢ {Biomarker_Integrator, Init_Biomarker, Validate_Integrator}
+# =============================================================================
 
-from __future__ import annotations
+
 
 
 def execute_tool(params: dict[str, object]) -> dict[str, object]:

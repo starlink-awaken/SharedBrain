@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,9 +13,6 @@ Tags: [extension, manager, lifecycle, orchestration, cli]
 Authority: organs/D-Extension/AGENTS.md
 ---
 """
-
-from __future__ import annotations
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -29,6 +28,7 @@ import shutil
 import time
 from dataclasses import dataclass, field
 from enum import Enum
+from importlib import import_module
 from pathlib import Path
 from typing import Any
 
@@ -39,6 +39,31 @@ from organs.D_Extension.organs.core.extension_state_reader import ExtensionState
 # from nucleus.Z_Microkernel.organs.uri_registrar import URIRoutingTable
 
 _log = logging.getLogger(__name__)
+
+
+@dataclass
+class _GitSourceSpec:
+    """Local git source payload passed to gateway git integration."""
+
+    url: str
+    ref: str = "main"
+    subdir: str | None = None
+    auth_token: str | None = None
+
+
+def _resolve_gateway_factory(module_path: str, factory_name: str) -> Any | None:
+    """Resolve a gateway factory without direct symbol imports."""
+    try:
+        module = import_module(module_path)
+    except ImportError:
+        _log.error("Gateway module not available: %s", module_path)
+        return None
+
+    factory = getattr(module, factory_name, None)
+    if not callable(factory):
+        _log.error("Gateway factory missing: %s.%s", module_path, factory_name)
+        return None
+    return factory
 
 
 class ExtensionSource(Enum):
@@ -201,37 +226,35 @@ class ExtensionManager(BaseMembrane):
 
     def _get_market_client(self) -> Any:
         """Lazy load market client via BOS-URI gateway."""
-        # Use lazy import to avoid circular dependencies
-        # This is accessed via Gateway's extension_market_client
         if self._market_client is None:
-            try:
-                # Import through Gateway's public interface
-                from organs.D_Gateway.organs import get_extension_market_client
-                self._market_client = get_extension_market_client()
-            except ImportError:
-                _log.error("Market client not available")
+            factory = _resolve_gateway_factory(
+                "organs.D_Gateway.organs._extension_market._client",
+                "get_extension_market_client",
+            )
+            if factory:
+                self._market_client = factory()
         return self._market_client
 
     def _get_git_integration(self) -> Any:
         """Lazy load git integration via Gateway."""
         if self._git_integration is None:
-            try:
-                # Git integration is provided by D-Gateway
-                from organs.D_Gateway.organs import get_extension_git_integration
-                self._git_integration = get_extension_git_integration()
-            except ImportError:
-                _log.error("Git integration not available")
+            factory = _resolve_gateway_factory(
+                "organs.D_Gateway.organs.extension_git_integration",
+                "get_extension_git_integration",
+            )
+            if factory:
+                self._git_integration = factory()
         return self._git_integration
 
     def _get_discovery(self) -> Any:
         """Lazy load cross-node discovery via Gateway."""
         if self._discovery is None:
-            try:
-                # Discovery service is provided by D-Gateway
-                from organs.D_Gateway.organs import get_cross_node_extension_discovery
-                self._discovery = get_cross_node_extension_discovery()
-            except ImportError:
-                _log.error("Cross-node discovery not available")
+            factory = _resolve_gateway_factory(
+                "organs.D_Gateway.organs.cross_node_extension_discovery",
+                "get_cross_node_extension_discovery",
+            )
+            if factory:
+                self._discovery = factory()
         return self._discovery
 
     # =====================================================================
@@ -334,9 +357,7 @@ class ExtensionManager(BaseMembrane):
         if not git:
             return InstallResult(success=False, error="Git integration not available")
 
-        from organs.D_Gateway.organs import GitSource
-
-        source = GitSource(url=url, ref=ref, subdir=subdir, auth_token=auth_token)
+        source = _GitSourceSpec(url=url, ref=ref, subdir=subdir, auth_token=auth_token)
         result = git.clone(source)
 
         if not result.success:

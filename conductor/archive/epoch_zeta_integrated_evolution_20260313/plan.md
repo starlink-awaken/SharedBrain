@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Epoch Zeta: 运行时解耦与认知生命周期集成演进
 
 ## Phase 1: 内核解耦与架构纯净化 (P0)

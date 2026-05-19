@@ -48,7 +48,7 @@ _log = logging.getLogger(__name__)
 class OpenCodeWorker(AgentDaemonBase, BaseMembrane):
     """真·侦察兵：执行物理磁盘扫描并生成结构化报告"""
 
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, **kwargs: object) -> None:
         super().__init__(
             agent_id="OpenCode",
             persona="Scout / Telemetry / Scanning Specialist",

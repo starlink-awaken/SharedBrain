@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Skills 知识汇总
 
 ## 文章1: Web Access - Agent 通用联网 Skill

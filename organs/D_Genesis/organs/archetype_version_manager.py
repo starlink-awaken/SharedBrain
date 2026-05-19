@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,8 +16,16 @@ Tags:
 - versioning
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Archetype Version Manager ≡ Manager
+# 内涵 ≝ {Archetype, Version, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ArchetypeVersionManager)}
+# 功能 ⊢ {Archetype_Version, Version_Manager, Manager_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import json

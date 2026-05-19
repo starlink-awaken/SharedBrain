@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Authority: organs/D-Memory/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -396,7 +397,7 @@ class TreeSitterExtractor(BaseMembrane):
                 # Internal map to find entity ID by name within this file
                 name_to_id = {}
 
-                def traverse(node):
+                def traverse(node: object) -> None:
                     if node.type in entity_types:
                         kind = entity_types[node.type]
                         name_node = None

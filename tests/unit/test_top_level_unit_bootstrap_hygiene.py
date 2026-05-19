@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,8 +8,16 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Top Level Unit Bootstrap Hygiene ≡ Test
+# 内涵 ≝ {Test, Top, Level, Unit, Bootstrap, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTopLevelUnitBootstrapHygiene)}
+# 功能 ⊢ {Test_Top, Top_Level, Level_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 import sys

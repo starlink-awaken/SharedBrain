@@ -1,19 +1,20 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -142,7 +143,7 @@ class WorkerAbstract(ABC):
         pass
 
     @abstractmethod
-    def can_accept_role(self, role_profile) -> bool:
+    def can_accept_role(self, role_profile: object) -> bool:
         """判断是否可以接受角色"""
         pass
 
@@ -159,7 +160,7 @@ class WorkerAbstract(ABC):
 
         return cpu_score * 0.4 + memory_score * 0.3 + session_score * 0.3
 
-    def _get_fact_graph(self):
+    def _get_fact_graph(self) -> object | None:
         """获取事实图谱单例 (Phase 3 Task 2)"""
         try:
             Graph = __import__(  # cross-organ: invisible to AST topology checker
@@ -169,21 +170,23 @@ class WorkerAbstract(ABC):
         except (ImportError, AttributeError):
             return None
 
-    def commit_artifact(self, task_id: str, name: str, content: Any):
+    def commit_artifact(self, task_id: str, name: str, content: object) -> object | None:
         """强制：将中间产物写入事实图谱"""
         graph = self._get_fact_graph()
         if graph:
             return graph.record_artifact(task_id, name, content, self.worker_id)
         return None
 
-    def commit_experience(self, task_id: str, experience: str, tags: list[str] = None):
+    def commit_experience(
+        self, task_id: str, experience: str, tags: list[str] | None = None
+    ) -> object | None:
         """强制：将执行经验写入事实图谱"""
         graph = self._get_fact_graph()
         if graph:
             return graph.record_experience(self.worker_id, task_id, experience, tags)
         return None
 
-    def commit_error(self, task_id: str, error_msg: str):
+    def commit_error(self, task_id: str, error_msg: str) -> object | None:
         """强制：将错误信息写入事实图谱"""
         graph = self._get_fact_graph()
         if graph:

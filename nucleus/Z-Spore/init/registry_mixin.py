@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,11 +11,19 @@ Layer: L3
 Summary: "RegistryClientMixin — extracted from BaseMembrane god class (decomposition step 3)"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Registry Mixin ≡ Module
+# 内涵 ≝ {Registry, Mixin}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, RegistryMixin)}
+# 功能 ⊢ {Registry_Mixin, Init_Registry, Validate_Mixin}
+# =============================================================================
+
 # 🧱 B-OS Registry Client Mixin
 # 目的: 提供器官向 D-Execution Coordinator 注册的能力。
 # 从 BaseMembrane 提取以分离关注点。
 
-from __future__ import annotations
 
 import logging
 from typing import Any

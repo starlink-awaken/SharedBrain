@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Governance Cockpit Demo Site Design
 
 **Date:** 2026-03-26

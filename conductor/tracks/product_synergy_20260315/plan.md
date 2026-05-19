@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: SharedBrain B-OS 产品化与全链路体系化 (Productization & Swarm Synergy)
 
 ## Phase 1: 统一指挥部与标准化路径 (Unified Entrypoint & Paths)

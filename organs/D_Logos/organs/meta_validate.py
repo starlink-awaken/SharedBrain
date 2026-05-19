@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Meta Validate ≡ Module
+# 内涵 ≝ {Meta, Validate}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MetaValidate)}
+# 功能 ⊢ {Meta_Validate, Init_Meta, Validate_Validate}
+# =============================================================================
+
 # ---
 # Type: Module
 # Status: ACTIVE
@@ -20,7 +40,6 @@ Usage:
     python3 -m organs.D_Logos.organs.meta_validate --calibrate
 """
 
-from __future__ import annotations
 
 import argparse
 import json
@@ -43,27 +62,27 @@ else:
         class BaseMembrane:
             """Minimal stub used when the nucleus is not present."""
 
-            def __init__(self, metadata_path: str = "unknown"):
+            def __init__(self, metadata_path: str = "unknown") -> None:
                 self.metadata_path = metadata_path
                 self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
                 self.organ_id = "stub-id"
                 self._status = "INACTIVE"
 
-            def initialize(self):
+            def initialize(self) -> None:
                 self._status = "ACTIVE"
 
-            def shutdown(self):
+            def shutdown(self) -> None:
                 self._status = "SHUTDOWN"
 
-            def call(self, *a, **kw):
+            def call(self, *a: object, **kw: object) -> dict[str, object]:
                 return {}
 
             @property
-            def status(self):
+            def status(self) -> str:
                 return getattr(self, "_status", "INACTIVE")
 
             @status.setter
-            def status(self, v):
+            def status(self, v: str) -> None:
                 self._status = v
 
 
@@ -166,13 +185,13 @@ class MetaValidateEngine(
     if TYPE_CHECKING:
         def _load_ground_truths(self) -> None: ...
         def _save_validation_history(self) -> None: ...
-        def _verify_syntax(self, report: Any) -> tuple[bool, list[str]]: ...
-        def _verify_logic(self, report: Any) -> tuple[bool, list[str]]: ...
+        def _verify_syntax(self, report: object) -> tuple[bool, list[str]]: ...
+        def _verify_logic(self, report: object) -> tuple[bool, list[str]]: ...
         def _verify_semantic(
             self,
-            report: Any,
+            report: object,
             ground_truth: GroundTruth,
-        ) -> tuple[bool, list[Any], list[Any]]: ...
+        ) -> tuple[bool, list[object], list[object]]: ...
         def _calculate_confidence(
             self,
             syntax_valid: bool,
@@ -202,7 +221,7 @@ class MetaValidateEngine(
         def _test_confidence_factors(self) -> bool: ...
         def _test_f1_score(self) -> bool: ...
 
-    def __init__(self, root: Path | str | None = None, config_path: str | None = None):
+    def __init__(self, root: Path | str | None = None, config_path: str | None = None) -> None:
         from nucleus.Z_Microkernel.facades import get_path_resolver
 
         super().__init__(metadata_path="organs/D-Logos/organs/meta_validate.py")
@@ -264,7 +283,7 @@ class MetaValidateEngine(
             "metrics": self._metrics,
         }
 
-    def call(self, action: str, *args: Any, **kwargs: Any) -> dict[str, Any]:
+    def call(self, action: str, *args: object, **kwargs: object) -> dict[str, Any]:
         """Minimal membrane-compatible dispatch entrypoint."""
         if action == "health":
             return self.health_check()
@@ -598,7 +617,7 @@ class MetaValidateEngine(
 
     def verify_alignment_result(
         self,
-        alignment_report: Any,
+        alignment_report: object,
         ground_truth: GroundTruth | None = None,
     ) -> ValidationVerification:
         """Verify an alignment report against structural and semantic expectations."""

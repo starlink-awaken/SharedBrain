@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Domain: Z-Microkernel
 Status: ACTIVE
 Version: 1.0.0
 Summary: Node Registry facade for L2 organs
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Node Registry Facade ≡ Module
+# 内涵 ≝ {Node, Registry, Facade}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, NodeRegistryFacade)}
+# 功能 ⊢ {Node_Registry, Registry_Facade, Facade_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import Any, ClassVar

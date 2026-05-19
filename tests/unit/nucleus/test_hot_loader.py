@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Hot Loader ≡ Test
+# 内涵 ≝ {Test, Hot, Loader}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHotLoader)}
+# 功能 ⊢ {Test_Hot, Hot_Loader, Loader_Init}
+# =============================================================================
+
 import sys
 
 import pytest
@@ -30,7 +39,7 @@ def test_validate_source_syntax_error(hot_loader):
         hot_loader.validate_source(invalid_code)
 
 @pytest.mark.asyncio
-async def test_safe_reload_basic(hot_loader, tmp_path):
+async def test_safe_reload_basic(hot_loader, tmp_path, monkeypatch):
     """Verify that a module can be reloaded and its changes are reflected."""
     sys.dont_write_bytecode = True
     # Create a temporary module
@@ -43,8 +52,8 @@ async def test_safe_reload_basic(hot_loader, tmp_path):
     with open(module_file, "w") as f:
         f.write("VERSION = 1\nclass Tracker: value = 1")
 
-    # Add to sys.path
-    sys.path.insert(0, str(tmp_path))
+    # Add to import path for dynamic package discovery.
+    monkeypatch.syspath_prepend(str(tmp_path))
 
     try:
         import test_pkg.dynamic_mod as dm
@@ -68,10 +77,9 @@ async def test_safe_reload_basic(hot_loader, tmp_path):
             del sys.modules["test_pkg.dynamic_mod"]
         if "test_pkg" in sys.modules:
             del sys.modules["test_pkg"]
-        sys.path.remove(str(tmp_path))
 
 @pytest.mark.asyncio
-async def test_safe_reload_initial_import(hot_loader, tmp_path):
+async def test_safe_reload_initial_import(hot_loader, tmp_path, monkeypatch):
     """Verify that safe_reload imports a module for the first time if not in sys.modules."""
     sys.dont_write_bytecode = True
     module_dir = tmp_path / "new_pkg"
@@ -80,7 +88,7 @@ async def test_safe_reload_initial_import(hot_loader, tmp_path):
     (module_dir / "__init__.py").write_text("")
     module_file.write_text("DATA = 'new'")
 
-    sys.path.insert(0, str(tmp_path))
+    monkeypatch.syspath_prepend(str(tmp_path))
     try:
         module_name = "new_pkg.new_mod"
         assert module_name not in sys.modules
@@ -95,10 +103,9 @@ async def test_safe_reload_initial_import(hot_loader, tmp_path):
             del sys.modules["new_pkg.new_mod"]
         if "new_pkg" in sys.modules:
             del sys.modules["new_pkg"]
-        sys.path.remove(str(tmp_path))
 
 @pytest.mark.asyncio
-async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path):
+async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path, monkeypatch):
     """Verify that a failed reload reverts to the previous stable version."""
     sys.dont_write_bytecode = True
     module_dir = tmp_path / "rollback_pkg"
@@ -109,7 +116,7 @@ async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path):
     with open(module_file, "w") as f:
         f.write("STATUS = 'stable'")
 
-    sys.path.insert(0, str(tmp_path))
+    monkeypatch.syspath_prepend(str(tmp_path))
 
     try:
         import rollback_pkg.stable_mod as sm
@@ -134,7 +141,6 @@ async def test_safe_reload_rollback_on_failure(hot_loader, tmp_path):
             del sys.modules["rollback_pkg.stable_mod"]
         if "rollback_pkg" in sys.modules:
             del sys.modules["rollback_pkg"]
-        sys.path.remove(str(tmp_path))
 
 @pytest.mark.asyncio
 async def test_safe_reload_non_existent_module(hot_loader):
@@ -159,7 +165,7 @@ async def test_safe_reload_propagates_unexpected_reload_error(
     (module_dir / "__init__.py").write_text("")
     module_file.write_text("STATUS = 'stable'")
 
-    sys.path.insert(0, str(tmp_path))
+    monkeypatch.syspath_prepend(str(tmp_path))
 
     try:
         import crash_pkg.crash_mod as crash_mod
@@ -184,4 +190,3 @@ async def test_safe_reload_propagates_unexpected_reload_error(
             del sys.modules["crash_pkg.crash_mod"]
         if "crash_pkg" in sys.modules:
             del sys.modules["crash_pkg"]
-        sys.path.remove(str(tmp_path))

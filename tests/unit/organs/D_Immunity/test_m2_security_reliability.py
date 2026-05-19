@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M2 Security Reliability ≡ Test
+# 内涵 ≝ {Test, M2, Security, Reliability}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM2SecurityReliability)}
+# 功能 ⊢ {Test_M2, M2_Security, Security_Init}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 from tests.unit.organs._compat_loader import load_dash_named_test_module
 

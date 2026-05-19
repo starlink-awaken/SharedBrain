@@ -11,6 +11,15 @@ Authority: 4
 Keywords: [immunity, runtime, behavioral, metabolic, ebpf, defense, integration]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P Immunity Defense ≡ Test
+# 内涵 ≝ {Test, P, Immunity, Defense}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPImmunityDefense)}
+# 功能 ⊢ {Test_P, P_Immunity, Immunity_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/integration/test_p_immunity_defense.py

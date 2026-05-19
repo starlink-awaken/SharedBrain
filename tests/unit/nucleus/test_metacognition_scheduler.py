@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metacognition Scheduler ≡ Test
+# 内涵 ≝ {Test, Metacognition, Scheduler}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMetacognitionScheduler)}
+# 功能 ⊢ {Test_Metacognition, Metacognition_Scheduler, Scheduler_Init}
+# =============================================================================
+
 """
 tests/unit/nucleus/test_metacognition_scheduler.py
 
@@ -17,7 +37,6 @@ Covers:
   - Concurrent manual triggers (thread-safety)
 """
 
-from __future__ import annotations
 
 import json
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Logos
 # layer: organ
@@ -14,23 +16,30 @@ Summary: D-Logos owned BOS-URI registration seam.
 Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
-from typing import Any
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
 
-def register_logos_routes(router: Any) -> None:
+def register_logos_routes(router: object) -> None:
     """Attach D-Logos-owned BOS-URI handlers to a router-like object."""
 
     # ── [Omega] Fault Tolerance Policy ───────────────────────────────────
-    async def _fault_tolerance_handler(uri: str, params: dict | None = None) -> Any:
+    async def _fault_tolerance_handler(uri: str, params: dict | None = None) -> object:
         """Routes to FaultTolerancePolicy via BaseMembrane.call()."""
         try:
             mod = importlib.import_module(

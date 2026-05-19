@@ -1,0 +1,49 @@
+{
+  "todo_id": "td002-slice-execution-governance",
+  "mission": "Focused TD-002 typing slice on execution/governance runtime modules",
+  "hotspot_modules": [
+    "organs/D_Execution/organs/engine/lifecycle/governance.py",
+    "organs/D_Execution/organs/engine/lifecycle/call_dispatcher.py",
+    "organs/D_Execution/organs/engine/lifecycle/watchdog.py"
+  ],
+  "typing_deltas": [
+    {
+      "file": "organs/D_Execution/organs/engine/lifecycle/governance.py",
+      "changes": [
+        "Introduced GovernanceApplyResult TypedDict for apply() return payload",
+        "Replaced constructor Any callables with explicit Callable signatures for reap/transition/governance projection/event emit dependencies"
+      ],
+      "any_delta": "7 -> 0"
+    },
+    {
+      "file": "organs/D_Execution/organs/engine/lifecycle/call_dispatcher.py",
+      "changes": [
+        "Introduced LifecycleManagerProtocol for injected manager dependency",
+        "Introduced GovernanceActionResult TypedDict for governance action payload",
+        "Replaced params/return Any dictionaries with object-typed payload dictionaries"
+      ],
+      "any_delta": "14 -> 0"
+    },
+    {
+      "file": "organs/D_Execution/organs/engine/lifecycle/watchdog.py",
+      "changes": [
+        "Introduced MetabolicWatchdogProtocol, NectarEngineProtocol, and CrystallizationGateProtocol",
+        "Replaced Any-typed watchdog/reward engine fields and factories with protocol-based types",
+        "Typed accessor properties and dynamic loader return types to protocol-based contracts"
+      ],
+      "any_delta": "13 -> 0"
+    }
+  ],
+  "tests_added": [],
+  "validation": {
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no -k \"execution or governance or workflow\"",
+      "status": "pass",
+      "result": "3364 passed, 97 skipped, 10912 deselected, 1 warning in 134.34s"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check organs/D_Execution/organs/engine/lifecycle/governance.py organs/D_Execution/organs/engine/lifecycle/call_dispatcher.py organs/D_Execution/organs/engine/lifecycle/watchdog.py",
+      "status": "pass"
+    }
+  }
+}

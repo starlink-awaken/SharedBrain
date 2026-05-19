@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,8 +12,16 @@ Authority: organs/D-Continuity/AGENTS.md
 ---
 
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Conflict Resolution ≡ Module
+# 内涵 ≝ {Conflict, Resolution}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ConflictResolution)}
+# 功能 ⊢ {Conflict_Resolution, Init_Conflict, Validate_Resolution}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 灵魂注入与本体基建 (TRK-028-SYS)
 
 ## Phase 1: TELOS Infrastructure [checkpoint: b60262a]

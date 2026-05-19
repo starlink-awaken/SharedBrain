@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Prometheus Server ≡ Server
+# 内涵 ≝ {Prometheus, Server}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PrometheusServer)}
+# 功能 ⊢ {Prometheus_Server, Init_Prometheus, Validate_Server}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: observability
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Prometheus指标HTTP端点服务器
@@ -19,6 +38,7 @@ Prometheus指标HTTP端点服务器
 
 import logging
 import threading
+from collections.abc import Callable
 from wsgiref.simple_server import WSGIRequestHandler, WSGIServer
 
 from .metrics_collector import HarvestMetricsCollector, get_global_collector
@@ -29,7 +49,7 @@ logger = logging.getLogger(__name__)
 class PrometheusHandler:
     """WSGI应用：处理Prometheus抓取请求"""
 
-    def __init__(self, collector: HarvestMetricsCollector | None = None):
+    def __init__(self, collector: HarvestMetricsCollector | None = None) -> None:
         """
         初始化处理器
 
@@ -38,7 +58,11 @@ class PrometheusHandler:
         """
         self.collector = collector or get_global_collector()
 
-    def __call__(self, environ: dict, start_response) -> list[bytes]:
+    def __call__(
+        self,
+        environ: dict[str, str],
+        start_response: Callable[[str, list[tuple[str, str]]], object],
+    ) -> list[bytes]:
         """
         WSGI入口点
 
@@ -58,7 +82,10 @@ class PrometheusHandler:
         # 其他路径返回404
         return self._serve_not_found(start_response)
 
-    def _serve_metrics(self, start_response) -> list[bytes]:
+    def _serve_metrics(
+        self,
+        start_response: Callable[[str, list[tuple[str, str]]], object],
+    ) -> list[bytes]:
         """提供Prometheus指标"""
         try:
             metrics_data = self.collector.export_prometheus()
@@ -82,7 +109,10 @@ class PrometheusHandler:
             )
             return [b""]
 
-    def _serve_not_found(self, start_response) -> list[bytes]:
+    def _serve_not_found(
+        self,
+        start_response: Callable[[str, list[tuple[str, str]]], object],
+    ) -> list[bytes]:
         """返回404"""
         body = b"404 Not Found - Use /metrics for Prometheus scraping\n"
         start_response(
@@ -95,7 +125,7 @@ class PrometheusHandler:
 class QuietWSGIHandler(WSGIRequestHandler):
     """静默WSGI处理器（减少日志噪音）"""
 
-    def log_message(self, format: str, *args) -> None:
+    def log_message(self, format: str, *args: object) -> None:
         """只记录错误，不记录每个请求"""
         if args[1] != "200":
             logger.warning(f"Prometheus server: {format % args}")
@@ -122,7 +152,7 @@ class PrometheusServer:
         host: str = DEFAULT_HOST,
         port: int = DEFAULT_PORT,
         collector: HarvestMetricsCollector | None = None,
-    ):
+    ) -> None:
         """
         初始化服务器
 
@@ -238,8 +268,8 @@ class PrometheusServerMixin:
         prometheus_host: str = "0.0.0.0",
         prometheus_port: int = 9090,
         prometheus_enabled: bool = True,
-        **kwargs,
-    ):
+        **kwargs: object,
+    ) -> None:
         """
         初始化混入
 

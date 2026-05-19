@@ -1,0 +1,38 @@
+{
+  "todo_id": "td002-r2-unified-validation",
+  "gate": "unified_validation",
+  "status": "PASS",
+  "commands": [
+    {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "result": "14308 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed in 654.28s"
+    },
+    {
+      "command": ".venv/bin/ruff check . --ignore E902",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/python bin/metadata_audit.py --strict",
+      "result": "pass (1503 files scanned, 0 missing frontmatter)"
+    },
+    {
+      "command": ".venv/bin/python bin/validate_layer_isolation.py --strict",
+      "result": "pass (no layer violations)"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --check-env-mutations",
+      "result": "pass"
+    }
+  ],
+  "notes": [
+    "Unit suite warning remains a deprecation warning in control-plane typing test imports and does not fail the gate."
+  ]
+}

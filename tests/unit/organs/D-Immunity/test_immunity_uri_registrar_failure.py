@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.1.0
 Owner: '@Kiro'
 Layer: L3
 Summary: Test suite for D-Immunity URI route registration failure scenarios.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Immunity Uri Registrar Failure ≡ Test
+# 内涵 ≝ {Test, Immunity, Uri, Registrar, Failure}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestImmunityUriRegistrarFailure)}
+# 功能 ⊢ {Test_Immunity, Immunity_Uri, Uri_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 from unittest.mock import MagicMock, patch

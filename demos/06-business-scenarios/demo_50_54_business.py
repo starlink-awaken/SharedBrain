@@ -1,3 +1,4 @@
+from __future__ import annotations
 #!/usr/bin/env python3
 """
 ---
@@ -8,7 +9,6 @@ Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 Layer: L3
 ---
 """
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

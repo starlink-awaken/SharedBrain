@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Approval Escalation Matrix ≡ Module
+# 内涵 ≝ {Approval, Escalation, Matrix}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ApprovalEscalationMatrix)}
+# 功能 ⊢ {Approval_Escalation, Escalation_Matrix, Matrix_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Governance approval_escalation_matrix surface."""
 

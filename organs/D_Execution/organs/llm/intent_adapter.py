@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -5,10 +7,19 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Execution
 Summary: 'LLM Intent Classification Adapter — Bridges OllamaProvider with IntentClassifier.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Intent Adapter ≡ Module
+# 内涵 ≝ {Intent, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, IntentAdapter)}
+# 功能 ⊢ {Intent_Adapter, Init_Intent, Validate_Adapter}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging

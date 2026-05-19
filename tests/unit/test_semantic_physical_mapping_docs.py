@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for the semantic-to-physical architecture mapping document p
 Authority: docs/20-architecture/40-vnext-layer-model.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Semantic Physical Mapping Docs ≡ Test
+# 内涵 ≝ {Test, Semantic, Physical, Mapping, Docs}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSemanticPhysicalMappingDocs)}
+# 功能 ⊢ {Test_Semantic, Semantic_Physical, Physical_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

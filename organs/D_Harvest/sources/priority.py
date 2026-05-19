@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Priority ≡ Module
+# 内涵 ≝ {Priority}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Priority)}
+# 功能 ⊢ {Init_Priority, Execute_Priority, Validate_Priority}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Priority queue for urgent harvests
@@ -40,7 +59,7 @@ class PriorityJob:
     source_id: str
     data: dict[str, Any] = field(compare=False)
 
-    def __init__(self, priority: Priority, source_id: str, data: dict[str, Any]):
+    def __init__(self, priority: Priority, source_id: str, data: dict[str, Any]) -> None:
         self.priority = priority
         self.timestamp = datetime.now(UTC).timestamp()
         self.source_id = source_id
@@ -55,7 +74,7 @@ class HarvestPriorityQueue:
     High priority jobs are processed before normal jobs.
     """
 
-    def __init__(self, max_size: int = 10000):
+    def __init__(self, max_size: int = 10000) -> None:
         """
         Initialize priority queue
 

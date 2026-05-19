@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lesson Cache ≡ Module
+# 内涵 ≝ {Lesson, Cache}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LessonCache)}
+# 功能 ⊢ {Lesson_Cache, Init_Lesson, Validate_Cache}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import uuid
@@ -28,7 +47,7 @@ class LessonCache:
     - 通过BOS-URI协议通信: bos://memory/lesson/{id}
     """
 
-    def __init__(self, ttl: int = 86400):
+    def __init__(self, ttl: int = 86400) -> None:
         """
         初始化L2教训缓存
 
@@ -39,7 +58,7 @@ class LessonCache:
         self._local_cache: dict[str, Lesson] = {}  # 本地热缓存
         self._uri_resolver = None  # 延迟初始化
 
-    def _get_resolver(self):
+    def _get_resolver(self) -> object:
         """获取BOS-URI解析器(延迟初始化)"""
         if self._uri_resolver is None:
             # 动态导入避免违反LAYER_AUTHORITY

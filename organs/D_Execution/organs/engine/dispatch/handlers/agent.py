@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Agent ≡ Agent
+# 内涵 ≝ {Agent}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Agent)}
+# 功能 ⊢ {Init_Agent, Execute_Agent, Validate_Agent}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -9,7 +29,6 @@ Layer: L3
 Agent domain handler extracted from ExecutionCoordinator.
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Any
@@ -24,7 +43,7 @@ class AgentCallHandler:
     Extracted from ExecutionCoordinator._handle_agent_call().
     """
 
-    def __init__(self, agent_lifecycle_orchestrator: Any) -> None:
+    def __init__(self, agent_lifecycle_orchestrator: object) -> None:
         self._orchestrator = agent_lifecycle_orchestrator
 
     async def handle(
@@ -80,7 +99,7 @@ class AgentCallHandler:
             else {"status": "error", "message": f"Agent '{agent_id}' not found"}
         )
 
-    def _normalize_start_result(self, agent_id: str, raw_result: Any) -> dict[str, Any]:
+    def _normalize_start_result(self, agent_id: str, raw_result: object) -> dict[str, Any]:
         if isinstance(raw_result, dict):
             instance_id = (
                 raw_result.get("instance_id")
@@ -99,7 +118,7 @@ class AgentCallHandler:
             "agent_id": agent_id,
         }
 
-    def _lookup_agent_status(self, agent_id: str, status_snapshot: Any) -> dict[str, Any] | None:
+    def _lookup_agent_status(self, agent_id: str, status_snapshot: object) -> dict[str, Any] | None:
         if isinstance(status_snapshot, dict):
             agents = status_snapshot.get("agents")
             if isinstance(agents, list):

@@ -130,7 +130,7 @@ class GraphusionEngine(BaseMembrane):
     entity merging, and relation resolution.
     """
 
-    def __init__(self, graph_store: GraphStore):
+    def __init__(self, graph_store: GraphStore) -> None:
         """
         Initialize GraphusionEngine.
 

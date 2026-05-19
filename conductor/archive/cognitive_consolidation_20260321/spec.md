@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Cognitive Consolidation (TRK-029-CONSOLIDATE)
 
 ## Overview

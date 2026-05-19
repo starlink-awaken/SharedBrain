@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -5,10 +7,19 @@ Status: ACTIVE
 Layer: L1 (Kernel Infrastructure)
 Summary: Unified LLM Inference Oracle for the whole B-OS with Fallback.
 Version: 2.1.0 (Cognitive-Evolution)
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Inference Oracle ≡ Module
+# 内涵 ≝ {Inference, Oracle}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, InferenceOracle)}
+# 功能 ⊢ {Inference_Oracle, Init_Inference, Validate_Oracle}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import inspect

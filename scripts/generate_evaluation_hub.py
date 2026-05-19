@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Generate Evaluation Hub ≡ Module
+# 内涵 ≝ {Generate, Evaluation, Hub}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, GenerateEvaluationHub)}
+# 功能 ⊢ {Generate_Evaluation, Evaluation_Hub, Hub_Init}
+# =============================================================================
+
 # ---
 # domain: scripts
 # layer: tooling
 # status: active
 # ---
-from __future__ import annotations
 
 import argparse
 import json

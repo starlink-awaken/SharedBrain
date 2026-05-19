@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Builder"
 Layer: L0
 Summary: bos vision — Strategic goal submission.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vision ≡ Module
+# 内涵 ≝ {Vision}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Vision)}
+# 功能 ⊢ {Init_Vision, Execute_Vision, Validate_Vision}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import sys

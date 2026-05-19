@@ -5,8 +5,18 @@ from __future__ import annotations
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Committee ≡ Module
+# 内涵 ≝ {Committee}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Committee)}
+# 功能 ⊢ {Init_Committee, Execute_Committee, Validate_Committee}
+# =============================================================================
+
 
 """Dynamic committee system for B-OS project governance.
 
@@ -37,7 +47,6 @@ import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Enums
@@ -99,11 +108,11 @@ class CommitteeRole:
     agent_prompt_hint: str = ""
     # ── shared fields ────────────────────────────────────────────────────────
     responsibilities: list[str] = field(default_factory=list)
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
 
     # ── conductor-compatible serialisation ───────────────────────────────────
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "name": self.name,
             "archetype": self.archetype,
@@ -259,7 +268,7 @@ class Committee:
         purpose: str = "",
         domain: str = "general",
         roles: list[CommitteeRole] | None = None,
-        metadata: dict[str, Any] | None = None,
+        metadata: dict[str, object] | None = None,
     ) -> None:
         if charter is None:
             charter = CommitteeCharter(
@@ -269,7 +278,7 @@ class Committee:
                 roles=list(roles or []),
             )
         self.charter = charter
-        self.metadata: dict[str, Any] = metadata or {}
+        self.metadata: dict[str, object] = metadata or {}
         self._deliberations: list[DeliberationResult] = []
         self._committee_id = str(uuid.uuid4())[:8]
         self._decision_callbacks: list[callable] = []  # A10: event callbacks
@@ -351,7 +360,7 @@ class Committee:
         """
         self._decision_callbacks.append(callback)
 
-    def get_decision_log(self) -> list[dict[str, Any]]:
+    def get_decision_log(self) -> list[dict[str, object]]:
         return [
             {
                 "question": r.item.question,
@@ -598,7 +607,7 @@ class CommitteeFactory:
         ],
     }
 
-    ROLE_DEFAULTS: dict[RoleType, dict[str, Any]] = {
+    ROLE_DEFAULTS: dict[RoleType, dict[str, object]] = {
         RoleType.SECURITY: {
             "name": "@Shield",
             "responsibilities": ["安全审查", "威胁建模", "渗透测试规划", "合规性"],
@@ -643,7 +652,7 @@ class CommitteeFactory:
 
     # ── conductor template registry ───────────────────────────────────────────
 
-    TEMPLATES: dict[str, Any] = {
+    TEMPLATES: dict[str, object] = {
         "product": make_product_committee,
         "execution": make_execution_committee,
         "advisory": make_advisory_committee,
@@ -695,7 +704,7 @@ class CommitteeFactory:
         return Committee(charter)
 
     @classmethod
-    def from_config(cls, config: dict[str, Any]) -> Committee:
+    def from_config(cls, config: dict[str, object]) -> Committee:
         """Build a committee from a dict config (e.g., loaded from YAML)."""
         role_types = [
             RoleType(rt) for rt in config.get("roles", ["cto", "cpo", "qa_lead", "tech_lead"])
@@ -713,7 +722,7 @@ class CommitteeFactory:
     # ── conductor template API ────────────────────────────────────────────────
 
     @classmethod
-    def from_template(cls, template_name: str, **kwargs: Any) -> Committee:
+    def from_template(cls, template_name: str, **kwargs: object) -> Committee:
         """Create a committee from a named template."""
         fn = cls.TEMPLATES.get(template_name)
         if not fn:
@@ -723,7 +732,7 @@ class CommitteeFactory:
         return fn(**kwargs)
 
     @classmethod
-    def register_template(cls, name: str, factory_fn: Any) -> None:
+    def register_template(cls, name: str, factory_fn: object) -> None:
         """Register a custom template factory function."""
         cls.TEMPLATES[name] = factory_fn
 

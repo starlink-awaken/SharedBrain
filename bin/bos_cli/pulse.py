@@ -6,8 +6,18 @@ Version: 2.1.0
 Owner: "@Prime"
 Layer: L0
 Summary: Real-time BOS-URI pulse monitor & system dashboard with Neuro-Viz.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Pulse ≡ Module
+# 内涵 ≝ {Pulse}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Pulse)}
+# 功能 ⊢ {Init_Pulse, Execute_Pulse, Validate_Pulse}
+# =============================================================================
+
 
 import argparse
 import time

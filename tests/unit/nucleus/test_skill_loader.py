@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Skill Loader ≡ Test
+# 内涵 ≝ {Test, Skill, Loader}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSkillLoader)}
+# 功能 ⊢ {Test_Skill, Skill_Loader, Loader_Init}
+# =============================================================================
+
 
 import pytest
 

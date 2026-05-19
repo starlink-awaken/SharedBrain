@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import collections
 import logging
@@ -89,7 +91,7 @@ class ArchetypeLoader(BaseMembrane):
     缓存键格式: 'yaml:{subdir}' 或 'md:{subdir}'
     """
 
-    def __init__(self, archetypes_root: Path | None = None, max_cache_size: int = 100):
+    def __init__(self, archetypes_root: Path | None = None, max_cache_size: int = 100) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/archetype_loader.py")
         self._root = archetypes_root or _get_archetypes_root()
         # LRU缓存：使用OrderedDict实现LRU淘汰
@@ -98,7 +100,7 @@ class ArchetypeLoader(BaseMembrane):
 
     # ── LRU缓存辅助方法 ─────────────────────────────────────────
 
-    def _get_from_cache(self, key: str) -> Any:
+    def _get_from_cache(self, key: str) -> object | None:
         """从LRU缓存获取数据，如果存在则移动到最近使用位置"""
         if key in self._cache:
             # 移动到末尾（最近使用）
@@ -106,7 +108,7 @@ class ArchetypeLoader(BaseMembrane):
             return self._cache[key]
         return None
 
-    def _set_to_cache(self, key: str, value: Any) -> None:
+    def _set_to_cache(self, key: str, value: object) -> None:
         """设置缓存数据，应用LRU淘汰策略"""
         if key in self._cache:
             # 更新现有条目，移动到末尾

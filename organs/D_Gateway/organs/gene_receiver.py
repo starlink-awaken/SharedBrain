@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Component
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'GeneReceiver: Trust-based decision engine for incoming genes.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gene Receiver ≡ Module
+# 内涵 ≝ {Gene, Receiver}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GeneReceiver)}
+# 功能 ⊢ {Gene_Receiver, Init_Gene, Validate_Receiver}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
@@ -45,7 +56,7 @@ class GeneReceiver:
     负责接收 P2P 网络中的 GenePackage，并根据发送者的声誉做出决策。
     """
 
-    def __init__(self, ledger: ReputationLedger | None = None):
+    def __init__(self, ledger: ReputationLedger | None = None) -> None:
         self._ledger = ledger or ReputationLedger()
 
     async def handle_incoming_package(self, sender_id: str, data: bytes) -> str:

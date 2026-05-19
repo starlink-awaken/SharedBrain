@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Harness Engineering本质：三大支柱构建AI代码生成防护体系
 
 来源: https://www.zhihu.com/question/2016648624256340425/answer/2018390735867638521

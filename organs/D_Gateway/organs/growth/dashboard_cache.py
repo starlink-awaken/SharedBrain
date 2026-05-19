@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dashboard Cache ≡ Dashboard
+# 内涵 ≝ {Dashboard, Cache}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DashboardCache)}
+# 功能 ⊢ {Dashboard_Cache, Init_Dashboard, Validate_Cache}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -9,7 +29,6 @@ Dashboard cache layer — LRU + TTL cache with optional SQLite persistence.
 Extracted from dashboard_api.py to reduce module size.
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -19,7 +38,6 @@ import time
 from collections.abc import Callable
 from enum import Enum
 from pathlib import Path
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -82,7 +100,7 @@ class DashboardCache:
         self._db_path = db_path or DEFAULT_DB_PATH
 
         # In-memory cache: {key: (value, timestamp, access_count)}
-        self._cache: dict[str, tuple[Any, float, int]] = {}
+        self._cache: dict[str, tuple[object, float, int]] = {}
         self._lock = threading.RLock()
         self._access_count = 0
 
@@ -92,7 +110,7 @@ class DashboardCache:
         self._evictions = 0
 
         # Background warming
-        self._warming_callbacks: dict[str, Callable[[], Any]] = {}
+        self._warming_callbacks: dict[str, Callable[[], object]] = {}
         self._warming_thread: threading.Thread | None = None
         self._stop_warming = threading.Event()
 
@@ -116,7 +134,7 @@ class DashboardCache:
                 ON cache_entries(expires_at)
             """)
 
-    def get(self, key: str) -> Any | None:
+    def get(self, key: str) -> object | None:
         """Get value from cache.
 
         Args:
@@ -152,7 +170,7 @@ class DashboardCache:
             self._misses += 1
             return None
 
-    def _get_sqlite(self, key: str) -> Any | None:
+    def _get_sqlite(self, key: str) -> object | None:
         """Get value from SQLite cache."""
         try:
             with sqlite3.connect(self._db_path) as conn:
@@ -173,7 +191,7 @@ class DashboardCache:
             logger.warning("SQLite cache read error: %s", e)
         return None
 
-    def set(self, key: str, value: Any) -> None:
+    def set(self, key: str, value: object) -> None:
         """Set value in cache.
 
         Args:
@@ -191,7 +209,7 @@ class DashboardCache:
             if self._strategy in (CacheStrategy.SQLITE, CacheStrategy.HYBRID):
                 self._set_sqlite(key, value)
 
-    def _set_sqlite(self, key: str, value: Any) -> None:
+    def _set_sqlite(self, key: str, value: object) -> None:
         """Persist value to SQLite cache."""
         try:
             with sqlite3.connect(self._db_path) as conn:
@@ -272,7 +290,7 @@ class DashboardCache:
                 "strategy": self._strategy.value,
             }
 
-    def register_warming(self, key: str, callback: Callable[[], Any]) -> None:
+    def register_warming(self, key: str, callback: Callable[[], object]) -> None:
         """Register a warming callback for a key.
 
         Args:
@@ -292,7 +310,7 @@ class DashboardCache:
 
         self._stop_warming.clear()
 
-        def warming_loop():
+        def warming_loop() -> None:
             while not self._stop_warming.is_set():
                 try:
                     for key, callback in list(self._warming_callbacks.items()):

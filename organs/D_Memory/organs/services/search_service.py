@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Search Service ≡ Service
+# 内涵 ≝ {Search, Service}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SearchService)}
+# 功能 ⊢ {Search_Service, Init_Search, Validate_Service}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
@@ -9,7 +29,6 @@ SharedBrain 搜索服务
 提供混合检索能力：BM25关键词 + 向量语义检索
 """
 
-from __future__ import annotations
 
 import json
 from pathlib import Path
@@ -31,7 +50,7 @@ class SearchService:
         self,
         knowledge_dir: str = "knowledge",
         vector_db_path: str = "docs/docs/knowledge/_meta/vectors"
-    ):
+    ) -> None:
         self.knowledge_dir = Path(knowledge_dir)
         self.meta_dir = self.knowledge_dir / "_meta"
 
@@ -50,7 +69,7 @@ class SearchService:
                 metadata={"description": "SharedBrain knowledge base"}
             )
 
-    def add_document(self, doc_id: str, content: str, metadata: dict):
+    def add_document(self, doc_id: str, content: str, metadata: dict[str, object]) -> None:
         """添加文档到向量库"""
         if self.collection is None:
             raise RuntimeError("chromadb dependency is required for add_document")

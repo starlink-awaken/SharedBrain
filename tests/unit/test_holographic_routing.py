@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -19,15 +20,16 @@ from __future__ import annotations
 # 功能 ⊢ {Test_Holographic, Holographic_Routing, Routing_Init}
 # =============================================================================
 # test_holographic_routing.py
-import importlib.util
-import sys
 import unittest
 from pathlib import Path
 
 import pytest
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path, load_module_from_path
+
 # From tests/unit/ -> tests/ -> project root
 ROOT = Path(__file__).parent.parent.parent  # From tests/unit/ -> tests/ -> project root
+ensure_project_root_on_sys_path(ROOT)
 
 
 @pytest.fixture(autouse=True)
@@ -37,11 +39,7 @@ def _set_bos_root(monkeypatch):
 
 def _load_distributed_discovery():
     distributed_discovery_path = ROOT / "nucleus/Z-Microkernel/mesh/discovery/distributed_discovery.py"
-    spec = importlib.util.spec_from_file_location("distributed_discovery", str(distributed_discovery_path))
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["distributed_discovery"] = module
-    assert spec.loader is not None
-    spec.loader.exec_module(module)
+    module = load_module_from_path("distributed_discovery", distributed_discovery_path)
     return module.DistributedDiscovery
 
 

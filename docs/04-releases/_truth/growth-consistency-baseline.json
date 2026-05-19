@@ -19,7 +19,7 @@
       "last_reviewed": "2026-05-15"
     },
     {
-      "surface": "ecosystem-extension-lifecycle",
+      "surface": "ecosystem-plugin-lifecycle",
       "maturity": "usable-but-narrow",
       "owner_domain": "D-Gateway",
       "truth_source": "docs/01-users/03-guides/extension-dev.md",

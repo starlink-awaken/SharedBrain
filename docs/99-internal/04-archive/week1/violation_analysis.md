@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Week 1 架构违规分析报告
 
 > **文档状态说明**: 这是 2026-04-01 的基线审计报告，记录修复前的 50 个层违规。当前仓库相关违规已清零，因此本文件仅作为历史输入材料使用。

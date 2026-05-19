@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrail for strategy documentation metadata quality.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Strategy Docs Quality ≡ Test
+# 内涵 ≝ {Test, Strategy, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestStrategyDocsQuality)}
+# 功能 ⊢ {Test_Strategy, Strategy_Docs, Docs_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

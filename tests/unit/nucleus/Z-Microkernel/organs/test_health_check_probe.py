@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Health Check Probe ≡ Test
+# 内涵 ≝ {Test, Health, Check, Probe}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHealthCheckProbe)}
+# 功能 ⊢ {Test_Health, Health_Check, Check_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 
@@ -103,3 +122,28 @@ class TestHealthCheckProbe:
         agg = probe.get_aggregate_health()
         assert agg["overall"] == "degraded"
         assert agg["total"] == 0
+
+    def test_observability_envelope_healthy(self, probe: HealthCheckProbe) -> None:
+        probe.register_check("db", lambda: True)
+        result = probe.check("db")
+
+        envelope = result.to_observability_envelope()
+        assert envelope["signal"] == "health"
+        assert envelope["component"] == "db"
+        assert envelope["status"] == "ok"
+        assert envelope["severity"] == "info"
+        assert envelope["failure"] is None
+        assert envelope["context"]["healthy"] is True
+
+    def test_observability_envelope_failure_is_explicit(self, probe: HealthCheckProbe) -> None:
+        def _boom() -> bool:
+            raise RuntimeError("probe failure")
+
+        probe.register_check("db", _boom)
+        result = probe.check("db")
+
+        envelope = result.to_observability_envelope()
+        assert envelope["status"] == "error"
+        assert envelope["severity"] == "error"
+        assert envelope["failure"]["type"] == "RuntimeError"
+        assert envelope["failure"]["message"] == "probe failure"

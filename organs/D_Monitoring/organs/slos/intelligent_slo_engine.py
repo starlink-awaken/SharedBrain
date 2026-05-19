@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,8 +16,16 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Intelligent Slo Engine ≡ Engine
+# 内涵 ≝ {Intelligent, Slo, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, IntelligentSloEngine)}
+# 功能 ⊢ {Intelligent_Slo, Slo_Engine, Engine_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import statistics
@@ -30,7 +40,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
 
 

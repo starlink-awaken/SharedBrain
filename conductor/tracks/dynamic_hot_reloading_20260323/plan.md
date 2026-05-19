@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Dynamic Hot-Reloading (TRK-026-SYS)
 
 ## Phase 1: Foundation - Atomic Hot-Loader [checkpoint: dad9a48]

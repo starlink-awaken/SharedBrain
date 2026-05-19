@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Quality Gate Integration ≡ Test
+# 内涵 ≝ {Test, Quality, Gate, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestQualityGateIntegration)}
+# 功能 ⊢ {Test_Quality, Quality_Gate, Gate_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 质量门控集成测试 - 验证质量门控已正确集成到orchestrator数据流
@@ -24,7 +43,7 @@ from organs.D_Harvest.sources.registry import SourceRegistry
 class MockExtractor:
     """模拟提取器"""
 
-    async def extract(self, content):
+    async def extract(self, content: dict[str, object]) -> list[StructuredKnowledge]:
         return [
             StructuredKnowledge(
                 title=content.get("title", "Mock Title"),
@@ -35,7 +54,7 @@ class MockExtractor:
         ]
 
 
-async def test_quality_gate_rejects_low_quality():
+async def test_quality_gate_rejects_low_quality() -> bool:
     """测试质量门控拒绝低质量内容"""
     print("\n=== 测试质量门控拒绝低质量内容 ===")
 
@@ -56,7 +75,7 @@ async def test_quality_gate_rejects_low_quality():
     return True
 
 
-async def test_quality_gate_accepts_high_quality():
+async def test_quality_gate_accepts_high_quality() -> bool:
     """测试质量门控接受高质量内容"""
     print("\n=== 测试质量门控接受高质量内容 ===")
 
@@ -74,7 +93,7 @@ async def test_quality_gate_accepts_high_quality():
     return True
 
 
-async def test_quality_checkpoint_in_result():
+async def test_quality_checkpoint_in_result() -> bool:
     """测试质量检查点被正确记录在结果中"""
     print("\n=== 测试质量检查点记录 ===")
 
@@ -99,7 +118,7 @@ async def test_quality_checkpoint_in_result():
     return True
 
 
-async def main():
+async def main() -> bool:
     """运行所有集成测试"""
     print("=" * 60)
     print("质量门控集成测试套件")

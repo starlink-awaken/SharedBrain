@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Learning Evolution Bridge ≡ Module
+# 内涵 ≝ {Learning, Evolution, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LearningEvolutionBridge)}
+# 功能 ⊢ {Learning_Evolution, Evolution_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import importlib
 import logging
@@ -17,7 +36,7 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 logger = logging.getLogger(__name__)
 
 
-def _event_bus_mod() -> Any | None:
+def _event_bus_mod() -> object | None:
     """Lazy-load the EventBus module to avoid cross-organ import at module level."""
     try:
         return importlib.import_module("organs.D_Execution.organs.engine.event_bus")

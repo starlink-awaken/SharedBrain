@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -13,8 +15,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Uri Router Modern Registration ≡ Test
+# 内涵 ≝ {Test, Uri, Router, Modern, Registration}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestUriRouterModernRegistration)}
+# 功能 ⊢ {Test_Uri, Uri_Router, Router_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import importlib
@@ -365,3 +375,36 @@ def test_router_call_ignores_slo_recorder_runtime_errors(monkeypatch) -> None:
         module._slo_recorder = None
 
     assert result == {"status": "ok"}
+
+
+def test_trace_integrator_loader_returns_none_when_symbol_missing(monkeypatch) -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    real_import = module.importlib.import_module
+
+    def fake_import(name: str) -> object:
+        if name == "organs.D_Monitoring.organs.trace_integrator":
+            return types.SimpleNamespace()
+        return real_import(name)
+
+    monkeypatch.setattr(module.importlib, "import_module", fake_import)
+    module._trace_integrator = None
+    try:
+        assert module._load_trace_integrator() is None
+        assert module._get_trace_integrator() is None
+        assert module._trace_integrator is False
+    finally:
+        module._trace_integrator = None
+
+
+def test_unresolved_route_error_omits_empty_path_segments() -> None:
+    module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
+    result = module._unresolved_route_error(
+        uri="bos://missing/domain",
+        message="missing route",
+    )
+    assert result["status"] == "error"
+    assert result["code"] == "uri_unresolved"
+    assert result["detail"] == {
+        "reason": "route_unresolved",
+        "uri": "bos://missing/domain",
+    }

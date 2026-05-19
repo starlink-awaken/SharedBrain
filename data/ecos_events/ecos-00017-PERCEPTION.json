@@ -1,0 +1,13 @@
+{
+  "id": "ecos-perception-50edccf8a0b5",
+  "topic": "state.changed",
+  "publisher": "CAPTURE_WATCHER",
+  "payload": "{\"summary\": \"NEW: report - 20260511-095437_ai-safety-research-progress-2025.md\", \"detail\": \"{\\\"path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260511-095437_ai-safety-research-progress-2025.md\\\", \\\"sha256\\\": \\\"50edccf8a0b559891656050fd6d8bef3e07f254e664b49b679e8a556604b02fb\\\", \\\"size\\\": 4338, \\\"mtime\\\": \\\"2026-05-11T09:54:37.069124+08:00\\\", \\\"detected_at\\\": \\\"2026-05-14T00:27:10.245346+08:00\\\", \\\"classification\\\": \\\"report\\\", \\\"readability\\\": {\\\"size\\\": 4338, \\\"approx_lines\\\": 14, \\\"has_structure\\\": true, \\\"is_readable\\\": true}, \\\"full_path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260511-095437_ai-safety-research-progress-2025.md\\\"}\", \"payload\": \"{\\\"summary\\\": \\\"NEW: report - 20260511-095437_ai-safety-research-progress-2025.md\\\", \\\"detail\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260511-095437_ai-safety-research-progress-2025.md\\\\\\\", \\\\\\\"sha256\\\\\\\": \\\\\\\"50edccf8a0b559891656050fd6d8bef3e07f254e664b49b679e8a556604b02fb\\\\\\\", \\\\\\\"size\\\\\\\": 4338, \\\\\\\"mtime\\\\\\\": \\\\\\\"2026-05-11T09:54:37.069124+08:00\\\\\\\", \\\\\\\"detected_at\\\\\\\": \\\\\\\"2026-05-14T00:27:10.245346+08:00\\\\\\\", \\\\\\\"classification\\\\\\\": \\\\\\\"report\\\\\\\", \\\\\\\"readability\\\\\\\": {\\\\\\\"size\\\\\\\": 4338, \\\\\\\"approx_lines\\\\\\\": 14, \\\\\\\"has_structure\\\\\\\": true, \\\\\\\"is_readable\\\\\\\": true}, \\\\\\\"full_path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260511-095437_ai-safety-research-progress-2025.md\\\\\\\"}\\\", \\\"action_required\\\": \\\"EXECUTE\\\", \\\"confidence\\\": 0.9, \\\"risk_level\\\": \\\"LOW\\\", \\\"priority\\\": \\\"P2\\\"}\", \"ecos_seq\": 17, \"ecos_timestamp\": \"2026-05-14T00:27:10.245346+08:00\"}",
+  "published_at": "2026-05-14T00:27:10.245346+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "perception-50edccf8a0b5"
+  }
+}

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: MemoryExcretionBridge — subscribes to MEMORY_FORGOTTEN events and tri
 Authority: organs/D-Excretion/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memory Excretion Bridge ≡ Module
+# 内涵 ≝ {Memory, Excretion, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MemoryExcretionBridge)}
+# 功能 ⊢ {Memory_Excretion, Excretion_Bridge, Bridge_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import importlib
@@ -34,7 +44,7 @@ class MemoryExcretionBridge:
     distillation pipeline to extract patterns from memories before they are completely lost.
     """
 
-    def __init__(self, config: dict[str, Any] | None = None):
+    def __init__(self, config: dict[str, object] | None = None) -> None:
         self._config = config or {}
         self._handlers = []
         self._distillation_enabled = True
@@ -64,7 +74,7 @@ class MemoryExcretionBridge:
         """Fallback: use direct import if EventBus is not available."""
         _log.info("[MemoryExcretionBridge] Using fallback subscription mode")
 
-    def _on_memory_forgotten(self, event: Any) -> None:
+    def _on_memory_forgotten(self, event: object) -> None:
         """Handle MEMORY_FORGOTTEN event - trigger distillation if beneficial."""
         if not self._distillation_enabled:
             return
@@ -291,7 +301,7 @@ class MemoryExcretionBridge:
 
         return False
 
-    def _get_holo_memory(self) -> Any:
+    def _get_holo_memory(self) -> object:
         """获取 HoloMemory 实例（用于回流）"""
         try:
             mod = importlib.import_module("organs.D_Memory.organs.holo_memory")

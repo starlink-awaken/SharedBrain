@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,8 +17,16 @@ Tags:
 - trajectory
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Diff Analyzer ≡ Module
+# 内涵 ≝ {Diff, Analyzer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DiffAnalyzer)}
+# 功能 ⊢ {Diff_Analyzer, Init_Diff, Validate_Analyzer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import threading

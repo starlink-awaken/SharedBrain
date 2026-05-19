@@ -1,10 +1,29 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Orchestrator E2e ≡ Test
+# 内涵 ≝ {Test, Orchestrator, E2e}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestOrchestratorE2e)}
+# 功能 ⊢ {Test_Orchestrator, Orchestrator_E2e, E2e_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Orchestrator端到端测试
@@ -22,7 +41,7 @@ ensure_project_root_on_sys_path()
 
 
 @pytest.mark.xfail(reason="harvest方法未实现，使用harvest_cycle", strict=False)
-async def test_orchestrator_harvest():
+async def test_orchestrator_harvest() -> None:
     """测试单个数据源收割"""
     from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
     from organs.D_Harvest.orchestrator import HarvestOrchestrator

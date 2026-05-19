@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for remaining high-value architecture docs and protocol refe
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Architecture Remaining Docs Quality ≡ Test
+# 内涵 ≝ {Test, Architecture, Remaining, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestArchitectureRemainingDocsQuality)}
+# 功能 ⊢ {Test_Architecture, Architecture_Remaining, Remaining_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Master Execution Plan: Multi-Phase Parallel Implementation
 
 **创建时间**: 2026-03-14  

@@ -4,6 +4,7 @@ Layer: L1
 Domain: Operations
 Status: ACTIVE
 Version: 1.0.0
+Authority: docs/AGENTS.md
 ---
 
 # B-OS Deployment Guide
@@ -491,6 +492,6 @@ BOS_LOG_LEVEL=DEBUG bin/bos daemon start
 
 ## See Also
 
-- [Operations Runbooks](./runbooks/)
-- [Performance Tuning](./performance-tuning.md)
-- [Backup and Recovery](./backup-recovery.md)
+- Operations Runbooks
+- Performance Tuning
+- Backup and Recovery

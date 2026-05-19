@@ -262,6 +262,10 @@ def test_operator_readiness_json_covers_federation_fields() -> None:
         "production_critical_requires must mention rollback_rehearsed"
     )
 
+    federation = readiness.get("surfaces", {}).get("federation")
+    assert federation is not None, "ecosystem-operator-readiness.json must define surfaces.federation"
+    assert federation["journey_id"] == "federation-min-supported-journey"
+
 
 def test_governance_readiness_doc_lists_federation_proof_requirements() -> None:
     """ecosystem-governance-readiness.md Federation checklist must reference proof artifact."""
@@ -330,3 +334,13 @@ def test_federation_surface_has_explicit_fallback_in_journeys_json() -> None:
     assert "single-node" in fed.get("fallback_target", ""), (
         "federation journey fallback_target must end at 'single-node'"
     )
+
+
+def test_federation_journey_points_to_real_starter_directory() -> None:
+    journeys = json.loads(_JOURNEYS_JSON.read_text(encoding="utf-8"))
+    fed = next(j for j in journeys["journeys"] if j["surface"] == "federation")
+    assert fed["starter_sample_ref"] == "demos/examples/ecosystem/federation_single_node/"
+    starter_dir = PROJECT_ROOT / fed["starter_sample_ref"]
+    assert starter_dir.is_dir()
+    assert (starter_dir / "README.md").is_file()
+    assert (starter_dir / "single_node_checklist.yaml").is_file()

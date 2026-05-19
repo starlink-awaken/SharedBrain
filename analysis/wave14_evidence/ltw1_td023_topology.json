@@ -1,0 +1,38 @@
+{
+  "todo_id": "ltw1-lane-td023",
+  "mission": "Continue TD-023 long-tail topology hardening for path-sensitive alias/nonliteral edges.",
+  "blindspot_addressed": {
+    "id": "td023-ltw1-walrus-literal-module-name",
+    "pattern": "importlib.import_module(module_name := 'sys')",
+    "before": [
+      "module-scope-nonliteral-dynamic-module-name"
+    ],
+    "after": [
+      "module-scope-sys-path-mutation"
+    ],
+    "bounded_change": "Treat module-scope NamedExpr module-name arguments as literal when their value resolves to a literal string, and persist the walrus target alias."
+  },
+  "changes": {
+    "files": [
+      "bin/check_import_topology.py",
+      "tests/unit/bin/test_import_topology_contract.py"
+    ],
+    "tests_added": [
+      "test_module_scope_walrus_literal_dynamic_import_module_name_is_treated_as_literal"
+    ]
+  },
+  "validation": {
+    "red_phase": {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_import_topology_contract.py -q --override-ini=\"addopts=\" --tb=no -k walrus_literal_dynamic_import_module_name",
+      "result": "fail (expected): asserted nonliteral violation pre-fix"
+    },
+    "contract_tests": {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_import_topology_contract.py -q --override-ini=\"addopts=\" --tb=no",
+      "result": "pass (68 passed)"
+    },
+    "ruff_changed_files": {
+      "command": ".venv/bin/ruff check bin/check_import_topology.py tests/unit/bin/test_import_topology_contract.py",
+      "result": "pass"
+    }
+  }
+}

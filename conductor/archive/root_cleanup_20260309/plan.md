@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Root Cleanup & Doc Realignment
 
 ## Phase 1: Physical Relocation & Cleanup

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Factgraph Importer ≡ Module
+# 内涵 ≝ {Factgraph, Importer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FactgraphImporter)}
+# 功能 ⊢ {Factgraph_Importer, Init_Factgraph, Validate_Importer}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 FactGraph知识导入器
@@ -40,7 +59,7 @@ class FactGraphImporter:
     NS_DC = "http://purl.org/dc/elements/1.1/"
     NS_RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 
-    def __init__(self, knowledge_store: KnowledgeStore, fact_graph: FactGraph):
+    def __init__(self, knowledge_store: KnowledgeStore, fact_graph: FactGraph) -> None:
         """
         初始化导入器
 

@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Quality Probe ≡ Module
+# 内涵 ≝ {Quality, Probe}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, QualityProbe)}
+# 功能 ⊢ {Quality_Probe, Init_Quality, Validate_Probe}
+# =============================================================================
+
 # ---
 # Type: Module
 # Status: ACTIVE
@@ -19,7 +39,6 @@ Usage:
     python3 -m organs.D_Logos.organs.quality_probe --scan docs/ --output report.json
 """
 
-from __future__ import annotations
 
 import argparse
 import json

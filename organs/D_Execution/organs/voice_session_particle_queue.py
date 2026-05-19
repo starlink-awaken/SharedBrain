@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Voice Session Particle Queue ≡ Module
+# 内涵 ≝ {Voice, Session, Particle, Queue}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VoiceSessionParticleQueue)}
+# 功能 ⊢ {Voice_Session, Session_Particle, Particle_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Continuity voice-session queue surface."""
 

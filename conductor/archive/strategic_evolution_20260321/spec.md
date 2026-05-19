@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Strategic Evolution & Entropy Governance (TRK-032-STRATEGIC)
 
 ## Overview

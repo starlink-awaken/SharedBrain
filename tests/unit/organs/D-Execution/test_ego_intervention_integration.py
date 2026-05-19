@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L3
 Summary: Test suite for AgentMatcher intervention weight and task degradation.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ego Intervention Integration ≡ Test
+# 内涵 ≝ {Test, Ego, Intervention, Integration}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestEgoInterventionIntegration)}
+# 功能 ⊢ {Test_Ego, Ego_Intervention, Intervention_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

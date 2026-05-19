@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # D-Harvest 产品评估报告
 
 **评估日期**: 2025-03-18

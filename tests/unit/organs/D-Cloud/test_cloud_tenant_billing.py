@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cloud Tenant Billing ≡ Test
+# 内涵 ≝ {Test, Cloud, Tenant, Billing}
+# 外延 ≝ {e | e ∈ D-Cloud ∧ implements(e, TestCloudTenantBilling)}
+# 功能 ⊢ {Test_Cloud, Cloud_Tenant, Tenant_Init}
+# =============================================================================
+
 # ---
 # domain: D-Cloud
 # layer: test
 # status: active
 # ---
 """Unit tests for D-Cloud tenant management and billing/pricing subsystems."""
-from __future__ import annotations
 
 import asyncio
 from decimal import Decimal

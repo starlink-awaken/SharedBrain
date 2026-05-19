@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Watchdog ≡ Module
+# 内涵 ≝ {Watchdog}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Watchdog)}
+# 功能 ⊢ {Init_Watchdog, Execute_Watchdog, Validate_Watchdog}
+# =============================================================================
+
 """
 ---
 Type: Engine Submodule
@@ -14,17 +34,32 @@ the MetabolicWatchdog daemon and reward engines. Does NOT perform monitoring
 logic; that lives in MetabolicWatchdog itself.
 """
 
-from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from nucleus.Z_Spore.interfaces.swarm import WorkerHandle
 
 
 _log = logging.getLogger(__name__)
+
+
+class MetabolicWatchdogProtocol(Protocol):
+    def start(self) -> None: ...
+    def shutdown(self) -> None: ...
+    def watch(self, handle: WorkerHandle) -> None: ...
+    def unwatch(self, worker_id: str) -> None: ...
+    def set_state_callback(self, callback: Callable[..., None]) -> None: ...
+
+
+class NectarEngineProtocol(Protocol):
+    def process_reward(self, worker_id: str, amount: float) -> None: ...
+
+
+class CrystallizationGateProtocol(Protocol):
+    def crystallize(self, worker_id: str, score: float) -> None: ...
 
 
 class SwarmWatchdog:
@@ -41,18 +76,18 @@ class SwarmWatchdog:
 
     def __init__(
         self,
-        state_callback: Any | None = None,
+        state_callback: Callable[..., None] | None = None,
         *,
         has_watchdog: Callable[[], bool] | None = None,
-        watchdog_factory: Callable[[], type | None] | None = None,
+        watchdog_factory: Callable[[], type[MetabolicWatchdogProtocol] | None] | None = None,
         has_reward_engines: Callable[[], bool] | None = None,
-        nectar_engine_factory: Callable[[], type | None] | None = None,
-        crystal_gate_factory: Callable[[], type | None] | None = None,
+        nectar_engine_factory: Callable[[], type[NectarEngineProtocol] | None] | None = None,
+        crystal_gate_factory: Callable[[], type[CrystallizationGateProtocol] | None] | None = None,
     ) -> None:
-        self._watchdog: Any | None = None
+        self._watchdog: MetabolicWatchdogProtocol | None = None
         self._state_callback = state_callback
-        self._nectar_engine: Any | None = None
-        self._crystal_gate: Any | None = None
+        self._nectar_engine: NectarEngineProtocol | None = None
+        self._crystal_gate: CrystallizationGateProtocol | None = None
         self._started = False
         self._has_watchdog_override = has_watchdog
         self._watchdog_factory = watchdog_factory
@@ -123,30 +158,30 @@ class SwarmWatchdog:
             self._crystal_gate = None
 
     @property
-    def nectar_engine(self) -> Any | None:
+    def nectar_engine(self) -> NectarEngineProtocol | None:
         """Return the NectarEngine instance (may be None)."""
         return self._nectar_engine
 
     @nectar_engine.setter
-    def nectar_engine(self, engine: Any | None) -> None:
+    def nectar_engine(self, engine: NectarEngineProtocol | None) -> None:
         self._nectar_engine = engine
 
     @property
-    def crystal_gate(self) -> Any | None:
+    def crystal_gate(self) -> CrystallizationGateProtocol | None:
         """Return the CrystallizationGate instance (may be None)."""
         return self._crystal_gate
 
     @crystal_gate.setter
-    def crystal_gate(self, gate: Any | None) -> None:
+    def crystal_gate(self, gate: CrystallizationGateProtocol | None) -> None:
         self._crystal_gate = gate
 
     @property
-    def raw_watchdog(self) -> Any | None:
+    def raw_watchdog(self) -> MetabolicWatchdogProtocol | None:
         """Return the underlying MetabolicWatchdog instance."""
         return self._watchdog
 
     @raw_watchdog.setter
-    def raw_watchdog(self, watchdog: Any | None) -> None:
+    def raw_watchdog(self, watchdog: MetabolicWatchdogProtocol | None) -> None:
         self._watchdog = watchdog
 
     # ─── Watchdog delegation ──────────────────────────────────────────────────
@@ -202,7 +237,7 @@ class SwarmWatchdog:
             or self._load_crystal_gate() is not None
         )
 
-    def _resolve_watchdog_factory(self) -> type | None:
+    def _resolve_watchdog_factory(self) -> type[MetabolicWatchdogProtocol] | None:
         if self._watchdog_factory is not None:
             return self._watchdog_factory()
         try:
@@ -214,7 +249,7 @@ class SwarmWatchdog:
         except ImportError:
             return None
 
-    def _load_nectar_engine(self) -> Any | None:
+    def _load_nectar_engine(self) -> type[NectarEngineProtocol] | None:
         if self._nectar_engine_factory is not None:
             return self._nectar_engine_factory()
         try:
@@ -225,7 +260,7 @@ class SwarmWatchdog:
         except (ImportError, AttributeError, TypeError, ValueError):
             return None
 
-    def _load_crystal_gate(self) -> Any | None:
+    def _load_crystal_gate(self) -> type[CrystallizationGateProtocol] | None:
         if self._crystal_gate_factory is not None:
             return self._crystal_gate_factory()
         try:

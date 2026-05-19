@@ -1,0 +1,23 @@
+{
+  "lane": "LTW17-C",
+  "domain": "D_Harvest",
+  "baseline_ann": 192,
+  "final_ann": 171,
+  "reduced": 21,
+  "changed_files": [
+    "organs/D_Harvest/embeddings/providers.py",
+    "organs/D_Harvest/extractors/json_extractor.py",
+    "organs/D_Harvest/index/health_checker.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Harvest/embeddings/providers.py organs/D_Harvest/extractors/json_extractor.py organs/D_Harvest/index/health_checker.py --select ANN",
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json",
+    ".venv/bin/pytest -q organs/D_Harvest/tests/test_knowledge_store.py",
+    "PYTHONPATH=/Volumes/Workspace/SharedBrain .venv/bin/pytest -q organs/D_Harvest/tests/test_knowledge_store.py"
+  ],
+  "notes": [
+    "Annotation-only edits: __init__ return annotations, stricter object/None typing replacing Any in signatures, and explicit optional object parameters.",
+    "First focused pytest attempt failed during collection due to missing top-level tests import path; rerun with PYTHONPATH set to repository root passed."
+  ]
+}

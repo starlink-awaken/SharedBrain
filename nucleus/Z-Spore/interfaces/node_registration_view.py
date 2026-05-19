@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -14,8 +16,16 @@ Tags:
   - catalog
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Node Registration View ≡ Module
+# 内涵 ≝ {Node, Registration, View}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, NodeRegistrationView)}
+# 功能 ⊢ {Node_Registration, Registration_View, View_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import asdict, dataclass, field
 from typing import Any

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Registry ≡ Module
+# 内涵 ≝ {Registry}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Registry)}
+# 功能 ⊢ {Init_Registry, Execute_Registry, Validate_Registry}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 数据源注册表
@@ -33,12 +52,12 @@ class DataSource:
 class SourceRegistry:
     """数据源注册表"""
 
-    def __init__(self, config_path: str = "organs/D-Harvest/sources/config/"):
+    def __init__(self, config_path: str = "organs/D-Harvest/sources/config/") -> None:
         self.config_path = Path(config_path)
         self.sources: dict[str, DataSource] = {}
         self._load_sources()
 
-    def _load_sources(self):
+    def _load_sources(self) -> None:
         """从YAML配置文件加载数据源"""
         config_file = self.config_path / "sources.yaml"
         if config_file.exists():
@@ -52,7 +71,7 @@ class SourceRegistry:
             # 创建默认配置文件
             self._create_default_config(config_file)
 
-    def _create_default_config(self, config_file: Path):
+    def _create_default_config(self, config_file: Path) -> None:
         """创建默认配置文件"""
         default_config = {
             "sources": [
@@ -73,7 +92,7 @@ class SourceRegistry:
         with open(config_file, "w", encoding="utf-8") as f:
             yaml.dump(default_config, f, default_flow_style=False, allow_unicode=True)
 
-    def register_source(self, source: DataSource):
+    def register_source(self, source: DataSource) -> None:
         """注册新数据源"""
         self.sources[source.source_id] = source
 

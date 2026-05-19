@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Healer Broadcast ≡ Test
+# 内涵 ≝ {Test, Healer, Broadcast}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestHealerBroadcast)}
+# 功能 ⊢ {Test_Healer, Healer_Broadcast, Broadcast_Init}
+# =============================================================================
+
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest

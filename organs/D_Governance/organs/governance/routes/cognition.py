@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,13 +7,21 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Cognition router - handles governance/cognitive_loop/* routes."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cognition ≡ Module
+# 内涵 ≝ {Cognition}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Cognition)}
+# 功能 ⊢ {Init_Cognition, Execute_Cognition, Validate_Cognition}
+# =============================================================================
+
 
 import importlib
 import logging
-from typing import Any
 
 from .base import BaseGovernanceRouter
 
@@ -21,7 +31,7 @@ _log = logging.getLogger(__name__)
 class CognitionRouter(BaseGovernanceRouter):
     """Router for governance/cognitive_loop/* endpoints."""
 
-    def _serialize_iteration(self, iteration: Any) -> dict[str, Any]:
+    def _serialize_iteration(self, iteration: object) -> dict[str, object]:
         phase = getattr(iteration, "phase", None)
         if hasattr(phase, "value"):
             phase = phase.value
@@ -35,7 +45,7 @@ class CognitionRouter(BaseGovernanceRouter):
             "duration_ms": getattr(iteration, "duration_ms", None),
         }
 
-    async def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             mod = importlib.import_module("organs.D_Governance.organs.cognitive.cognitive_loop")
             loop = mod.CognitiveLoop()
@@ -57,5 +67,5 @@ class CognitionRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] cognitive_loop_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("governance", "cognitive_loop/run_iteration", self._handler)

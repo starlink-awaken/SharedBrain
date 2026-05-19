@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import platform
@@ -44,7 +46,7 @@ _log = logging.getLogger(__name__)
 class MetabolicMonitor(BaseMembrane):
     """代谢监控器 - 系统的生命体征监控与结算中心"""
 
-    def __init__(self, energy_ledger) -> None:
+    def __init__(self, energy_ledger: object) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/metabolic_monitor.py")
         self.energy_ledger = energy_ledger
         self._os_type = platform.system()
@@ -98,7 +100,7 @@ class MetabolicMonitor(BaseMembrane):
             _log.warning(f"❌ [MetabolicMonitor] Failed to apply shield to PID {pid}: {e}")
             return False
 
-    def _apply_linux_cgroup(self, pid: int, cpu_limit: float, mem_limit_mb: float | None):
+    def _apply_linux_cgroup(self, pid: int, cpu_limit: float, mem_limit_mb: float | None) -> None:
         """[RFC-019/031] 尝试通过 Linux cgroups v2 施加硬隔离。"""
         try:
             # 假定系统使用 cgroup v2，并且有适当权限写入一个特定目录

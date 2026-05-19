@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -15,8 +17,16 @@ Tags:
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Monitor Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Bos, Monitor, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosMonitorImportHygiene)}
+# 功能 ⊢ {Test_Bos, Bos_Monitor, Monitor_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 import sys

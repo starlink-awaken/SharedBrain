@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.1.0
 Owner: '@Kiro'
 Layer: L3
 Summary: D-Immunity owned BOS-URI registration seam.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import inspect

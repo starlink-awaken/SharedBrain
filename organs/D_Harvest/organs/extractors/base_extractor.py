@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Base Extractor ≡ Module
+# 内涵 ≝ {Base, Extractor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, BaseExtractor)}
+# 功能 ⊢ {Base_Extractor, Init_Base, Validate_Extractor}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 from abc import ABC, abstractmethod

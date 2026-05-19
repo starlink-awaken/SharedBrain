@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 别神化 AutoResearch：真正的科研藏在另一条路上
 
 来源: https://mp.weixin.qq.com/s/1eBSvx0U_HXDR4ha3UDUvw

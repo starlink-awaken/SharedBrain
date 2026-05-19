@@ -85,9 +85,13 @@ Authority: docs/AGENTS.md
 | [_truth/change-slice-baseline.json](_truth/change-slice-baseline.json) | 发布切片预算基线（变更面大小与 runtime 影响面预算） |
 | [_truth/role-ecosystem-packaging.json](_truth/role-ecosystem-packaging.json) | 角色/生态包装真值工件（供 CI 与发布治理读取） |
 | [_truth/continuity-observability-contract.json](_truth/continuity-observability-contract.json) | 连续性与可观测性契约真值（store/sync/restore/recover 与 CLI 证据字段） |
-| [_truth/ecosystem-readiness-policy.json](_truth/ecosystem-readiness-policy.json) | 生态扩展准入与 fail-close 策略真值（扩展/MCP readiness 等级） |
+| [_truth/ecosystem-readiness-policy.json](_truth/ecosystem-readiness-policy.json) | 生态扩展准入与 fail-close 策略真值（plugin/MCP readiness 等级） |
 | [_truth/ecosystem-scenario-proof-bundle.json](_truth/ecosystem-scenario-proof-bundle.json) | 生态场景 proof bundle 真值（plugin/MCP/federation 的 success/fail-close/rollback 证据 source-map） |
 | [_truth/ecosystem-adoption-gate.json](_truth/ecosystem-adoption-gate.json) | 生态 adoption gate 真值（builder/operator/governance 评分、rollout class 与 promotion criteria） |
+| [_truth/ecosystem-surface-manifest.json](_truth/ecosystem-surface-manifest.json) | 生态 surface manifest 真值（跨 surface 的 canonical source-map：entrypoint、starter、smoke、rollback/readiness/proof） |
+| [_truth/ecosystem-decision-rubric.json](_truth/ecosystem-decision-rubric.json) | 生态 recommendation 真值（use-case 到 plugin/MCP/federation/runtime core 的决策规则、why-not 与 next command） |
+| [_truth/ecosystem-starter-kit-baseline.json](_truth/ecosystem-starter-kit-baseline.json) | 生态 starter-kit 基线真值（plugin/MCP/federation 的 starter asset、starter mode、smoke/rollback/readiness/proof 对齐契约） |
+| [_truth/ecosystem-operator-readiness.json](_truth/ecosystem-operator-readiness.json) | 生态 operator readiness 真值（字段契约 + 当前 plugin/MCP/federation per-surface readiness records） |
 | [_truth/federation-productization-profile.json](_truth/federation-productization-profile.json) | 联邦产品化分层真值工件（默认路径、风险边界、SLO 期望） |
 | [_truth/plugin-lifecycle-productization.json](_truth/plugin-lifecycle-productization.json) | 插件生命周期产品化真值（discover/install/verify/activate/rollback） |
 | [_truth/role-federation-plugin-mapping.json](_truth/role-federation-plugin-mapping.json) | 角色到联邦/插件产品化映射真值（tier/lifecycle/hook 约束） |

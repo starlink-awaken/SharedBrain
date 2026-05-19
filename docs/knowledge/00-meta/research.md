@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # GitHub Research & Deep Learning Repositories
 
 Collection of research-focused AI repositories, deep learning frameworks, and advanced AI systems from GitHub.

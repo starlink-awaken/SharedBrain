@@ -108,6 +108,14 @@ jobs:
         run: |
           python3 bin/metadata_audit.py --strict
 
+      - name: Run SSOT conflict gate
+        run: |
+          python3 scripts/governance/check_ssot_conflicts.py \
+            --ssot ARCHITECTURE.md \
+            --surfaces PRODUCT_ARCHITECTURE.md FEATURES_OVERVIEW.md docs/README.md docs/01-users/README.md \
+            --strict \
+            --format text
+
       - name: Block unresolved Hive release placeholders
         run: |
           if grep -n "TBD" docs/99-internal/05-wip/active/release-readiness-checklist.md; then

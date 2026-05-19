@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,8 +9,16 @@ Authority: nucleus/Z-Microkernel/infrastructure/bos_daemon/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Daemon Worker Wire ≡ Test
+# 内涵 ≝ {Test, Daemon, Worker, Wire}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDaemonWorkerWire)}
+# 功能 ⊢ {Test_Daemon, Daemon_Worker, Worker_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 import asyncio

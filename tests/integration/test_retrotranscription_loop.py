@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Retrotranscription Loop ≡ Test
+# 内涵 ≝ {Test, Retrotranscription, Loop}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRetrotranscriptionLoop)}
+# 功能 ⊢ {Test_Retrotranscription, Retrotranscription_Loop, Loop_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: integration-test
 # status: active
 # ---
-from __future__ import annotations
 
 """Retrotranscription closed-loop integration tests.
 
@@ -23,6 +42,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from organs.D_Execution.organs.engine.event_bus import BOSEvent, EventBus
+from tests.unit.bootstrap import load_module_from_path
 
 logger = logging.getLogger(__name__)
 
@@ -113,8 +133,6 @@ def test_harvest_to_evolution(tmp_path):
     importable symlink D_Governance may lag behind.  We load the canonical
     module directly so we exercise the real ``_evolve_entries`` logic.
     """
-    import importlib.util
-    import sys
     from pathlib import Path
 
     canonical = (
@@ -124,12 +142,7 @@ def test_harvest_to_evolution(tmp_path):
         / "organs"
         / "harvest_scheduler.py"
     )
-    mod_name = "harvest_scheduler_canonical"
-    spec = importlib.util.spec_from_file_location(mod_name, canonical)
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[mod_name] = mod
-    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    mod = load_module_from_path("harvest_scheduler_canonical", canonical)
     HarvestEntry = mod.HarvestEntry  # noqa: N806
     HarvestScheduler = mod.HarvestScheduler  # noqa: N806
 

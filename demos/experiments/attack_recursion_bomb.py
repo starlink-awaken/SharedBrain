@@ -1,10 +1,23 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Attack Recursion Bomb ≡ Module
+# 内涵 ≝ {Attack, Recursion, Bomb}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, AttackRecursionBomb)}
+# 功能 ⊢ {Attack_Recursion, Recursion_Bomb, Bomb_Init}
+# =============================================================================
+
 import asyncio
 import logging
-import os
-import sys
-
-# Ensure repo root is in path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 from organs.D_Execution.organs.execution_coordinator import Coordinator
 from organs.D_Immunity.organs.trace_analyzer import analyzer

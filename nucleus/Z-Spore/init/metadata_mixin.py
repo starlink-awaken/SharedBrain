@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,11 +11,19 @@ Layer: L3
 Summary: "MetadataLoaderMixin — extracted from BaseMembrane god class (decomposition step 2)"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metadata Mixin ≡ Module
+# 内涵 ≝ {Metadata, Mixin}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MetadataMixin)}
+# 功能 ⊢ {Metadata_Mixin, Init_Metadata, Validate_Mixin}
+# =============================================================================
+
 # 🧱 B-OS Metadata Loader Mixin
 # 目的: 提供从器官文件解析 YAML Frontmatter 元数据的能力。
 # 从 BaseMembrane 提取以分离关注点。
 
-from __future__ import annotations
 
 import logging
 import re

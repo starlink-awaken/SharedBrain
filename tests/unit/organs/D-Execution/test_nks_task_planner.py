@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -280,6 +281,17 @@ class TestNKSTaskPlanner(unittest.TestCase):
         self.assertEqual(result["status"], "success")
         self.assertIn("analysis", result)
         self.assertIn("risk_score", result["analysis"])
+
+    def test_bos_uri_analyze_task_rejects_non_list_modified_files(self):
+        """Fail-close: modified_files contract must be a list of paths."""
+        result = self.planner._handle_analyze_task(
+            {
+                "task_description": "Test task",
+                "modified_files": "organs/D-Memory/organs/db.py",
+                "change_type": "modify",
+            }
+        )
+        self.assertEqual(result["status"], "error")
 
     def test_bos_uri_suggest_agents(self):
         """Test BOS-URI suggest_agents handler."""

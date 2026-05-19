@@ -1,0 +1,28 @@
+{
+  "lane": "LTW18 lane B",
+  "domain": "D_Memory",
+  "baseline_ann": 261,
+  "final_ann": 211,
+  "reduced": 50,
+  "changed_files": [
+    "organs/D_Memory/organs/fact_graph.py",
+    "organs/D_Memory/organs/nks/parallel_extractor.py",
+    "organs/D_Memory/organs/nks/query_cache.py",
+    "organs/D_Memory/organs/emotional_memory.py",
+    "organs/D_Memory/organs/relationship_tracker.py",
+    "organs/D_Memory/organs/federated_memory.py",
+    "organs/D_Memory/organs/crystallization_gate.py",
+    "organs/D_Memory/organs/knowledge_distiller.pyi"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Memory --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Memory/organs/fact_graph.py organs/D_Memory/organs/nks/parallel_extractor.py organs/D_Memory/organs/nks/query_cache.py organs/D_Memory/organs/emotional_memory.py organs/D_Memory/organs/relationship_tracker.py organs/D_Memory/organs/federated_memory.py organs/D_Memory/organs/crystallization_gate.py organs/D_Memory/organs/knowledge_distiller.pyi --select ANN",
+    ".venv/bin/pytest -q tests/unit/organs/D-Memory/test_memory_crystallization_gate.py"
+  ],
+  "notes": [
+    "Annotation-only updates: added missing parameter/return type annotations and replaced ANN401-triggering Any usage in function signatures with object where applicable.",
+    "No direct sqlite3 imports were introduced in runtime organs.",
+    "Focused ruff ANN checks passed for all edited files.",
+    "Focused D_Memory pytest module passed."
+  ]
+}

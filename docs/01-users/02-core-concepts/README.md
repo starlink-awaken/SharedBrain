@@ -3,7 +3,7 @@ Type: Index
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: '2026-03-21'
+Updated: '2026-05-15'
 Authority: docs/AGENTS.md
 Layer: L2
 Summary: Index page for core concepts documentation, explaining fundamental B-OS concepts and architecture.
@@ -26,6 +26,7 @@ Understanding the fundamental concepts of SharedBrain B-OS.
 | [What is SharedBrain?](what-is-sharedbrain.md) | System overview and value proposition | You're new to the project |
 | [Key Concepts](key-concepts.md) | BOS-URI, Organs, DNA, Spore explained | You want to understand the terminology |
 | [Architecture Intro](architecture-intro.md) | Simplified architecture for users | You want to know how it works |
+| [Product Capability Map](product-capability-map.md) | Capability taxonomy and canonical next-doc router; not a replacement overview | You need a fast product map by capability, maturity, and entry surface |
 
 ---
 
@@ -57,7 +58,8 @@ SharedBrain B-OS
 1. Start with **[What is SharedBrain?](what-is-sharedbrain.md)** for the big picture
 2. Learn **[Key Concepts](key-concepts.md)** to understand the terminology
 3. Explore **[Architecture Intro](architecture-intro.md)** for technical overview
+4. Use **[Product Capability Map](product-capability-map.md)** when you need a capability taxonomy and the right next document, not a replacement overview
 
 ---
 
-*Return to [Getting Started](../01-getting-started/README.md)*
+*Return to Getting Started*

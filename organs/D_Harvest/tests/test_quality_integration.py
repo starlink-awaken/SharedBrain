@@ -1,15 +1,36 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Quality Integration ≡ Test
+# 内涵 ≝ {Test, Quality, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestQualityIntegration)}
+# 功能 ⊢ {Test_Quality, Quality_Integration, Integration_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 质量门控集成测试 - 验证质量门控已正确集成到orchestrator数据流
 直接在D_Harvest目录下运行
 """
 import asyncio
+import sys
+from pathlib import Path
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
@@ -25,7 +46,7 @@ from organs.D_Harvest.sources.registry import SourceRegistry
 class MockExtractor:
     """模拟提取器"""
 
-    async def extract(self, content):
+    async def extract(self, content: dict[str, object]) -> list[StructuredKnowledge]:
         return [
             StructuredKnowledge(
                 title=content.get("title", "Mock Title"),
@@ -36,7 +57,7 @@ class MockExtractor:
         ]
 
 
-async def test_quality_gate_integrated():
+async def test_quality_gate_integrated() -> bool:
     """测试质量门控已集成到orchestrator"""
     print("\n" + "=" * 60)
     print("测试质量门控集成到Orchestrator")
@@ -67,7 +88,7 @@ async def test_quality_gate_integrated():
     return True
 
 
-async def test_quality_validation_flow():
+async def test_quality_validation_flow() -> bool:
     """测试质量验证流程"""
     print("\n" + "=" * 60)
     print("测试质量验证流程")
@@ -109,7 +130,7 @@ async def test_quality_validation_flow():
     return True
 
 
-async def test_orchestrator_code_has_quality_gate():
+async def test_orchestrator_code_has_quality_gate() -> bool:
     """验证orchestrator代码中包含质量门控调用"""
     print("\n" + "=" * 60)
     print("验证Orchestrator代码包含质量门控")
@@ -140,7 +161,7 @@ async def test_orchestrator_code_has_quality_gate():
     return all_passed
 
 
-async def main():
+async def main() -> bool:
     """运行所有集成测试"""
     print("\n" + "=" * 70)
     print(" " * 15 + "质量门控集成测试套件")

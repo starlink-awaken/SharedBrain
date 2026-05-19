@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-015: Runtime Error Taxonomy for Control-Plane, Approval, and Dashboard Surfaces
 
 **Status:** Accepted

@@ -32,7 +32,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -54,7 +54,7 @@ class RemoteSynapseProxy(BaseMembrane):
         node_id: str,
         federation_router: FederationRouter,  # noqa: F821
         cached_agent_card: dict | None = None,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/cross_node_synapse.py")
         self._node_id = node_id
         self._router = federation_router
@@ -67,7 +67,7 @@ class RemoteSynapseProxy(BaseMembrane):
         """Return cached AgentCard (refreshed on heartbeat)."""
         return dict(self._cached_card)
 
-    def accept(self, envelope) -> dict:
+    def accept(self, envelope: object) -> dict:
         """Forward envelope to remote node; return Receipt dict."""
         return self._router.route_to_node_sync(self._node_id, envelope)
 

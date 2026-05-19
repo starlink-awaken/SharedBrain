@@ -225,9 +225,9 @@ cat docs/archive/legacy_20260428/examples/04-plugin-development/my_first_plugin.
 
 ## 📖 Related Documentation
 
-- [Plugin Migration Guide](../../docs/02-developers/04-plugin-dev/plugin-migration.md)
-- [Architecture Guide](../../docs/02-developers/02-architecture/)
-- [API Reference](../../docs/02-developers/03-api/)
+- [Plugin Migration Guide](../../../../02-developers/04-plugin-dev/plugin-migration.md)
+- [Architecture Guide](../../../../02-developers/02-architecture/)
+- [API Reference](../../../../02-developers/03-api/)
 
 ## 🎉 Congratulations!
 

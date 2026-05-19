@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Threat Response ≡ Module
+# 内涵 ≝ {Threat, Response}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ThreatResponse)}
+# 功能 ⊢ {Threat_Response, Init_Threat, Validate_Response}
+# =============================================================================
+
 """
 ---
 domain: D-Immunity
@@ -11,7 +31,6 @@ Summary: ThreatResponseHandler - subscribes to THREAT_DETECTED and executes resp
 威胁响应处理器 - 订阅 THREAT_DETECTED 事件，根据严重等级执行响应策略
 """
 
-from __future__ import annotations
 
 import logging
 import uuid

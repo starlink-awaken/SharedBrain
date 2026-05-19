@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
 
-from __future__ import annotations
 
 import importlib
 import json
@@ -52,7 +54,7 @@ class UsageToEUSyncer(BaseMembrane):
         )
         self.last_sync_data = {}  # 记录上次的 Used %
 
-    def run_sync_cycle(self):
+    def run_sync_cycle(self) -> None:
         """[核心] 执行一次物理能耗对账"""
         _log.info("📉 [Syncer] 正在执行全域能耗对账...")
 
@@ -76,7 +78,7 @@ class UsageToEUSyncer(BaseMembrane):
 
         _log.info("✅ [Syncer] 对账完成。本次共代谢: {total_deduction:.2f} EU")
 
-    def _fetch_physical_usage(self):
+    def _fetch_physical_usage(self) -> dict[str, dict[str, object]]:
         """调用 codexbar 获取真实数据"""
         usage_map = {}
         try:
@@ -109,7 +111,7 @@ class UsageToEUSyncer(BaseMembrane):
         base_rate = rates.get(provider, 20.0)
         return delta_pct * base_rate
 
-    def _deduct_from_ledger(self, provider: str, amount: float, delta: float):
+    def _deduct_from_ledger(self, provider: str, amount: float, delta: float) -> None:
         """在 EnergyLedger 中留下物理痕迹"""
         try:
             ledger = importlib.import_module("organs.D_Economy.organs.energy_ledger").EnergyLedger()

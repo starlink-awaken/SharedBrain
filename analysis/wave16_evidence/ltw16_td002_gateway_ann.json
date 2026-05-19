@@ -1,0 +1,26 @@
+{
+  "lane": "LTW16 lane A",
+  "domain": "D_Gateway",
+  "baseline_ann": 189,
+  "final_ann": 134,
+  "reduced": 55,
+  "changed_files": [
+    "organs/D_Gateway/interfaces/tools/_tasks_tool/adapters.py",
+    "organs/D_Gateway/organs/cross_node_router.py",
+    "organs/D_Gateway/organs/growth/dashboard_api.py",
+    "organs/D_Gateway/organs/growth/mail_api_routes/_infrastructure.py",
+    "organs/D_Gateway/organs/growth/mail_api_routes/_router.py",
+    "organs/D_Gateway/organs/mcp_transport.py",
+    "organs/D_Gateway/organs/rate_limiter.py",
+    "organs/D_Gateway/organs/uri_registrar.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Gateway --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Gateway/interfaces/tools/_tasks_tool/adapters.py organs/D_Gateway/organs/rate_limiter.py organs/D_Gateway/organs/cross_node_router.py organs/D_Gateway/organs/growth/mail_api_routes/_infrastructure.py organs/D_Gateway/organs/growth/mail_api_routes/_router.py organs/D_Gateway/organs/growth/dashboard_api.py organs/D_Gateway/organs/mcp_transport.py organs/D_Gateway/organs/uri_registrar.py --select ANN",
+    ".venv/bin/pytest -q tests/unit/organs/D-Gateway/growth/test_dashboard_api.py"
+  ],
+  "notes": [
+    "Applied annotation/signature-only updates in high-density D_Gateway files under organs/, interfaces/, and mcp transport paths.",
+    "No behavior logic was changed; edits were limited to function signatures and typing annotations."
+  ]
+}

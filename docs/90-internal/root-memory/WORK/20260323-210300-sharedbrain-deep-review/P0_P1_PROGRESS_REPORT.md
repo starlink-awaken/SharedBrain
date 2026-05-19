@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain P0/P1 任务执行进度报告
 
 **执行时间**: 2026-03-23 21:30 - 22:00 (30分钟)

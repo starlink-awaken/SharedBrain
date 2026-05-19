@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Realtime Sync Integration ≡ Test
+# 内涵 ≝ {Test, Realtime, Sync, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestRealtimeSyncIntegration)}
+# 功能 ⊢ {Test_Realtime, Realtime_Sync, Sync_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -10,7 +30,6 @@
 验证KnowledgeStore → FactGraph → Workers 的完整实时同步流程。
 """
 
-from __future__ import annotations
 
 import asyncio
 import time
@@ -38,20 +57,20 @@ from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 class TestRealtimeSyncLifecycle:
     """测试实时同步生命周期"""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         """每个测试前重置状态"""
         KnowledgeSyncEventBus.reset_instance()
         if is_realtime_sync_running():
             stop_realtime_sync()
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         """每个测试后清理"""
         KnowledgeSyncEventBus.reset_instance()
         if is_realtime_sync_running():
             stop_realtime_sync()
 
     @pytest.mark.asyncio
-    async def test_start_stop_sync(self):
+    async def test_start_stop_sync(self) -> None:
         """测试启动和停止实时同步"""
         mock_fg = MagicMock()
         mock_fg.add_facts = MagicMock(return_value=None)
@@ -72,7 +91,7 @@ class TestRealtimeSyncLifecycle:
         assert is_realtime_sync_running() is False
 
     @pytest.mark.asyncio
-    async def test_start_already_running(self):
+    async def test_start_already_running(self) -> None:
         """测试重复启动应该失败"""
         mock_fg = MagicMock()
         mock_fg.add_facts = MagicMock()
@@ -85,7 +104,7 @@ class TestRealtimeSyncLifecycle:
         stop_realtime_sync()
 
     @pytest.mark.asyncio
-    async def test_context_manager(self):
+    async def test_context_manager(self) -> None:
         """测试上下文管理器接口"""
         mock_fg = MagicMock()
         mock_fg.add_facts = MagicMock()
@@ -108,30 +127,32 @@ class TestRealtimeSyncLifecycle:
 class TestEndToEndSync:
     """测试端到端知识同步"""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         """每个测试前重置状态"""
         KnowledgeSyncEventBus.reset_instance()
         if is_realtime_sync_running():
             stop_realtime_sync()
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         """每个测试后清理"""
         KnowledgeSyncEventBus.reset_instance()
         if is_realtime_sync_running():
             stop_realtime_sync()
 
     @pytest.mark.asyncio
-    async def test_knowledge_store_to_factgraph(self):
+    async def test_knowledge_store_to_factgraph(self) -> None:
         """测试KnowledgeStore → FactGraph 实时同步"""
         # 创建模拟FactGraph
         imported_items = []
 
         class MockFactGraph:
-            def add_facts(self, facts, _remote_sync=False):
+            def add_facts(self, facts: list[object], _remote_sync: bool = False) -> None:
                 imported_items.extend(facts)
                 return None
 
-            def add_fact(self, sub, pred, obj, metadata=None):
+            def add_fact(
+                self, sub: object, pred: object, obj: object, metadata: object | None = None
+            ) -> None:
                 imported_items.append((sub, pred, obj, metadata))
                 return None
 
@@ -167,14 +188,14 @@ class TestEndToEndSync:
             store.close()
 
     @pytest.mark.asyncio
-    async def test_delay_monitoring(self):
+    async def test_delay_monitoring(self) -> None:
         """测试导入延迟监控"""
         # 简单Mock FactGraph
         class MockFactGraph:
-            def __init__(self):
+            def __init__(self) -> None:
                 self.import_times = []
 
-            def add_facts(self, facts, _remote_sync=False):
+            def add_facts(self, facts: list[object], _remote_sync: bool = False) -> None:
                 self.import_times.append(time.time())
                 return None
 
@@ -206,13 +227,13 @@ class TestEndToEndSync:
         stop_realtime_sync()
 
     @pytest.mark.asyncio
-    async def test_error_recovery(self):
+    async def test_error_recovery(self) -> None:
         """测试导入失败重试"""
         # 先成功后失败的Mock
         call_count = [0]
 
         class FailingFactGraph:
-            def add_facts(self, facts, _remote_sync=False):
+            def add_facts(self, facts: list[object], _remote_sync: bool = False) -> None:
                 call_count[0] += 1
                 if call_count[0] == 1:
                     raise RuntimeError("Transient error")
@@ -250,27 +271,27 @@ class TestEndToEndSync:
 class TestSyncPerformance:
     """测试同步性能"""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         """每个测试前重置状态"""
         KnowledgeSyncEventBus.reset_instance()
         if is_realtime_sync_running():
             stop_realtime_sync()
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         """每个测试后清理"""
         KnowledgeSyncEventBus.reset_instance()
         if is_realtime_sync_running():
             stop_realtime_sync()
 
     @pytest.mark.asyncio
-    async def test_high_throughput(self):
+    async def test_high_throughput(self) -> None:
         """测试高吞吐场景（100条/秒目标）"""
         # 快速Mock FactGraph
         class FastFactGraph:
-            def __init__(self):
+            def __init__(self) -> None:
                 self.count = 0
 
-            def add_facts(self, facts, _remote_sync=False):
+            def add_facts(self, facts: list[object], _remote_sync: bool = False) -> None:
                 self.count += len(facts)
                 return None
 

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Policy Schema ≡ Module
+# 内涵 ≝ {Policy, Schema}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PolicySchema)}
+# 功能 ⊢ {Policy_Schema, Init_Policy, Validate_Schema}
+# =============================================================================
+
 # ---
 # domain: Z-Core
 # layer: law
 # status: active
 # ---
-from __future__ import annotations
 
 from dataclasses import dataclass, field
 

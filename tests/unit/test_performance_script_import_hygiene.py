@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guard standalone performance scripts against legacy import bootstrappin
 Authority: tests/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Performance Script Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Performance, Script, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPerformanceScriptImportHygiene)}
+# 功能 ⊢ {Test_Performance, Performance_Script, Script_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

@@ -1,10 +1,29 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Full Pipeline ≡ Pipeline
+# 内涵 ≝ {Demo, Full, Pipeline}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DemoFullPipeline)}
+# 功能 ⊢ {Demo_Full, Full_Pipeline, Pipeline_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: demo
 # ---
-from __future__ import annotations
 
 """
 D-Harvest 知识收割系统 - 完整流程演示
@@ -43,20 +62,20 @@ from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceCo
 from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 
 
-def print_section(title: str):
+def print_section(title: str) -> None:
     """打印分节标题"""
     print("\n" + "=" * 60)
     print(f"  {title}")
     print("=" * 60)
 
 
-def print_step(step_num: int, title: str):
+def print_step(step_num: int, title: str) -> None:
     """打印步骤标题"""
     print(f"\n📍 步骤 {step_num}: {title}")
     print("-" * 60)
 
 
-async def demo_web_source_pipeline():
+async def demo_web_source_pipeline() -> dict[str, object] | None:
     """演示Web数据源的完整收割流程"""
     print_section("🌐 Web数据源知识收割演示")
 
@@ -159,7 +178,7 @@ async def demo_web_source_pipeline():
     return report
 
 
-async def demo_api_source_pipeline():
+async def demo_api_source_pipeline() -> dict[str, object] | None:
     """演示API数据源的完整收割流程"""
     print_section("🔌 API数据源知识收割演示")
 
@@ -266,7 +285,7 @@ async def demo_api_source_pipeline():
     return report
 
 
-async def demo_comparison():
+async def demo_comparison() -> None:
     """演示HTTPClientPool的性能优势"""
     print_section("⚡ HTTPClientPool 性能对比演示")
 
@@ -298,7 +317,7 @@ async def demo_comparison():
     await HTTPClientPool.close_all()
 
 
-async def main():
+async def main() -> None:
     """主演示函数"""
     print("\n" + "🚀" * 30)
     print("  D-Harvest 知识收割系统 - 完整流程演示")

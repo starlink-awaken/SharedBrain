@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Structured Error ≡ Module
+# 内涵 ≝ {Structured, Error}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, StructuredError)}
+# 功能 ⊢ {Structured_Error, Init_Structured, Validate_Error}
+# =============================================================================
+
 """
 ---
 Type: Interface
@@ -27,7 +47,6 @@ Error code format: ``E{domain}{3-digit sequence}`` — e.g. ``E1001``
   - E9xxx  D-Governance / Committee
 """
 
-from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field

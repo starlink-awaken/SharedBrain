@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-XXXX: [标题]
 
 **状态:** [Proposed | Accepted | Deprecated | Superseded]

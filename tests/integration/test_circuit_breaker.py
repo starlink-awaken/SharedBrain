@@ -11,6 +11,15 @@ Authority: TRK-014
 Keywords: [circuit, breaker, reputation, isolation, integration]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Circuit Breaker ≡ Test
+# 内涵 ≝ {Test, Circuit, Breaker}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCircuitBreaker)}
+# 功能 ⊢ {Test_Circuit, Circuit_Breaker, Breaker_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/integration/test_circuit_breaker.py

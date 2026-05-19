@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -15,8 +17,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance ≡ Module
+# 内涵 ≝ {Governance}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Governance)}
+# 功能 ⊢ {Init_Governance, Execute_Governance, Validate_Governance}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # B-OS Governance CLI Surface
@@ -38,12 +48,21 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import click
+try:
+    import click
+except ModuleNotFoundError:  # pragma: no cover - test env compatibility
+    class _ClickCompat:
+        @staticmethod
+        def echo(message: object) -> None:
+            print(message)
+
+    click = _ClickCompat()
 
 from nucleus.Z_Spore.interfaces.lineage_compat import lineage_from_result_record
 
 # Local imports
 from .api_client import DaemonConnectionError, bos_call
+from .approval import emit_approval_journey_hints, emit_approval_preflight
 from .ui import console, create_table, print_error, print_info, print_success
 
 # ---------------------------------------------------------------------------
@@ -524,10 +543,8 @@ def _emit_hive_approval_required(result: dict[str, Any], *, failure_message: str
     required_fields = result.get("required_fields", [])
     if isinstance(required_fields, list) and required_fields:
         print_info("Required fields: " + ", ".join(str(field) for field in required_fields if field))
-    print_info("Inspect with `bos federation approval-show <proposal_id>`")
-    print_info(
-        "Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
-    )
+    emit_approval_preflight(result, actor_label="governance flow")
+    emit_approval_journey_hints()
 
 
 def _get_result_bus_instance(result_bus_cls: Any) -> Any:

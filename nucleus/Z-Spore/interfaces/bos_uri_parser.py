@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Uri Parser ≡ Parser
+# 内涵 ≝ {Bos, Uri, Parser}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, BosUriParser)}
+# 功能 ⊢ {Bos_Uri, Uri_Parser, Parser_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: interfaces
@@ -12,7 +32,6 @@ Replaces fnmatch-based resource matching with segment-level matching that:
   - Treats ``*`` as a single-segment wildcard only
   - Enforces exact authority matching (no glob in authority)
 """
-from __future__ import annotations
 
 __all__ = ["BOSPatternMatchError", "parse_bos_pattern", "match_bos_pattern"]
 

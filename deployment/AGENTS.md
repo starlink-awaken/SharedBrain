@@ -1,3 +1,14 @@
+---
+Type: DomainNavigator
+Layer: L2
+Domain: Placeholder
+Status: ACTIVE
+Updated: 2026-05-11
+Authority: 4
+Compiled-From: []
+Keywords: []
+---
+
 <!-- Parent: ../AGENTS.md -->
 <!-- Generated: 2026-03-20 | Updated: 2026-03-20 -->
 
@@ -53,3 +64,25 @@
 - Prometheus
 
 <!-- MANUAL: 部署相关的手动注释 -->
+
+
+## 🗺️ 位置与职责
+TBD
+
+## 📁 路由表
+TBD
+
+## ✍️ 操作规范
+TBD
+
+## 🔗 依赖关系
+TBD
+
+## ✅ 验证与测试
+TBD
+
+## 📚 文档位置
+TBD
+
+## 🔄 如何更新本文件
+TBD

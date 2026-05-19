@@ -222,7 +222,7 @@ This is intentionally a single execution wave. It improves actual adopter reusab
 
 ## 🔗 依赖关系
 
-- 上游计划：`/Users/xiamingxing/.copilot/session-state/7363a1fe-3142-4357-955e-6821f494980f/plan.md`
+- 上游计划：`docs/superpowers/plans/2026-05-16-ecosystem-real-starter-assets.md`
 - 上游评估：`docs/reports/2026-05-16-capability-radar-assessment.md`
 - 依赖真值：`docs/04-releases/_truth/ecosystem-starter-kit-baseline.json`
 - 依赖真值：`docs/04-releases/_truth/ecosystem-supported-journeys.json`
@@ -248,7 +248,7 @@ python3 -m pytest \
 ## 📚 文档位置
 
 - 设计规格目录：`docs/superpowers/specs/`
-- 上游计划：`/Users/xiamingxing/.copilot/session-state/7363a1fe-3142-4357-955e-6821f494980f/plan.md`
+- 上游计划：`docs/superpowers/plans/2026-05-16-ecosystem-real-starter-assets.md`
 - 用户入口：`docs/01-users/03-guides/role-ecosystem-packaging.md`
 - 相关真值：`docs/04-releases/_truth/`
 

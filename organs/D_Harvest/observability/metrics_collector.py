@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metrics Collector ≡ Module
+# 内涵 ≝ {Metrics, Collector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MetricsCollector)}
+# 功能 ⊢ {Metrics_Collector, Init_Metrics, Validate_Collector}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: observability
 # status: active
 # ---
-from __future__ import annotations
 
 """
 D-Harvest 增强指标收集器
@@ -23,14 +42,16 @@ import contextlib
 import logging
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from functools import wraps
 from pathlib import Path
-from typing import Any
+from typing import ParamSpec, TypeVar
 
 logger = logging.getLogger(__name__)
+P = ParamSpec("P")
+R = TypeVar("R")
 
 # 组件标识符
 COMPONENT = "d_harvest"
@@ -177,7 +198,7 @@ class HarvestMetricsCollector:
     - KISS: 简洁的API设计
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """初始化收集器"""
         self._families: dict[str, MetricFamily] = {}
         self._lock = threading.RLock()
@@ -434,7 +455,7 @@ def measure_duration(
     metric_name: str,
     labels: dict[str, str] | None = None,
     buckets: tuple[float, ...] = DEFAULT_DURATION_BUCKETS,
-):
+) -> Iterator[None]:
     """
     测量代码块执行时长的上下文管理器
 
@@ -453,8 +474,8 @@ def measure_duration(
 def timed(
     collector: HarvestMetricsCollector,
     metric_name: str,
-    label_func: Callable[..., dict[str, str]] | None = None,
-):
+    label_func: Callable[P, dict[str, str]] | None = None,
+) -> Callable[[Callable[P, R]], Callable[P, R]]:
     """
     装饰器：测量函数执行时长
 
@@ -464,9 +485,9 @@ def timed(
             ...
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(func: Callable[P, R]) -> Callable[P, R]:
         @wraps(func)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             start = time.time()
             try:
                 result = func(*args, **kwargs)

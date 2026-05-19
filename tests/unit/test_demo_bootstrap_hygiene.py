@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for shared bootstrap usage in demo entrypoints.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Demo Bootstrap Hygiene ≡ Test
+# 内涵 ≝ {Test, Demo, Bootstrap, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDemoBootstrapHygiene)}
+# 功能 ⊢ {Test_Demo, Demo_Bootstrap, Bootstrap_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 import sys

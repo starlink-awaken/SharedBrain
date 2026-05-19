@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 全域深度治理与大扫除
 
 ## Phase 1: 基础设施真实化与 SLO 接入 (P0) [checkpoint: 75b960f]

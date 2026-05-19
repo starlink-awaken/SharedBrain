@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Task Monitor ≡ Monitor
+# 内涵 ≝ {Task, Monitor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TaskMonitor)}
+# 功能 ⊢ {Task_Monitor, Init_Task, Validate_Monitor}
+# =============================================================================
+
 """
 ---
 domain: D-Monitoring
@@ -11,7 +31,6 @@ Summary: TaskMonitor - subscribes to TASK_* events and tracks task metrics.
 任务执行监控器 - 订阅 TASK_CREATED, TASK_STARTED, TASK_COMPLETED, TASK_FAILED 事件
 """
 
-from __future__ import annotations
 
 import logging
 import time

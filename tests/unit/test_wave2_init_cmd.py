@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,8 +9,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Wave2 Init Cmd ≡ Test
+# 内涵 ≝ {Test, Wave2, Init, Cmd}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestWave2InitCmd)}
+# 功能 ⊢ {Test_Wave2, Wave2_Init, Init_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import json

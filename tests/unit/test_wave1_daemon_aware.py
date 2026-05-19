@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L2-Law/test-standards.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Wave1 Daemon Aware ≡ Test
+# 内涵 ≝ {Test, Wave1, Daemon, Aware}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestWave1DaemonAware)}
+# 功能 ⊢ {Test_Wave1, Wave1_Daemon, Daemon_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # PRD-002: DaemonAware CLI — unit tests

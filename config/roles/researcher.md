@@ -17,6 +17,7 @@ success_criteria:
   - "Findings synthesized"
   - "Actionable insights provided"
 eu_budget: 150.0
+Authority: config/AGENTS.md
 ---
 
 # Researcher

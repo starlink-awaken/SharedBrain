@@ -1,83 +1,40 @@
-# 🔒 内部资料
-
-⚠️ **注意：此目录包含过程文档、分析报告、历史记录等内部资料，仅供核心团队参考。**
-
-**这些文档可能：**
-- 包含过时信息
-- 是过程中的草稿
-- 已被后续文档替代
-
-**如需权威信息，请查看：**
-- [用户文档](/docs/01-users/) - 面向用户
-- [开发者文档](/docs/02-developers/) - 面向开发者
-- [运维文档](/docs/03-operations/) - 面向运维
-
 ---
-
-## 📁 目录结构
-
-```
-99-internal/
-├── 01-reports/       # 分析报告、评估报告
-├── 02-plans/         # 计划文档、路线图草案
-├── 03-adrs/          # 架构决策记录 (ADR)、RFC
-├── 04-archive/       # 归档的历史文档
-└── 05-wip/           # 进行中工作
-    ├── active/       # 当前活跃任务
-    └── completed/    # 已完成任务
-```
-
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
 ---
+# 99-internal (Process Docs)
 
-## 📚 内容导航
+This directory is **process-oriented**, not final truth.  
+Use it for in-flight execution context, planning, and work logs.
 
-### 📊 01-reports/ - 分析报告
-各类技术、产品、业务分析报告：
+## Boundary
 
-- 技术架构分析
-- 产品评估报告
-- 可靠性分析
-- 竞品分析
-- 综合评估
+- Process docs (this directory): mutable, iterative, in-progress
+- Result docs (accepted outcomes): `docs/90-internal/` and public doc trees
 
-### 📋 02-plans/ - 计划文档
-规划和路线图草案：
+## Structure
 
-- 技术债务治理计划
-- 架构收敛计划
-- 演进路线图
-- 实施计划
+| Path | Purpose |
+|---|---|
+| `01-reports/` | Working analysis snapshots |
+| `02-plans/` | Planning drafts and staged rollout plans |
+| `03-adrs/` | Decision drafts or ADR working sets |
+| `04-archive/` | Internal historical context |
+| `05-wip/active/` | Current execution tracks |
+| `05-wip/completed/` | Completed process records pending promotion/archival |
 
-### 🏛️ 03-adrs/ - 架构决策
-架构决策记录和设计提案：
+## Promotion rules (SSOT hygiene)
 
-- ADR (Architecture Decision Records)
-- RFC (Request for Comments)
-- 技术设计文档
+When a process document becomes accepted truth:
 
-### 📦 04-archive/ - 归档文档
-历史归档资料：
+1. Promote/summarize it into the corresponding result-doc location.
+2. Keep a pointer in `99-internal/` as historical context.
+3. Mark status clearly to avoid dual-SSOT conflicts.
 
-- 已完成的里程碑
-- 过时的设计
-- 历史报告
+## Canonical references
 
-### 🚧 05-wip/ - 进行中工作
-当前活跃的开发任务和过程文档：
-
-- 活跃任务跟踪
-- 设计草稿
-- 实施笔记
-
----
-
-## ⚠️ 使用建议
-
-1. **优先查看正式文档**：内部资料仅供参考，以正式文档为准
-2. **注意时间戳**：检查文档最后更新时间
-3. **交叉验证**：重要信息请在多份文档中验证
-4. **及时归档**：完成的工作请及时归档到 completed/
-
----
-
-*返回 [文档中心](/docs/README.md)*
+- Docs hub: [../README.md](../README.md)
+- Result docs (internal): [../90-internal/README.md](../90-internal/README.md)
+- User docs: [../01-users/README.md](../01-users/README.md)
+- Developer docs: [../02-developers/README.md](../02-developers/README.md)

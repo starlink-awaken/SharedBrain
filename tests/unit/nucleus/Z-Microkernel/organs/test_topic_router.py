@@ -1,15 +1,38 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Topic Router ≡ Test
+# 内涵 ≝ {Test, Topic, Router}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTopicRouter)}
+# 功能 ⊢ {Test_Topic, Topic_Router, Router_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
+
+from pathlib import Path
 
 import pytest
 
 from nucleus.Z_Microkernel.organs.topic_router import (
     TopicRouter,
 )
+
+PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
 
 @pytest.fixture()
@@ -57,6 +80,15 @@ class TestMatchPattern:
     def test_complex_pattern(self):
         assert TopicRouter.match_pattern("*.write.#", "memory.write.short.term")
         assert not TopicRouter.match_pattern("*.write.#", "memory.read")
+
+
+def test_topic_router_source_no_longer_inherits_base_membrane() -> None:
+    source = (PROJECT_ROOT / "nucleus/Z-Microkernel/organs/topic_router.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" not in source
+    assert "class TopicRouter(BaseMembrane):" not in source
 
 
 # ------------------------------------------------------------------

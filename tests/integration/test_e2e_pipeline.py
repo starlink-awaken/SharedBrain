@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test E2e Pipeline ≡ Test
+# 内涵 ≝ {Test, E2e, Pipeline}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestE2ePipeline)}
+# 功能 ⊢ {Test_E2e, E2e_Pipeline, Pipeline_Init}
+# =============================================================================
+
 """
 Wave 3 — Task F1: Multi-process E2E Integration Tests
 ======================================================
@@ -13,7 +33,6 @@ Tests the full SharedBrain Wave 1+2 pipeline end-to-end:
   T7  Full pipeline: possess → classify → swarm workers → aggregate
 """
 
-from __future__ import annotations
 
 # ---------------------------------------------------------------------------
 # Stub injection MUST run before any organ imports

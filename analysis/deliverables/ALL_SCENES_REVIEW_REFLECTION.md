@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # 全场景 Review 复盘报告
 **Reflection Date:** 2026-03-21  
 **Scope:** SharedBrain B-OS Scenes 1-13  

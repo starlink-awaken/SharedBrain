@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # D_EVOLUTION_LAYER_INTEGRATION_DESIGN
 
 **Version:** 1.0.0

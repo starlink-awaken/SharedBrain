@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Claude Code 完整提示词汇总（中英对照版）
 
 ## 核心观点

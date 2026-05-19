@@ -5,8 +5,18 @@ Layer: L0
 Domain: test
 Status: ACTIVE
 Summary: Performance benchmarks for Dashboard 2.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Dashboard Performance ≡ Test
+# 内涵 ≝ {Test, Dashboard, Performance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDashboardPerformance)}
+# 功能 ⊢ {Test_Dashboard, Dashboard_Performance, Performance_Init}
+# =============================================================================
+
 
 import asyncio
 import time

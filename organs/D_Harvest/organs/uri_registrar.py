@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
@@ -7,18 +27,23 @@
 D-Harvest URI Registrar — bos://harvest/* route registration.
 """
 
-from __future__ import annotations
 
 import importlib
 import logging
-from typing import Any
-
-from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
 
-def _load_evolution_loop_class() -> type[Any] | None:
+def _parse_action(uri: str) -> str:
+    """Parse action segment from bos://domain/resource[/action]."""
+    path = uri.split("?", 1)[0]
+    if path.startswith("bos://"):
+        path = path[6:]
+    parts = [segment for segment in path.strip("/").split("/") if segment]
+    return parts[2] if len(parts) > 2 else "default"
+
+
+def _load_evolution_loop_class() -> type[object] | None:
     try:
         evolution_loop_mod = importlib.import_module("organs.D_Genesis.organs.evolution_loop")
         return evolution_loop_mod.EvolutionLoop
@@ -26,7 +51,7 @@ def _load_evolution_loop_class() -> type[Any] | None:
         return None
 
 
-def _load_learning_evolution_bridge_class() -> type[Any] | None:
+def _load_learning_evolution_bridge_class() -> type[object] | None:
     try:
         learning_bridge_mod = importlib.import_module(
             "organs.D_Genesis.organs.learning_evolution_bridge"
@@ -36,7 +61,7 @@ def _load_learning_evolution_bridge_class() -> type[Any] | None:
         return None
 
 
-def _register_evolution_loop_handler(bridge: Any) -> None:
+def _register_evolution_loop_handler(bridge: object) -> None:
     evolution_loop_cls = _load_evolution_loop_class()
     if evolution_loop_cls is None:
         _log.warning("EvolutionLoop not available for auto-processing")
@@ -44,7 +69,7 @@ def _register_evolution_loop_handler(bridge: Any) -> None:
 
     loop = evolution_loop_cls()
 
-    def on_proposal_created(_proposal):
+    def on_proposal_created(_proposal: object) -> None:
         """当新提案创建时自动处理"""
         results = loop.process_bridge_proposals(bridge=bridge, dry_run=False)
         _log.info("🧬 Auto-processed %d proposals from bridge", len(results))
@@ -52,61 +77,69 @@ def _register_evolution_loop_handler(bridge: Any) -> None:
     bridge.register_proposal_handler(on_proposal_created)
 
 
-def register_harvest_routes(router: Any) -> None:
+def register_harvest_routes(router: object) -> None:
     """Register D-Harvest endpoints in URIRouter."""
 
-    async def _orchestrator_handler(uri: str, params: dict | None = None) -> Any:
+    async def _orchestrator_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> dict[str, object]:
         """Handle bos://harvest/pipeline/* actions."""
         try:
             mod = importlib.import_module("organs.D_Harvest.orchestrator")
             orchestrator = mod.create_orchestrator()
-            parsed = BOSUri.parse(uri)
+            action = _parse_action(uri)
             p = params or {}
 
-            if parsed.action == "run":
+            if action == "run":
                 result = await orchestrator.run_pipeline(p.get("sources", []))
                 return {"status": "success", "result": result}
-            if parsed.action == "status":
+            if action == "status":
                 return {"status": "success", "pipeline": "idle"}
-            return {"status": "error", "detail": f"Unknown action: {parsed.action}"}
+            return {"status": "error", "detail": f"Unknown action: {action}"}
         except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
             _log.exception("Harvest pipeline handler error")
             return {"status": "error", "detail": str(exc)}
 
-    async def _source_handler(uri: str, params: dict | None = None) -> Any:
+    async def _source_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> dict[str, object]:
         """Handle bos://harvest/source/* actions."""
         _ = params  # Reserved for future use
         try:
             importlib.import_module("organs.D_Harvest.cli")
-            parsed = BOSUri.parse(uri)
+            action = _parse_action(uri)
 
-            if parsed.action == "list":
+            if action == "list":
                 return {"status": "success", "sources": []}
-            if parsed.action == "health":
+            if action == "health":
                 return {"status": "success", "healthy": True}
-            return {"status": "error", "detail": f"Unknown action: {parsed.action}"}
+            return {"status": "error", "detail": f"Unknown action: {action}"}
         except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
             _log.exception("Harvest source handler error")
             return {"status": "error", "detail": str(exc)}
 
-    async def _factgraph_handler(uri: str, params: dict | None = None) -> Any:
+    async def _factgraph_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> dict[str, object]:
         """Handle bos://harvest/factgraph/* actions."""
         try:
             importlib.import_module("organs.D_Harvest.organs.factgraph_importer")
-            parsed = BOSUri.parse(uri)
+            action = _parse_action(uri)
             p = params or {}
 
-            if parsed.action == "import":
+            if action == "import":
                 triples = p.get("triples", [])
                 return {"status": "success", "imported": len(triples)}
-            if parsed.action == "stats":
+            if action == "stats":
                 return {"status": "success", "stats": {}}
-            return {"status": "error", "detail": f"Unknown action: {parsed.action}"}
+            return {"status": "error", "detail": f"Unknown action: {action}"}
         except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
             _log.exception("Harvest factgraph handler error")
             return {"status": "error", "detail": str(exc)}
 
-    async def _evolution_handler(uri: str, params: dict | None = None) -> Any:
+    async def _evolution_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> dict[str, object]:
         """Handle bos://harvest/evolution/* actions - activates EvolutionBridge."""
         try:
             from organs.D_Harvest.organs.evolution_bridge import (
@@ -114,10 +147,10 @@ def register_harvest_routes(router: Any) -> None:
                 HarvestFinding,
             )
 
-            parsed = BOSUri.parse(uri)
+            action = _parse_action(uri)
             p = params or {}
 
-            if parsed.action == "ingest":
+            if action == "ingest":
                 # Ingest a single finding into EvolutionBridge
                 finding_data = p.get("finding")
                 if not finding_data:
@@ -154,7 +187,7 @@ def register_harvest_routes(router: Any) -> None:
                         "confidence": finding.confidence,
                     }
 
-            if parsed.action == "batch":
+            if action == "batch":
                 # Batch ingest multiple findings
                 findings_data = p.get("findings", [])
                 findings = [
@@ -182,7 +215,7 @@ def register_harvest_routes(router: Any) -> None:
                     "proposal_ids": [p.proposal_id for p in proposals],
                 }
 
-            if parsed.action == "status":
+            if action == "status":
                 from organs.D_Harvest.organs.evolution_bridge import HarvestEvolutionBridge
 
                 bridge = HarvestEvolutionBridge()
@@ -193,7 +226,7 @@ def register_harvest_routes(router: Any) -> None:
                     "threshold": HarvestEvolutionBridge.CONFIDENCE_THRESHOLD,
                 }
 
-            if parsed.action == "evolve":
+            if action == "evolve":
                 # 触发EvolutionLoop处理桥接提案
                 try:
                     from organs.D_Harvest.organs.evolution_bridge import HarvestEvolutionBridge
@@ -227,7 +260,7 @@ def register_harvest_routes(router: Any) -> None:
                         "detail": f"Evolution components unavailable: {exc}",
                     }
 
-            if parsed.action == "poll":
+            if action == "poll":
                 # 轮询LearningEvolutionBridge处理事件
                 try:
                     learning_bridge_cls = _load_learning_evolution_bridge_class()
@@ -248,7 +281,7 @@ def register_harvest_routes(router: Any) -> None:
                         "detail": f"LearningEvolutionBridge unavailable: {exc}",
                     }
 
-            return {"status": "error", "detail": f"Unknown action: {parsed.action}"}
+            return {"status": "error", "detail": f"Unknown action: {action}"}
         except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
             _log.exception("Harvest evolution handler error")
             return {"status": "error", "detail": str(exc)}

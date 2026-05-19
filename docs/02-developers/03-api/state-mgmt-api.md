@@ -5,6 +5,7 @@ Domain: Z-Microkernel
 Feature: StateMgmt
 Status: STABLE
 Version: 1.0.0
+Authority: docs/AGENTS.md
 ---
 
 # StateMgmt API Reference
@@ -270,6 +271,6 @@ def health_check():
 
 ## See Also
 
-- [StateMgmt Implementation](../../nucleus/Z_Microkernel/organs/state_mgmt.py)
-- [Chaos Tests](../../tests/chaos/test_statemgmt_chaos.py)
-- [Performance Benchmarks](../../tests/performance/test_statemgmt_performance.py)
+- StateMgmt Implementation
+- Chaos Tests
+- Performance Benchmarks

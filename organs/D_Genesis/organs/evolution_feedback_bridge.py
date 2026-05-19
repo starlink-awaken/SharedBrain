@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Feedback Bridge ≡ Module
+# 内涵 ≝ {Evolution, Feedback, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EvolutionFeedbackBridge)}
+# 功能 ⊢ {Evolution_Feedback, Feedback_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
@@ -13,7 +33,6 @@ This closes Breakpoint #3: evolution results must feed back into
 knowledge representation for continuous learning.
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -67,7 +86,7 @@ class EvolutionFeedbackBridge(BaseMembrane):
     NAMESPACE = "evolution"
     _MAX_QUEUE_SIZE = 100  # Maximum pending feedback items to store
 
-    def __init__(self, fact_graph: FactGraph | None = None):
+    def __init__(self, fact_graph: FactGraph | None = None) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/evolution_feedback_bridge.py")
         self._fact_graph = fact_graph
         self._feedback_count = 0

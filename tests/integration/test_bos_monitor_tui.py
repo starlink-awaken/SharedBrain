@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Monitor Tui ≡ Test
+# 内涵 ≝ {Test, Bos, Monitor, Tui}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosMonitorTui)}
+# 功能 ⊢ {Test_Bos, Bos_Monitor, Monitor_Init}
+# =============================================================================
+
 import subprocess
 import sys
 from pathlib import Path

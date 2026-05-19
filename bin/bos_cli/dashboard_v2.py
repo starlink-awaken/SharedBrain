@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dashboard V2 ≡ Dashboard
+# 内涵 ≝ {Dashboard, V2}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, DashboardV2)}
+# 功能 ⊢ {Dashboard_V2, Init_Dashboard, Validate_V2}
+# =============================================================================
+
 """
 ---
 Type: Tool
@@ -20,7 +40,6 @@ B-OS Dashboard v2.0 - 统一监控与控制中心
 - 集成所有 B-OS 子系统状态
 """
 
-from __future__ import annotations
 
 import datetime
 import time

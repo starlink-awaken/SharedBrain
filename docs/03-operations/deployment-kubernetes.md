@@ -463,7 +463,7 @@ kubectl cp sharedbrain/bos-api-xxx:/app/data ./data-backup
 
 ### Monitoring Setup
 
-See [monitoring-prometheus.md](monitoring-prometheus.md) for detailed monitoring configuration.
+See monitoring-prometheus.md for detailed monitoring configuration.
 
 ---
 
@@ -534,9 +534,9 @@ Before going live:
 
 ## Next Steps
 
-- **[Monitoring Setup](monitoring-prometheus.md)** - Configure Prometheus/Grafana
-- **[Backup & Restore](backup-restore.md)** - Automated backup strategies
-- **[Performance Tuning](performance-tuning.md)** - Optimize for your workload
+- **Monitoring Setup** - Configure Prometheus/Grafana
+- **Backup & Restore** - Automated backup strategies
+- **Performance Tuning** - Optimize for your workload
 
 ---
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,10 +9,10 @@ Owner: "@CloudArchitect"
 Layer: L3
 Domain: D-Cloud
 Summary: "Tenant data models — Tenant, ResourceQuota, TenantTier definitions."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -147,7 +149,7 @@ class Tenant:
     is_active: bool = True
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """初始化后处理"""
         if isinstance(self.tier, str):
             self.tier = TenantTier(self.tier)

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: Z-Microkernel
 Summary: Meta-Protocol BOS-URI registration seam.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging

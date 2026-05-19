@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Dynamic Hot-Reloading (Omni-Flow)
 
 ## Overview

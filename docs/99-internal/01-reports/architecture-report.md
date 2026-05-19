@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS 器官架构整体分析报告
 
 > 生成时间: 2026-03-24

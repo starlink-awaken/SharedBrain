@@ -1,0 +1,27 @@
+{
+  "lane": "LTW18-C",
+  "domain": "D_Gateway",
+  "baseline_ann": 134,
+  "final_ann": 84,
+  "reduced": 50,
+  "changed_files": [
+    "organs/D_Gateway/organs/discovery/dht_node.py",
+    "organs/D_Gateway/organs/edge_computing.py",
+    "organs/D_Gateway/organs/interfaces.py",
+    "organs/D_Gateway/organs/oauth2_server.py",
+    "organs/D_Gateway/tools/calendar_tool/mcp_handlers.py",
+    "organs/D_Gateway/organs/auth_models.py",
+    "organs/D_Gateway/organs/dht_federation_router.py",
+    "organs/D_Gateway/organs/discovery/peer_discovery.py",
+    "organs/D_Gateway/organs/growth/dashboard_cache.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Gateway --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Gateway/organs/discovery/dht_node.py organs/D_Gateway/organs/edge_computing.py organs/D_Gateway/organs/interfaces.py organs/D_Gateway/organs/oauth2_server.py organs/D_Gateway/tools/calendar_tool/mcp_handlers.py organs/D_Gateway/organs/auth_models.py organs/D_Gateway/organs/dht_federation_router.py organs/D_Gateway/organs/discovery/peer_discovery.py organs/D_Gateway/organs/growth/dashboard_cache.py --select ANN",
+    ".venv/bin/pytest tests/unit/organs/D-Gateway/test_oauth2_server.py -q"
+  ],
+  "notes": [
+    "Applied annotation-only edits (return types, argument types, and replacing Any in function annotations where ANN401 flagged).",
+    "No behavior logic changed; edits are limited to type annotations and related imports."
+  ]
+}

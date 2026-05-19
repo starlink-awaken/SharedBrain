@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hatch Runtime ≡ Module
+# 内涵 ≝ {Hatch, Runtime}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HatchRuntime)}
+# 功能 ⊢ {Hatch_Runtime, Init_Hatch, Validate_Runtime}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import json
 import subprocess
@@ -46,7 +65,7 @@ def build_active_worker_handle(
     eu_budget: float,
     capabilities: list[str],
     started_at: float,
-    process: Any = None,
+    process: subprocess.Popen[bytes] | None = None,
     context_file: str = "",
 ) -> WorkerHandle:
     """Build a live ACTIVE WorkerHandle for any hatch path."""
@@ -87,8 +106,8 @@ def spawn_worker_process(
     *,
     cmd: list[str],
     env: dict[str, str],
-    popen: Callable[..., Any] | None = None,
-) -> Any:
+    popen: Callable[..., subprocess.Popen[bytes]] | None = None,
+) -> subprocess.Popen[bytes]:
     """Spawn a non-blocking worker subprocess with captured stdio pipes."""
     spawn = subprocess.Popen if popen is None else popen
     return spawn(
@@ -101,7 +120,7 @@ def spawn_worker_process(
 
 def wait_for_worker_process_start(
     *,
-    process: Any,
+    process: subprocess.Popen[bytes],
     worker_id: str,
     hatch_timeout: float,
     monotonic: Callable[[], float] = time.monotonic,

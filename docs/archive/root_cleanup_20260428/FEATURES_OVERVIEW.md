@@ -14,6 +14,8 @@
 4. [CLI 命令全集](#四cli-命令全集)
 5. [应用场景矩阵](#五应用场景矩阵)
 
+> 相关里程碑说明： [M6 Release Notes](analysis/milestones/M6_RELEASE_NOTES.md)
+
 ---
 
 ## 一、系统架构概览
@@ -616,7 +618,7 @@ bos status --watch             # 实时状态
 
 ### B. 相关文档
 
-- [docs/archive/root_cleanup_20260428/SOUL.md](docs/archive/root_cleanup_20260428/SOUL.md) — 数字生命宪法
-- [AGENTS.md](AGENTS.md) — Agent 操作协议
-- [ARCHITECTURE.md](ARCHITECTURE.md) — 架构详述
-- [M6_RELEASE_NOTES.md](analysis/milestones/M6_RELEASE_NOTES.md) — M6 发布说明
+- [SOUL.md](./SOUL.md) — 数字生命宪法
+- [AGENTS.md](../../../AGENTS.md) — Agent 操作协议
+- [ARCHITECTURE.md](../../../ARCHITECTURE.md) — 架构详述
+- [M6_RELEASE_NOTES.md](../../../analysis/milestones/M6_RELEASE_NOTES.md) — M6 发布说明

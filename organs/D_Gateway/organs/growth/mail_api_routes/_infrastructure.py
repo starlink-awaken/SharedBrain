@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#  Infrastructure ≡ Module
+# 内涵 ≝ {, Infrastructure}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Infrastructure)}
+# 功能 ⊢ {Init_ Infrastructure, Execute_ Infrastructure, Validate_ Infrastructure}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -6,7 +26,6 @@
 """
 Mail API infrastructure: constants, caching, database indexes, and utilities.
 """
-from __future__ import annotations
 
 import hashlib
 import inspect
@@ -56,7 +75,7 @@ def performance_monitored(endpoint_name: str | None = None) -> Callable[[F], F]:
         name = endpoint_name or func.__name__
 
         @wraps(func)
-        async def async_wrapper(*args: Any, **kwargs: Any) -> Any:
+        async def async_wrapper(*args: object, **kwargs: object) -> object:
             start_time = time.perf_counter()
             cache_hit = kwargs.get("_cache_hit", False)
 
@@ -89,7 +108,7 @@ def performance_monitored(endpoint_name: str | None = None) -> Callable[[F], F]:
                 raise
 
         @wraps(func)
-        def sync_wrapper(*args: Any, **kwargs: Any) -> Any:
+        def sync_wrapper(*args: object, **kwargs: object) -> object:
             start_time = time.perf_counter()
             cache_hit = kwargs.get("_cache_hit", False)
 
@@ -216,7 +235,7 @@ class OptimizedCache:
     async def set(
         self,
         key: str,
-        value: Any,
+        value: object,
         ttl: int = REDIS_CACHE_TTL_SECONDS,
         tags: list[str] | None = None,
     ) -> None:

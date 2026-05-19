@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance ≡ Module
+# 内涵 ≝ {Governance}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Governance)}
+# 功能 ⊢ {Init_Governance, Execute_Governance, Validate_Governance}
+# =============================================================================
+
 # ---
 # domain: D-Logos
 # layer: organ
@@ -8,7 +28,6 @@
 # ---
 """AlignmentEngine governance helpers."""
 
-from __future__ import annotations
 
 import hashlib as _hashlib
 import json
@@ -17,38 +36,8 @@ from pathlib import Path
 
 from .models import AlignmentCategory, AlignmentIssue, AlignmentSeverity
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ModuleNotFoundError, ImportError):
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
-
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "active"
-
-        def initialize(self):
-            self._status = "active"
-
-        def shutdown(self):
-            self._status = "inactive"
-
-        def call(self, *a, **kw):
-            return {}
-
-        @property
-        def status(self):
-            return getattr(self, "_status", "inactive")
-
-        @status.setter
-        def status(self, v):
-            self._status = v
-
-
-class IndexAuditor(BaseMembrane):
+class IndexAuditor:
     """Structural governance contract: docs index ↔ filesystem reconciliation."""
 
     _LINK_RE = _re.compile(r"\[[^\]]*\]\(([^)#?]+)\)")
@@ -105,14 +94,13 @@ class IndexAuditor(BaseMembrane):
         return issues
 
 
-class DocFreshnessScanner(BaseMembrane):
+class DocFreshnessScanner:
     """Hash-based State doc freshness detection."""
 
     _UPDATED_RE = _re.compile(r"^Updated:.*$", _re.MULTILINE)
     _TYPE_RE = _re.compile(r"^Type:\s*(.+)$", _re.MULTILINE)
 
-    def __init__(self, state_dir: Path | None = None):
-        super().__init__()
+    def __init__(self, state_dir: Path | None = None) -> None:
         self._state_dir = state_dir
         self._hash_cache: dict[str, str] = {}
 

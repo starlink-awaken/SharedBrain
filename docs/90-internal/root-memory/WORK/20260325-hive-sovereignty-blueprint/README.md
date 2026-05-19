@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 20260325 Hive Sovereignty Blueprint Recovery
 
 ## 1. 这份文件是干什么的

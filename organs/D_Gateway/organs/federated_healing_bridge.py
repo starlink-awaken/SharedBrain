@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -14,7 +16,6 @@ Constraint: 'Layer ≤ L3 (D-Gateway); no reverse imports from nucleus'
 ---
 """
 
-from __future__ import annotations
 
 import asyncio
 import logging
@@ -383,7 +384,7 @@ class FederatedHealingCoordinator(BaseMembrane):
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _run_coro(coro: Any) -> Any:
+    def _run_coro(coro: object) -> object:
         """Run a coroutine from a sync context, handling nested loops."""
         try:
             loop = asyncio.get_running_loop()

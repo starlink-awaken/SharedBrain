@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 仿生反思与高级搜索 (Biomimetic Reflection & Advanced Search)
 
 ## Overview

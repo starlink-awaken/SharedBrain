@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Retro Genome Writeback ≡ Test
+# 内涵 ≝ {Test, Retro, Genome, Writeback}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestRetroGenomeWriteback)}
+# 功能 ⊢ {Test_Retro, Retro_Genome, Genome_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
@@ -5,7 +25,6 @@
 # ---
 """Tests for RetrotranscriptionPipeline → LifeCompiler genome writeback wiring."""
 
-from __future__ import annotations
 
 import logging
 import time

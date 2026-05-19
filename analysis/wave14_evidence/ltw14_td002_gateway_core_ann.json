@@ -1,0 +1,60 @@
+{
+  "task_id": "TD-002",
+  "lane": "LTW14 lane B",
+  "scope": "Gateway core ANN reduction with annotation-only edits",
+  "before": {
+    "per_file": {
+      "organs/D_Gateway/organs/p2p_discovery.py": 21,
+      "organs/D_Gateway/organs/integrations.py": 13,
+      "organs/D_Gateway/web/nks_visualizer/api_routes.py": 13,
+      "organs/D_Gateway/mcp_server/server.py": 11,
+      "organs/D_Gateway/organs/api_routing_mixin.py": 9,
+      "organs/D_Gateway/organs/federation_router.py": 8
+    },
+    "total": 75
+  },
+  "after": {
+    "per_file": {
+      "organs/D_Gateway/organs/p2p_discovery.py": 0,
+      "organs/D_Gateway/organs/integrations.py": 0,
+      "organs/D_Gateway/web/nks_visualizer/api_routes.py": 0,
+      "organs/D_Gateway/mcp_server/server.py": 0,
+      "organs/D_Gateway/organs/api_routing_mixin.py": 0,
+      "organs/D_Gateway/organs/federation_router.py": 0
+    },
+    "total": 0
+  },
+  "delta": {
+    "total_reduction": 75
+  },
+  "changed_files": [
+    "organs/D_Gateway/organs/p2p_discovery.py",
+    "organs/D_Gateway/organs/integrations.py",
+    "organs/D_Gateway/web/nks_visualizer/api_routes.py",
+    "organs/D_Gateway/mcp_server/server.py",
+    "organs/D_Gateway/organs/api_routing_mixin.py",
+    "organs/D_Gateway/organs/federation_router.py"
+  ],
+  "commands": [
+    {
+      "command": "python3 -m ruff check --select ANN --output-format json <6 target files>",
+      "result": "baseline total=75 (21,13,13,11,9,8 by file)"
+    },
+    {
+      "command": "python3 -m ruff check --select ANN --output-format json <6 target files>",
+      "result": "after total=0 (all target files at 0)"
+    },
+    {
+      "command": "python3 -m ruff check <6 target files>",
+      "result": "pass (All checks passed)"
+    },
+    {
+      "command": "python3 -m pytest -q tests/unit/organs/D-Gateway/test_p2p_discovery.py tests/unit/organs/D-Gateway/test_integrations.py tests/unit/organs/D-Gateway/test_federation_router.py tests/unit/organs/D-Gateway/test_mcp_server_import_fallback.py",
+      "result": "failed: 9 ModuleNotFoundError(aiohttp) in test_integrations; other selected tests passed"
+    }
+  ],
+  "blockers": [
+    "t-lsp_diagnostics unavailable in this environment (LSP server exited code 1).",
+    "Focused pytest subset blocked by missing optional dependency aiohttp in environment."
+  ]
+}

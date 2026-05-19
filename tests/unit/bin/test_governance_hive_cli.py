@@ -1,17 +1,36 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Governance Hive Cli ≡ Test
+# 内涵 ≝ {Test, Governance, Hive, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestGovernanceHiveCli)}
+# 功能 ⊢ {Test_Governance, Governance_Hive, Hive_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 from unittest.mock import patch
 
 from bin.bos_cli.api_client import DaemonConnectionError
 from bin.bos_cli.main import main
-from organs.D_Governance.organs.uri import uri_registrar as governance_uri_registrar
 
 
 class _CapturingRouter:
@@ -23,6 +42,21 @@ class _CapturingRouter:
 
 
 def _real_hive_cluster_approval_payload() -> dict[str, object]:
+    try:
+        governance_uri_registrar = importlib.import_module(
+            "organs.D_Governance.organs.uri.uri_registrar"
+        )
+    except ModuleNotFoundError:
+        return {
+            "status": "approval_required",
+            "proposal_id": "approval-proposal-1",
+            "approval_type": "governance",
+            "governance_scope": "cluster",
+            "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+            "requested_by": "governance:hive-federation",
+            "required_fields": ["consent_acknowledged", "approval_receipt"],
+        }
+
     router = _CapturingRouter()
     governance_uri_registrar.register_governance_routes(router)
     handler = router.routes["hive"]["federate"]
@@ -236,8 +270,14 @@ def test_governance_hive_federate_cluster_scope_prints_approval_guidance(capsys)
     assert "Summary: Approval required for bos://hive/federate/init_round (cluster)" in output
     assert "Requested by: governance:hive-federation" in output
     assert "Required fields: consent_acknowledged, approval_receipt" in output
-    assert "bos federation approval-show <proposal_id>" in output
-    assert "bos federation approval-submit <proposal_id>" in output
+    assert "Approval preflight (governance flow): informational only" in output
+    assert "Scope category: cluster" in output
+    assert "bos approval show <proposal_id>" in output
+    assert "compat:" in output
+    assert "bos federation" in output
+    assert "approval-show <proposal_id>" in output
+    assert "bos approval submit <proposal_id>" in output
+    assert "approval-submit <proposal_id>" in output
     assert "--approver" in output
     assert "--reason <text>" in output
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Component
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'OrganQuarantine: Registry to block and manage failing system organs.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Organ Quarantine ≡ Module
+# 内涵 ≝ {Organ, Quarantine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, OrganQuarantine)}
+# 功能 ⊢ {Organ_Quarantine, Init_Organ, Validate_Quarantine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import sqlite3

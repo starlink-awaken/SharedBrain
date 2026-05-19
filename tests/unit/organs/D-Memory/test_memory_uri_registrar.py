@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: D-Memory URI registrar regression tests.
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Uri Registrar ≡ Test
+# 内涵 ≝ {Test, Memory, Uri, Registrar}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemoryUriRegistrar)}
+# 功能 ⊢ {Test_Memory, Memory_Uri, Uri_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

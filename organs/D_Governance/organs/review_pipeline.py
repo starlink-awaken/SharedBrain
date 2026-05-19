@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Review Pipeline ≡ Pipeline
+# 内涵 ≝ {Review, Pipeline}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ReviewPipeline)}
+# 功能 ⊢ {Review_Pipeline, Init_Review, Validate_Pipeline}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Governance review_pipeline surface."""
 

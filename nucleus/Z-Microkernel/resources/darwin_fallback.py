@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Darwin Fallback ≡ Module
+# 内涵 ≝ {Darwin, Fallback}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DarwinFallback)}
+# 功能 ⊢ {Darwin_Fallback, Init_Darwin, Validate_Fallback}
+# =============================================================================
+
 """
 Darwin/macOS Fallback Resource Controller.
 
@@ -13,7 +33,6 @@ Platform: macOS/Darwin only
 ---
 """
 
-from __future__ import annotations
 
 import logging
 

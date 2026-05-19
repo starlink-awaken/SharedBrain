@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federated Task Dispatcher ≡ Module
+# 内涵 ≝ {Federated, Task, Dispatcher}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FederatedTaskDispatcher)}
+# 功能 ⊢ {Federated_Task, Task_Dispatcher, Dispatcher_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import importlib
 import logging

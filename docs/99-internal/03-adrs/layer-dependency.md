@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Layer Dependency Architecture
 
 **Date:** 2026-03-26

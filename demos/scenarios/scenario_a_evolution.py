@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Demo
 Summary: 'Scenario A: Metabolic Evolution Loop — Sense, Fix, Reload.'
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Scenario A Evolution ≡ Module
+# 内涵 ≝ {Scenario, A, Evolution}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ScenarioAEvolution)}
+# 功能 ⊢ {Scenario_A, A_Evolution, Evolution_Init}
+# =============================================================================
+
 
 import asyncio
 import sys

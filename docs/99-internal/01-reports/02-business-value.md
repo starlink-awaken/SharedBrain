@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 2. 业务价值深度分析
 
 ## 2.1 价值实现矩阵

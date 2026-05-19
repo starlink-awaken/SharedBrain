@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """User-facing approval queue for D-Governance.
 
 ---
@@ -35,7 +46,6 @@ Usage::
     queue.reject(req.id, "insufficient backup", approver="@Prime")
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -43,7 +53,6 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -125,8 +134,8 @@ class ApprovalItem:
     """Represents a single item in the approval queue."""
 
     id: str
-    action: dict[str, Any]
-    context: dict[str, Any]
+    action: dict[str, object]
+    context: dict[str, object]
     risk_level: RiskLevel
     status: str = _STATUS_PENDING
     requester: str = "system"
@@ -139,7 +148,7 @@ class ApprovalItem:
         """Return True if the item is in a terminal state."""
         return self.status in {_STATUS_APPROVED, _STATUS_REJECTED, _STATUS_VETOED, _STATUS_EXPIRED}
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "id": self.id,
             "action": self.action,
@@ -194,7 +203,7 @@ class ApprovalQueue(BaseMembrane):
         self._lock = threading.RLock()
         self._queue: dict[str, ApprovalItem] = {}
         self._history: list[ApprovalItem] = []
-        self._audit_trail: Any = None  # Lazy-loaded
+        self._audit_trail: object = None  # Lazy-loaded
         self.status = "ACTIVE"
         _log.info("ApprovalQueue initialised")
 
@@ -216,7 +225,7 @@ class ApprovalQueue(BaseMembrane):
     # Audit trail lazy loader
     # ------------------------------------------------------------------
 
-    def _get_audit_trail(self) -> Any:
+    def _get_audit_trail(self) -> object:
         """Lazily load AuditTrail to avoid circular imports."""
         if self._audit_trail is None:
             try:
@@ -277,7 +286,7 @@ class ApprovalQueue(BaseMembrane):
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _effective_risk_level(action: dict[str, Any], context: dict[str, Any]) -> RiskLevel:
+    def _effective_risk_level(action: dict[str, object], context: dict[str, object]) -> RiskLevel:
         risk_raw = context.get("risk_level", "medium")
         risk_level = RiskLevel.from_value(str(risk_raw))
 
@@ -297,8 +306,8 @@ class ApprovalQueue(BaseMembrane):
 
     def request_approval(
         self,
-        action: dict[str, Any],
-        context: dict[str, Any] | None = None,
+        action: dict[str, object],
+        context: dict[str, object] | None = None,
         requester: str = "system",
     ) -> ApprovalItem:
         """Submit a high-risk operation to the approval queue.
@@ -620,7 +629,7 @@ class ApprovalQueue(BaseMembrane):
                 return True
         return False
 
-    def get_queue_stats(self) -> dict[str, Any]:
+    def get_queue_stats(self) -> dict[str, object]:
         """Return statistics about the approval queue."""
         with self._lock:
             pending_list = [i for i in self._queue.values() if i.status == _STATUS_PENDING]

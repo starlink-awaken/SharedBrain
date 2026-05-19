@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -5,10 +7,19 @@ Status: ACTIVE
 Version: 1.1.0
 Layer: L3
 Summary: BaseMembrane compliance tests for D-Logos organ service classes
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Logos Basemembrane ≡ Test
+# 内涵 ≝ {Test, Logos, Basemembrane}
+# 外延 ≝ {e | e ∈ D-Logos ∧ implements(e, TestLogosBasemembrane)}
+# 功能 ⊢ {Test_Logos, Logos_Basemembrane, Basemembrane_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # BaseMembrane Adoption Tests — D-Logos
@@ -190,19 +201,19 @@ class TestGitVCMembrane:
 
 
 # ---------------------------------------------------------------------------
-# Test 5: PluginRegistry
+# Test 5: PluginRegistry helper
 # ---------------------------------------------------------------------------
 
 
-class TestPluginRegistryMembrane:
+class TestPluginRegistryHelper:
     def test_instantiation(self, plugin_registry):
         assert plugin_registry is not None
 
-    def test_has_membrane_attributes(self, plugin_registry):
-        _assert_membrane_attrs(plugin_registry, "plugin_system")
-
-    def test_organ_name_not_empty(self, plugin_registry):
-        assert plugin_registry.organ_name
+    def test_does_not_expose_membrane_attributes(self, plugin_registry):
+        assert not hasattr(plugin_registry, "organ_id")
+        assert not hasattr(plugin_registry, "organ_name")
+        assert not hasattr(plugin_registry, "status")
+        assert not hasattr(plugin_registry, "metadata_path")
 
 
 # ---------------------------------------------------------------------------

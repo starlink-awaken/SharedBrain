@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Agent 知识汇总
 
 ## 文章1: 两天 800+ Star，这个仓库让 Codex 变身 136 人开发团队

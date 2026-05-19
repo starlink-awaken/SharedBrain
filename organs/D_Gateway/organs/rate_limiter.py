@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -30,7 +31,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -169,7 +170,7 @@ class RateLimiter(BaseMembrane):
     - 自动清理过期桶
     """
 
-    def __init__(self, cleanup_interval: int = 300):
+    def __init__(self, cleanup_interval: int = 300) -> None:
         """
         初始化限流器
 
@@ -185,10 +186,10 @@ class RateLimiter(BaseMembrane):
         # 启动后台清理线程
         self._start_cleanup_thread()
 
-    def _start_cleanup_thread(self):
+    def _start_cleanup_thread(self) -> None:
         """启动后台清理线程"""
 
-        def cleanup_loop():
+        def cleanup_loop() -> None:
             while True:
                 import time
 
@@ -198,7 +199,7 @@ class RateLimiter(BaseMembrane):
         thread = threading.Thread(target=cleanup_loop, daemon=True)
         thread.start()
 
-    def _cleanup_old_buckets(self):
+    def _cleanup_old_buckets(self) -> None:
         """清理长时间未使用的桶"""
         now = time.time()
         with self._lock:
@@ -291,7 +292,7 @@ class RateLimiter(BaseMembrane):
                 }
         return None
 
-    def reset_bucket(self, client_ip: str, route_path: str):
+    def reset_bucket(self, client_ip: str, route_path: str) -> None:
         """
         重置限流桶
 
@@ -307,7 +308,7 @@ class RateLimiter(BaseMembrane):
                     bucket.tokens = bucket.capacity
                     bucket.last_refill = time.time()
 
-    def clear_all_buckets(self):
+    def clear_all_buckets(self) -> None:
         """清空所有限流桶"""
         with self._lock:
             self._buckets.clear()

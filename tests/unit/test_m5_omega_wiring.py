@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M5 Omega Wiring ≡ Test
+# 内涵 ≝ {Test, M5, Omega, Wiring}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM5OmegaWiring)}
+# 功能 ⊢ {Test_M5, M5_Omega, Omega_Init}
+# =============================================================================
+
 """
 tests/unit/test_m5_omega_wiring.py
 
@@ -8,7 +28,6 @@ Tests for M5-Omega wiring:
   4. Federation proposal failure does NOT block p2p broadcast
 """
 
-from __future__ import annotations
 
 import asyncio
 import types

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -8,8 +10,16 @@ Layer: L3
 Summary: Focused regressions for nucleus self-healer strategy execution.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Self Healer Engine ≡ Test
+# 内涵 ≝ {Test, Self, Healer, Engine}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSelfHealerEngine)}
+# 功能 ⊢ {Test_Self, Self_Healer, Healer_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import sys
 from types import ModuleType, SimpleNamespace

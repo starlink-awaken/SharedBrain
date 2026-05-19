@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Events ≡ Module
+# 内涵 ≝ {Events}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Events)}
+# 功能 ⊢ {Init_Events, Execute_Events, Validate_Events}
+# =============================================================================
+
 """
 ---
 Type: Engine Submodule
@@ -13,7 +33,6 @@ Responsibility: Single — emit lifecycle events on the EventBus.
 Best-effort only; never disrupts core logic.
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Any

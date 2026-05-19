@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.intent_particle import IntentParticle
@@ -37,7 +37,7 @@ _log = logging.getLogger(__name__)
 class ConflictArbitrator(BaseMembrane):
     """冲突仲裁引擎 - 系统的社会契约与主权决策中心"""
 
-    def __init__(self, role_manager=None) -> None:
+    def __init__(self, role_manager: object | None = None) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/arbitrator.py")
         self.role_manager = role_manager
 
@@ -89,7 +89,9 @@ class ConflictArbitrator(BaseMembrane):
         _log.info("✅ [Arbitrator] 仲裁完成: 胜出者 {top_winner[0]} (Level {top_winner[1]})")
         return top_winner[0], "GRANT"
 
-    def create_arbitration_request(self, uri: str, agent_ids: list[str], reason: str) -> Any:
+    def create_arbitration_request(
+        self, uri: str, agent_ids: list[str], reason: str
+    ) -> IntentParticle | None:
         """
         创建特殊的仲裁请求意图粒子，向上层委派决策。
 

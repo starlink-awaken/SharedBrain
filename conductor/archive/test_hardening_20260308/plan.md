@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划 (Implementation Plan): 测试基建加固与系统功能闭环
 
 ## Phase 1: 顶层测试沙盒与状态隔离 (Test Isolation Sandbox) [checkpoint: 6780b38]

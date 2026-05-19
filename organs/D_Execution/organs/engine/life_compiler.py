@@ -1,19 +1,20 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import importlib
 import logging
 import os
 import re
 from pathlib import Path
-from typing import Any
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -41,7 +42,7 @@ Constraint: "[!!] ARCHETYPE_AWARE_COMPILER"
 _log = logging.getLogger(__name__)
 
 
-def _get_toolkit() -> Any | None:
+def _get_toolkit() -> object | None:
     try:
         return importlib.import_module("organs.D_Genesis.organs.primordial_toolkit").Toolkit
     except (ImportError, AttributeError):
@@ -50,7 +51,7 @@ def _get_toolkit() -> Any | None:
 
 
 class LifeCompiler:
-    def __init__(self, workspace_root, agent_id="@Sage") -> None:
+    def __init__(self, workspace_root: str | Path, agent_id: str = "@Sage") -> None:
         self.workspace = Path(workspace_root)
         self.agent_id = agent_id
         # 物理路径定位

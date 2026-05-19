@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -14,8 +16,16 @@ Tags:
   - control-plane
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cockpit Mode ≡ Module
+# 内涵 ≝ {Cockpit, Mode}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, CockpitMode)}
+# 功能 ⊢ {Cockpit_Mode, Init_Cockpit, Validate_Mode}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import replace
 

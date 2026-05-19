@@ -1,4 +1,15 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # Type: Module
 # Status: ACTIVE
@@ -19,7 +30,6 @@ Usage:
     python3 -m organs.D_Logos.organs.auto_fix_engine --batch docs/ --dry-run
 """
 
-from __future__ import annotations
 
 import argparse
 import json
@@ -140,7 +150,7 @@ class AutoFixEngine:
         suggested_auth = issue.context.get("suggested_authority", "docs/AGENTS.md")
         return self._update_frontmatter_field(content, "Authority", suggested_auth)
 
-    def _update_frontmatter_field(self, content: str, field: str, value: Any) -> str:
+    def _update_frontmatter_field(self, content: str, field: str, value: object) -> str:
         """更新 frontmatter 中的单个字段"""
         if yaml is None:
             return content

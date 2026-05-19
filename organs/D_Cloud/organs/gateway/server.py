@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Cloud/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -47,7 +48,7 @@ class APIGateway(BaseMembrane):
     6. 健康检查 - 服务端点健康监控
     """
 
-    def __init__(self, config: GatewayConfig | None = None):
+    def __init__(self, config: GatewayConfig | None = None) -> None:
         """初始化API网关
 
         Args:

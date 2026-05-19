@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cognitive Integration ≡ Test
+# 内涵 ≝ {Test, Cognitive, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestCognitiveIntegration)}
+# 功能 ⊢ {Test_Cognitive, Cognitive_Integration, Integration_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -13,7 +31,9 @@ CognitiveLoop 集成测试
 """
 
 import tempfile
+from collections.abc import AsyncGenerator, Generator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -33,7 +53,7 @@ pytestmark = pytest.mark.skipif(not HAS_DEPS, reason="D_Harvest dependencies not
 
 
 @pytest.fixture
-def temp_db():
+def temp_db() -> Generator[Path]:
     """创建临时数据库"""
     with tempfile.TemporaryDirectory() as tmpdir:
         db_path = Path(tmpdir) / "test.db"
@@ -41,7 +61,7 @@ def temp_db():
 
 
 @pytest.fixture
-async def knowledge_store(temp_db):
+async def knowledge_store(temp_db: Path) -> AsyncGenerator[KnowledgeStore]:
     """创建测试用的 KnowledgeStore"""
     store = KnowledgeStore(db_path=temp_db)
     yield store
@@ -49,13 +69,20 @@ async def knowledge_store(temp_db):
 
 
 @pytest.fixture
-async def provider(knowledge_store):
+async def provider(
+    knowledge_store: KnowledgeStore,
+) -> AsyncGenerator[CognitiveLoopKnowledgeProvider]:
     """创建测试用的 KnowledgeProvider（使用 LIKE 查询避免 BM25 缓存问题）"""
     # 使用自定义 provider，禁用 BM25 以简化测试
     provider = CognitiveLoopKnowledgeProvider(knowledge_store=knowledge_store)
     # 覆盖搜索方法，使用简单 LIKE 查询
 
-    async def simple_search(query, limit=20, min_quality=0.0, use_bm25=False):
+    async def simple_search(
+        query: str,
+        limit: int = 20,
+        min_quality: float = 0.0,
+        use_bm25: bool = False,
+    ) -> list[dict[str, Any]]:
         """使用简单 LIKE 查询"""
         conn = knowledge_store._get_connection()
         cursor = conn.cursor()
@@ -78,7 +105,9 @@ async def provider(knowledge_store):
 
 
 @pytest.mark.asyncio
-async def test_query_for_thinking_basic(provider, knowledge_store):
+async def test_query_for_thinking_basic(
+    provider: CognitiveLoopKnowledgeProvider, knowledge_store: KnowledgeStore
+) -> None:
     """测试基本的知识查询功能"""
     from datetime import UTC, datetime
 
@@ -118,7 +147,7 @@ async def test_query_for_thinking_basic(provider, knowledge_store):
 
 
 @pytest.mark.asyncio
-async def test_empty_results(provider):
+async def test_empty_results(provider: CognitiveLoopKnowledgeProvider) -> None:
     """测试空结果处理"""
     context = await provider.query_for_thinking(
         context={"topic": "nonexistent topic xyz123"},

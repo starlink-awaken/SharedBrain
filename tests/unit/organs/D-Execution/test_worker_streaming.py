@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Worker Streaming ≡ Test
+# 内涵 ≝ {Test, Worker, Streaming}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestWorkerStreaming)}
+# 功能 ⊢ {Test_Worker, Worker_Streaming, Streaming_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: test
@@ -10,7 +30,6 @@ events and that Hatcher lifecycle integration emits the right events at
 spawn, start, complete, fail, and cancel points.
 """
 
-from __future__ import annotations
 
 import time
 

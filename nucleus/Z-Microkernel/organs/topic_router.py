@@ -1,17 +1,34 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Topic Router ≡ Router
+# 内涵 ≝ {Topic, Router}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TopicRouter)}
+# 功能 ⊢ {Topic_Router, Init_Topic, Validate_Router}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 logger = logging.getLogger(__name__)
 
@@ -31,7 +48,7 @@ class TopicMessage:
     message_id: str = field(default_factory=lambda: str(uuid.uuid4()))
 
 
-class TopicRouter(BaseMembrane):
+class TopicRouter:
     """Hierarchical pub/sub router with wildcard topic matching.
 
     Patterns use dot-separated segments:
@@ -40,7 +57,6 @@ class TopicRouter(BaseMembrane):
     """
 
     def __init__(self, metadata_path: str = "topic_router"):
-        super().__init__(metadata_path=metadata_path)
         self._subscriptions: dict[str, list[TopicSubscription]] = {}
         self._known_topics: set[str] = set()
         self._stats = {

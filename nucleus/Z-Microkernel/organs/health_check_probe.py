@@ -1,15 +1,36 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Check Probe ≡ Module
+# 内涵 ≝ {Health, Check, Probe}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HealthCheckProbe)}
+# 功能 ⊢ {Health_Check, Check_Probe, Probe_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -38,6 +59,41 @@ class ProbeResult:
     latency_ms: float
     message: str = ""
     details: dict = field(default_factory=dict)
+    timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+
+    def to_observability_envelope(self) -> dict[str, Any]:
+        """Normalize probe output for product-facing troubleshooting."""
+
+        failure: dict[str, str] | None = None
+        error_type = self.details.get("error_type")
+        if error_type is not None:
+            failure = {"type": str(error_type), "message": self.message}
+
+        if self.healthy:
+            status = "ok"
+            severity = "info"
+        elif failure is not None:
+            status = "error"
+            severity = "error"
+        else:
+            status = "degraded"
+            severity = "warning"
+
+        return {
+            "envelope_version": "1.0",
+            "signal": "health",
+            "component": self.component,
+            "status": status,
+            "severity": severity,
+            "message": self.message,
+            "timestamp": self.timestamp,
+            "failure": failure,
+            "context": {
+                "healthy": self.healthy,
+                "latency_ms": self.latency_ms,
+                "details": self.details,
+            },
+        }
 
 
 class HealthCheckProbe(BaseMembrane):

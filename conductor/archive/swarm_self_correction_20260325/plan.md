@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Swarm Self-Correction (TRK-042-EVO)
 
 ## Phase 1: Identification - Expert Discovery [checkpoint: bbe0360]

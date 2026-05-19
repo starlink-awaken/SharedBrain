@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federated Learning ≡ Module
+# 内涵 ≝ {Federated, Learning}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FederatedLearning)}
+# 功能 ⊢ {Federated_Learning, Init_Federated, Validate_Learning}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
@@ -71,7 +89,7 @@ class DifferentialPrivacy:
     Adds noise to protect individual data contributions
     """
 
-    def __init__(self, epsilon: float = 1.0, delta: float = 1e-5):
+    def __init__(self, epsilon: float = 1.0, delta: float = 1e-5) -> None:
         self.epsilon = epsilon
         self.delta = delta
         self.noise_multiplier = self._compute_noise_multiplier()
@@ -106,7 +124,7 @@ class SecureAggregation:
     Aggregates model updates without revealing individual contributions
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.masks = {}
 
     def create_mask(self, client_id: str, round_num: int) -> list[float]:
@@ -154,7 +172,7 @@ class FederatedLearningPlatform(BaseMembrane):
     - Cross-node model federation
     """
 
-    def __init__(self, role: FLRole = FLRole.CLIENT):
+    def __init__(self, role: FLRole = FLRole.CLIENT) -> None:
         metadata_path = "organs/D-Governance/organs/federated_learning.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -201,7 +219,7 @@ class FederatedLearningPlatform(BaseMembrane):
             print(f"Error: {e}")
             return False
 
-    def register_client(self, client_id: str):
+    def register_client(self, client_id: str) -> None:
         """Register a client (server only)"""
         if self.role == FLRole.SERVER:
             self.clients.append(client_id)
@@ -303,7 +321,7 @@ class FederatedLearningPlatform(BaseMembrane):
 # ============== Test ==============
 
 
-async def test_federated_learning():
+async def test_federated_learning() -> None:
     """Test federated learning platform"""
     print("Testing Federated Learning Platform...")
 

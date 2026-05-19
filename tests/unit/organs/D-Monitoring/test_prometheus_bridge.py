@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [prometheus, metrics, bridge, counter, gauge, exposition]
 Summary: "Unit tests for D-Monitoring PrometheusBridge and TraceIntegrator stubs (TEST-02)"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Prometheus Bridge ≡ Test
+# 内涵 ≝ {Test, Prometheus, Bridge}
+# 外延 ≝ {e | e ∈ D-Monitoring ∧ implements(e, TestPrometheusBridge)}
+# 功能 ⊢ {Test_Prometheus, Prometheus_Bridge, Bridge_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Unit tests: organs/D_Monitoring/organs/prometheus_bridge.py

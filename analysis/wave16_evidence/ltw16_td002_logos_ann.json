@@ -1,0 +1,23 @@
+{
+  "lane": "LTW16-B",
+  "domain": "D_Logos",
+  "baseline_ann": 153,
+  "final_ann": 102,
+  "reduced": 51,
+  "changed_files": [
+    "organs/D_Logos/organs/diff_analyzer.py",
+    "organs/D_Logos/organs/impl_scanner.py",
+    "organs/D_Logos/organs/pipeline.py",
+    "organs/D_Logos/organs/version_control.py",
+    "organs/D_Logos/organs/llm_intelligent_assistant.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Logos --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Logos/organs/diff_analyzer.py organs/D_Logos/organs/impl_scanner.py organs/D_Logos/organs/pipeline.py organs/D_Logos/organs/version_control.py organs/D_Logos/organs/llm_intelligent_assistant.py --select ANN",
+    ".venv/bin/pytest tests/unit/organs/D-Logos/test_logos_basemembrane.py -q"
+  ],
+  "notes": [
+    "Applied behavior-preserving type annotation/signature updates only in organs/D_Logos.",
+    "Focused on high-density ANN files requested for LTW16 lane B."
+  ]
+}

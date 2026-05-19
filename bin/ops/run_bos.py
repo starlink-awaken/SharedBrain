@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,7 +16,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
 if __name__ == "__main__" and __package__ is None:
     import runpy as _runpy
@@ -44,8 +45,10 @@ from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, Capabili
 from organs.D_Economy.organs.energy_ledger import EnergyLedger
 from organs.D_Execution.organs.engine.synapse_hub import Hub
 
-BOS_ROOT = Path(ensure_project_root_on_sys_path())
-os.environ["BOS_ROOT"] = str(BOS_ROOT)
+
+def _configure_runtime_env() -> None:
+    bos_root = Path(ensure_project_root_on_sys_path())
+    os.environ["BOS_ROOT"] = str(bos_root)
 
 
 def ignite_system():
@@ -97,4 +100,5 @@ def ignite_system():
 
 
 if __name__ == "__main__":
+    _configure_runtime_env()
     ignite_system()

@@ -1,0 +1,44 @@
+{
+  "wave": "wave14",
+  "review_round": "w14-r2",
+  "created_at": "2026-05-12T04:00:42Z",
+  "dimensions": {
+    "canonical_path_consistency": {
+      "status": "green",
+      "summary": "Onboarding/ops canonical-vs-compatibility boundaries are guarded by dedicated regression tests.",
+      "evidence": [
+        "tests/unit/test_docs_truth_boundaries.py",
+        "analysis/wave14_evidence/product_regression_shield.json"
+      ]
+    },
+    "command_truthfulness_alignment": {
+      "status": "green",
+      "summary": "Compatibility docs are guard-railed to avoid command duplication drift.",
+      "evidence": [
+        "tests/unit/test_public_docs_quality.py",
+        "analysis/wave14_evidence/product_regression_shield.json"
+      ]
+    },
+    "docs_journey_closure": {
+      "status": "green",
+      "summary": "Onboarding/ops journey guard tests pass in wave14.",
+      "evidence": [
+        "analysis/wave14_evidence/product_regression_shield.json"
+      ]
+    },
+    "compatibility_link_health": {
+      "status": "green",
+      "summary": "Compatibility surfaces remain redirect-oriented with canonical references.",
+      "evidence": [
+        "tests/unit/test_public_docs_quality.py"
+      ]
+    }
+  },
+  "product_view": {
+    "kpi_green": 4,
+    "kpi_total": 4,
+    "overall_status": "GREEN_WITH_RESIDUAL_DEBT",
+    "residual_debt_count": 4
+  },
+  "residual_source": "analysis/wave14_evidence/debt_residual_current.json"
+}

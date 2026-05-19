@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS Reliability Analysis Report
 
 **Analysis Date**: 2026-03-24

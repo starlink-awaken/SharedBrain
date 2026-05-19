@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Boss-Skill：多 Agent 项目编排系统深度解析
 
 来源: https://zhuanlan.zhihu.com/p/2018981345796342396

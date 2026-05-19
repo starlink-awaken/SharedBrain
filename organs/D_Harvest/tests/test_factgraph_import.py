@@ -1,10 +1,29 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Factgraph Import ≡ Test
+# 内涵 ≝ {Test, Factgraph, Import}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestFactgraphImport)}
+# 功能 ⊢ {Test_Factgraph, Factgraph_Import, Import_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 FactGraph知识导入测试
@@ -21,7 +40,7 @@ from tests.unit.bootstrap import ensure_project_root_on_sys_path
 ensure_project_root_on_sys_path()
 
 
-async def test_factgraph_import():
+async def test_factgraph_import() -> None:
     """测试FactGraph知识导入"""
     from organs.D_Harvest.storage.factgraph_importer import FactGraphImporter
     from organs.D_Harvest.storage.knowledge_store import KnowledgeStore

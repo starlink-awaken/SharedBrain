@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import concurrent.futures
 import logging
@@ -186,7 +188,7 @@ class OutputReshaper(BaseMembrane):
         max_output_tokens: int = MAX_OUTPUT_TOKENS,
         llm_timeout: float = LLM_TIMEOUT,
         enable_metrics: bool = True,
-    ):
+    ) -> None:
         """
         初始化输出重塑器
 
@@ -617,7 +619,7 @@ def reshape_output(
     output: str,
     llm_provider: Callable[[str], str] | None = None,
     context: dict[str, Any] | None = None,
-    **kwargs,
+    **kwargs: object,
 ) -> ReshapeResult:
     """
     便捷函数 - 快速重塑输出

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: World-Class Open Source Evolution (TRK-028-WORLDCLASS)
 
 ## Overview

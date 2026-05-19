@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Monte Carlo Search ≡ Test
+# 内涵 ≝ {Test, Monte, Carlo, Search}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMonteCarloSearch)}
+# 功能 ⊢ {Test_Monte, Monte_Carlo, Carlo_Init}
+# =============================================================================
+
 import pytest
 
 from organs.D_Memory.organs.utils.search_utils import MonteCarloSampler

@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Policy Schema ≡ Test
+# 内涵 ≝ {Test, Policy, Schema}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPolicySchema)}
+# 功能 ⊢ {Test_Policy, Policy_Schema, Schema_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Core
 # layer: law
 # status: active
 # ---
 """Tests for policy_schema — PolicyDefinition, PolicyRule, PolicyEvaluation."""
-from __future__ import annotations
 
 from nucleus.Z_Core.L2_Law.policy_schema import (
     PolicyDefinition,

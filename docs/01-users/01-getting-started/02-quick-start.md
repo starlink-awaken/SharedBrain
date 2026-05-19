@@ -1,11 +1,12 @@
 ---
-Type: Guide
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L1
+Domain: docs/01-users/01-getting-started
 Summary: Five-minute quick start for the first successful SharedBrain B-OS workflow.
 Tags:
 - quickstart
@@ -49,13 +50,38 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements/core.txt
 ```
 
-## Step 1 — Initialise and verify
+## Step 1 — Offline bootstrap
 
 ```bash
-bin/bos init              # bootstrap workspace and symlinks
-bin/bos doctor            # 21-point self-check
-bin/bos daemon start      # launch the BOS daemon on port 7420
-bin/bos pulse --limit 10  # observe real-time system pulse events
+bin/bos init     # bootstrap workspace and symlinks
+bin/bos doctor   # full self-diagnosis with fix hints
+```
+
+> `bin/bos init`, `bin/bos doctor`, `bin/bos status`, `bin/bos health`, `bin/bos task list`,
+> and `bin/bos memory query` work without the daemon. The next step crosses into daemon-backed
+> workflows.
+
+## Step 2 — Daemon-backed first success
+
+```bash
+bin/bos daemon start
+bin/bos task submit --intent "Summarise the current repository status" --yes
+bin/bos task list
+bin/bos task status <task_id>
+bin/bos results show <task_id>
+bin/bos pulse --follow
+```
+
+> **Default operator path**: this quickstart stays on the runtime core path because it is the
+> most mature surface today. Dashboard, frontend, and demo flows are lower-maturity surfaces;
+> use them after you have validated the CLI + daemon baseline.
+
+If a daemon-backed command reports that approval is required, stay on the approval surface:
+
+```bash
+bin/bos approval pending --limit 10
+bin/bos approval show <proposal_id>
+bin/bos approval submit <proposal_id> --approver you --reason "looks good"
 ```
 
 ## Advanced Build-From-Scratch Examples
@@ -234,14 +260,14 @@ print(f"\n🧹 Disposed. Final state: {final_state}")   # OrganState.DISPOSED
 
 | Goal | Where to look |
 |------|--------------|
-| Full API reference | [API Reference](../60-api/) |
-| Dashboard 2.0 API | [Dashboard API](../60-api/dashboard-v2-api.md) |
-| Smart Assistant API | [Assistant API](../60-api/smart-assistant-api.md) |
-| In-depth developer guide | [Developer Guide](../50-reference/51-developer-guide.md) |
-| Architecture diagrams | [Architecture](../20-architecture/) |
-| CLI tool reference | [CLI Guide](../30-user-guides/33-cli-guide.md) |
-| Contributing guidelines | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
-| System soul / mission | [`docs/archive/root_cleanup_20260428/SOUL.md`](../docs/archive/root_cleanup_20260428/SOUL.md) |
+| Full API reference | API Reference |
+| Dashboard 2.0 API | Dashboard API |
+| Smart Assistant API | Assistant API |
+| In-depth developer guide | Developer Guide |
+| Architecture diagrams | Architecture |
+| CLI tool reference | CLI Guide |
+| Contributing guidelines | `CONTRIBUTING.md` |
+| System soul / mission | `docs/archive/root_cleanup_20260428/SOUL.md` |
 
 ## New in v5.5.0 — Try Dashboard 2.0 & Smart Assistant
 
@@ -297,6 +323,7 @@ If daemon won't start, run `bin/bos doctor` first.
 ```
 Connection refused
 ```
+
 or
 ```
 daemon already running
@@ -380,3 +407,45 @@ grep -rn 'sys.path.insert' nucleus/ organs/              # detect forbidden path
   pytest tests/unit/ -v
   ```
 *Happy building. The mesh is waiting for your workers.*
+
+## 🗺️ 位置与职责
+
+本页是 `docs/01-users/01-getting-started/` 下的 quickstart 叶子节点，负责 5 分钟内跑通最短路径。  
+它比根级 `QUICKSTART.md` 更贴近 docs 路由，但比 `03-first-task.md` 更短。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|---|---|---|
+| `docs/01-users/01-getting-started/02-quick-start.md` | docs quickstart | 需要 docs 内 canonical 入口时 |
+| `docs/01-users/01-getting-started/03-first-task.md` | 首任务详细教程 | 需要更完整 task journey 时 |
+| `docs/01-users/03-guides/cli-guide.md` | CLI 命令参考 | 需要详细参数与行为时 |
+
+## ✍️ 操作规范
+
+- 只保留最短可执行链路
+- 守护 daemon-backed 与 offline 边界
+- 命令文案必须与 CLI 输出保持一致
+
+## 🔗 依赖关系
+
+- 依赖于：`QUICKSTART.md`、`bin/bos_cli/help_cmd.py`、`bin/bos_cli/task_cmd.py`
+- 被依赖于：`docs/01-users/README.md`、新用户 first-success 路径
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/01-users/01-getting-started/02-quick-start.md
+python3 -m pytest tests/unit/test_public_docs_quality.py -q --override-ini="addopts=" --tb=no
+```
+
+## 📚 文档位置
+
+- 根 quickstart：`QUICKSTART.md`
+- 首任务教程：`03-first-task.md`
+- CLI Guide：`../03-guides/cli-guide.md`
+
+## 🔄 如何更新本文件
+
+- first-success 路径变更时同步更新代码块
+- 修改后运行本页验证命令

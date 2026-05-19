@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Harness/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -120,7 +121,7 @@ class ModelValidator(BaseMembrane):
         # HarnessController passes these kwargs
         signature_verification: str | None = None,
         trusted_registry_url: str | None = None,
-        **_: Any,
+        **_: object,
     ) -> None:
         super().__init__(metadata_path="organs/D-Harness/organs/validation/model_validator.py")
         self.mode = signature_verification or mode
@@ -137,7 +138,7 @@ class ModelValidator(BaseMembrane):
         model_path: str,
         model_id: str,
         expected_hash: str | None = None,
-        **_: Any,
+        **_: object,
     ) -> ValidationResult:
         """
         Validate a model artefact.

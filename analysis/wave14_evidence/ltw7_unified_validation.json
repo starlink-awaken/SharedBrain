@@ -1,0 +1,35 @@
+{
+  "todo_id": "ltw7-r1-merge-validate",
+  "wave": "wave14",
+  "generated_at": "2026-05-13T04:53:10Z",
+  "validation": {
+    "unit_suite": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "result": "pass (14330 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed)"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check . 2>&1 | grep -v E902",
+      "result": "pass"
+    },
+    "metadata_audit": {
+      "command": ".venv/bin/python bin/metadata_audit.py --strict",
+      "result": "pass"
+    },
+    "layer_isolation": {
+      "command": ".venv/bin/python bin/validate_layer_isolation.py --strict",
+      "result": "pass"
+    },
+    "import_topology_default": {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "result": "pass"
+    },
+    "import_topology_include_organ_tests": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "result": "pass"
+    },
+    "import_topology_env_mutations": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "result": "pass"
+    }
+  }
+}

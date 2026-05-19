@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Freshness Manager ≡ Manager
+# 内涵 ≝ {Freshness, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FreshnessManager)}
+# 功能 ⊢ {Freshness_Manager, Init_Freshness, Validate_Manager}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -9,7 +29,6 @@
 实现IFreshnessManager接口，提供知识时效性检查和管理功能。
 """
 
-from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime, timedelta
@@ -51,7 +70,9 @@ class FreshnessManager(BaseMembrane, IFreshnessManager):
         "default": 168,  # 7天
     }
 
-    def __init__(self, factgraph: FactGraph, custom_ttl_rules: dict[str, int | None] | None = None):
+    def __init__(
+        self, factgraph: FactGraph, custom_ttl_rules: dict[str, int | None] | None = None
+    ) -> None:
         """
         初始化时效性管理器
 

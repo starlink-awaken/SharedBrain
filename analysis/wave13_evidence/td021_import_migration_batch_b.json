@@ -1,0 +1,98 @@
+{
+  "wave": "wave-13",
+  "lane": "lane-c",
+  "task": "w13-lane-c-td021-import-migration-b",
+  "td": "TD-021",
+  "batch": "B",
+  "summary": {
+    "migrated_files": 8,
+    "legacy_patterns_removed": 16,
+    "shared_bootstrap_adoptions": 8
+  },
+  "migrated_files": [
+    {
+      "path": "tests/unit/test_holographic_routing.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    },
+    {
+      "path": "tests/unit/test_cognitive_cell_concurrent_exception_governance.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    },
+    {
+      "path": "tests/unit/test_m11c_harvest_scheduler_boundaries.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    },
+    {
+      "path": "tests/unit/organs/D_Harvest/test_working_test_exception_governance.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    },
+    {
+      "path": "tests/unit/organs/D-Memory/nks/layer_m/test_agentfs_runner_exception_governance.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    },
+    {
+      "path": "tests/unit/nucleus/Z-Microkernel/test_conftest_bootstrap_containment.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    },
+    {
+      "path": "tests/unit/organs/D-Execution/test_conftest_exception_governance.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    },
+    {
+      "path": "tests/unit/nucleus/test_harness_metrics_fallback_typehints.py",
+      "removed_patterns": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1
+      },
+      "added_patterns": {
+        "load_module_from_path(": 1
+      }
+    }
+  ],
+  "hygiene_updates": {
+    "file": "tests/unit/test_legacy_test_import_hygiene.py",
+    "added_guarded_targets": 8
+  }
+}

@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Monitor ≡ Monitor
+# 内涵 ≝ {Bos, Monitor}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BosMonitor)}
+# 功能 ⊢ {Bos_Monitor, Init_Bos, Validate_Monitor}
+# =============================================================================
+
 """B-OS Monitoring & Alerting Management Tool.
 
 Provides unified interface for monitoring, metrics collection,
@@ -12,7 +32,6 @@ Usage:
     python bin/bos_monitor.py health
 """
 
-from __future__ import annotations
 
 import argparse
 import importlib.util

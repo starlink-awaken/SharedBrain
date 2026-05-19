@@ -1,0 +1,32 @@
+{
+  "todo_id": "ltw2-lane-td024-bootstrap-purity",
+  "wave": "wave14",
+  "generated_at": "2026-05-13T01:30:00Z",
+  "batch": "LTW2 import-time bootstrap purity remediation",
+  "changes": [
+    {
+      "file": "scripts/inject_conflicting_facts.py",
+      "before": "module-scope ensure_project_root_on_sys_path() and import-time organs import",
+      "after": "bootstrap invoked inside main() and organs import moved into runtime path"
+    },
+    {
+      "file": "scripts/inject_longevity_facts.py",
+      "before": "module-scope ensure_project_root_on_sys_path() and import-time organs import",
+      "after": "bootstrap invoked inside main() and organs import moved into runtime path"
+    },
+    {
+      "file": "scripts/verify_dlq_routing.py",
+      "before": "module-scope ensure_project_root_on_sys_path() and import-time D-Execution imports",
+      "after": "bootstrap invoked inside main() and D-Execution imports moved into runtime path"
+    },
+    {
+      "file": "scripts/verify_eu_preallocation.py",
+      "before": "module-scope ensure_project_root_on_sys_path() and import-time nucleus imports",
+      "after": "bootstrap invoked inside main() and nucleus imports moved into runtime path"
+    }
+  ],
+  "guardrail": {
+    "file": "tests/unit/bin/test_scripts_env_purity.py",
+    "added_test": "test_td021_batch_a_scripts_avoid_import_time_bootstrap_invocation"
+  }
+}

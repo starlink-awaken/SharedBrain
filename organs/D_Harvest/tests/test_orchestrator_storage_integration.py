@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Orchestrator Storage Integration ≡ Test
+# 内涵 ≝ {Test, Orchestrator, Storage, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestOrchestratorStorageIntegration)}
+# 功能 ⊢ {Test_Orchestrator, Orchestrator_Storage, Storage_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 测试orchestrator与知识库存储的集成
@@ -33,7 +52,7 @@ from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 
 
 @pytest.mark.xfail(reason="检查点功能未在harvest_cycle中实现", strict=False)
-async def test_orchestrator_with_storage():
+async def test_orchestrator_with_storage() -> None:
     """测试带存储的完整收割流程"""
     print("=" * 60)
     print("测试1: 带知识库存储的完整收割流程")
@@ -119,7 +138,7 @@ async def test_orchestrator_with_storage():
         knowledge_store.close()
 
 
-async def test_orchestrator_without_storage():
+async def test_orchestrator_without_storage() -> None:
     """测试不带存储的收割流程（向后兼容）"""
     print("\n" + "=" * 60)
     print("测试2: 不带知识库存储的收割流程（向后兼容）")
@@ -161,7 +180,7 @@ async def test_orchestrator_without_storage():
     print("✅ 不带存储的orchestrator工作正常（向后兼容）")
 
 
-async def test_storage_error_handling():
+async def test_storage_error_handling() -> None:
     """测试存储错误处理"""
     print("\n" + "=" * 60)
     print("测试3: 存储错误处理")
@@ -169,10 +188,10 @@ async def test_storage_error_handling():
 
     # 创建一个会失败的模拟存储
     class FailingKnowledgeStore:
-        async def store_knowledge(self, *args, **kwargs):
+        async def store_knowledge(self, *args: object, **kwargs: object) -> None:
             raise Exception("模拟存储失败")
 
-        async def update_source_stats(self, *args, **kwargs):
+        async def update_source_stats(self, *args: object, **kwargs: object) -> None:
             pass  # 统计更新不失败
 
     failing_store = FailingKnowledgeStore()
@@ -211,7 +230,7 @@ async def test_storage_error_handling():
     print("✅ 收割成功，即使存储失败（存储错误被正确处理）")
 
 
-async def main():
+async def main() -> None:
     """运行所有测试"""
     print("\n🧪 开始测试Orchestrator与知识库存储集成\n")
 

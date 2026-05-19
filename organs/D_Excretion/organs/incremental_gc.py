@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Incremental Gc ≡ Module
+# 内涵 ≝ {Incremental, Gc}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, IncrementalGc)}
+# 功能 ⊢ {Incremental_Gc, Init_Incremental, Validate_Gc}
+# =============================================================================
+
 # ---
 # domain: D-Excretion
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Excretion incremental_gc surface."""
 

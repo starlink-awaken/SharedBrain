@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Adapter
@@ -12,7 +14,6 @@ Tags: ["economy", "synapse", "adapter", "bridge", "eu-ledger"]
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -63,7 +64,9 @@ class EconomySynapseAdapter(ISynapseWorker, BaseMembrane):
     COST_CLASS = "low"
     DEFAULT_EU_BUDGET = 500.0
 
-    def __init__(self, ledger: EnergyLedger | None = None, eu_budget: float = DEFAULT_EU_BUDGET):
+    def __init__(
+        self, ledger: EnergyLedger | None = None, eu_budget: float = DEFAULT_EU_BUDGET
+    ) -> None:
         BaseMembrane.__init__(self, metadata_path="D-Economy/organs/economy_synapse_adapter.py")
         self._ledger: EnergyLedger | None = ledger
         self._eu_budget = eu_budget

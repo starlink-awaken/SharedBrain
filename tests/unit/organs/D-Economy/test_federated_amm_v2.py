@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
@@ -8,10 +10,19 @@ Layer: L0
 Summary: >
   Unit tests for FederatedAMM — cross-node consensus pricing,
   congestion surcharges, arbitrage detection, and stale-report pruning.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Federated Amm V2 ≡ Test
+# 内涵 ≝ {Test, Federated, Amm, V2}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestFederatedAmmV2)}
+# 功能 ⊢ {Test_Federated, Federated_Amm, Amm_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 from importlib import import_module

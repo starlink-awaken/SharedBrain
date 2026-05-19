@@ -1,0 +1,39 @@
+{
+  "wave": "LTW15",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-13T21:03:00Z",
+  "baseline_ann_total": 1304,
+  "final_ann_total": 1157,
+  "reduced_total": 147,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 351,
+      "final_ann": 313,
+      "reduced": 38,
+      "evidence": "analysis/wave15_evidence/ltw15_td002_execution_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 333,
+      "final_ann": 288,
+      "reduced": 45,
+      "evidence": "analysis/wave15_evidence/ltw15_td002_memory_ann.json"
+    },
+    {
+      "lane": "harvest",
+      "domain": "D_Harvest",
+      "baseline_ann": 278,
+      "final_ann": 214,
+      "reduced": 64,
+      "evidence": "analysis/wave15_evidence/ltw15_td002_harvest_ann.json"
+    }
+  ],
+  "notes": [
+    "All changes are annotation-only and behavior-preserving.",
+    "LTW15 focused on highest residual domains before moving to Gateway and Logos."
+  ]
+}

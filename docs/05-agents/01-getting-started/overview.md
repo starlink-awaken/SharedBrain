@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 🤖 Agent 概述
 
 SharedBrain 支持多 AI Agent 协作，每个 Agent 有其专长领域。

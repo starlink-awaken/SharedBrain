@@ -1,12 +1,31 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cost Aware Dispatcher ≡ Module
+# 内涵 ≝ {Cost, Aware, Dispatcher}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CostAwareDispatcher)}
+# 功能 ⊢ {Cost_Aware, Aware_Dispatcher, Dispatcher_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from organs.D_Execution.organs.engine.task_store import TaskRecord
@@ -29,7 +48,7 @@ def _load_economy_controller() -> type | None:
 class CostAwareDispatcher:
     """Routes tasks to cheapest capable worker, enforcing EU budgets."""
 
-    def __init__(self, economy: Any | None = None) -> None:
+    def __init__(self, economy: object | None = None) -> None:
         self._economy = economy
         self._rr_index = 0
 

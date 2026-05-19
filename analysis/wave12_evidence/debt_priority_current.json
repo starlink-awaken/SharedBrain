@@ -1,0 +1,44 @@
+{
+  "wave": "wave12.1",
+  "lane": "debt-audit",
+  "generated_at": "2026-05-11T09:28:18Z",
+  "source": {
+    "register_path": "docs/25-implementation/milestones/tech-debt-tracker.md",
+    "focus_ids": [
+      "TD-002",
+      "TD-021",
+      "TD-023",
+      "TD-024"
+    ]
+  },
+  "prioritized_debt_order": [
+    {
+      "rank": 1,
+      "id": "TD-024",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "rationale": "P1 residual debt; directly impacts CI stability and local diagnosis efficiency."
+    },
+    {
+      "rank": 2,
+      "id": "TD-021",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "rationale": "P1 residual debt; legacy import patterns still affect test collection stability."
+    },
+    {
+      "rank": 3,
+      "id": "TD-023",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "rationale": "P1 residual debt; package topology/alias issues continue to reduce static-analysis reliability."
+    },
+    {
+      "rank": 4,
+      "id": "TD-002",
+      "status": "IN_PROGRESS",
+      "priority": "P2",
+      "rationale": "P2 residual debt; typing backlog remains a gradual wave-based payoff item."
+    }
+  ]
+}

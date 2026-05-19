@@ -1,30 +1,45 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M11c Harvest Scheduler Boundaries ≡ Test
+# 内涵 ≝ {Test, M11c, Harvest, Scheduler, Boundaries}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM11cHarvestSchedulerBoundaries)}
+# 功能 ⊢ {Test_M11c, M11c_Harvest, Harvest_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: unit
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
-import sys
 import tempfile
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path, load_module_from_path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+MODULE_PATH = PROJECT_ROOT / "organs/D-Governance/organs/harvest_scheduler.py"
+ensure_project_root_on_sys_path(PROJECT_ROOT)
+
 
 def _load_harvest_scheduler_module():
-    spec = importlib.util.spec_from_file_location(
-        "harvest_scheduler_wave6",
-        "organs/D-Governance/organs/harvest_scheduler.py",
-    )
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["harvest_scheduler_wave6"] = module
-    spec.loader.exec_module(module)
-    return module
+    return load_module_from_path("harvest_scheduler_wave6", MODULE_PATH)
 
 
 class UnsupportedKnowledgeStoreError(RuntimeError):

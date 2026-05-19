@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.3.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'SporeDistiller: Autonomous reverse transcription of runtime experience into Z-Spore DNA.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Spore Distiller ≡ Module
+# 内涵 ≝ {Spore, Distiller}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SporeDistiller)}
+# 功能 ⊢ {Spore_Distiller, Init_Spore, Validate_Distiller}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import importlib
@@ -40,7 +51,7 @@ class SporeDistiller(BaseMembrane):
         "3. Ensure the output follows the Z-Spore 'Cell' structure (DNA-compatible)."
     )
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/spore_distiller.py")
 
         # Resolve storage (lazy cross-organ import for topology compliance)
@@ -55,7 +66,7 @@ class SporeDistiller(BaseMembrane):
             )
             self._storage = None
 
-    def _load_energy_ledger_class(self) -> type[Any] | None:
+    def _load_energy_ledger_class(self) -> type[object] | None:
         try:
             ledger_mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
         except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
@@ -68,7 +79,7 @@ class SporeDistiller(BaseMembrane):
             return None
         return energy_ledger_cls
 
-    def _load_committee_hall_class(self) -> type[Any] | None:
+    def _load_committee_hall_class(self) -> type[object] | None:
         try:
             committee_mod = importlib.import_module("organs.D_Governance.organs.committee_hall")
         except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
@@ -81,7 +92,7 @@ class SporeDistiller(BaseMembrane):
             return None
         return committee_cls
 
-    def _load_gene_gossip_transmitter_class(self) -> type[Any] | None:
+    def _load_gene_gossip_transmitter_class(self) -> type[object] | None:
         try:
             gossip_mod = importlib.import_module("organs.D_Gateway.organs.gene_gossip")
         except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
@@ -151,7 +162,7 @@ class SporeDistiller(BaseMembrane):
         return chain
 
     async def distill_batch(
-        self, patterns: list[dict[str, Any]], component_name: str, gateway: Any = None
+        self, patterns: list[dict[str, Any]], component_name: str, gateway: object | None = None
     ) -> dict[str, Any]:
         """
         将提取的模式批量提炼为 Archetype 代码。
@@ -193,7 +204,7 @@ class SporeDistiller(BaseMembrane):
         return {"status": "error", "message": response.get("message")}
 
     async def distill_batch_with_fallback(
-        self, patterns: list[dict[str, Any]], component_name: str, gateway: Any = None
+        self, patterns: list[dict[str, Any]], component_name: str, gateway: object | None = None
     ) -> dict[str, Any]:
         """Try LLM distillation first, then fall back to rule-based generation."""
         try:

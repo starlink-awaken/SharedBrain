@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)
 
 ## Phase 1: Foundation & Pattern Harvesting

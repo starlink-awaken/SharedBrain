@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -84,7 +85,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):  # type: ignore[
         authorizer: AuthorizerPlugin | None = None,
         health_checker: HealthCheckerPlugin | None = None,
         event_logger: EventLoggerPlugin | None = None,
-    ):
+    ) -> None:
         """
         Initialize ILS with optional custom plugins.
 
@@ -349,7 +350,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):  # type: ignore[
 
     def validate(
         self,
-        data: Any,
+        data: object,
         schema: dict[str, Any],
         direction: str = "inbound",
     ) -> ValidationResult:
@@ -519,7 +520,7 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin, BaseMembrane):  # type: ignore[
 
         return assessment
 
-    def pre_action_intercept(self, intent: Any, actor_layer: int) -> bool:
+    def pre_action_intercept(self, intent: object, actor_layer: int) -> bool:
         """
         Governor Compatibility Interface.
         Converts generic intent to ILS governance call.

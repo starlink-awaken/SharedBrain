@@ -4,6 +4,7 @@ domain: docs
 layer: documentation
 status: active
 updated: 2026-03-20
+Authority: docs/AGENTS.md
 ---
 
 # OpenAPI Usage Guide
@@ -294,6 +295,6 @@ async def test_sse_event_delivery(page):
 
 - [Main API Reference](./60-bos-capabilities-catalog.md) - BOS capabilities
 - [Developer Guide](../../50-reference/51-developer-guide.md) - Development workflow
-- [Testing Guide](../../50-reference/60-testing-guide.md) - Testing philosophy and patterns
-- [E2E Testing](../../50-reference/60-testing-guide.md#e2e-testing) - End-to-end testing patterns
-- [E2E User Journeys](../../tests/e2e/test_user_journeys.py) - Example E2E test suites
+- Testing Guide - Testing philosophy and patterns
+- E2E Testing - End-to-end testing patterns
+- E2E User Journeys - Example E2E test suites

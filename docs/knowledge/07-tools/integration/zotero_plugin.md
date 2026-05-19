@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # LLM-for-Zotero：Zotero AI 插件
 
 ## 核心观点

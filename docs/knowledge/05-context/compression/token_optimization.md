@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Token Optimization Articles
 
 ## Article 1: 大模型token 太贵？用上下文压缩，成本直降 90%

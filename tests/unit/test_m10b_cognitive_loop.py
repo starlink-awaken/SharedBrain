@@ -11,6 +11,15 @@ Authority: 4
 Keywords: [cognitive-loop, unit-test, governance, observe, think, act, learn]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10b Cognitive Loop ≡ Test
+# 内涵 ≝ {Test, M10b, Cognitive, Loop}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10bCognitiveLoop)}
+# 功能 ⊢ {Test_M10b, M10b_Cognitive, Cognitive_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/unit/test_m10b_cognitive_loop.py

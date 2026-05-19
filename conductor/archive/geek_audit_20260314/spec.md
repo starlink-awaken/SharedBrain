@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 产品全功能“极客”审计与修复 (Geek Audit & Fix)
 
 ## 1. Overview

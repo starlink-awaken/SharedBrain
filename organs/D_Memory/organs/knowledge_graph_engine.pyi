@@ -1,20 +1,24 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import TypeAlias
 
 import numpy as np
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | dict[str, "JSONValue"]
+PropertiesMap: TypeAlias = dict[str, JSONValue]
 
 @dataclass
 class Entity:
     entity_id: str
     entity_type: str
     name: str
-    properties: dict[str, Any]
+    properties: PropertiesMap
     embedding: np.ndarray | None = ...
     domain: str = ...
-    created_at: float = ...
-    updated_at: float = ...
+    created_at: float | None = ...
+    updated_at: float | None = ...
 
 @dataclass
 class Relation:
@@ -22,11 +26,11 @@ class Relation:
     source_entity: str
     target_entity: str
     relation_type: str
-    properties: dict[str, Any]
+    properties: PropertiesMap
     weight: float = ...
     confidence: float = ...
-    created_at: float = ...
-    updated_at: float = ...
+    created_at: float | None = ...
+    updated_at: float | None = ...
 
 @dataclass
 class Triple:
@@ -49,7 +53,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         entity_id: str,
         entity_type: str,
         name: str,
-        properties: dict[str, Any],
+        properties: PropertiesMap,
         embedding: np.ndarray | None = None,
         domain: str = "unknown",
     ) -> str: ...
@@ -59,7 +63,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         source_entity: str,
         target_entity: str,
         relation_type: str,
-        properties: dict[str, Any],
+        properties: PropertiesMap,
         weight: float = 1.0,
         confidence: float = 1.0,
     ) -> str: ...
@@ -67,16 +71,16 @@ class KnowledgeGraphEngine(BaseMembrane):
     def get_relation(self, relation_id: str) -> Relation | None: ...
     def query_entities(
         self,
-        entity_type: str = None,
-        domain: str = None,
-        properties: dict[str, Any] = None,
+        entity_type: str | None = None,
+        domain: str | None = None,
+        properties: PropertiesMap | None = None,
         limit: int = 100,
     ) -> list[Entity]: ...
     def query_relations(
         self,
-        source_entity: str = None,
-        target_entity: str = None,
-        relation_type: str = None,
+        source_entity: str | None = None,
+        target_entity: str | None = None,
+        relation_type: str | None = None,
         min_confidence: float = 0.0,
         limit: int = 100,
     ) -> list[Relation]: ...
@@ -85,8 +89,8 @@ class KnowledgeGraphEngine(BaseMembrane):
         source_entity: str,
         target_entity: str,
         max_depth: int = 3,
-        relation_types: list[str] = None,
+        relation_types: list[str] | None = None,
     ) -> list[list[str]]: ...
-    def get_statistics(self) -> dict[str, Any]: ...
+    def get_statistics(self) -> dict[str, int]: ...
     def ping(self) -> bool: ...
     def validate_internal_state(self) -> bool: ...

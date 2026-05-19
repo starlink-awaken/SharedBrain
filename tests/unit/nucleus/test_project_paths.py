@@ -18,6 +18,15 @@ Tags:
   - td-012
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Project Paths ≡ Test
+# 内涵 ≝ {Test, Project, Paths}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestProjectPaths)}
+# 功能 ⊢ {Test_Project, Project_Paths, Paths_Init}
+# =============================================================================
+
 
 import importlib
 from pathlib import Path

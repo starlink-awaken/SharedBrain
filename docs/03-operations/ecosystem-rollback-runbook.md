@@ -1,11 +1,12 @@
 ---
-Type: Guide
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-05-16'
 Authority: docs/AGENTS.md
 Layer: L2
+Domain: docs/operations
 Summary: Operator runbook for fail-close decisions, rollback execution, and post-rollback verification for plugin, MCP, and federation ecosystem surfaces.
 Tags:
   - ecosystem
@@ -18,6 +19,53 @@ Tags:
 ---
 
 # Ecosystem Rollback Runbook
+
+## 🗺️ 位置与职责
+
+本页位于 `docs/03-operations/`，负责定义 plugin / MCP / federation 三条增长面的 fail-close 触发条件、rollback 执行动作与 post-rollback 验证。
+它服务于 operator 与 on-call，提供可直接执行的 containment 与 fallback runbook。
+
+## 📁 路由表
+
+| Route | Purpose | When to use |
+|---|---|---|
+| `ecosystem-rollback-runbook.md` | rollback 主运行手册 | 需要执行 fail-close、停桥、降级或回退时 |
+| `ecosystem-productization-profile.md` | 边界模型 | 需要先确认 surface 的默认路径与 fallback 语义时 |
+| `ecosystem-governance-readiness.md` | readiness / approval gate | 需要确认 promotion 前的证据与 owner 条件时 |
+| `../04-releases/_truth/ecosystem-fail-close-contract.json` | 机读 fail-close 契约 | 需要 CI / automation 消费 fail-close 规则时 |
+
+## ✍️ 操作规范
+
+- 本页只承载 rollback 与 containment 执行动作，不重复定义 onboarding 或 productization narrative。
+- 任何 fail-close trigger、rollback target 或 verification command 变化时，先更新机读 truth，再同步本页。
+- 所有生产关键回滚都必须附带 owner/on-call acknowledgment 与 incident record。
+
+## 🔗 依赖关系
+
+- 上级入口：`README.md`
+- 边界模型：`ecosystem-productization-profile.md`
+- readiness / approval：`ecosystem-governance-readiness.md`
+- 机读真值：`../04-releases/_truth/ecosystem-fail-close-contract.json`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/03-operations/ecosystem-rollback-runbook.md
+python3 -m json.tool docs/04-releases/_truth/ecosystem-fail-close-contract.json
+```
+
+## 📚 文档位置
+
+- 运营入口：`docs/03-operations/README.md`
+- 边界模型：`docs/03-operations/ecosystem-productization-profile.md`
+- readiness：`docs/03-operations/ecosystem-governance-readiness.md`
+- 机读契约：`docs/04-releases/_truth/ecosystem-fail-close-contract.json`
+
+## 🔄 如何更新本文件
+
+- surface rollback 路径变化时同步更新对应章节、表格和验证命令。
+- 新增 fail-close trigger 或 evidence 字段时同步更新本页和 truth artifact。
+- 修改后运行本页列出的结构校验与 JSON 校验。
 
 This runbook is the canonical operator reference for fail-close decisions, rollback execution, and post-rollback verification for the three ecosystem growth surfaces: plugin, MCP, and federation.
 

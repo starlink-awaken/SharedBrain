@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Legacy Cli ≡ Test
+# 内涵 ≝ {Test, Memory, Legacy, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMemoryLegacyCli)}
+# 功能 ⊢ {Test_Memory, Memory_Legacy, Legacy_Init}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import json
 from unittest.mock import patch
@@ -187,5 +206,11 @@ def test_memory_legacy_archive_cluster_approval_required_prints_details(capsys) 
     assert "archive creation on cluster-scope legacy continuity" in output
     assert "memory:legacy-continuity" in output
     assert "Required fields: approval_receipt" in output
-    assert "bos federation approval-show <proposal_id>" in output
-    assert "bos federation approval-submit <proposal_id>" in output
+    assert "Approval preflight (legacy continuity): informational only" in output
+    assert "Scope category: cluster" in output
+    assert "bos approval show <proposal_id>" in output
+    assert "compat:" in output
+    assert "bos federation" in output
+    assert "approval-show <proposal_id>" in output
+    assert "bos approval submit <proposal_id>" in output
+    assert "approval-submit <proposal_id>" in output

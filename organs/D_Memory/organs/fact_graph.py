@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,15 +11,24 @@ Domain: D-Memory
 Summary: "FactGraph facade — composes TripleStore, FactQueryEngine, and CRDTEngine."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fact Graph ≡ Module
+# 内涵 ≝ {Fact, Graph}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FactGraph)}
+# 功能 ⊢ {Fact_Graph, Init_Fact, Validate_Graph}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging
 import os
 import re
 import time
-from typing import Any
+from collections.abc import Iterator, Mapping
+from typing import Any, TypeAlias
 
 from nucleus.Z_Microkernel.facades import get_path_resolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -34,7 +45,7 @@ try:
     from prometheus_client import Counter, Gauge, Histogram
 except ImportError:
     class _NoOpMetric:
-        def labels(self, **_: Any) -> _NoOpMetric:
+        def labels(self, **_: object) -> _NoOpMetric:
             return self
 
         def inc(self, amount: float = 1.0) -> None:
@@ -46,21 +57,23 @@ except ImportError:
         def observe(self, value: float) -> None:
             return None
 
-        def collect(self) -> list[Any]:
+        def collect(self) -> list[object]:
             return []
 
-    def Counter(*_args: Any, **_kwargs: Any) -> _NoOpMetric:  # type: ignore[misc]
+    def Counter(*_args: object, **_kwargs: object) -> _NoOpMetric:  # type: ignore[misc]
         return _NoOpMetric()
 
-    def Gauge(*_args: Any, **_kwargs: Any) -> _NoOpMetric:  # type: ignore[misc]
+    def Gauge(*_args: object, **_kwargs: object) -> _NoOpMetric:  # type: ignore[misc]
         return _NoOpMetric()
 
-    def Histogram(*_args: Any, **_kwargs: Any) -> _NoOpMetric:  # type: ignore[misc]
+    def Histogram(*_args: object, **_kwargs: object) -> _NoOpMetric:  # type: ignore[misc]
         return _NoOpMetric()
 
 
-_fact_graph_singleton = None
-_fact_graph_overrides: dict = {}
+_fact_graph_singleton: FactGraph | None = None
+_fact_graph_overrides: dict[str, Any] = {}
+FactMetadata: TypeAlias = Mapping[str, object]
+FactTripleInput: TypeAlias = tuple[str, str, str, FactMetadata | None]
 
 
 class AgentIsolationError(PermissionError):
@@ -118,7 +131,11 @@ class FactGraph(BaseMembrane):
             return "7-30d"
         return ">=30d"
 
-    def __init__(self, db_path: str = None, loop: asyncio.AbstractEventLoop = None):
+    def __init__(
+        self,
+        db_path: str | None = None,
+        loop: asyncio.AbstractEventLoop | None = None,
+    ) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph.py")
         node_id = os.environ.get("BOS_NODE_ID", "")
         if node_id and not self._NODE_ID_PATTERN.match(node_id):
@@ -132,7 +149,7 @@ class FactGraph(BaseMembrane):
         resolver = get_path_resolver()
         self.db_path = db_path or resolver.resolve_db("memory", "fact_graph.db")
         self._loop = loop
-        self._vc_cache: dict[str, dict] = {}
+        self._vc_cache: dict[str, dict[str, Any]] = {}
 
         from .storage_dal import SQLiteRelationalProvider
 
@@ -179,6 +196,12 @@ class FactGraph(BaseMembrane):
                 "— fact belongs to a different agent."
             )
 
+    def _with_agent_metadata(self, metadata: FactMetadata | None = None) -> dict[str, object]:
+        """Return metadata enriched with the current agent ownership marker."""
+        enriched = dict(metadata) if metadata else {}
+        enriched.setdefault("agent_id", self._current_agent_id())
+        return enriched
+
     # ------------------------------------------------------------------
     # Validation helpers
     # ------------------------------------------------------------------
@@ -191,11 +214,11 @@ class FactGraph(BaseMembrane):
             return True
         return bool(self._NODE_ID_PATTERN.match(node_id))
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Delegate to TripleStore (exposed for legacy test access via Graph proxy)."""
         self._store._init_db()
 
-    def _get_connection(self):
+    def _get_connection(self) -> object:
         """Deprecated: Use self._storage instead."""
         return self._storage.execute("SELECT 1").connection
 
@@ -203,29 +226,24 @@ class FactGraph(BaseMembrane):
     # Storage delegates  →  TripleStore
     # ------------------------------------------------------------------
 
-    def add_fact(self, sub: str, pred: str, obj: str, metadata: dict[str, Any] = None) -> str:
-        m = dict(metadata) if metadata else {}
-        m.setdefault("agent_id", self._current_agent_id())
-        return self._store.add_fact(sub, pred, obj, m)
+    def add_fact(
+        self, sub: str, pred: str, obj: str, metadata: FactMetadata | None = None
+    ) -> str:
+        return self._store.add_fact(sub, pred, obj, self._with_agent_metadata(metadata))
 
     def add_facts(
         self,
-        facts: list[tuple[str, str, str, dict[str, Any] | None]],
+        facts: list[FactTripleInput],
         _remote_sync: bool = False,
     ) -> list[str]:
-        enriched = []
-        for s, p, o, m in facts:
-            em: dict[str, Any] = {"agent_id": self._current_agent_id()}
-            if m:
-                em.update(m)
-            enriched.append((s, p, o, em))
+        enriched = [(s, p, o, self._with_agent_metadata(m)) for s, p, o, m in facts]
         return self._store.add_facts(enriched, _remote_sync=_remote_sync)
 
     def create_index(self, column: str) -> bool:
         return self._store.create_index(column)
 
     def record_artifact(
-        self, task_id: str, name: str, content: Any, worker_id: str = "unknown"
+        self, task_id: str, name: str, content: object, worker_id: str = "unknown"
     ) -> str:
         return self._store.record_artifact(task_id, name, content, worker_id)
 
@@ -256,12 +274,12 @@ class FactGraph(BaseMembrane):
 
     def query(
         self, sub: str | None = None, pred: str | None = None, obj: str | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, object]]:
         return self._query.query(sub, pred, obj)
 
     def query_owned(
         self, sub: str | None = None, pred: str | None = None, obj: str | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, object]]:
         """Query facts filtered to the current agent only (source_node_id match)."""
         results = self._query.query(sub, pred, obj)
         agent = self._current_agent_id()
@@ -273,15 +291,15 @@ class FactGraph(BaseMembrane):
         pred: str | None = None,
         obj: str | None = None,
         batch_size: int = 1000,
-    ):
+    ) -> Iterator[dict[str, object]]:
         return self._query.query_stream(sub, pred, obj, batch_size)
 
     def recursive_query(
         self, start_node: str, max_depth: int = 5, direction: str = "forward"
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, object]]:
         return self._query.recursive_query(start_node, max_depth, direction)
 
-    def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
+    def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, object]]:
         return self._query.causal_query(start_node, max_depth)
 
     def compute_freshness_score(self, fact_id: str) -> float:
@@ -318,7 +336,7 @@ class FactGraph(BaseMembrane):
 
     def query_by_freshness(
         self, min_freshness: float = 0.5, limit: int = 100
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, object]]:
         return self._query.query_by_freshness(min_freshness, limit)
 
     def get_knowledge_digest(self) -> dict[str, Any]:
@@ -381,7 +399,7 @@ class FactGraph(BaseMembrane):
     # Federated query (orchestrates query + sync)
     # ------------------------------------------------------------------
 
-    async def federated_query(self, params: dict) -> dict:
+    async def federated_query(self, params: dict[str, Any]) -> dict[str, Any]:
         """联邦查询接口：整合本地与 P2P 邻居知识。"""
         sub = params.get("sub")
         pred = params.get("pred")
@@ -404,7 +422,12 @@ class FactGraph(BaseMembrane):
             "sync_triggered": not params.get("_local_only"),
         }
 
-    async def _background_federated_sync(self, sub: str, pred: str, obj: str):
+    async def _background_federated_sync(
+        self,
+        sub: str | None,
+        pred: str | None,
+        obj: str | None,
+    ) -> None:
         """后台向 P2P 邻居发起并行知识查询。"""
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
@@ -462,7 +485,7 @@ def get_fact_graph() -> FactGraph:
 get_graph = get_fact_graph
 
 
-def reset_graph():
+def reset_graph() -> None:
     """Reset the global singleton (mainly for tests)."""
     global _fact_graph_singleton
     if _fact_graph_singleton is not None:
@@ -480,10 +503,10 @@ def reset_graph():
 class _LazyFactGraphProxy:
     """惰性代理，延迟初始化"""
 
-    def __getattr__(self, name: str) -> Any:
+    def __getattr__(self, name: str) -> object:
         return getattr(get_fact_graph(), name)
 
-    def __setattr__(self, key, value):
+    def __setattr__(self, key: str, value: object) -> None:
         if key in ["_fact_graph_singleton", "_fact_graph_overrides"]:
             super().__setattr__(key, value)
             return

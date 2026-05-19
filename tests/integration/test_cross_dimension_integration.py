@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cross Dimension Integration ≡ Test
+# 内涵 ≝ {Test, Cross, Dimension, Integration}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCrossDimensionIntegration)}
+# 功能 ⊢ {Test_Cross, Cross_Dimension, Dimension_Init}
+# =============================================================================
+
 # ---
 # domain: integration
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 """Cross-dimension integration tests verifying modules from different phases
 work together.  Each test instantiates modules from ≥2 domains and passes

@@ -7,6 +7,7 @@ progress: 8/8
 mode: interactive
 started: 2026-03-23T12:00:00+08:00
 updated: 2026-03-23T12:00:00+08:00
+Authority: docs/AGENTS.md
 ---
 
 ## Criteria

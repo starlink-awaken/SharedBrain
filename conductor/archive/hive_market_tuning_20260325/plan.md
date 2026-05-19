@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Hive Market Parameter Tuning (TRK-040-EVO)
 
 ## Phase 1: Config Layer & Extraction [checkpoint: dbdd507]

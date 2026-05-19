@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L3
 Summary: D-Economy owned BOS-URI registration seam.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
@@ -21,14 +32,18 @@ _log = logging.getLogger(__name__)
 
 
 class _SupportsAdjustWorkerLeverage(Protocol):
-    def adjust_worker_leverage(self, worker_id: str, delta: Any) -> Any: ...
+    def adjust_worker_leverage(self, worker_id: str, delta: float) -> bool: ...
 
 
-def register_economy_routes(router: Any) -> None:
+class _SupportsRouterRegister(Protocol):
+    def register(self, domain: str, resource: str, handler: object) -> None: ...
+
+
+def register_economy_routes(router: _SupportsRouterRegister) -> None:
     """Attach D-Economy-owned BOS-URI handlers to a router-like object."""
 
     # ── [RFC-007/014] Economy Extensions (Market & Reputation) ──────────
-    async def _economy_extension_handler(uri: str, params: dict | None = None) -> Any:
+    async def _economy_extension_handler(uri: str, params: dict | None = None) -> object:
         """Routes to D-Economy market/reputation functions."""
         payload: dict[str, Any] = params or {}
         try:
@@ -64,7 +79,7 @@ def register_economy_routes(router: Any) -> None:
     router.register("economy", "reputation", _economy_extension_handler)
 
     # ── [Evolution V4] AMM (Automated Market Maker) ──────────────────────────
-    async def _amm_handler(uri: str, params: dict | None = None) -> Any:
+    async def _amm_handler(uri: str, params: dict | None = None) -> object:
         """Routes to D-Economy AMM functions."""
         try:
             mod = importlib.import_module("organs.D_Economy.organs.amm_controller")
@@ -82,7 +97,7 @@ def register_economy_routes(router: Any) -> None:
     router.register("economy", "amm/add_liquidity", _amm_handler)
 
     # ── economy ledger domain ─────────────────────────────────────────────
-    async def _economy_ledger_handler(uri: str, params: dict | None = None) -> Any:
+    async def _economy_ledger_handler(uri: str, params: dict | None = None) -> object:
         """Lazy handler — routes to D-Economy/EnergyLedger."""
         def _ledger_error(code: str, message: str, *, action: str | None = None, reason: str | None = None) -> dict:
             detail = {}
@@ -160,7 +175,7 @@ def register_economy_routes(router: Any) -> None:
         router.register("economy", res, _economy_ledger_handler)
 
     # ── [Omega] Federated AMM ──────────────────────────────────────────────
-    async def _federated_amm_handler(uri: str, params: dict | None = None) -> Any:
+    async def _federated_amm_handler(uri: str, params: dict | None = None) -> object:
         """Routes to FederatedAMM via BaseMembrane.call()."""
         try:
             mod = importlib.import_module(

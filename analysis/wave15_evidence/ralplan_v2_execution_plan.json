@@ -1,0 +1,92 @@
+{
+  "plan_version": "RALPLAN-V2",
+  "status": "approval_candidate",
+  "closure_invariant": {
+    "no_exception_path": true,
+    "no_waiver_branch": true,
+    "failed_gate_terminal_state": "FAILED_HARD"
+  },
+  "enforcement_matrix": [
+    {
+      "invariant": "no waiver/exception path",
+      "job": "ci/no-waiver-guard",
+      "fail_action": "FAILED_HARD"
+    },
+    {
+      "invariant": "lane ownership non-overlap",
+      "job": "ci/lane-overlap",
+      "checker": "python3 bin/check_lane_overlap.py --manifests analysis/wave15_evidence/lane_manifests/*.json --deterministic --fail-on-overlap",
+      "fail_action": "FAILED_HARD"
+    },
+    {
+      "invariant": "manifest append-only + integrity",
+      "job": "ci/manifest-integrity",
+      "fail_action": "FAILED_HARD"
+    },
+    {
+      "invariant": "executor identity authenticity",
+      "job": "ci/executor-attestation",
+      "fail_action": "FAILED_HARD"
+    },
+    {
+      "invariant": "env fingerprint determinism",
+      "job": "ci/env-fingerprint",
+      "fail_action": "FAILED_HARD"
+    },
+    {
+      "invariant": "lifecycle transition legality",
+      "job": "ci/lifecycle-transition",
+      "fail_action": "BLOCK_EDGE"
+    },
+    {
+      "invariant": "dual-executor reproducibility",
+      "job": "ci/repro-gate",
+      "fail_action": "FAILED_HARD"
+    },
+    {
+      "invariant": "closeout conditions",
+      "job": "ci/closeout-gate",
+      "fail_action": "BLOCK_EDGE"
+    }
+  ],
+  "acceptance_criteria": [
+    "TD-002/021/023/024 all CLOSED",
+    "No TD in FAILED_HARD",
+    "Manifest chain immutable and hash-verifiable",
+    "Lane overlap checker passes with zero unauthorized overlap",
+    "All mandatory gates pass with no waiver tokens",
+    "Dual-run reproducibility passes with distinct executor IDs and identical output hashes"
+  ],
+  "parallel_handoff_checklist": [
+    "python3 bin/debt_lifecycle.py migrate --strict --tx --targets TD-002 TD-021 TD-023 TD-024",
+    "python3 bin/debt_baseline.py snapshot --strict --out analysis/wave15_evidence/baseline.json",
+    "python3 bin/debt_lane_manifest.py freeze --strict --out analysis/wave15_evidence/lane_manifests/",
+    "python3 bin/check_lane_overlap.py --manifests analysis/wave15_evidence/lane_manifests/*.json --deterministic --fail-on-overlap",
+    "run lanes A/B/C/D in parallel under frozen scope",
+    "python3 -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+    "ruff check . 2>&1 | grep -v E902",
+    "python3 bin/metadata_audit.py --strict",
+    "python3 bin/check_import_topology.py && python3 bin/check_import_topology.py --include-organ-tests && python3 bin/check_import_topology.py --check-env-mutations",
+    "python3 bin/debt_repro_gate.py run --executor-id EXECUTOR_1 --run-id R1 --strict",
+    "python3 bin/debt_repro_gate.py run --executor-id EXECUTOR_2 --run-id R2 --strict",
+    "python3 bin/debt_repro_gate.py compare --run-a R1 --run-b R2 --strict",
+    "python3 bin/debt_lifecycle.py close --targets TD-002 TD-021 TD-023 TD-024 --require-all-verified --strict"
+  ],
+  "adr": {
+    "decision": "Parallel debt-zero execution with machine-enforced lifecycle and evidence integrity controls",
+    "drivers": [
+      "User mandate for multi-process full closure",
+      "Need for non-gameable governance and auditable proof",
+      "Minimize behavior risk while maximizing closure certainty"
+    ],
+    "alternatives": [
+      "Serial closure",
+      "Staged 2+2 parallel closure"
+    ],
+    "consequences": [
+      "Higher coordination overhead",
+      "Stronger closure guarantees",
+      "Strict CI policy required"
+    ]
+  }
+}

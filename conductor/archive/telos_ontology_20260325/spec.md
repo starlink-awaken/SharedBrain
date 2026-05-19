@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 灵魂注入与本体基建 (TELOS & Ontology)
 
 ## Overview

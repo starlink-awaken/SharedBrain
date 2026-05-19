@@ -1,3 +1,9 @@
+---
+Type: Document
+Status: ACTIVE
+Decision: architecture-semantic-layer-contract-v1
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # B-OS: Product Architecture
 
 This architecture packet routes through the current semantic/physical mapping matrix:

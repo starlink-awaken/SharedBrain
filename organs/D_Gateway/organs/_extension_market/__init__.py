@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Package
@@ -10,8 +12,16 @@ Summary: 'Private extension market implementation package backing the public fac
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
 
-from __future__ import annotations
+
 
 from ._client import (
     DownloadResult,

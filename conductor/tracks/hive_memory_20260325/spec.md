@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Hive Associative Memory (Distributed Synapse) - (TRK-041-EVO)
 
 ## Overview

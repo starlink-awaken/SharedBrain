@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Z-Microkernel
 Summary: 'FSWatcher: Lightweight file system watcher for triggering hot-reloads.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fs Watcher ≡ Module
+# 内涵 ≝ {Fs, Watcher}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, FsWatcher)}
+# 功能 ⊢ {Fs_Watcher, Init_Fs, Validate_Watcher}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging

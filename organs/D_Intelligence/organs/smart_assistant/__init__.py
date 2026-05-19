@@ -10,6 +10,15 @@ Summary: Smart Assistant - Natural language interface for B-OS
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
 
 from .command_parser import CommandParser, ParsedCommand
 from .context_manager import ContextManager, ConversationContext

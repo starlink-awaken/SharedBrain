@@ -5,8 +5,18 @@ Status: ACTIVE
 Version: 1.0.0
 Layer: L3
 Summary: Tests for URIRouter decoupling — ensures domains can register routes dynamically.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Router Decoupling ≡ Test
+# 内涵 ≝ {Test, Router, Decoupling}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRouterDecoupling)}
+# 功能 ⊢ {Test_Router, Router_Decoupling, Decoupling_Init}
+# =============================================================================
+
 
 import pytest
 

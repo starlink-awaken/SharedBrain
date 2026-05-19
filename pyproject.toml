@@ -112,6 +112,7 @@ exclude = [
     "organs/*/organs/main_controller.py",
     "demos/",
     "nucleus/Z-Core/L0-Genome/engine/rule_engine.py",
+    "nucleus/Z-Spore/archetypes/cells/law_unit_fn_*.py",
 ]
 
 [tool.ruff.lint]

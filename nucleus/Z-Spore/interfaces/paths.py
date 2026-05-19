@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -9,8 +11,16 @@ Summary: Interface shim for ProjectPaths — routes to Z-Core PathResolver.
 Authority: nucleus/Z-Core/L0-Genom
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Paths ≡ Module
+# 内涵 ≝ {Paths}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Paths)}
+# 功能 ⊢ {Init_Paths, Execute_Paths, Validate_Paths}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

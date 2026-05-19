@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Error Serialization ≡ Test
+# 内涵 ≝ {Test, Error, Serialization}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestErrorSerialization)}
+# 功能 ⊢ {Test_Error, Error_Serialization, Serialization_Init}
+# =============================================================================
+
 """
 ---
 Type: Test
@@ -17,7 +37,6 @@ cycle as the integration surface, matching how workers pass errors to the
 MCP server and how the orchestrator reconstructs them.
 """
 
-from __future__ import annotations
 
 import json
 

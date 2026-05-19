@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Credentials ≡ Module
+# 内涵 ≝ {Credentials}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Credentials)}
+# 功能 ⊢ {Init_Credentials, Execute_Credentials, Validate_Credentials}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Runtime credential injection for dynamic source authentication
@@ -27,7 +46,7 @@ from cryptography.fernet import InvalidToken
 _log = logging.getLogger(__name__)
 
 
-def _get_secret_shield() -> Any | None:
+def _get_secret_shield() -> type[object] | None:
     """Load the optional SecretShield singleton without a static cross-organ import."""
     try:
         secret_shield_module = importlib.import_module(
@@ -55,7 +74,7 @@ def _write_private_json(path: Path, payload: dict[str, Any]) -> None:
         raise
 
 
-def _looks_like_sealed_value(value: Any) -> bool:
+def _looks_like_sealed_value(value: object) -> bool:
     """Best-effort discriminator for Fernet-sealed values."""
     return isinstance(value, str) and value.startswith("gAAAA")
 
@@ -102,7 +121,7 @@ class CredentialInjector:
     injected at harvest time.
     """
 
-    def __init__(self, credential_dir: Path | None = None):
+    def __init__(self, credential_dir: Path | None = None) -> None:
         """
         Initialize credential injector
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,8 +9,16 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Meta Learning Real Loss ≡ Test
+# 内涵 ≝ {Test, Meta, Learning, Real, Loss}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestMetaLearningRealLoss)}
+# 功能 ⊢ {Test_Meta, Meta_Learning, Learning_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 """Unit tests verifying MetaLearningEngine uses REAL loss computation."""
 

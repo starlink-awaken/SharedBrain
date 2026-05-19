@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,7 +13,6 @@ Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -37,7 +38,7 @@ class ConflictMatrixException(Exception):
 
 
 class RoleAssembler(BaseMembrane if BaseMembrane is not object else object):
-    def __init__(self):
+    def __init__(self) -> None:
         if BaseMembrane is not object:
             super().__init__(metadata_path="organs/D-Genesis/organs/assembler.py")
         self.materials_dir = os.path.abspath(

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -51,7 +52,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -88,7 +89,7 @@ class GitHubWebhookHandler(BaseMembrane):
     - 命令解析 (@sharedbrain)
     """
 
-    def __init__(self, secret: str):
+    def __init__(self, secret: str) -> None:
         """
         初始化 GitHub Webhook 处理器
 
@@ -100,7 +101,7 @@ class GitHubWebhookHandler(BaseMembrane):
         self._event_handlers: dict[str, Callable] = {}
         self._register_default_handlers()
 
-    def _register_default_handlers(self):
+    def _register_default_handlers(self) -> None:
         """注册默认事件处理器"""
         self._event_handlers = {
             "push": self._handle_push,
@@ -179,7 +180,7 @@ class GitHubWebhookHandler(BaseMembrane):
             "code": "unknown_event",
         }
 
-    def register_handler(self, event_type: str, handler: Callable):
+    def register_handler(self, event_type: str, handler: Callable[..., object]) -> None:
         """
         注册事件处理器
 
@@ -345,7 +346,7 @@ class SlackBotHandler(BaseMembrane):
     - block_actions: 交互组件动作
     """
 
-    def __init__(self, bot_token: str, signing_secret: str):
+    def __init__(self, bot_token: str, signing_secret: str) -> None:
         """
         初始化 Slack Bot 处理器
 
@@ -480,11 +481,11 @@ class SlackBotHandler(BaseMembrane):
             "state_values": state_values,
         }
 
-    def register_event_handler(self, event_type: str, handler: Callable):
+    def register_event_handler(self, event_type: str, handler: Callable[..., object]) -> None:
         """注册事件处理器"""
         self._event_handlers[event_type] = handler
 
-    def register_slash_command(self, command: str, handler: Callable):
+    def register_slash_command(self, command: str, handler: Callable[..., object]) -> None:
         """
         注册 Slash 命令处理器
 
@@ -585,12 +586,12 @@ class IntegrationHub(BaseMembrane):
     - 其他未来集成
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """初始化集成中心"""
         super().__init__(metadata_path="organs/D-Gateway/organs/integrations.py")
         self._integrations: dict[str, Any] = {}
 
-    def register_integration(self, name: str, handler: Any):
+    def register_integration(self, name: str, handler: object) -> None:
         """
         注册集成处理器
 
@@ -601,7 +602,7 @@ class IntegrationHub(BaseMembrane):
         self._integrations[name] = handler
         logger.info(f"Registered integration: {name}")
 
-    def get_integration(self, name: str) -> Any | None:
+    def get_integration(self, name: str) -> object | None:
         """获取集成处理器"""
         return self._integrations.get(name)
 
@@ -610,7 +611,7 @@ class IntegrationHub(BaseMembrane):
         return list(self._integrations.keys())
 
     async def process_event(
-        self, source: str, event_type: str, payload: dict[str, Any], **kwargs
+        self, source: str, event_type: str, payload: dict[str, Any], **kwargs: object
     ) -> dict[str, Any]:
         """
         处理外部事件

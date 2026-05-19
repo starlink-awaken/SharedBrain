@@ -1,15 +1,34 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Handler ≡ Handler
+# 内涵 ≝ {Handler}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Handler)}
+# 功能 ⊢ {Init_Handler, Execute_Handler, Validate_Handler}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: interfaces/tools
 # status: active
 # ---
-from __future__ import annotations
 
 from ...tool_interface_contract import ToolConfig, ToolRequest
 from .tool import TasksTool
 
 
-def tool_tasks_handler(params: dict, ctx) -> dict:
+def tool_tasks_handler(params: dict[str, object], ctx: object) -> dict[str, object]:
     """
     MCP handler for tasks_list namespace.
 

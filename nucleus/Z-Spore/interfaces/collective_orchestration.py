@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -14,8 +16,16 @@ Tags:
   - governance
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Collective Orchestration ≡ Module
+# 内涵 ≝ {Collective, Orchestration}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, CollectiveOrchestration)}
+# 功能 ⊢ {Collective_Orchestration, Init_Collective, Validate_Orchestration}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import asdict, dataclass, field
 from typing import Any

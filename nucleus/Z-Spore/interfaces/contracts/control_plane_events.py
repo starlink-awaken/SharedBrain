@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Control Plane Events ≡ Module
+# 内涵 ≝ {Control, Plane, Events}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ControlPlaneEvents)}
+# 功能 ⊢ {Control_Plane, Plane_Events, Events_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: interface
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Control-plane event contracts for runtime correlation and orchestration.

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # cc-connect：个人微信接入 Claude Code
 
 ## 核心观点

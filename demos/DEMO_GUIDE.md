@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+---
 # SharedBrain B-OS - 功能演示指南
 
 > 角色：Alex（系统管理员）  

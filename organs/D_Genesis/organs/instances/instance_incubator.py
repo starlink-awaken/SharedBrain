@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'InstanceIncubator — B-OS instance reproduction manager.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Instance Incubator ≡ Module
+# 内涵 ≝ {Instance, Incubator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, InstanceIncubator)}
+# 功能 ⊢ {Instance_Incubator, Init_Instance, Validate_Incubator}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging

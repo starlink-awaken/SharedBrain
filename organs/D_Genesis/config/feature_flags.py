@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Feature Flags ≡ Module
+# 内涵 ≝ {Feature, Flags}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FeatureFlags)}
+# 功能 ⊢ {Feature_Flags, Init_Feature, Validate_Flags}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
@@ -16,7 +36,6 @@ Maturity: 99
 Author: @Builder
 """
 
-from __future__ import annotations
 
 import os
 from typing import ClassVar

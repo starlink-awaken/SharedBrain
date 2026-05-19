@@ -100,7 +100,7 @@ class GraphStore(BaseMembrane):
     candidate extraction and fusion.
     """
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         """
         Initialize GraphStore.
 
@@ -111,19 +111,18 @@ class GraphStore(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
 
         self.db_path = Path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._provider_factory = SQLiteRelationalProvider
         self._init_db()
         self._deduct_metabolic_tax(amount=5.0)
 
     def _open_connection(self) -> tuple[SQLiteRelationalProvider, Any]:
-        """Create a storage_dal-backed database connection with NKS pragmas."""
-        provider = SQLiteRelationalProvider(str(self.db_path))
+        """Create a storage_dal-backed database connection using provider defaults."""
+        provider_factory = getattr(self, "_provider_factory", SQLiteRelationalProvider)
+        provider = provider_factory(str(self.db_path))
         provider.connect()
         conn = provider._conn
         if conn is None:
             raise RuntimeError(f"failed to open graph store database: {self.db_path}")
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA foreign_keys=ON")
         return provider, conn
 
     @contextlib.contextmanager
@@ -134,7 +133,7 @@ class GraphStore(BaseMembrane):
         finally:
             provider.disconnect()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Initialize database schema."""
         with self._get_connection() as conn:
             # Canonical entities table

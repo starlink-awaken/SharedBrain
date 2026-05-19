@@ -10,7 +10,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -52,11 +52,11 @@ class DataExporter(BaseMembrane):
     This is a template/skeleton as we don't have a populated "old" system yet.
     """
 
-    def __init__(self, source_db_path: str):
+    def __init__(self, source_db_path: str) -> None:
         super().__init__()
         self.source_db_path = source_db_path
 
-    def export_table(self, table_name: str, output_file: str):
+    def export_table(self, table_name: str, output_file: str) -> None:
         """Generic table export"""
         logger.info(f"Exporting table {table_name} to {output_file}")
         try:
@@ -81,11 +81,11 @@ class DataImporter(BaseMembrane):
     Imports data into the new Role System.
     """
 
-    def __init__(self, target_db_path: str):
+    def __init__(self, target_db_path: str) -> None:
         super().__init__()
         self.target_db_path = target_db_path
 
-    def import_roles(self, json_file: str):
+    def import_roles(self, json_file: str) -> None:
         """Import roles from JSON"""
         logger.info(f"Importing roles from {json_file}")
         try:
@@ -129,12 +129,12 @@ class MigrationValidator(BaseMembrane):
     Validates data consistency after migration.
     """
 
-    def __init__(self, source_db: str, target_db: str):
+    def __init__(self, source_db: str, target_db: str) -> None:
         super().__init__()
         self.source_db = source_db
         self.target_db = target_db
 
-    def validate_counts(self, table_map: dict[str, str]):
+    def validate_counts(self, table_map: dict[str, str]) -> None:
         """Check row counts match"""
         logger.info("Validating row counts...")
         try:

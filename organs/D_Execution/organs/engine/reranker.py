@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Execution
@@ -5,10 +7,19 @@ layer: organ
 status: active
 Version: 1.0.0
 Summary: "Semantic Reranker for context optimization and token reduction."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Reranker ≡ Module
+# 内涵 ≝ {Reranker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Reranker)}
+# 功能 ⊢ {Init_Reranker, Execute_Reranker, Validate_Reranker}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import Any

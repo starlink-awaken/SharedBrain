@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memory Quality Loop ≡ Module
+# 内涵 ≝ {Memory, Quality, Loop}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MemoryQualityLoop)}
+# 功能 ⊢ {Memory_Quality, Quality_Loop, Loop_Init}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Bridge harvested retrospectives into UnifiedMemoryAPI with freshness filtering."""
 
@@ -22,7 +41,7 @@ class MemoryQualityLoopRecord:
 class MemoryQualityLoop:
     """Convert harvested learning artifacts into searchable unified memory."""
 
-    def __init__(self, memory_api: UnifiedMemoryAPI, harvest_scheduler) -> None:
+    def __init__(self, memory_api: UnifiedMemoryAPI, harvest_scheduler: object) -> None:
         self._memory_api = memory_api
         self._harvest_scheduler = harvest_scheduler
 

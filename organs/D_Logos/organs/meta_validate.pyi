@@ -78,7 +78,7 @@ class MetaValidateEngine(
         self,
         action: str,
         params: dict[str, Any] | None = None,
-        **kwargs: Any,
+        **kwargs: object,
     ) -> dict[str, Any]: ...
     def validate_sample(
         self, scan_dir: Path, sample_size: int = 30, pattern: str = "**/*.md"
@@ -86,5 +86,5 @@ class MetaValidateEngine(
     def calibrate_scoring(self, historical_data: list[ScanResult]) -> dict[str, float]: ...
     def run_benchmark(self, suite_name: str) -> BenchmarkResult: ...
     def verify_alignment_result(
-        self, alignment_report: Any, ground_truth: GroundTruth | None = None
+        self, alignment_report: object, ground_truth: GroundTruth | None = None
     ) -> ValidationVerification: ...

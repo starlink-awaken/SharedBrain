@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Api Connector ≡ Test
+# 内涵 ≝ {Test, Api, Connector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestApiConnector)}
+# 功能 ⊢ {Test_Api, Api_Connector, Connector_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 API Source Connector集成测试 - 验证API connector功能
@@ -20,7 +39,7 @@ from organs.D_Harvest.extractors.json_extractor import JsonContentExtractor
 from organs.D_Harvest.sources.connectors.api import ApiSourceConfig, ApiSourceConnector
 
 
-async def test_api_connector_basic():
+async def test_api_connector_basic() -> bool:
     """测试API Connector基本功能"""
     print("=" * 60)
     print("API Source Connector基本测试")
@@ -94,7 +113,7 @@ async def test_api_connector_basic():
     return True
 
 
-async def test_api_connector_pagination():
+async def test_api_connector_pagination() -> bool:
     """测试API Connector分页功能"""
     print("\n" + "=" * 60)
     print("API Source Connector分页测试")
@@ -168,7 +187,7 @@ async def test_api_connector_pagination():
     return True
 
 
-async def test_api_with_orchestrator():
+async def test_api_with_orchestrator() -> bool:
     """测试API Connector与orchestrator集成"""
     print("\n" + "=" * 60)
     print("API Connector与Orchestrator集成测试")
@@ -224,7 +243,7 @@ async def test_api_with_orchestrator():
         return False
 
 
-async def main():
+async def main() -> int:
     """运行所有测试"""
     print("\n🚀 开始API Source Connector集成测试套件\n")
 

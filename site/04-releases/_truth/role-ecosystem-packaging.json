@@ -1,0 +1,91 @@
+{
+  "artifact": "role-ecosystem-packaging",
+  "version": 1,
+  "updated": "2026-05-15",
+  "roles": {
+    "operator": {
+      "capabilities": [
+        "health checks",
+        "daemon lifecycle",
+        "live observability",
+        "operational recovery"
+      ],
+      "command_surfaces": [
+        "status",
+        "health",
+        "daemon",
+        "pulse",
+        "dashboard",
+        "monitor"
+      ]
+    },
+    "builder": {
+      "capabilities": [
+        "task submission",
+        "direct BOS-URI routing",
+        "extension handling",
+        "workflow composition"
+      ],
+      "command_surfaces": [
+        "task",
+        "call",
+        "ext",
+        "plugin",
+        "workflow",
+        "dev"
+      ]
+    },
+    "governance": {
+      "capabilities": [
+        "approval flow",
+        "policy review",
+        "release governance",
+        "audit-oriented decision support"
+      ],
+      "command_surfaces": [
+        "governance",
+        "approval",
+        "committee",
+        "results"
+      ]
+    },
+    "knowledge": {
+      "capabilities": [
+        "fact retrieval",
+        "knowledge harvest",
+        "learning loop access",
+        "knowledge-oriented inspection"
+      ],
+      "command_surfaces": [
+        "memory",
+        "knowledge",
+        "harvest",
+        "learn",
+        "results"
+      ]
+    }
+  },
+  "ecosystem_surfaces": {
+    "extension": {
+      "maturity": "emerging",
+      "rollout_policy": "Use for POC and controlled pilots first; keep core CLI paths available as the production fallback until evidence-backed promotion is approved.",
+      "command_surfaces": [
+        "ext",
+        "plugin"
+      ]
+    },
+    "mcp": {
+      "maturity": "emerging",
+      "rollout_policy": "Use for bounded integrations with explicit owner review, rollback path, and no single-point dependence for production-critical workflows.",
+      "command_surfaces": [
+        "mcp",
+        "call"
+      ]
+    }
+  },
+  "machine_contracts": {
+    "human_guide": "docs/01-users/03-guides/role-ecosystem-packaging.md",
+    "maturity_registry": "docs/04-releases/_maturity/registry.json",
+    "command_baseline": "docs/04-releases/_truth/cli-capability-baseline.json"
+  }
+}

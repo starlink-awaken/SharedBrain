@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Observability Bridge ≡ Module
+# 内涵 ≝ {Governance, Observability, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GovernanceObservabilityBridge)}
+# 功能 ⊢ {Governance_Observability, Observability_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Bridge validation failures into governance, audit, and event observability.
@@ -15,7 +34,7 @@ tests wire it to real D-Immunity and D-Execution surfaces.
 """
 
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Protocol
 
 from organs.D_Governance.organs.approval_router import ApprovalRouter
 from organs.D_Governance.organs.audit.audit_query import (
@@ -40,7 +59,7 @@ class AuditLogger(Protocol):
         action: str,
         resource: str,
         result: str,
-        details: dict[str, Any] | None = None,
+        details: dict[str, object] | None = None,
     ) -> None: ...
 
 
@@ -53,7 +72,7 @@ class GovernanceEscalationRecord:
     decision: str
     question: str
     event_topic: str
-    event_payload: dict[str, Any]
+    event_payload: dict[str, object]
     gate_review: PhaseGateReview
     workflow: WorkflowEngine
     audit_logged: bool
@@ -70,7 +89,7 @@ class EvaluationGateDecision:
     policy_allowed: bool
     approval_request_id: str = ""
     event_topic: str = ""
-    event_payload: dict[str, Any] | None = None
+    event_payload: dict[str, object] | None = None
 
 
 class GovernanceObservabilityBridge:
@@ -84,7 +103,7 @@ class GovernanceObservabilityBridge:
         committee: Committee | None = None,
         *,
         audit_logger: AuditLogger | None = None,
-        event_publisher: Any | None = None,
+        event_publisher: object | None = None,
         policy_registry: PolicyRegistry | None = None,
         approval_router: ApprovalRouter | None = None,
         audit_query: AuditQueryEngine | None = None,
@@ -98,13 +117,13 @@ class GovernanceObservabilityBridge:
 
     def escalate_validation_failure(
         self,
-        validation_result: Any,
+        validation_result: object,
         *,
         actor: str,
         reviewer: str = "@Prime",
         trace_id: str = "",
-        remediation: dict[str, Any] | None = None,
-        reverified_result: Any | None = None,
+        remediation: dict[str, object] | None = None,
+        reverified_result: object | None = None,
     ) -> GovernanceEscalationRecord:
         model_id = str(getattr(validation_result, "model_id", "unknown-model"))
         issues = list(getattr(validation_result, "issues", []))
@@ -204,11 +223,11 @@ class GovernanceObservabilityBridge:
         )
 
     @staticmethod
-    def _enum_value(value: Any) -> str:
+    def _enum_value(value: object) -> str:
         return str(getattr(value, "value", value))
 
     @staticmethod
-    def _result_to_dict(result: Any) -> dict[str, Any]:
+    def _result_to_dict(result: object) -> dict[str, object]:
         to_dict = getattr(result, "to_dict", None)
         if callable(to_dict):
             return dict(to_dict())
@@ -222,13 +241,13 @@ class GovernanceObservabilityBridge:
         }
 
     @staticmethod
-    def _reverified_passed(reverified_result: Any | None) -> bool | None:
+    def _reverified_passed(reverified_result: object | None) -> bool | None:
         if reverified_result is None:
             return None
         return bool(getattr(reverified_result, "is_valid", False))
 
     @staticmethod
-    def _gate_status(reverified_result: Any | None) -> ProtocolStatus:
+    def _gate_status(reverified_result: object | None) -> ProtocolStatus:
         if reverified_result is None:
             return ProtocolStatus.IN_PROGRESS
         if bool(getattr(reverified_result, "is_valid", False)):
@@ -258,7 +277,7 @@ class GovernanceObservabilityBridge:
         risk_floor: float = 60.0,
         action: str = "release",
         committee_id: str = "governance-risk-committee",
-        context: dict[str, Any] | None = None,
+        context: dict[str, object] | None = None,
     ) -> EvaluationGateDecision:
         risk_level = self._risk_level_from_score(risk_score)
         gate_passed = (

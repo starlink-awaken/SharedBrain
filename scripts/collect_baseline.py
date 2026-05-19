@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Collect Baseline ≡ Module
+# 内涵 ≝ {Collect, Baseline}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, CollectBaseline)}
+# 功能 ⊢ {Collect_Baseline, Init_Collect, Validate_Baseline}
+# =============================================================================
+
+"""
 知识收割系统 - 基线数据收集脚本
 Phase 0: 收集当前系统状态作为改进对比基线
 """
@@ -22,9 +40,32 @@ if __package__ in {None, ""}:
 else:
     from .bootstrap import ensure_project_root_on_sys_path
 
-ensure_project_root_on_sys_path()
+_PROJECT_PATHS = None
 
-from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+def _project_paths():
+    global _PROJECT_PATHS
+    if _PROJECT_PATHS is None:
+        ensure_project_root_on_sys_path()
+        from nucleus.Z_Microkernel.organs.paths import ProjectPaths
+
+        _PROJECT_PATHS = ProjectPaths
+    return _PROJECT_PATHS
+
+
+class _ProjectPathsCompat:
+    """Backward-compatible proxy for tests patching module.ProjectPaths."""
+
+    @staticmethod
+    def get_db_path(*args, **kwargs):
+        return _project_paths().get_db_path(*args, **kwargs)
+
+    @staticmethod
+    def root() -> Path:
+        return _project_paths().root()
+
+
+ProjectPaths = _ProjectPathsCompat
 
 _BASELINE_DB_ERRORS = (OSError, sqlite3.Error, TypeError, ValueError)
 

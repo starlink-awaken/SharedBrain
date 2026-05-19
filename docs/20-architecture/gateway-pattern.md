@@ -5,6 +5,7 @@ Domain: Z-Microkernel
 Status: ACTIVE
 Version: 1.0.0
 Updated: 2026-03-31
+Authority: docs/AGENTS.md
 ---
 
 # Gateway模式
@@ -464,7 +465,7 @@ def get_new_gateway() -> NewGateway:
 
 - [Facade模式](./facade-pattern.md) - 了解Facade与Gateway的区别
 - [迁移指南](../30-user-guides/migration-guide.md) - 详细的迁移步骤
-- [BaseMembrane](../99-internal/03-adrs/base-membrane.md) - 细胞膜基础架构
+- BaseMembrane - 细胞膜基础架构
 
 ## 验证命令
 

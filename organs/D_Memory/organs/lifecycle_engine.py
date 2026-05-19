@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: Memory Lifecycle Engine - handles decay, forgetting, and consolidation.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lifecycle Engine ≡ Engine
+# 内涵 ≝ {Lifecycle, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LifecycleEngine)}
+# 功能 ⊢ {Lifecycle_Engine, Init_Lifecycle, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import math
@@ -23,7 +34,7 @@ _log = logging.getLogger(__name__)
 class DecayModel:
     """基于 Ebbinghaus 遗忘曲线简化版的记忆衰减模型。"""
 
-    def __init__(self, half_life_days: float = 7.0):
+    def __init__(self, half_life_days: float = 7.0) -> None:
         # 半衰期（天）转化为秒
         self.halflife = half_life_days * 24 * 3600
 
@@ -42,7 +53,7 @@ class DecayModel:
 class ActiveConsolidator:
     """主动固化引擎：将短期活跃事实提取并迁移至长期知识库。"""
 
-    def __init__(self, graph=None):
+    def __init__(self, graph: object | None = None) -> None:
         self.graph = graph or get_graph()
         self.decay_model = DecayModel()
         self.consolidation_threshold = 2.0  # 重要性达到此值则触发固化

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -11,8 +13,16 @@ Tags: [interface, protocol, state, storage]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# State Backend ≡ Module
+# 内涵 ≝ {State, Backend}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, StateBackend)}
+# 功能 ⊢ {State_Backend, Init_State, Validate_Backend}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator

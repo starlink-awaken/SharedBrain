@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Agent Cli Bootstrap ≡ Agent
+# 内涵 ≝ {Agent, Cli, Bootstrap}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AgentCliBootstrap)}
+# 功能 ⊢ {Agent_Cli, Cli_Bootstrap, Bootstrap_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import os
 import subprocess
@@ -85,7 +104,7 @@ def build_agent_cli_handle(
     *,
     worker_id: str,
     spore_id: str,
-    process: Any,
+    process: object,
     eu_budget: float,
     capabilities: list[str],
     context_file: str,
@@ -108,8 +127,8 @@ def spawn_agent_cli_process(
     *,
     cmd: list[str],
     env: dict[str, str],
-    popen: Callable[..., Any] | None = None,
-) -> Any:
+    popen: Callable[..., object] | None = None,
+) -> object:
     """Spawn the non-blocking subprocess used by an agent_cli worker."""
     spawn = subprocess.Popen if popen is None else popen
     return spawn_worker_process(cmd=cmd, env=env, popen=spawn)

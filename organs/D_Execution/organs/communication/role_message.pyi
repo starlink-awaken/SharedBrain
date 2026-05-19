@@ -21,7 +21,7 @@ class RoleMessage:
     sender_role_id: str
     target_role_id: str | None
     type: MessageType
-    content: Any
+    content: object
     created_at: float
     priority: MessagePriority = ...
     correlation_id: str | None = ...
@@ -30,7 +30,7 @@ class RoleMessage:
     def create(
         cls,
         sender_id: str,
-        content: Any,
+        content: object,
         target_id: str | None = None,
         msg_type: MessageType = ...,
         priority: MessagePriority = ...,

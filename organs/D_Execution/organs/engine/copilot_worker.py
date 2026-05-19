@@ -45,7 +45,7 @@ _log = logging.getLogger(__name__)
 
 
 class CopilotWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, **kwargs: object) -> None:
         super().__init__(agent_id="Copilot", persona="Auditor", capabilities=["audit.*"], **kwargs)
 
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:

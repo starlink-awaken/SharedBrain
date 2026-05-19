@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -83,7 +84,7 @@ class MAMLLearner:
         meta_lr: float = 0.01,
         inner_lr: float = 0.1,
         inner_steps: int = 5,
-    ):
+    ) -> None:
         self.policy_id = policy_id
         self.input_dim = input_dim
         self.output_dim = output_dim
@@ -248,7 +249,7 @@ class MAMLLearner:
 class MetaLearningEngine(BaseMembrane):
     """元学习引擎"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # MAML 学习器

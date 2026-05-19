@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -16,8 +18,16 @@ Tags:
 Authority: EPOCH DELTA committee resolution (Wave 0 must-not-fail criteria)
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Wave0 Epoch Delta ≡ Test
+# 内涵 ≝ {Test, Wave0, Epoch, Delta}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestWave0EpochDelta)}
+# 功能 ⊢ {Test_Wave0, Wave0_Epoch, Epoch_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

@@ -1,9 +1,19 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Logos
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -608,10 +618,10 @@ class ContextCompileStep:
         result = step.execute(context={"root": Path(".")}, progress={})
     """
 
-    def __init__(self, dry_run: bool = False):
+    def __init__(self, dry_run: bool = False) -> None:
         self.dry_run = dry_run
 
-    def execute(self, context: dict, progress: Any) -> dict:
+    def execute(self, context: dict, progress: object) -> dict:
         """Run the compilation step and update *progress* in-place."""
         root = context.get("root", Path(__file__).parent.parent.parent.parent)
         start = time.time()

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -30,10 +31,14 @@ Symphony Protocol 单元测试套件
 - agent_matcher.py: Agent 匹配器
 """
 
+import dataclasses
 from datetime import datetime
+from enum import Enum
 
 import pytest
 
+from organs.D_Execution.organs.symphony import models as symphony_models
+from organs.D_Execution.organs.symphony import stage_manager as stage_manager_module
 from organs.D_Execution.organs.symphony.agent_matcher import (
     AgentMatcher,
     create_agent_profile,
@@ -110,6 +115,39 @@ class TestAgentCapability:
         assert AgentCapability.REFACTORING.value == "refactoring"
         assert AgentCapability.SECURITY_AUDIT.value == "security_audit"
         assert AgentCapability.PERFORMANCE_OPTIMIZATION.value == "performance_optimization"
+
+
+class TestSymphonyModuleContracts:
+    """Regression fences for Symphony control-plane module boundaries."""
+
+    def test_models_module_exports_only_data_contract_types(self):
+        """models.py stays a lightweight data-contract surface."""
+        exported_names = set(symphony_models.__all__)
+
+        assert "StageManager" not in exported_names
+        assert "SymphonyStateMachine" not in exported_names
+
+        for name in exported_names:
+            exported = getattr(symphony_models, name)
+            assert dataclasses.is_dataclass(exported) or (
+                isinstance(exported, type) and issubclass(exported, Enum)
+            )
+
+    def test_stage_manager_fallback_boundary_is_explicit_and_minimal(self):
+        """stage_manager.py keeps its BaseMembrane fallback contract explicit."""
+        assert stage_manager_module.USING_BASE_MEMBRANE_FALLBACK is False
+        assert stage_manager_module.FALLBACK_BASE_MEMBRANE_PUBLIC_API == (
+            "__init__",
+            "initialize",
+            "shutdown",
+            "call",
+            "status",
+        )
+
+    def test_stage_manager_optional_thinking_bridge_loader_is_explicit(self):
+        """Optional runtime integration stays behind one explicit loader seam."""
+        bridge = stage_manager_module._load_optional_thinking_bridge()
+        assert bridge is None or bridge.__name__ == "SymphonyThinkingBridge"
 
 
 class TestTriggerType:

@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Execution
 # layer: organ
@@ -8,12 +19,12 @@
 # authority: organs/D-Execution/AGENTS.md
 # created: "2026-01-01"
 # ---
-from __future__ import annotations
 
 import importlib as _importlib
 import logging
 import os
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
+from typing import TypeVar
 
 from organs.D_Execution.organs.llm.provider import LLMProvider, LLMRequest, LLMResponse
 
@@ -26,8 +37,15 @@ except ImportError:
     _log_retry = logging.getLogger(__name__)
     _log_retry.info("D-Immunity llm_retry unavailable — using built-in exponential backoff")
 
-    def with_llm_retry(fn, max_retries=3, base_delay=1.0, **_kw: Any):  # type: ignore[misc]
-        last_exc = None
+    _T = TypeVar("_T")
+
+    def with_llm_retry(
+        fn: Callable[[], _T],
+        max_retries: int = 3,
+        base_delay: float = 1.0,
+        **_kw: object,
+    ) -> _T:
+        last_exc: Exception | None = None
         for attempt in range(max_retries + 1):
             try:
                 return fn()
@@ -43,7 +61,9 @@ except ImportError:
                         delay,
                     )
                     _time.sleep(delay)
-        raise last_exc  # type: ignore[misc]
+        if last_exc is not None:
+            raise last_exc
+        raise RuntimeError("LLM retry exhausted without a captured exception")
 
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

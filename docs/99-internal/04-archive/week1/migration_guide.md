@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # M1 架构违规修复迁移指南
 
 > **文档状态说明**: 这是迁移期操作指南。主要 API 方向仍可参考，但文中的 checklist、优先级和迁移语境属于历史阶段。

@@ -70,7 +70,7 @@ class RoleMessage:
     def create(
         cls,
         sender_id: str,
-        content: Any,
+        content: object,
         target_id: str | None = None,
         msg_type: MessageType = MessageType.REQUEST,
         priority: MessagePriority = MessagePriority.NORMAL,

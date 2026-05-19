@@ -4,8 +4,18 @@ Type: Integration Test
 Status: ACTIVE
 Version: 1.0.0
 Layer: Cross-Node
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Omega State Safety ≡ Test
+# 内涵 ≝ {Test, Omega, State, Safety}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOmegaStateSafety)}
+# 功能 ⊢ {Test_Omega, Omega_State, State_Init}
+# =============================================================================
+
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 

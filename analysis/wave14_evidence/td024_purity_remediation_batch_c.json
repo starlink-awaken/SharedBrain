@@ -1,0 +1,48 @@
+{
+  "todo_id": "w14-e1-td024-remediate-c",
+  "batch": "C",
+  "mission": "Easy-tier TD-024 remediation batch C",
+  "offenders_fixed": [
+    {
+      "file": "bin/examples/run_e2e_synapse_swarm.py",
+      "module_scope_side_effect_removed": "os.environ assignments moved to _configure_runtime_env() and invoked only under __main__"
+    },
+    {
+      "file": "bin/examples/run_metabolism_demo.py",
+      "module_scope_side_effect_removed": "os.environ assignments moved to _configure_runtime_env() and invoked only under __main__"
+    },
+    {
+      "file": "bin/ops/start_passive_workers.py",
+      "module_scope_side_effect_removed": "os.environ assignments moved to _configure_runtime_env() and invoked only under __main__"
+    },
+    {
+      "file": "bin/ops/run_bos.py",
+      "module_scope_side_effect_removed": "os.environ assignment moved to _configure_runtime_env() and invoked only under __main__"
+    }
+  ],
+  "guard_tests": [
+    {
+      "file": "tests/unit/bin/test_examples_env_purity.py",
+      "update": "extended targets to include run_e2e_synapse_swarm.py and run_metabolism_demo.py"
+    },
+    {
+      "file": "tests/unit/bin/test_ops_env_purity.py",
+      "update": "new guard test for run_bos.py and start_passive_workers.py import-time env purity"
+    }
+  ],
+  "validation": {
+    "import_topology": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "status": "pass"
+    },
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no -k \"env or purity or import_topology\"",
+      "status": "pass",
+      "result": "178 passed, 12 skipped, 14173 deselected"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check bin/examples/run_e2e_synapse_swarm.py bin/examples/run_metabolism_demo.py bin/ops/start_passive_workers.py bin/ops/run_bos.py tests/unit/bin/test_examples_env_purity.py tests/unit/bin/test_ops_env_purity.py",
+      "status": "pass"
+    }
+  }
+}

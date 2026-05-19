@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for topic architecture documents under docs/20-architecture.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Architecture Topic Docs Quality ≡ Test
+# 内涵 ≝ {Test, Architecture, Topic, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestArchitectureTopicDocsQuality)}
+# 功能 ⊢ {Test_Architecture, Architecture_Topic, Topic_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Raft Config Manager ≡ Manager
+# 内涵 ≝ {Raft, Config, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RaftConfigManager)}
+# 功能 ⊢ {Raft_Config, Config_Manager, Manager_Init}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -13,7 +33,6 @@ Raft Config Manager - Raft分布式配置管理
 使用Raft算法实现配置变更的分布式共识，确保多节点环境下配置一致性。
 """
 
-from __future__ import annotations
 
 import asyncio
 import json
@@ -77,7 +96,7 @@ class RaftConfigManager(BaseMembrane):
         data_dir: str = "data/raft",
         bind_address: str = "0.0.0.0",
         port: int = 18000
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/raft_config_manager.py")
         self.node_id = node_id
         self.peers = peers

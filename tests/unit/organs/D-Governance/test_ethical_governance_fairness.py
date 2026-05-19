@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -12,10 +14,19 @@ Tags:
 - fairness
 - ethical-governance
 - bias
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ethical Governance Fairness ≡ Test
+# 内涵 ≝ {Test, Ethical, Governance, Fairness}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestEthicalGovernanceFairness)}
+# 功能 ⊢ {Test_Ethical, Ethical_Governance, Governance_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

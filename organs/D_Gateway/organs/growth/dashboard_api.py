@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dashboard Api ≡ Dashboard
+# 内涵 ≝ {Dashboard, Api}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DashboardApi)}
+# 功能 ⊢ {Dashboard_Api, Init_Dashboard, Validate_Api}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -23,7 +43,6 @@ Cache layer lives in ``dashboard_cache`` and metrics in ``dashboard_metrics``.
 This module re-exports all public symbols for backward compatibility.
 """
 
-from __future__ import annotations
 
 import hashlib
 import json
@@ -70,12 +89,12 @@ from .dashboard_metrics import (  # noqa: E402
 # Dashboard API Main Class
 # =============================================================================
 
-def growth_organ(func: Callable) -> Callable:
+def growth_organ(func: Callable[..., object]) -> Callable[..., object]:
     """Decorator for growth organ methods.
 
     Adds standard logging and error handling for organ operations.
     """
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: object, **kwargs: object) -> object:
         start_time = time.time()
         try:
             result = func(*args, **kwargs)
@@ -468,7 +487,7 @@ class DashboardAPI(BaseMembrane):
 # FastAPI Router (Optional Integration)
 # =============================================================================
 
-def create_dashboard_router(api: DashboardAPI | None = None) -> Any:
+def create_dashboard_router(api: DashboardAPI | None = None) -> object:
     """Create FastAPI router for dashboard endpoints.
 
     Args:
@@ -488,7 +507,7 @@ def create_dashboard_router(api: DashboardAPI | None = None) -> Any:
     router = APIRouter(prefix="/api/dashboard", tags=["dashboard"])
 
     @router.get("/mail/today")
-    async def get_mail_today(force_refresh: bool = Query(False)):
+    async def get_mail_today(force_refresh: bool = Query(False)) -> object:
         """Get today's mail summary."""
         try:
             data = api.get_mail_today(force_refresh=force_refresh)
@@ -497,17 +516,17 @@ def create_dashboard_router(api: DashboardAPI | None = None) -> Any:
             raise HTTPException(status_code=500, detail=str(e)) from e
 
     @router.get("/metrics")
-    async def get_metrics(endpoint: str | None = Query(None)):
+    async def get_metrics(endpoint: str | None = Query(None)) -> object:
         """Get performance metrics."""
         return JSONResponse(content=api.get_performance_metrics(endpoint))
 
     @router.get("/cache/stats")
-    async def get_cache_stats():
+    async def get_cache_stats() -> object:
         """Get cache statistics."""
         return JSONResponse(content=api.get_cache_stats())
 
     @router.post("/cache/invalidate")
-    async def invalidate_cache(key: str | None = Query(None)):
+    async def invalidate_cache(key: str | None = Query(None)) -> object:
         """Invalidate cache entries."""
         return JSONResponse(content=api.invalidate_cache(key))
 

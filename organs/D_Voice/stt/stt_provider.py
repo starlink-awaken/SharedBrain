@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Stt Provider ≡ Module
+# 内涵 ≝ {Stt, Provider}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SttProvider)}
+# 功能 ⊢ {Stt_Provider, Init_Stt, Validate_Provider}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: stt
@@ -12,7 +32,6 @@ STT Provider Factory — creates STT adapter instances by provider type.
 Supported providers: whisper, google, azure.
 """
 
-from __future__ import annotations
 
 import logging
 from collections.abc import Callable

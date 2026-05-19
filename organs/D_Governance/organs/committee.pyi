@@ -2,7 +2,6 @@ import time
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 from _typeshed import Incomplete
 
@@ -39,8 +38,8 @@ class CommitteeRole:
     outputs_per_phase: list[str] = field(default_factory=list)
     agent_prompt_hint: str = ...
     responsibilities: list[str] = field(default_factory=list)
-    metadata: dict[str, Any] = field(default_factory=dict)
-    def to_dict(self) -> dict[str, Any]: ...
+    metadata: dict[str, object] = field(default_factory=dict)
+    def to_dict(self) -> dict[str, object]: ...
     @classmethod
     def prime(cls) -> CommitteeRole: ...
     @classmethod
@@ -80,7 +79,7 @@ class CommitteeCharter:
 
 class Committee:
     charter: Incomplete
-    metadata: dict[str, Any]
+    metadata: dict[str, object]
     def __init__(
         self,
         charter: CommitteeCharter | None = None,
@@ -89,7 +88,7 @@ class Committee:
         purpose: str = "",
         domain: str = "general",
         roles: list[CommitteeRole] | None = None,
-        metadata: dict[str, Any] | None = None,
+        metadata: dict[str, object] | None = None,
     ) -> None: ...
     @property
     def name(self) -> str: ...
@@ -112,7 +111,7 @@ class Committee:
         rationale: str,
         perspectives: dict[str, str] | None = None,
     ) -> None: ...
-    def get_decision_log(self) -> list[dict[str, Any]]: ...
+    def get_decision_log(self) -> list[dict[str, object]]: ...
     def summary(self) -> str: ...
     def to_markdown(self) -> str: ...
     @classmethod
@@ -124,20 +123,20 @@ def make_advisory_committee(domain: str = "general") -> Committee: ...
 
 class CommitteeFactory:
     DOMAIN_PRESETS: dict[str, list[RoleType]]
-    ROLE_DEFAULTS: dict[RoleType, dict[str, Any]]
-    TEMPLATES: dict[str, Any]
+    ROLE_DEFAULTS: dict[RoleType, dict[str, object]]
+    TEMPLATES: dict[str, object]
     @classmethod
     def for_domain(
         cls, domain: str, goal: str = "", custom_roles: list[RoleType] | None = None
     ) -> Committee: ...
     @classmethod
-    def from_config(cls, config: dict[str, Any]) -> Committee: ...
+    def from_config(cls, config: dict[str, object]) -> Committee: ...
     @classmethod
     def list_domains(cls) -> list[str]: ...
     @classmethod
-    def from_template(cls, template_name: str, **kwargs: Any) -> Committee: ...
+    def from_template(cls, template_name: str, **kwargs: object) -> Committee: ...
     @classmethod
-    def register_template(cls, name: str, factory_fn: Any) -> None: ...
+    def register_template(cls, name: str, factory_fn: object) -> None: ...
     @classmethod
     def from_role_files(cls, role_dir: str | Path, name: str, purpose: str) -> Committee: ...
     @classmethod

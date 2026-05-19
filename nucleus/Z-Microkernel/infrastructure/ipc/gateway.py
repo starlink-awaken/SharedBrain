@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L0
 Summary: AsyncIPCGateway — High-performance IPC via Unix Domain Sockets.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gateway ≡ Module
+# 内涵 ≝ {Gateway}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Gateway)}
+# 功能 ⊢ {Init_Gateway, Execute_Gateway, Validate_Gateway}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import json

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Immunity Guard Helpers ≡ Module
+# 内涵 ≝ {Immunity, Guard, Helpers}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ImmunityGuardHelpers)}
+# 功能 ⊢ {Immunity_Guard, Guard_Helpers, Helpers_Init}
+# =============================================================================
+
 """ImmunityGuard standalone helper functions.
 
 ---
@@ -12,7 +32,6 @@ Extracted from immunity_guard.py to reduce its LOC.  Imported back so
 continues to work unchanged.
 """
 
-from __future__ import annotations
 
 
 def _is_address_allowed(address: object, whitelist_str: str) -> bool:

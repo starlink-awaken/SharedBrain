@@ -120,7 +120,7 @@ The memory domain can be addressed via the standard BOS-URI routing layer:
 
 ```python
 # Via uri_router (daemon required)
-from nucleus.interfaces.uri_router import get_uri_router
+from nucleus.Z_Microkernel.gateways.uri_router import get_uri_router
 
 router = get_uri_router()
 result = await router.call("bos://D-Memory/query", {"q": "energy budget", "limit": 5})

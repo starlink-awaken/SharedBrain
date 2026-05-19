@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for overview and docs index metadata quality.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Overview Docs Quality ≡ Test
+# 内涵 ≝ {Test, Overview, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOverviewDocsQuality)}
+# 功能 ⊢ {Test_Overview, Overview_Docs, Docs_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

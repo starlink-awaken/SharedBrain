@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Permission Model ≡ Module
+# 内涵 ≝ {Permission, Model}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PermissionModel)}
+# 功能 ⊢ {Permission_Model, Init_Permission, Validate_Model}
+# =============================================================================
+
 # ---
 # domain: Z-Core
 # layer: law
 # status: active
 # ---
-from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass

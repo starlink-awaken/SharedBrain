@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -6,10 +8,19 @@ Version: 1.1.0
 Owner: "@Builder"
 Layer: L0
 Summary: bos help — Contextual help system with grouped commands and quick-start guide.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Help Cmd ≡ Module
+# 内涵 ≝ {Help, Cmd}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, HelpCmd)}
+# 功能 ⊢ {Help_Cmd, Init_Help, Validate_Cmd}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 
@@ -19,6 +30,13 @@ COMMAND_GROUPS = {
     "Getting Started": [
         ("init", "Initialize workspace with guided wizard"),
         ("doctor", "Run automated system diagnostics"),
+        ("ecosystem", "Compare and inspect manifest-backed ecosystem onboarding paths"),
+        ("federation guide", "Explain the safe federation default path before promotion"),
+        ("federation doctor", "Check federation readiness and the next safe command"),
+        ("approval guide", "Explain the preferred approval review and submit journey"),
+        ("approval doctor", "Check approval readiness and the next review command"),
+        ("knowledge guide", "Route to the right memory or knowledge first hop"),
+        ("knowledge doctor", "Check knowledge readiness and the next best first hop"),
         ("health", "Verify CLI dependencies (offline)"),
         ("status", "Display system health dashboard (offline)"),
     ],
@@ -32,6 +50,10 @@ COMMAND_GROUPS = {
         ("vision", "Submit high-level goal to swarm"),
     ],
     "Interaction": [
+        (
+            "approval",
+            "Preferred approval journey surface; federation approval-* are compatibility aliases",
+        ),
         ("ask", "Natural language interface to B-OS"),
         ("possess", "Load a soul/role and activate it"),
         ("unpossess", "Exit current role possession"),
@@ -74,11 +96,21 @@ COMMAND_GROUPS = {
 
 QUICK_START_COMMANDS = [
     ("bos init --wizard", "Guided step-by-step setup (first time only)"),
+    (
+        'bos task submit --intent "Summarise the current repository status" --yes',
+        "Submit work into the main task journey",
+    ),
+    ("bos task status <task_id>", "Check the latest task state and see the next follow-up command"),
+    ("bos results show <task_id>", "Read the final or failed output once the task finishes"),
+    ("bos ecosystem list", "Compare plugin, MCP, and federation onboarding paths"),
+    ("bos federation guide", "Learn the single-node federation default path before promotion"),
+    ("bos federation doctor", "Check federation readiness and the next safe command"),
+    ("bos approval guide", "See the preferred approval review/submit journey"),
+    ("bos approval doctor", "Check approval readiness and the next review command"),
+    ("bos knowledge guide --goal find-facts", "Route to the right memory or knowledge first hop"),
+    ("bos knowledge doctor --goal find-facts", "Check knowledge readiness before the first query"),
     ("bos daemon start", "Start the cognitive engine"),
     ("bos status", "Monitor system health (offline, no daemon needed)"),
-    ("bos health", "Check CLI dependencies"),
-    ("bos ext list", "List installed extensions"),
-    ("bos dashboard", "Launch Dashboard v2.0 (real-time monitoring)"),
     ("bos help", "This guide — full command reference"),
 ]
 
@@ -119,7 +151,7 @@ def handle_help(
         console_help.print()
 
         table = Table(box=None, show_header=False, pad_edge=False)
-        table.add_column("Command", style="green", width=28)
+        table.add_column("Command", style="green", no_wrap=True)
         table.add_column("Description", style="dim")
         for cmd, desc in QUICK_START_COMMANDS:
             table.add_row(f"  {cmd}", desc)
@@ -154,7 +186,7 @@ def handle_help(
         console_help.print(f"[bold yellow]Group: {group_name}[/]")
         console_help.print()
         table = Table(box=None, show_header=False, pad_edge=False)
-        table.add_column("Command", style="green", width=22)
+        table.add_column("Command", style="green", no_wrap=True)
         table.add_column("Description", style="dim")
         for cmd, desc in commands:
             table.add_row(f"  {cmd}", desc)

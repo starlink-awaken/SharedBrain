@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 知识收割功能改进进度报告
 
 > 更新时间: 2026-03-17

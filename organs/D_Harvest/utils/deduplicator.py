@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Deduplicator ≡ Module
+# 内涵 ≝ {Deduplicator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Deduplicator)}
+# 功能 ⊢ {Init_Deduplicator, Execute_Deduplicator, Validate_Deduplicator}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Content Deduplication
@@ -21,13 +40,13 @@ _log = logging.getLogger(__name__)
 class ContentDeduplicator:
     """Prevent harvesting duplicate content"""
 
-    def __init__(self, cache_dir: Path | None = None):
+    def __init__(self, cache_dir: Path | None = None) -> None:
         self.cache_dir = cache_dir or Path(".omc/deduplication")
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self._seen_hashes: set[str] = set()
         self._load_cache()
 
-    def _load_cache(self):
+    def _load_cache(self) -> None:
         """Load seen content hashes from disk"""
         cache_file = self.cache_dir / "seen_hashes.json"
         if cache_file.exists():
@@ -39,7 +58,7 @@ class ContentDeduplicator:
                 _log.warning(f"Failed to load deduplication cache: {e}")
                 self._seen_hashes = set()
 
-    def _save_cache(self):
+    def _save_cache(self) -> None:
         """Persist seen hashes to disk"""
         cache_file = self.cache_dir / "seen_hashes.json"
         try:
@@ -84,7 +103,7 @@ class ContentDeduplicator:
         self._save_cache()
         return False
 
-    async def mark_harvested(self, content: str, source_id: str):
+    async def mark_harvested(self, content: str, source_id: str) -> None:
         """
         Mark content as harvested
 
@@ -103,7 +122,7 @@ class ContentDeduplicator:
         """
         return {"total_seen": len(self._seen_hashes), "cache_dir": str(self.cache_dir)}
 
-    def clear_cache(self, older_than_days: int = 30):
+    def clear_cache(self, older_than_days: int = 30) -> None:
         """
         Clear old entries from cache (cleanup operation)
 

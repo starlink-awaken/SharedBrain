@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -14,13 +16,33 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Cli Contracts ≡ Test
+# 内涵 ≝ {Test, Memory, Cli, Contracts}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMemoryCliContracts)}
+# 功能 ⊢ {Test_Memory, Memory_Cli, Cli_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import json
 
 from bin.bos_cli import memory
+
+
+def test_offline_memory_reader_uses_bos_root(monkeypatch, tmp_path) -> None:
+    """Offline memory readers should resolve default DB paths from BOS_ROOT."""
+
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path))
+
+    reader = memory._OfflineMemoryReader()
+
+    assert reader.hot_db == tmp_path / "data" / "db" / "organs" / "memory" / "memory.db"
+    assert reader.warm_db == tmp_path / "data" / "db" / "memory" / "warm.db"
+    assert reader.cold_db == tmp_path / "data" / "db" / "organs" / "memory" / "fact_graph.db"
 
 
 def test_handle_memory_stats_json_includes_mount_summary(capsys) -> None:
@@ -202,3 +224,22 @@ def test_handle_memory_stats_text_renders_role_mount_summary(capsys) -> None:
     assert "Role Mount Summary" in output
     assert "role-alpha" in output
     assert "role-runtime:role-alpha" in output
+
+
+def test_handle_memory_query_text_hints_knowledge_guide(capsys, monkeypatch, tmp_path) -> None:
+    """bos memory query should advertise the knowledge guide as a route chooser."""
+
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path))
+
+    memory.handle_memory_query(
+        argparse.Namespace(
+            query="D-Execution",
+            include_private=False,
+            limit=5,
+            json=False,
+        )
+    )
+
+    output = capsys.readouterr().out
+    assert "bos knowledge guide --goal find-facts" in output
+    assert "bos knowledge doctor --goal find-facts" in output

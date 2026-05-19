@@ -433,10 +433,10 @@ Membrane:
 
 ## 下一步
 
-- [核心层详解](./21-b-os-architecture.md) - 深入了解核心层
+- 核心层详解 - 深入了解核心层
 - [功能域详解](./22-intent-metabolism-system.md) - 深入了解功能域
 - [协议与标准](./23-cognitive-injection-pipeline.md) - 详细的协议规范
-- [API 参考](../60-api/) - 接口文档
+- API 参考 - 接口文档
 
 ---
 

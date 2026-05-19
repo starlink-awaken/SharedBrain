@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: The Final Shadow Purge (TRK-033-SHADOW-PURGE)
 
 ## Phase 1: 演化奇点 (Evolution Loop Singularity)

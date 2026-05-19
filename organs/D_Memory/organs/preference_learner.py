@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """Preference learning from user behavior events in D-Memory.
 
 ---
@@ -32,7 +43,6 @@ Usage::
     all_prefs = learner.get_all_preferences("user-1")
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -103,7 +113,7 @@ class Preference:
         )
 
 
-def _parse_dt(value: Any) -> datetime:
+def _parse_dt(value: object) -> datetime:
     if value is None:
         return datetime.now(UTC)
     if isinstance(value, datetime):
@@ -184,7 +194,7 @@ class PreferenceLearner(BaseMembrane):
     def __init__(
         self,
         metadata_path: str = "organs/D-Memory/organs/preference_learner.py",
-        fact_graph: Any = None,
+        fact_graph: object | None = None,
     ) -> None:
         super().__init__(metadata_path=metadata_path)
         self._fact_graph = fact_graph
@@ -198,7 +208,7 @@ class PreferenceLearner(BaseMembrane):
     # FactGraph integration
     # -------------------------------------------------------------------------
 
-    def _get_fact_graph(self) -> Any:
+    def _get_fact_graph(self) -> object | None:
         """Lazily initialise or return the FactGraph singleton."""
         if self._fact_graph is not None:
             return self._fact_graph
@@ -340,7 +350,7 @@ class PreferenceLearner(BaseMembrane):
         self,
         user_id: str,
         preference_type: PreferenceType | str,
-        value: Any,
+        value: object,
         confidence: float = 0.8,
         source: str = "explicit",
     ) -> Preference:

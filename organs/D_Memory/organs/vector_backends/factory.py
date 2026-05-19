@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -9,8 +11,16 @@ Layer: L3
 Summary: "Vector backend factory with automatic LanceDB-to-NumPy fallback."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Factory ≡ Module
+# 内涵 ≝ {Factory}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Factory)}
+# 功能 ⊢ {Init_Factory, Execute_Factory, Validate_Factory}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os

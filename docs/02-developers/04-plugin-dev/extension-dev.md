@@ -44,7 +44,7 @@ EOF
 
 # 3. 创建扩展代码
 cat > config/extensions/my-first-extension/__init__.py << 'EOF'
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from organs.D_Execution.organs.extension_interface import UnifiedExtension
 
 
@@ -88,7 +88,7 @@ if result.success:
     ext.activate()
     
     # 使用
-    from nucleus.interfaces.synapse import MessageEnvelope
+    from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
     
     envelope = MessageEnvelope(
         source="user",
@@ -576,9 +576,9 @@ class APIClientExtension(UnifiedExtension):
 
 ## 9. 参考资源
 
-- [Extension Framework Architecture](../02-architecture/)
+- [Extension Framework Architecture](../02-architecture/README.md)
 - [BOS-URI Protocol](../../20-architecture/30-bos-uri-contract-protocol.md)
-- [Example: Counter Extension](../../../config/extensions/example_counter/)
+- Example: Counter Extension
 
 ---
 

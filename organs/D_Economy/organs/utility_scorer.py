@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -10,10 +12,19 @@ Tags:
 - scorer
 - economy
 - nectar
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Utility Scorer ≡ Module
+# 内涵 ≝ {Utility, Scorer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UtilityScorer)}
+# 功能 ⊢ {Utility_Scorer, Init_Utility, Validate_Scorer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import math
 

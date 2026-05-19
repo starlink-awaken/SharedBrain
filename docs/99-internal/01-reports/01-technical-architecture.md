@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 1. 技术架构深度分析
 
 ## 1.1 架构概览

@@ -10,6 +10,15 @@ Constraint: "[!!] AUTO_HEALER_FEDERATED_BROADCAST"
 Summary: '自动化自愈闭环 (AutoHealer v2.2)：集成程序性记忆提炼。'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Auto Healer ≡ Module
+# 内涵 ≝ {Auto, Healer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AutoHealer)}
+# 功能 ⊢ {Auto_Healer, Init_Auto, Validate_Healer}
+# =============================================================================
+
 
 import asyncio
 import importlib
@@ -62,7 +71,7 @@ def _is_supported_auto_healer_error(exc: BaseException) -> bool:
     )
 
 
-def _load_fact_graph() -> Any | None:
+def _load_fact_graph() -> object | None:
     try:
         fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
     except (ImportError, ModuleNotFoundError, AttributeError, OSError) as exc:
@@ -139,7 +148,9 @@ class HealingResult:
 class AutoHealer:
     """自动化自愈管道 — 生产级版本 v2.2 (Procedural Memory)"""
 
-    def __init__(self, energy_ledger=None, metabolic_monitor=None):
+    def __init__(
+        self, energy_ledger: object | None = None, metabolic_monitor: object | None = None
+    ) -> None:
         self.refactor_engine = RefactoringEngine()
         self.energy_ledger = energy_ledger
         self.metabolic_monitor = metabolic_monitor
@@ -250,7 +261,9 @@ class AutoHealer:
             _log.debug(f"⚠️ [AutoHealer] Procedural distillation failed: {e}")
             return False
 
-    async def _broadcast_healing_fact(self, pattern: str, diff: str, metrics: HealingMetrics):
+    async def _broadcast_healing_fact(
+        self, pattern: str, diff: str, metrics: HealingMetrics
+    ) -> None:
         """将成功的修复结果作为 Fact 广播至联邦网络。"""
         try:
             from nucleus.Z_Microkernel.organs.uri_router import Router
@@ -427,17 +440,22 @@ class AutoHealer:
         return "".join(diff)
 
     def _get_repo_root(self) -> str:
-        current = os.getcwd()
-        while current != "/":
-            if os.path.exists(os.path.join(current, ".git")):
-                return current
-            current = os.path.dirname(current)
-        return os.getcwd()
+        module_dir = Path(__file__).resolve().parent
+        search_starts = [module_dir, Path(os.getcwd()).resolve()]
+        for start in search_starts:
+            for candidate in (start, *start.parents):
+                if (candidate / ".git").exists():
+                    return str(candidate)
+        return str(Path(os.getcwd()).resolve())
 
     def _is_repo_managed_file(self, file_path: str) -> bool:
         try:
-            target = Path(file_path).resolve()
             repo_root = Path(self._get_repo_root()).resolve()
+            target_path = Path(file_path)
+            if target_path.is_absolute():
+                target = target_path.resolve()
+            else:
+                target = (repo_root / target_path).resolve()
             return target.is_relative_to(repo_root)
         except (OSError, RuntimeError, ValueError):
             return False

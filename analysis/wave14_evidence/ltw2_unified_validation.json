@@ -1,0 +1,43 @@
+{
+  "todo_id": "ltw2-r1-validate",
+  "wave": "wave14",
+  "generated_at": "2026-05-13T01:30:00Z",
+  "validation": {
+    "focused_tests": {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_scripts_env_purity.py tests/unit/test_script_artifact_hygiene.py -q --tb=no",
+      "result": "pass"
+    },
+    "changed_files_ruff": {
+      "command": ".venv/bin/ruff check scripts/inject_longevity_facts.py scripts/inject_conflicting_facts.py scripts/verify_dlq_routing.py scripts/verify_eu_preallocation.py tests/unit/bin/test_scripts_env_purity.py",
+      "result": "pass"
+    },
+    "unit_suite": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "result": "pass (14325 passed, 103 skipped, 1 xfailed, 5 subtests passed)"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check . 2>&1 | grep -v E902",
+      "result": "pass"
+    },
+    "metadata_audit": {
+      "command": ".venv/bin/python bin/metadata_audit.py --strict",
+      "result": "pass"
+    },
+    "layer_isolation": {
+      "command": ".venv/bin/python bin/validate_layer_isolation.py --strict",
+      "result": "pass"
+    },
+    "import_topology_default": {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "result": "pass"
+    },
+    "import_topology_include_organ_tests": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "result": "pass"
+    },
+    "import_topology_env_mutations": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "result": "pass"
+    }
+  }
+}

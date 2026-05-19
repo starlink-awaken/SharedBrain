@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,14 +22,12 @@ Authority: organs/D-Logos/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -48,7 +48,7 @@ except (ModuleNotFoundError, ImportError):
         def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a: Any, **kw: Any) -> dict[str, Any]:
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
@@ -65,13 +65,13 @@ except (ModuleNotFoundError, ImportError):
     BosEvent = None  # type: ignore[assignment]
     EventType = None  # type: ignore[assignment]
 
-    def get_event_bus() -> Any:  # type: ignore[no-redef]
+    def get_event_bus() -> object:  # type: ignore[no-redef]
         class _DummyBus:
-            def subscribe(self, event_type: Any, handler: Any) -> None:  # type: ignore[unused-var]
+            def subscribe(self, event_type: object, handler: object) -> None:  # type: ignore[unused-var]
                 return None
 
             def subscribe_async(  # type: ignore[unused-var]
-                self, event_type: Any, handler: Any
+                self, event_type: object, handler: object
             ) -> None:
                 return None
 
@@ -183,7 +183,7 @@ class FaultTolerancePolicy(BaseMembrane):
         bus.subscribe(EventType.DOC_BEFORE_UPDATE, self._on_doc_before_update)
         bus.subscribe(EventType.DOC_AFTER_UPDATE, self._on_doc_after_update)
 
-    def _on_doc_before_update(self, event: Any) -> None:
+    def _on_doc_before_update(self, event: object) -> None:
         """Handle doc-before-update: run alignment check via fault-tolerance evaluation."""
         payload = getattr(event, "payload", {}) or {}
         doc_id = payload.get("doc_id", "unknown")
@@ -202,7 +202,7 @@ class FaultTolerancePolicy(BaseMembrane):
                 decision.reason,
             )
 
-    def _on_doc_after_update(self, event: Any) -> None:
+    def _on_doc_after_update(self, event: object) -> None:
         """Handle doc-after-update: record stats and log the completion."""
         payload = getattr(event, "payload", {}) or {}
         doc_id = payload.get("doc_id", "unknown")

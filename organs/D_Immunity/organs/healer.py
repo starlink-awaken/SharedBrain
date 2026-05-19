@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Devil'
 Layer: L3
 Summary: 'Immune Healer: Autonomous recovery for blocked or failed agent tasks.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Healer ≡ Module
+# 内涵 ≝ {Healer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Healer)}
+# 功能 ⊢ {Init_Healer, Execute_Healer, Validate_Healer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging

@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 """
 ---
@@ -31,7 +33,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -67,7 +69,7 @@ _log = logging.getLogger(__name__)
 
 
 class PrimordialSoil(BaseMembrane):
-    def __init__(self, root_dir=None) -> None:
+    def __init__(self, root_dir: str | Path | None = None) -> None:
         super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self._bus = None
@@ -76,7 +78,7 @@ class PrimordialSoil(BaseMembrane):
     def set_root(self, root_path: str | Path) -> None:
         self.root = Path(root_path)
 
-    def _get_bus(self) -> Any | None:
+    def _get_bus(self) -> object | None:
         """延迟加载语义总线以避免循环引用"""
         if self._bus is None:
             try:

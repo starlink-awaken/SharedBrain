@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -134,7 +135,7 @@ class GenomeExtensionGateway(BaseMembrane):
     # Threat level limits
     MAX_ACCEPTABLE_THREAT_LEVEL = 2  # TL0-TL2 acceptable
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/genome_extension_gateway.py")
 
         self._proposals: dict[str, ContributionProposal] = {}
@@ -146,11 +147,11 @@ class GenomeExtensionGateway(BaseMembrane):
         self._shadow_workspace.mkdir(parents=True, exist_ok=True)
 
         # Lazy-loaded components
-        self._mutation_validator: Any | None = None
+        self._mutation_validator: object | None = None
         self._crystallization_gate: CrystallizationGate | None = None
-        self._security_validator: Any | None = None
+        self._security_validator: object | None = None
 
-    def _get_mutation_validator(self) -> Any:
+    def _get_mutation_validator(self) -> object:
         """Lazy load MutationValidator."""
         if self._mutation_validator is None:
             try:
@@ -171,7 +172,7 @@ class GenomeExtensionGateway(BaseMembrane):
             self._crystallization_gate = CrystallizationGate()
         return self._crystallization_gate
 
-    def _get_security_validator(self) -> Any:
+    def _get_security_validator(self) -> object:
         """Lazy load ExtensionSecurityValidator from D-Immunity."""
         if self._security_validator is None:
             try:
@@ -393,7 +394,7 @@ class GenomeExtensionGateway(BaseMembrane):
             _log.error("Failed to parse DNA rule: %s", e)
             return False
 
-    def _validate_security(self, proposal: ContributionProposal) -> Any:
+    def _validate_security(self, proposal: ContributionProposal) -> object:
         """Run security validation on proposal."""
         validator = self._get_security_validator()
 

@@ -10,7 +10,7 @@ Practical examples demonstrating how to use SharedBrain B-OS.
 | `02-cli-usage/` | CLI command examples | 2 Shell |
 | `03-api-integration/` | API integration examples | 1 Python |
 | `04-plugin-development/` | Plugin development examples | 1 Python |
-| `05-docs/deployment/` | Deployment configurations | Docker, K8s |
+| `05-deployment/` | Deployment configurations | Docker, K8s |
 
 ## 🚀 Quick Start
 
@@ -36,10 +36,10 @@ Output:
 
 ```bash
 # Basic commands
-./examples/02-cli-usage/basic_commands.sh
+./docs/archive/legacy_20260428/examples/02-cli-usage/basic_commands.sh
 
 # System monitoring
-./examples/02-cli-usage/system_monitoring.sh
+./docs/archive/legacy_20260428/examples/02-cli-usage/system_monitoring.sh
 ```
 
 ### 3. API Integration
@@ -82,12 +82,12 @@ docker-compose up -d
 - `02-cli-usage/system_monitoring.sh`
 
 ### 🔴 Advanced
-- `05-docs/deployment/` - Production setups
+- `05-deployment/` - Production setups
 - `04-plugin-development/` - Full organ implementation
 
 ## 🤝 Contributing
 
-Have a useful example? [Submit a PR!](../CONTRIBUTING.md)
+Have a useful example? [Submit a PR!](../../../../CONTRIBUTING.md)
 
 ### Example Guidelines
 - Include clear comments
@@ -97,6 +97,6 @@ Have a useful example? [Submit a PR!](../CONTRIBUTING.md)
 
 ## 📚 Related Documentation
 
-- [User Guide](../docs/01-users/)
-- [Developer Guide](../docs/02-developers/)
-- [API Reference](../docs/02-developers/03-api/)
+- [User Guide](../../../01-users/)
+- [Developer Guide](../../../02-developers/)
+- [API Reference](../../../02-developers/03-api/)

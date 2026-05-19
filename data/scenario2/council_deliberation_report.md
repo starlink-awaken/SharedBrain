@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # @Council 审议报告: 个人知识冲突
 
 **时间:** 2026-05-07T09:12:14.787317+00:00

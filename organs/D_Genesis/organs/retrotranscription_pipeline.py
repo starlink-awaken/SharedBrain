@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Retrotranscription Pipeline ≡ Pipeline
+# 内涵 ≝ {Retrotranscription, Pipeline}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RetrotranscriptionPipeline)}
+# 功能 ⊢ {Retrotranscription_Pipeline, Init_Retrotranscription, Validate_Pipeline}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import hashlib
 import importlib
@@ -425,7 +444,7 @@ class RetrotranscriptionPipeline(BaseMembrane):
         )
         return True
 
-    def _build_life_compiler(self, life_compiler_cls: type[Any]) -> Any:
+    def _build_life_compiler(self, life_compiler_cls: type[object]) -> object:
         try:
             return life_compiler_cls(str(self._workspace_root))
         except TypeError:

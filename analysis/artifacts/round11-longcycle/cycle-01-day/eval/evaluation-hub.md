@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Phase5 Evaluation Hub Report
 
 - Timestamp: `2026-04-25T16:13:53.493578+00:00`

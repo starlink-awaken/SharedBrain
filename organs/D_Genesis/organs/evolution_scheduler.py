@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -5,10 +7,10 @@ Layer: L3
 Domain: D-Genesis
 Status: ACTIVE
 Summary: Autonomous evolution scheduler — triggers learning and archetype crystallization automatically
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -55,7 +57,7 @@ class EvolutionScheduler(BaseMembrane):
 
     def __init__(
         self,
-        learning_orchestrator=None,
+        learning_orchestrator: object | None = None,
         check_interval_seconds: float = 300.0,  # check every 5 minutes
         auto_start: bool = False,
     ) -> None:

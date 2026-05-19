@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -69,7 +70,7 @@ class ArchetypeSubmissionPipeline(BaseMembrane):
         "consciousness",
     ]
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/archetype_submission_pipeline.py")
 
         self._gateway = get_genome_extension_gateway()
@@ -261,7 +262,7 @@ Constraints:
         name: str,
         description: str,
         author: str,
-        **kwargs,
+        **kwargs: object,
     ) -> dict[str, Any]:
         """
         Generate a complete submission package.

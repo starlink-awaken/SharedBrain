@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Authority Graph ≡ Module
+# 内涵 ≝ {Authority, Graph}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AuthorityGraph)}
+# 功能 ⊢ {Authority_Graph, Init_Authority, Validate_Graph}
+# =============================================================================
+
 # ---
 # Type: Module
 # Status: ACTIVE
@@ -22,7 +42,6 @@ Usage:
     python3 -m organs.D_Logos.organs.authority_graph --check-broken-links
 """
 
-from __future__ import annotations
 
 import argparse
 import json

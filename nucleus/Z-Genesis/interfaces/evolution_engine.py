@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -11,8 +13,16 @@ Tags: [interface, protocol, evolution, self-improvement]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Engine ≡ Engine
+# 内涵 ≝ {Evolution, Engine}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, EvolutionEngine)}
+# 功能 ⊢ {Evolution_Engine, Init_Evolution, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field

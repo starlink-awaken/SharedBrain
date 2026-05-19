@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import importlib
 import inspect
@@ -16,11 +18,12 @@ import queue
 import re
 import sqlite3
 import threading
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-from nucleus.Z_Microkernel.organs.microkernel.llm_provider import LLMProviderFactory
+from nucleus.Z_Microkernel.organs.microkernel.llm_provider import LLMConfig, LLMProviderFactory
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
 try:
@@ -32,10 +35,10 @@ except ImportError:
     _TRACING_AVAILABLE = False
     TraceContext = None  # type: ignore[assignment,misc]
 
-    def get_current_trace():  # type: ignore[misc]
+    def get_current_trace() -> None:  # type: ignore[misc]
         return None
 
-    def traced(func=None, *, domain=""):  # type: ignore[misc]
+    def traced(func: object | None = None, *, domain: str = "") -> object:  # type: ignore[misc]
         if func is not None:
             return func
         return lambda f: f
@@ -87,7 +90,7 @@ class _GenesisLLMBridgeResponse:
         return self.input_tokens + self.output_tokens
 
 
-def _coerce_llm_bridge_response(response: Any) -> _GenesisLLMBridgeResponse:
+def _coerce_llm_bridge_response(response: object) -> _GenesisLLMBridgeResponse:
     content = getattr(response, "content", None)
     if content is None:
         content = getattr(response, "text", response)
@@ -116,7 +119,7 @@ class AsyncWriteQueue(BaseMembrane):
     Serializes mass SQLite writes during evolutionary death-waves to prevent 'database is locked'.
     """
 
-    def __init__(self, db_path):
+    def __init__(self, db_path: str) -> None:
         super().__init__()
         self.db_path = db_path
         self.q = queue.Queue()
@@ -126,10 +129,12 @@ class AsyncWriteQueue(BaseMembrane):
         )
         self.worker.start()
 
-    def submit(self, msg_id, source, content, consumed_eu, roi):
+    def submit(
+        self, msg_id: str, source: str, content: str, consumed_eu: float, roi: float
+    ) -> None:
         self.q.put((msg_id, source, content, consumed_eu, roi))
 
-    def _batch_writer(self):
+    def _batch_writer(self) -> None:
         while self._running:
             batch = []
             try:
@@ -145,45 +150,55 @@ class AsyncWriteQueue(BaseMembrane):
             if batch:
                 self._flush_batch(batch)
 
-    def _flush_batch(self, batch):
-        try:
-            conn = sqlite3.connect(self.db_path, timeout=30.0)
-            conn.execute("PRAGMA journal_mode=WAL")
-            cursor = conn.cursor()
-            conn.execute("BEGIN EXCLUSIVE")
-            for msg_id, source, _content, consumed_eu, roi in batch:
-                cursor.execute(
-                    "UPDATE messages SET energy_consumed=?, roi_score=? WHERE id=?",
-                    (consumed_eu, roi, msg_id),
-                )
-                cursor.execute(
-                    "SELECT lifetime_energy, average_roi, task_count FROM evolution_metrics WHERE role_name=?",
-                    (source,),
-                )
-                row = cursor.fetchone()
-                if row:
-                    lifetime_energy, avg_roi, task_count = row
-                else:
-                    lifetime_energy, avg_roi, task_count = 0.0, 0.0, 0
-                new_lifetime = lifetime_energy + consumed_eu
-                new_task_count = task_count + 1
-                new_avg = (
-                    (avg_roi * lifetime_energy + roi * consumed_eu) / new_lifetime
-                    if new_lifetime > 0
-                    else roi
-                )
-                cursor.execute(
-                    "INSERT INTO evolution_metrics (role_name, lifetime_energy, average_roi, task_count) VALUES (?, ?, ?, ?) ON CONFLICT(role_name) DO UPDATE SET lifetime_energy=excluded.lifetime_energy, average_roi=excluded.average_roi, task_count=excluded.task_count",
-                    (source, new_lifetime, round(new_avg, 2), new_task_count),
-                )
-            conn.commit()
-            conn.close()
-        except (sqlite3.Error, OSError) as e:
-            logger.error(f"❌ [D-Genesis] Batch write failed: {e}")
+    def _flush_batch(self, batch: list[tuple[str, str, str, float, float]]) -> None:
+        max_retries = 3
+        for attempt in range(max_retries):
+            try:
+                conn = sqlite3.connect(self.db_path, timeout=30.0)
+                conn.execute("PRAGMA journal_mode=WAL")
+                cursor = conn.cursor()
+                conn.execute("BEGIN IMMEDIATE")
+                for msg_id, source, _content, consumed_eu, roi in batch:
+                    cursor.execute(
+                        "UPDATE messages SET energy_consumed=?, roi_score=? WHERE id=?",
+                        (consumed_eu, roi, msg_id),
+                    )
+                    cursor.execute(
+                        "SELECT lifetime_energy, average_roi, task_count FROM evolution_metrics WHERE role_name=?",
+                        (source,),
+                    )
+                    row = cursor.fetchone()
+                    if row:
+                        lifetime_energy, avg_roi, task_count = row
+                    else:
+                        lifetime_energy, avg_roi, task_count = 0.0, 0.0, 0
+                    new_lifetime = lifetime_energy + consumed_eu
+                    new_task_count = task_count + 1
+                    new_avg = (
+                        (avg_roi * lifetime_energy + roi * consumed_eu) / new_lifetime
+                        if new_lifetime > 0
+                        else roi
+                    )
+                    cursor.execute(
+                        "INSERT INTO evolution_metrics (role_name, lifetime_energy, average_roi, task_count) VALUES (?, ?, ?, ?) ON CONFLICT(role_name) DO UPDATE SET lifetime_energy=excluded.lifetime_energy, average_roi=excluded.average_roi, task_count=excluded.task_count",
+                        (source, new_lifetime, round(new_avg, 2), new_task_count),
+                    )
+                conn.commit()
+                conn.close()
+                return
+            except sqlite3.OperationalError as e:
+                if "locked" in str(e) and attempt < max_retries - 1:
+                    time.sleep(0.5 * (2 ** attempt))
+                    continue
+                logger.error(f"❌ [D-Genesis] Batch write failed: {e}")
+                return
+            except (sqlite3.Error, OSError) as e:
+                logger.error(f"❌ [D-Genesis] Batch write failed: {e}")
+                return
 
 
 class EvolutionForge(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/evolution_forge.py")
         self.db_path = str(ProjectPaths.get_db_path("core", "mcp_messages.db"))
         self.roles_dir = os.path.abspath(
@@ -201,10 +216,14 @@ class EvolutionForge(BaseMembrane):
         os.makedirs(self.roles_dir, exist_ok=True)
         self.writer_queue = AsyncWriteQueue(self.db_path)
 
-    def _create_llm(self, provider_name: str = "ollama") -> Any | None:
+    def _create_llm(self, provider_name: str = "ollama") -> object | None:
         try:
             factory = LLMProviderFactory()
-            return factory.create(provider_name)
+            config = LLMConfig(
+                model=os.environ.get("BOS_OLLAMA_MODEL", "qwen3.5:4b"),
+                base_url=os.environ.get("BOS_OLLAMA_URL", "http://localhost:11434"),
+            )
+            return factory.create(provider_name, config)
         except (
             KeyError,
             AttributeError,
@@ -216,7 +235,7 @@ class EvolutionForge(BaseMembrane):
             _log.warning("⚠️ [D-Genesis] LLM provider init failed: %s", exc)
             return None
 
-    def _generate_response(self, llm: Any, prompt: str) -> Any | None:
+    def _generate_response(self, llm: object, prompt: str) -> object | None:
         try:
             response = llm.generate(prompt)
         except (
@@ -235,7 +254,7 @@ class EvolutionForge(BaseMembrane):
             try:
                 import asyncio  # noqa: PLC0415
 
-                async def _consume_async(res):
+                async def _consume_async(res: object) -> object:
                     if inspect.isasyncgen(res):
                         chunks = []
                         async for chunk in res:

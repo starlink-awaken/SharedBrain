@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Organs Llm Synapse Adapter ≡ Test
+# 内涵 ≝ {Test, Organs, Llm, Synapse, Adapter}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOrgansLlmSynapseAdapter)}
+# 功能 ⊢ {Test_Organs, Organs_Llm, Llm_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import re
 from pathlib import Path

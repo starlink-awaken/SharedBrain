@@ -1,6 +1,25 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P7 Committee ≡ Test
+# 内涵 ≝ {Test, P7, Committee}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestP7Committee)}
+# 功能 ⊢ {Test_P7, P7_Committee, Committee_Init}
+# =============================================================================
+
 """Tests for dynamic committee system (Phase 7 WS-A)."""
 
-from __future__ import annotations
 
 from organs.D_Governance.organs.committee import (
     Committee,

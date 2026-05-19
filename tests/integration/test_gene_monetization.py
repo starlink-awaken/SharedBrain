@@ -4,8 +4,18 @@ Type: Integration Test
 Status: ACTIVE
 Version: 1.0.0
 Layer: Cross-Domain Integration (Gateway/Economy)
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Gene Monetization ≡ Test
+# 内涵 ≝ {Test, Gene, Monetization}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestGeneMonetization)}
+# 功能 ⊢ {Test_Gene, Gene_Monetization, Monetization_Init}
+# =============================================================================
+
 from unittest.mock import MagicMock, patch
 
 import pytest

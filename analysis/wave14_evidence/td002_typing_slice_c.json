@@ -1,0 +1,56 @@
+{
+  "todo_id": "w14-m2-td002-typing-slice-c",
+  "mission": "Medium-tier TD-002 typing slice C on runtime-critical hotspots",
+  "hotspot_modules": [
+    "nucleus/interfaces/contracts/control_plane_events.py",
+    "nucleus/interfaces/contracts/control_plane_messaging.py",
+    "nucleus/interfaces/contracts/control_plane_work_items.py"
+  ],
+  "typing_deltas": [
+    {
+      "file": "nucleus/interfaces/contracts/control_plane_events.py",
+      "changes": [
+        "Replaced payload Any contract with recursive JSONValue/JSONPayload TypeAlias",
+        "EventEnvelopeRequired.payload now requires Mapping[str, JSONValue]"
+      ]
+    },
+    {
+      "file": "nucleus/interfaces/contracts/control_plane_messaging.py",
+      "changes": [
+        "Replaced inbox/outbox/dead-letter payload Any contracts with JSONPayload alias",
+        "Typed DELIVERY_STATUSES as Final tuple constrained by DeliveryStatusValue literal"
+      ]
+    },
+    {
+      "file": "nucleus/interfaces/contracts/control_plane_work_items.py",
+      "changes": [
+        "Replaced DecisionProposalRecord.payload Any contract with JSONPayload alias",
+        "Typed PHASES/STATUS constants as Final tuples constrained by existing Literal unions"
+      ]
+    }
+  ],
+  "tests_added": [
+    "tests/unit/nucleus/interfaces/test_control_plane_contract_typing_slice_c.py"
+  ],
+  "validation": {
+    "mypy": {
+      "command": ".venv/bin/python -m mypy nucleus/interfaces/contracts/ --config-file pyproject.toml --follow-imports=skip",
+      "status": "pass"
+    },
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no -k \"workflow or execution or governance or memory\"",
+      "status": "fail",
+      "result": "12 failed, 4604 passed, 98 skipped, 9655 deselected",
+      "blocker": "Pre-existing failures in tests/unit/organs/D-Memory/test_nks_consensus_wiring.py (NKSTaskPlanner import/attribute errors), outside this typing slice scope"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check nucleus/interfaces/contracts/control_plane_events.py nucleus/interfaces/contracts/control_plane_messaging.py nucleus/interfaces/contracts/control_plane_work_items.py tests/unit/nucleus/interfaces/test_control_plane_contract_typing_slice_c.py",
+      "status": "pass"
+    },
+    "targeted_pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/nucleus/interfaces/test_control_plane_contract_typing_slice_c.py -q --override-ini=\"addopts=\" -k \"workflow or execution or governance or memory\" --tb=no",
+      "status": "pass",
+      "result": "3 passed"
+    }
+  }
+}

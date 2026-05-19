@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # QMD：本地文档混合搜索引擎——95% token节省的智能解决方案
 
 ## 核心观点

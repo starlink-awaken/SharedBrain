@@ -1,0 +1,136 @@
+{
+  "artifact": "ecosystem-surface-manifest",
+  "version": 1,
+  "updated": "2026-05-17",
+  "purpose": "Canonical per-surface source-map for ecosystem growth paths. Centralizes journey, entrypoint, starter, smoke, rollback, readiness, proof, and fallback metadata that would otherwise drift across multiple ecosystem truth artifacts.",
+  "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+  "required_fields": [
+    "journey_id",
+    "primary_actor",
+    "entrypoint",
+    "starter_sample_ref",
+    "starter_mode",
+    "starter_steps",
+    "smoke_commands",
+    "success_condition",
+    "fallback_target",
+    "rollback_ref",
+    "readiness_ref",
+    "proof_bundle_ref",
+    "proof_artifacts",
+    "boundary_note",
+    "choose_when",
+    "starter_outcome",
+    "next_actions",
+    "risk_note"
+  ],
+  "surfaces": {
+    "plugin": {
+      "journey_id": "plugin-min-supported-journey",
+      "primary_actor": "builder",
+      "entrypoint": "docs/02-developers/04-plugin-dev/plugin-migration.md",
+      "starter_sample_ref": "config/plugins/examples/file_reader/",
+      "starter_mode": "directory_sample",
+      "starter_steps": [
+        "discover",
+        "install",
+        "verify",
+        "activate"
+      ],
+      "smoke_commands": [
+        "bos ext validate ./my-extension",
+        "bos ext install ./my-extension --no-activate",
+        "bos ext info my-extension",
+        "bos ext activate my-extension"
+      ],
+      "success_condition": "plugin is enabled for a bounded route with owner, monitoring, and fallback documented",
+      "fallback_target": "disable plugin and return traffic to the core task/call route",
+      "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+      "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+      "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "proof_artifacts": [
+        "docs/04-releases/_truth/plugin-lifecycle-productization.json"
+      ],
+      "boundary_note": "Plugin remains an ecosystem growth surface with explicit fallback to the core task/call route; it is never runtime core.",
+      "choose_when": "Choose plugin when you want the fastest path to package a local extension without opening a network boundary.",
+      "starter_outcome": "You should end with a validated local extension directory that can be inspected, installed, and activated through the existing extension workflow.",
+      "next_actions": [
+        "Read the plugin entrypoint and copy the example starter into your workspace.",
+        "Edit the starter metadata and implementation to match your extension goal.",
+        "Run the validation and bounded install commands before activation."
+      ],
+      "risk_note": "Do not describe plugin packaging as runtime core; it remains an ecosystem growth path layered on top of the default BOS runtime."
+    },
+    "mcp": {
+      "journey_id": "mcp-min-supported-journey",
+      "primary_actor": "builder",
+      "entrypoint": "docs/02-developers/03-api/66-mcp-resources-and-prompts.md",
+      "starter_sample_ref": "demos/examples/ecosystem/mcp_minimal/",
+      "starter_mode": "directory_sample",
+      "starter_steps": [
+        "start",
+        "health-check",
+        "list-resources",
+        "invoke-bounded-request"
+      ],
+      "smoke_commands": [
+        "curl -s http://localhost:7421/health",
+        "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"resources/list\",\"params\":{}}'",
+        "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"prompts/get\",\"params\":{\"name\":\"bos_query\",\"arguments\":{\"query\":\"system status\"}}}'"
+      ],
+      "success_condition": "MCP bridge responds for a bounded integration without becoming the sole production-critical route",
+      "fallback_target": "route via CLI/API/core call path",
+      "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+      "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+      "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "proof_artifacts": [
+        "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
+        "analysis/wave5_evidence/S14_synapse_http.log"
+      ],
+      "boundary_note": "MCP is a bounded bridge starter, not a distinct runtime tier; keep CLI/API/core fallback reachable and never make MCP the sole production-critical path.",
+      "choose_when": "Choose mcp when you need a bounded external tool or prompt bridge without promoting it to the default control path.",
+      "starter_outcome": "You should end with a healthy MCP endpoint that serves the starter route while preserving CLI and API fallback.",
+      "next_actions": [
+        "Start the bounded MCP starter and verify the health endpoint is reachable.",
+        "List resources or prompts to confirm the starter surface is wired correctly.",
+        "Use the bounded request flow before considering broader rollout."
+      ],
+      "risk_note": "Keep the CLI or core call path reachable; MCP is an ecosystem bridge and must not become the only production-critical route."
+    },
+    "federation": {
+      "journey_id": "federation-min-supported-journey",
+      "primary_actor": "operator",
+      "entrypoint": "docs/03-operations/federation-productization-profile.md",
+      "starter_sample_ref": "demos/examples/ecosystem/federation_single_node/",
+      "starter_mode": "directory_sample",
+      "starter_steps": [
+        "single-node-baseline",
+        "promotion-review",
+        "trusted-cluster-rollout",
+        "tier-health-check"
+      ],
+      "smoke_commands": [
+        "bos health",
+        "bos pulse --follow --metrics --slo",
+        "kubectl get pods -n sharedbrain"
+      ],
+      "success_condition": "a promoted federation tier runs with explicit approval, health evidence, and lower-tier fallback",
+      "fallback_target": "demote from current tier to a lower-risk tier, ending at single-node",
+      "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+      "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+      "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+      "proof_artifacts": [
+        "analysis/wave5_evidence/S11_federation_multinode.log"
+      ],
+      "boundary_note": "Federation starter flow begins at single-node baseline and stays under explicit promotion/demotion governance; it does not replace the runtime core path.",
+      "choose_when": "Choose federation when operator readiness, promotion review, and rollback governance matter more than the fastest local start.",
+      "starter_outcome": "You should end with a single-node baseline that is ready for promotion review with explicit health and rollback evidence.",
+      "next_actions": [
+        "Start from the single-node baseline and confirm the lowest-risk tier is healthy.",
+        "Review promotion, rollback, and readiness references before tier rollout.",
+        "Collect health evidence before escalating trust beyond the starter tier."
+      ],
+      "risk_note": "Do not bypass promotion controls or present federation as runtime core; it remains a governed ecosystem growth surface."
+    }
+  }
+}

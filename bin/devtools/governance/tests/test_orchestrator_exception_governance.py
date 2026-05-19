@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -15,8 +17,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Orchestrator Exception Governance ≡ Test
+# 内涵 ≝ {Test, Orchestrator, Exception, Governance}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, TestOrchestratorExceptionGovernance)}
+# 功能 ⊢ {Test_Orchestrator, Orchestrator_Exception, Exception_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 

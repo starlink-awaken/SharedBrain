@@ -1,3 +1,9 @@
+---
+Type: Document
+Status: ACTIVE
+Decision: architecture-semantic-layer-contract-v1
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # SharedBrain B-OS — 场景与功能全景图
 
 > **文档定位**: Historical capability panorama (M6 / Ecosystem Launch snapshot)  
@@ -170,7 +176,8 @@ bos memory recall --query "project ideas"
 
 **CLI**:
 ```bash
-bos workflow create --name "data_pipeline"
+bos workflow list
+bos workflow recommend deadline
 bos swarm status
 bos committee deliberate --topic "architecture_change"
 ```
@@ -228,9 +235,9 @@ bos xai audit --last 24h
 
 **CLI**:
 ```bash
-bos-plugin init my-plugin --template api
-bos plugin install bos-slack-plugin
+bos plugin install ./my-plugin
 bos plugin list
+bos plugin publish ./my-plugin --out ./my-plugin.bosplug
 ```
 
 ---
@@ -532,9 +539,10 @@ bos status --watch             # 实时状态
 
 | 命令 | 功能 |
 |------|------|
-| `bos workflow create` | 创建工作流 |
-| `bos workflow list` | 工作流列表 |
-| `bos workflow run` | 执行工作流 |
+| `bos workflow list` | 策略列表 |
+| `bos workflow thinking` | 思维路径列表 |
+| `bos workflow recommend <constraint>` | 推荐执行策略 |
+| `bos workflow report` | 当前策略摘要 |
 | `bos task list` | 任务列表 |
 | `bos task status` | 任务状态 |
 
@@ -562,10 +570,10 @@ bos status --watch             # 实时状态
 |------|------|
 | `bos plugin list` | 插件列表 |
 | `bos plugin install` | 安装插件 |
-| `bos plugin uninstall` | 卸载插件 |
-| `bos-plugin init` | 创建插件 |
-| `bos-plugin test` | 测试插件 |
-| `bos-plugin build` | 构建插件 |
+| `bos plugin remove` | 卸载插件 |
+| `bos plugin search` | 搜索插件 |
+| `bos plugin info` | 查看插件详情 |
+| `bos plugin publish` | 打包插件 |
 
 ---
 

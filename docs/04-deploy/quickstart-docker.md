@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain Docker 快速启动指南
 
 > 本指南帮助你在 **5 分钟内** 让 SharedBrain B-OS 容器跑起来。
@@ -222,6 +227,6 @@ docker volume rm sharedbrain-data sharedbrain-logs
 
 ## 下一步
 
-- 📖 [部署到 Kubernetes →](deployment-kubernetes.md)
-- 📖 [生产环境配置 →](../02-configuration/production.md)
-- 📖 [监控和告警 →](../../monitoring/)
+- 📖 部署到 Kubernetes →
+- 📖 生产环境配置 →
+- 📖 监控和告警 →

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: SharedBrain 全域演化 — 共同记忆、AI 自愈与资源盾 (Omni-Evolution)
 
 ## 1. Overview

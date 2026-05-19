@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Identity Federation Bridge ≡ Module
+# 内涵 ≝ {Identity, Federation, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, IdentityFederationBridge)}
+# 功能 ⊢ {Identity_Federation, Federation_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Identity Federation Bridge — cross-provider identity linking.
 

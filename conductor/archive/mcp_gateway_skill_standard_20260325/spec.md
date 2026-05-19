@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 生态接轨 (MCP Gateway & Skill Standard)
 
 ## Overview

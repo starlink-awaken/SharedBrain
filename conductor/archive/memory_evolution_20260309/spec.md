@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: SharedBrain B-OS Memory Evolution (Epoch Gamma)
 
 ## Overview

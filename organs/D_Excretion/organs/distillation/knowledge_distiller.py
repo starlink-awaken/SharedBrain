@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,7 +16,6 @@ Authority: organs/D-Excretion/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -31,7 +32,6 @@ import sqlite3
 import time
 from collections import Counter
 from pathlib import Path
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -43,27 +43,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -114,7 +114,7 @@ class KnowledgeDistiller(BaseMembrane):
             conn.commit()
 
     @staticmethod
-    def _extract_tokens(record: Any) -> list[str]:
+    def _extract_tokens(record: object) -> list[str]:
         """Recursively pull flat string tokens from *record*."""
         tokens: list[str] = []
         if isinstance(record, str):

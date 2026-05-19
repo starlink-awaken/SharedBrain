@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 知识收割编排器 - 支持故障恢复与生产级增强
@@ -116,7 +135,7 @@ class HarvestOrchestrator:
         error_classifier: ErrorClassifier | None = None,
         version_tracker: ContentVersionTracker | None = None,
         markdown_storage: MarkdownFileStorageAdapter | None = None,
-    ):
+    ) -> None:
         """
         Initialize orchestrator with production enhancements
 
@@ -155,7 +174,7 @@ class HarvestOrchestrator:
         self.error_classifier = error_classifier or ErrorClassifier()
         self.version_tracker = version_tracker or ContentVersionTracker()
 
-    def _get_connector(self, source: DataSource):
+    def _get_connector(self, source: DataSource) -> object:
         """
         获取数据源的connector实例
 
@@ -202,7 +221,7 @@ class HarvestOrchestrator:
             # 3. Fetch raw content and extract structured knowledge
             connector = self._get_connector(source)
 
-            async def _fetch_and_extract(sid: str):
+            async def _fetch_and_extract(sid: str) -> dict[str, object]:
                 raw_content = await connector.fetch()
                 structured = await self.extractor.extract(raw_content)
                 return {"content": raw_content, "structured": structured, "source": sid}

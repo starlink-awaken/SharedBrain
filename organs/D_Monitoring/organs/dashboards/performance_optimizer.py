@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Performance optimization for Dashboard 2.0 (< 2s load time)
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Performance Optimizer ≡ Module
+# 内涵 ≝ {Performance, Optimizer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PerformanceOptimizer)}
+# 功能 ⊢ {Performance_Optimizer, Init_Performance, Validate_Optimizer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import gzip
@@ -44,7 +54,7 @@ class PerformanceOptimizer:
         """Decorator for caching function results."""
         def decorator(func: Callable) -> Callable:
             @wraps(func)
-            async def async_wrapper(*args, **kwargs):
+            async def async_wrapper(*args: object, **kwargs: object) -> object:
                 key = self._cache_key(func, args, kwargs)
                 cached = self._get_cached(key)
                 if cached is not None:
@@ -55,7 +65,7 @@ class PerformanceOptimizer:
                 return result
 
             @wraps(func)
-            def sync_wrapper(*args, **kwargs):
+            def sync_wrapper(*args: object, **kwargs: object) -> object:
                 key = self._cache_key(func, args, kwargs)
                 cached = self._get_cached(key)
                 if cached is not None:
@@ -129,7 +139,7 @@ class PerformanceOptimizer:
         """Execute collectors in parallel with timeout."""
         results = {}
 
-        async def collect_with_timeout(name: str, collector: Callable):
+        async def collect_with_timeout(name: str, collector: Callable) -> object | None:
             try:
                 import inspect
                 if inspect.iscoroutinefunction(collector):
@@ -143,7 +153,7 @@ class PerformanceOptimizer:
                 logger.error("[Performance] Collector %s error: %s", name, str(e))
                 return None
 
-        async def run_all():
+        async def run_all() -> None:
             tasks = [
                 asyncio.create_task(collect_with_timeout(name, collector))
                 for name, collector in collectors
@@ -176,7 +186,7 @@ class PerformanceOptimizer:
         """Decorator to measure function execution time."""
         def decorator(func: Callable) -> Callable:
             @wraps(func)
-            async def async_wrapper(*args, **kwargs):
+            async def async_wrapper(*args: object, **kwargs: object) -> object:
                 start = time.perf_counter()
                 try:
                     return await func(*args, **kwargs)
@@ -185,7 +195,7 @@ class PerformanceOptimizer:
                     logger.debug("[Performance] %s took %.2fms", name, elapsed)
 
             @wraps(func)
-            def sync_wrapper(*args, **kwargs):
+            def sync_wrapper(*args: object, **kwargs: object) -> object:
                 start = time.perf_counter()
                 try:
                     return func(*args, **kwargs)
@@ -204,7 +214,7 @@ class PerformanceOptimizer:
         key_data = f"{func.__module__}.{func.__name__}:{args}:{sorted(kwargs.items())}"
         return hashlib.md5(key_data.encode()).hexdigest()
 
-    def _get_cached(self, key: str) -> Any | None:
+    def _get_cached(self, key: str) -> object | None:
         """Get cached value if not expired."""
         if key not in self._cache:
             return None
@@ -216,7 +226,7 @@ class PerformanceOptimizer:
 
         return value
 
-    def _set_cached(self, key: str, value: Any, ttl: float) -> None:
+    def _set_cached(self, key: str, value: object, ttl: float) -> None:
         """Set cached value with TTL."""
         self._cache[key] = (value, time.time() + ttl)
 
@@ -249,7 +259,7 @@ class LazyLoader:
         """Register a lazy loader."""
         self._loaders[name] = loader
 
-    def get(self, name: str) -> Any:
+    def get(self, name: str) -> object:
         """Get component, loading if necessary."""
         if name in self._loaded:
             return self._loaded[name]
@@ -299,7 +309,7 @@ class ConnectionPool:
         """Register connection factory."""
         self._factory[name] = factory
 
-    async def get(self, name: str) -> Any:
+    async def get(self, name: str) -> object:
         """Get connection from pool or create new."""
         # Return existing available connection
         now = time.time()
@@ -315,12 +325,12 @@ class ConnectionPool:
 
         raise RuntimeError(f"Connection pool exhausted for: {name}")
 
-    async def release(self, conn: Any) -> None:
+    async def release(self, conn: object) -> None:
         """Release connection back to pool."""
         if conn in self._pool:
             self._pool[conn] = time.time()
 
-    async def _close(self, conn: Any) -> None:
+    async def _close(self, conn: object) -> None:
         """Close a connection."""
         if hasattr(conn, 'close'):
             if asyncio.iscoroutinefunction(conn.close):

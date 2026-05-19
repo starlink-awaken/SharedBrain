@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: System Risk Mitigation & Hardening (TRK-036-EVO)
 
 ## Overview

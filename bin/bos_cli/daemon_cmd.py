@@ -1,5 +1,15 @@
 from __future__ import annotations
 
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+
 # ---
 # Type: Tool
 # Status: ACTIVE
@@ -397,6 +407,7 @@ def daemon_start(args: argparse.Namespace) -> None:
             )
         else:
             _log.info("Daemon started on port %d", api_port)
+            _log.info("   Next: bos task submit --intent \"<goal>\"")
     else:
         # Try to read tail of log for diagnostics
         log_fh.flush()
@@ -410,6 +421,7 @@ def daemon_start(args: argparse.Namespace) -> None:
             _log.error("Daemon did not become healthy within 15 s.")
             _print_log_tail(lines=20)
             _log.error("   Check full log: %s", BOS_LOG_FILE)
+            _log.error("   Next: bos daemon logs")
         log_fh.close()
 
 
@@ -526,8 +538,10 @@ def daemon_status(args: argparse.Namespace) -> None:
                 pid,
                 BOS_API_PORT,
             )
+            _log.info("   Next: bos daemon stop")
         else:
             _log.info("Daemon is OFFLINE")
+            _log.info("   Next: bos doctor")
         _log.info("   Run: [white]bos daemon start[/]")
         _log.info("   Expected: http://127.0.0.1:%d/health", BOS_API_PORT)
 

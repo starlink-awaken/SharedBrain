@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Market Pricing ≡ Test
+# 内涵 ≝ {Test, Market, Pricing}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestMarketPricing)}
+# 功能 ⊢ {Test_Market, Market_Pricing, Pricing_Init}
+# =============================================================================
+
 # ---
 # domain: D-Economy
 # layer: tests
 # status: active
 # ---
-from __future__ import annotations
 
 """Tests for the market sub-package: NectarMarket (pricing) + UtilityScorer."""
 

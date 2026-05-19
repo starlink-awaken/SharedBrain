@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,8 +17,16 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Deep Learning Anomaly Detector ≡ Module
+# 内涵 ≝ {Deep, Learning, Anomaly, Detector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DeepLearningAnomalyDetector)}
+# 功能 ⊢ {Deep_Learning, Learning_Anomaly, Anomaly_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import math
@@ -28,7 +38,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
 
 
@@ -51,7 +61,7 @@ class DLAnomalyReport:
 class LSTMAutoencoder:
     """简化版LSTM Autoencoder (基于统计近似)"""
 
-    def __init__(self, sequence_length: int = 30):
+    def __init__(self, sequence_length: int = 30) -> None:
         self.sequence_length = sequence_length
         self._mean = 0.0
         self._std = 1.0

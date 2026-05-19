@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Legacy Keeper ≡ Module
+# 内涵 ≝ {Legacy, Keeper}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LegacyKeeper)}
+# 功能 ⊢ {Legacy_Keeper, Init_Legacy, Validate_Keeper}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -25,7 +45,6 @@ BOS-URIs:
 数据主权法律要求：记忆、偏好、关系、技能可继承转移，认证凭据不可转移。
 """
 
-from __future__ import annotations
 
 import hashlib
 import json
@@ -103,7 +122,7 @@ class MemoryExporter(BaseMembrane):
         {"preferences", "habits", "relationships", "knowledge", "skills"}
     )
 
-    def __init__(self, metadata_path: str = "organs/D-Memory/organs/legacy_keeper.py"):
+    def __init__(self, metadata_path: str = "organs/D-Memory/organs/legacy_keeper.py") -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._exports: list[MemoryExportRecord] = []
@@ -294,7 +313,7 @@ class IdentityTransfer(BaseMembrane):
         {"memories", "preferences", "relationships", "knowledge", "skills"}
     )
 
-    def __init__(self, metadata_path: str = "organs/D-Memory/organs/legacy_keeper.py"):
+    def __init__(self, metadata_path: str = "organs/D-Memory/organs/legacy_keeper.py") -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._packages: dict[str, IdentityTransferPackage] = {}
@@ -458,7 +477,7 @@ class EternalPersistence(BaseMembrane):
         - 归档存储路径: bos://memory/archive
     """
 
-    def __init__(self, metadata_path: str = "organs/D-Memory/organs/legacy_keeper.py"):
+    def __init__(self, metadata_path: str = "organs/D-Memory/organs/legacy_keeper.py") -> None:
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._archives: dict[str, EternalArchive] = {}

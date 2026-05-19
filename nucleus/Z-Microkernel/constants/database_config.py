@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Database configuration and path management for B-OS.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Database Config ≡ Module
+# 内涵 ≝ {Database, Config}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DatabaseConfig)}
+# 功能 ⊢ {Database_Config, Init_Database, Validate_Config}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 from pathlib import Path

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Durable Message Bridge ≡ Module
+# 内涵 ≝ {Durable, Message, Bridge}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DurableMessageBridge)}
+# 功能 ⊢ {Durable_Message, Message_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Durable control-plane messaging bridge backed by EventStore.

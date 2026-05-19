@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Hive Market Optimization & Starvation Prevention (TRK-039-EVO)
 
 ## Overview

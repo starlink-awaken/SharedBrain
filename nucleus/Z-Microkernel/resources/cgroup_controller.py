@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cgroup Controller ≡ Module
+# 内涵 ≝ {Cgroup, Controller}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, CgroupController)}
+# 功能 ⊢ {Cgroup_Controller, Init_Cgroup, Validate_Controller}
+# =============================================================================
+
 """
 Linux Cgroup Resource Controller.
 
@@ -13,7 +33,6 @@ Platform: Linux only
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from pathlib import Path

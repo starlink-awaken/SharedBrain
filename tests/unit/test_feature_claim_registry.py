@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Feature Claim Registry ≡ Test
+# 内涵 ≝ {Test, Feature, Claim, Registry}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestFeatureClaimRegistry)}
+# 功能 ⊢ {Test_Feature, Feature_Claim, Claim_Init}
+# =============================================================================
+
 # ---
 # domain: testing
 # layer: unit
@@ -9,7 +29,6 @@ Each major feature claim in README.md should be traceable to a real
 implementation module.  This test acts as a living registry that
 catches drift between marketing claims and code reality.
 """
-from __future__ import annotations
 
 from pathlib import Path
 

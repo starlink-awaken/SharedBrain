@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Cloud/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -51,7 +52,7 @@ class JWTAuth(BaseMembrane):
         secret_key: str | None = None,
         issuer: str = "https://auth.sharedbrain.cloud",
         audience: str = "bos-cloud",
-    ):
+    ) -> None:
         """初始化JWT认证器
 
         Args:
@@ -221,7 +222,7 @@ class JWTAuth(BaseMembrane):
 class AuthenticationError(Exception):
     """认证错误"""
 
-    def __init__(self, message: str, code: str = ""):
+    def __init__(self, message: str, code: str = "") -> None:
         super().__init__(message)
         self.code = code or "authentication_failed"
 
@@ -229,12 +230,12 @@ class AuthenticationError(Exception):
 class TokenExpiredError(AuthenticationError):
     """令牌已过期错误"""
 
-    def __init__(self, message: str = "Token has expired"):
+    def __init__(self, message: str = "Token has expired") -> None:
         super().__init__(message, code="token_expired")
 
 
 class TokenRevokedError(AuthenticationError):
     """令牌被吊销错误"""
 
-    def __init__(self, message: str = "Token has been revoked"):
+    def __init__(self, message: str = "Token has been revoked") -> None:
         super().__init__(message, code="token_revoked")

@@ -1,0 +1,27 @@
+{
+  "lane": "LTW22 lane A",
+  "domain": "D_Execution",
+  "baseline_ann": 162,
+  "final_ann": 138,
+  "reduced": 24,
+  "changed_files": [
+    "organs/D_Execution/llm_registry.py",
+    "organs/D_Execution/organs/communication/message_broker.pyi",
+    "organs/D_Execution/organs/engine/burndown_engine.py",
+    "organs/D_Execution/organs/engine/goal_task_mapper.py",
+    "organs/D_Execution/organs/engine/okr_framework.py",
+    "organs/D_Execution/organs/engine/project_lifecycle.py",
+    "organs/D_Execution/organs/engine/life_compiler.py",
+    "organs/D_Execution/organs/engine/rule_matrix_compiler.py"
+  ],
+  "commands": [
+    "python3 -m ruff check organs/D_Execution --select ANN --output-format json | python3 -c \"import sys,json; data=json.load(sys.stdin); print(len(data))\"",
+    "python3 -m ruff check organs/D_Execution/llm_registry.py organs/D_Execution/organs/communication/message_broker.pyi organs/D_Execution/organs/engine/burndown_engine.py organs/D_Execution/organs/engine/goal_task_mapper.py organs/D_Execution/organs/engine/okr_framework.py organs/D_Execution/organs/engine/project_lifecycle.py organs/D_Execution/organs/engine/life_compiler.py organs/D_Execution/organs/engine/rule_matrix_compiler.py --select ANN",
+    "python3 -m ruff check organs/D_Execution --select ANN --output-format json | python3 -c \"import sys,json; data=json.load(sys.stdin); print(len(data))\"",
+    "python3 -m pytest tests/unit/organs/D-Execution/engine/test_burndown_engine.py -q"
+  ],
+  "notes": [
+    "Edits were annotation-only (function signatures and fallback typing) within organs/D_Execution scope.",
+    "No logic/behavioral changes were introduced."
+  ]
+}

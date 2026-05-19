@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # tests/unit/organs/D-Memory/test_fact_graph_adaptive_freshness.py
 # FactGraph 智能衰减算法测试 — Phase 3
@@ -15,8 +17,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Keywords: [fact-graph, adaptive-freshness, phase3]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Fact Graph Adaptive Freshness ≡ Test
+# 内涵 ≝ {Test, Fact, Graph, Adaptive, Freshness}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestFactGraphAdaptiveFreshness)}
+# 功能 ⊢ {Test_Fact, Fact_Graph, Graph_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 import tempfile

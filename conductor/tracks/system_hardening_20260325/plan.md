@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: System Risk Mitigation & Hardening (TRK-036-EVO)
 
 ## Phase 1: Persistence - State Checkpointing [checkpoint: 7b58241]

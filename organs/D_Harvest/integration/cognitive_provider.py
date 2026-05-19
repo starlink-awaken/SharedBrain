@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cognitive Provider ≡ Module
+# 内涵 ≝ {Cognitive, Provider}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CognitiveProvider)}
+# 功能 ⊢ {Cognitive_Provider, Init_Cognitive, Validate_Provider}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
 # status: active
 # ---
-from __future__ import annotations
 
 """
 CognitiveLoop 知识提供者
@@ -70,7 +89,7 @@ class CognitiveLoopKnowledgeProvider:
     DEFAULT_QUALITY_THRESHOLD = 0.6
     DEFAULT_MAX_RESULTS = 10
 
-    def __init__(self, knowledge_store: KnowledgeStore | None = None):
+    def __init__(self, knowledge_store: KnowledgeStore | None = None) -> None:
         """
         初始化知识提供者
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Base Tool ≡ Tool
+# 内涵 ≝ {Base, Tool}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, BaseTool)}
+# 功能 ⊢ {Base_Tool, Init_Base, Validate_Tool}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: interfaces
@@ -17,7 +37,6 @@ Inherits the IBaseMembrane contract (initialize/shutdown/validate_access/get_met
 so tools integrate cleanly into the organ lifecycle.
 """
 
-from __future__ import annotations
 
 import logging
 import time

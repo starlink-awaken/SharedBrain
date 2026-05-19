@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Import hygiene guardrails for API client synapse YAML commands.
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Synapse Yaml Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Synapse, Yaml, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSynapseYamlImportHygiene)}
+# 功能 ⊢ {Test_Synapse, Synapse_Yaml, Yaml_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

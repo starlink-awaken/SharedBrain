@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
 Status: ACTIVE
 Layer: L3
 Summary: 'Unit tests for AMMPool constant-product market maker.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Amm Controller ≡ Test
+# 内涵 ≝ {Test, Amm, Controller}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestAmmController)}
+# 功能 ⊢ {Test_Amm, Amm_Controller, Controller_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import math
 from pathlib import Path

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api ≡ API
+# 内涵 ≝ {Api}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Api)}
+# 功能 ⊢ {Init_Api, Execute_Api, Validate_Api}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 API Source Connector - Fetches content from REST APIs
@@ -65,7 +84,7 @@ class HTTPClientPool:
         return cls._pool[config_hash]
 
     @classmethod
-    async def close_all(cls):
+    async def close_all(cls) -> None:
         """关闭所有缓存的客户端 - 用于清理资源"""
         for client in cls._pool.values():
             await client.aclose()
@@ -100,7 +119,7 @@ class ApiSourceConfig:
     pagination_limit: int = 100  # Maximum items per page
     max_pages: int = 10  # Maximum pages to fetch
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Initialize defaults for mutable fields"""
         if self.headers is None:
             self.headers = {}
@@ -111,7 +130,7 @@ class ApiSourceConfig:
 class ApiSourceConnector(ISourceConnector):
     """Fetches API content with adaptive error handling and pagination support"""
 
-    def __init__(self, config: ApiSourceConfig):
+    def __init__(self, config: ApiSourceConfig) -> None:
         self.config = config
 
     async def fetch(self) -> RawContent:
@@ -231,7 +250,7 @@ class ApiSourceConnector(ISourceConnector):
         response.raise_for_status()
         return response
 
-    async def _process_response(self, response: httpx.Response) -> Any:
+    async def _process_response(self, response: httpx.Response) -> object:
         """Process API response and return data"""
 
         content_type = response.headers.get("content-type", "")
@@ -242,7 +261,7 @@ class ApiSourceConnector(ISourceConnector):
             # For non-JSON responses, return text
             return {"text": response.text}
 
-    async def _fetch_paginated(self, client: httpx.AsyncClient, initial_params: dict) -> Any:
+    async def _fetch_paginated(self, client: httpx.AsyncClient, initial_params: dict) -> object:
         """Fetch paginated data"""
 
         if self.config.pagination_type == "query":

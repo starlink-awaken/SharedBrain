@@ -37,6 +37,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.capability_matcher import (
+    matches_required,
+    score_candidate,
+)
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
@@ -187,18 +191,7 @@ class CapabilityRegistry(BaseMembrane):
             conn.commit()
 
     def _match_capabilities(self, agent_caps: list[str], required: list[str]) -> bool:
-        for req in required:
-            matched = False
-            for cap in agent_caps:
-                # Bidirectional match: either cap matches req OR req matches cap
-                # e.g., cap="code.*" matches req="code.python" (fnmatch(req, cap))
-                # e.g., cap="code.python" matches req="code.*" (fnmatch(cap, req))
-                if fnmatch.fnmatch(req, cap) or fnmatch.fnmatch(cap, req):
-                    matched = True
-                    break
-            if not matched:
-                return False
-        return True
+        return matches_required(agent_caps, required)
 
     def find_best_agent(self, request: TaskRequest) -> str | None:
         now = time.time()
@@ -209,23 +202,8 @@ class CapabilityRegistry(BaseMembrane):
                 (now - self.HEARTBEAT_TIMEOUT,),
             ).fetchall()
             for row in rows:
-                caps = json.loads(row["capabilities"])
-                if self._match_capabilities(caps, request.required_capabilities):
-                    load_factor = (row["max_concurrency"] - row["current_load"]) / row[
-                        "max_concurrency"
-                    ]
-                    if load_factor <= 0:
-                        continue
-
-                    score = load_factor * 100
-                    affinities = json.loads(row["priority_affinity"])
-                    if request.priority in affinities:
-                        score += 50
-
-                    for pref in request.preferred_capabilities:
-                        if any(fnmatch.fnmatch(c, pref) for c in caps):
-                            score += 20
-
+                score = score_candidate(row, request)
+                if score is not None:
                     candidates.append((score, row["instance_id"]))
 
         if not candidates:

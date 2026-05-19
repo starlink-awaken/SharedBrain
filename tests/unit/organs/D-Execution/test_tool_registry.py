@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Tool Registry ≡ Test
+# 内涵 ≝ {Test, Tool, Registry}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestToolRegistry)}
+# 功能 ⊢ {Test_Tool, Tool_Registry, Registry_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: test
@@ -23,7 +43,6 @@ Coverage:
   - register_function convenience method
 """
 
-from __future__ import annotations
 
 from organs.D_Execution.organs.tool_registry import (
     ParameterSchema,

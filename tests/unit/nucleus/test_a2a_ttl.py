@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test A2a Ttl ≡ Test
+# 内涵 ≝ {Test, A2a, Ttl}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestA2aTtl)}
+# 功能 ⊢ {Test_A2a, A2a_Ttl, Ttl_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: test
@@ -11,7 +31,6 @@ Three invariants verified (Wave 22 / TD-023):
   3. ttl=60 with created_at 30s ago  → is_expired False (fresh message allowed)
 """
 
-from __future__ import annotations
 
 import time
 

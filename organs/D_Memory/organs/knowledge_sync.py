@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'KnowledgeSynchronizer: Manages periodic and on-demand federated memory sync.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Sync ≡ Module
+# 内涵 ≝ {Knowledge, Sync}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, KnowledgeSync)}
+# 功能 ⊢ {Knowledge_Sync, Init_Knowledge, Validate_Sync}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging
@@ -27,13 +38,13 @@ class KnowledgeSynchronizer(BaseMembrane):
     负责管理联邦记忆的周期性（Lazy）与按需（On-Demand）同步。
     """
 
-    def __init__(self, sync_interval: int = 300):
+    def __init__(self, sync_interval: int = 300) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/knowledge_sync.py")
         self.sync_interval = sync_interval
         self.is_running = False
         self._sync_task = None
 
-    async def start(self):
+    async def start(self) -> None:
         """启动后台同步循环。"""
         if self.is_running:
             return
@@ -43,7 +54,7 @@ class KnowledgeSynchronizer(BaseMembrane):
             f"🚀 [KnowledgeSync] Background sync loop started (Interval: {self.sync_interval}s)"
         )
 
-    async def stop(self):
+    async def stop(self) -> None:
         """停止后台同步循环。"""
         self.is_running = False
         if self._sync_task:
@@ -54,7 +65,7 @@ class KnowledgeSynchronizer(BaseMembrane):
                 pass
         _log.info("🛑 [KnowledgeSync] Background sync loop stopped.")
 
-    async def _sync_loop(self):
+    async def _sync_loop(self) -> None:
         """周期性触发全网知识密度比对。"""
         while self.is_running:
             try:
@@ -71,7 +82,7 @@ class KnowledgeSynchronizer(BaseMembrane):
                 _log.error(f"[KnowledgeSync] Lazy sync failed: {e}")
             await asyncio.sleep(self.sync_interval)
 
-    async def perform_lazy_sync(self):
+    async def perform_lazy_sync(self) -> None:
         """
         [Lazy Sync] 周期性同步逻辑。
         1. 获取本地摘要 (Digest)。
@@ -129,7 +140,9 @@ class KnowledgeSynchronizer(BaseMembrane):
                 else:
                     _log.debug(f"[KnowledgeSync] Node {node['node_id']} has no new facts.")
 
-    async def perform_on_demand_sync(self, sub: str = None, pred: str = None, obj: str = None):
+    async def perform_on_demand_sync(
+        self, sub: str | None = None, pred: str | None = None, obj: str | None = None
+    ) -> None:
         """
         [On-Demand Sync] 按需同步逻辑。
         针对特定查询目标进行全网广播。

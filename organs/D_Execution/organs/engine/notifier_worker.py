@@ -46,8 +46,8 @@ _log = logging.getLogger(__name__)
 
 class NotifierWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
     def __init__(
-        self, agent_id: str, persona: str, capabilities: list[str], webhook_url: str = None
-    ):
+        self, agent_id: str, persona: str, capabilities: list[str], webhook_url: str | None = None
+    ) -> None:
         super().__init__(
             agent_id=agent_id,
             persona=persona,
@@ -136,7 +136,9 @@ class NotifierWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
                 "worker_type": "NotifierWorker",
             }
 
-    def _execute_task_in_sandbox(self, payload, msg_id, summary):
+    def _execute_task_in_sandbox(
+        self, payload: dict[str, Any], msg_id: str, summary: str
+    ) -> tuple[dict[str, Any], float]:
         """Override to bypass file sandbox for notifier."""
         import time
 

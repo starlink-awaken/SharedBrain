@@ -1,17 +1,45 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Simulate Brain Failure ≡ Module
+# 内涵 ≝ {Simulate, Brain, Failure}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, SimulateBrainFailure)}
+# 功能 ⊢ {Simulate_Brain, Brain_Failure, Failure_Init}
+# =============================================================================
+
 import asyncio
+import importlib.util
 import sys
 from pathlib import Path
 from unittest.mock import patch
 
-# Add project root to sys.path
-sys.path.append(str(Path(__file__).parent.parent))
-
-from organs.D_Execution.organs.llm.lmstudio_provider import LMStudioProvider
-from organs.D_Execution.organs.llm.provider import LLMRequest, MockLLMProvider
-from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
+if __package__ in {None, ""}:
+    _bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    _bootstrap_spec = importlib.util.spec_from_file_location("scripts_bootstrap", _bootstrap_path)
+    assert _bootstrap_spec is not None
+    assert _bootstrap_spec.loader is not None
+    _bootstrap_module = importlib.util.module_from_spec(_bootstrap_spec)
+    _bootstrap_spec.loader.exec_module(_bootstrap_module)
+    ensure_project_root_on_sys_path = _bootstrap_module.ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
 
 
 async def main():
+    ensure_project_root_on_sys_path()
+    from organs.D_Execution.organs.llm.lmstudio_provider import LMStudioProvider
+    from organs.D_Execution.organs.llm.provider import LLMRequest, MockLLMProvider
+    from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
+
     print("🧠 Scenario: Resilience - Primary Brain Failure (LMStudio 500)")
 
     factory = LLMProviderFactory()

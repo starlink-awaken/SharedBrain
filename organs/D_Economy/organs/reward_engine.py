@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Reward Engine ≡ Engine
+# 内涵 ≝ {Reward, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RewardEngine)}
+# 功能 ⊢ {Reward_Engine, Init_Reward, Validate_Engine}
+# =============================================================================
+
 """
 import logging
 _log = logging.getLogger(__name__)
@@ -13,7 +33,6 @@ Summary: '奖惩引擎 v2.0：基于 MEMRL 模型的价值反馈处理，实现�
 ---
 """
 
-from __future__ import annotations
 
 import sqlite3
 
@@ -41,7 +60,7 @@ class RewardEngine(BaseMembrane):
         else:
             self.registry_db = str(ProjectPaths.get_core_db_path("registry.db"))
 
-    def process_experience(self, exp: Experience):
+    def process_experience(self, exp: Experience) -> float:
         """[核心] 处理一个物理经验，并转化为系统激励"""
         _log.info("🎁 [Reward] 正在解析经验: %s (Action: %s)", exp.id, exp.action)
 
@@ -57,7 +76,7 @@ class RewardEngine(BaseMembrane):
         _log.info("  💸 产生效用值: %s Utility. 信誉修正: %s", utility, delta)
         return utility
 
-    def apply_feedback(self, instance_id: str, success: bool, duration_ms: float):
+    def apply_feedback(self, instance_id: str, success: bool, duration_ms: float) -> float:
         """[兼容性接口] 直接应用反馈逻辑"""
         exp = Experience(
             id=instance_id,
@@ -67,7 +86,7 @@ class RewardEngine(BaseMembrane):
         )
         return self.process_experience(exp)
 
-    def _update_node_reputation(self, instance_id: str, delta: float):
+    def _update_node_reputation(self, instance_id: str, delta: float) -> None:
         try:
             conn = sqlite3.connect(self.registry_db)
             conn.execute(

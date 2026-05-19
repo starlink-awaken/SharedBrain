@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,8 +14,16 @@ Tags:
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Check ≡ Module
+# 内涵 ≝ {Health, Check}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HealthCheck)}
+# 功能 ⊢ {Health_Check, Init_Health, Validate_Check}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # mypy: disable-error-code=valid-type
 import logging

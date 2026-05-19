@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Concurrent Harvest ≡ Test
+# 内涵 ≝ {Test, Concurrent, Harvest}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestConcurrentHarvest)}
+# 功能 ⊢ {Test_Concurrent, Concurrent_Harvest, Harvest_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -15,6 +35,7 @@
 """
 
 import asyncio
+from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -40,12 +61,12 @@ pytestmark = pytest.mark.skipif(not HAS_DEPS, reason="D_Harvest dependencies not
 
 
 @pytest.fixture
-def mock_source_registry():
+def mock_source_registry() -> MagicMock:
     """创建模拟的 SourceRegistry"""
     registry = MagicMock(spec=SourceRegistry)
     registry.sources = {}
 
-    def mock_get_source(source_id: str):
+    def mock_get_source(source_id: str) -> object:
         return registry.sources.get(source_id)
 
     registry.get_source = mock_get_source
@@ -53,21 +74,26 @@ def mock_source_registry():
 
 
 @pytest.fixture
-def mock_extractor():
+def mock_extractor() -> MagicMock:
     """创建模拟的 IContentExtractor"""
     extractor = MagicMock(spec=IContentExtractor)
     return extractor
 
 
 @pytest.fixture
-def mock_quality_gate():
+def mock_quality_gate() -> MagicMock:
     """创建模拟的 QualityGate"""
     gate = MagicMock(spec=QualityGate)
     return gate
 
 
 @pytest.fixture
-def orchestrator(mock_source_registry, mock_extractor, mock_quality_gate, tmp_path):
+def orchestrator(
+    mock_source_registry: MagicMock,
+    mock_extractor: MagicMock,
+    mock_quality_gate: MagicMock,
+    tmp_path: Path,
+) -> HarvestOrchestrator:
     """创建测试用的 HarvestOrchestrator"""
     orchestrator = HarvestOrchestrator(
         source_registry=mock_source_registry,
@@ -79,7 +105,7 @@ def orchestrator(mock_source_registry, mock_extractor, mock_quality_gate, tmp_pa
 
 
 @pytest.mark.asyncio
-async def test_concurrency_manager_execute():
+async def test_concurrency_manager_execute() -> None:
     """测试 ConcurrencyManager 单任务执行"""
     manager = ConcurrencyManager(max_concurrent=2)
 
@@ -96,7 +122,7 @@ async def test_concurrency_manager_execute():
 
 
 @pytest.mark.asyncio
-async def test_concurrency_manager_execute_with_timeout():
+async def test_concurrency_manager_execute_with_timeout() -> None:
     """测试 ConcurrencyManager 超时控制"""
     manager = ConcurrencyManager(max_concurrent=2)
 
@@ -111,7 +137,7 @@ async def test_concurrency_manager_execute_with_timeout():
 
 
 @pytest.mark.asyncio
-async def test_concurrency_manager_execute_with_error():
+async def test_concurrency_manager_execute_with_error() -> None:
     """测试 ConcurrencyManager 错误处理"""
     manager = ConcurrencyManager(max_concurrent=2)
 
@@ -125,7 +151,7 @@ async def test_concurrency_manager_execute_with_error():
 
 
 @pytest.mark.asyncio
-async def test_concurrency_manager_execute_batch():
+async def test_concurrency_manager_execute_batch() -> None:
     """测试 ConcurrencyManager 批量执行"""
     manager = ConcurrencyManager(max_concurrent=3)
 
@@ -146,7 +172,7 @@ async def test_concurrency_manager_execute_batch():
 
 
 @pytest.mark.asyncio
-async def test_concurrency_manager_concurrency_limit():
+async def test_concurrency_manager_concurrency_limit() -> None:
     """测试并发数限制"""
     max_concurrent = 2
     manager = ConcurrencyManager(max_concurrent=max_concurrent)
@@ -176,7 +202,7 @@ async def test_concurrency_manager_concurrency_limit():
 
 
 @pytest.mark.asyncio
-async def test_progress_tracker():
+async def test_progress_tracker() -> None:
     """测试进度跟踪器"""
     tracker = ProgressTracker(total=10)
 
@@ -203,7 +229,9 @@ async def test_progress_tracker():
 
 
 @pytest.mark.asyncio
-async def test_harvest_multiple_basic(orchestrator, mock_source_registry):
+async def test_harvest_multiple_basic(
+    orchestrator: HarvestOrchestrator, mock_source_registry: MagicMock
+) -> None:
     """测试并行收割基本功能"""
     # 设置模拟数据源
     for i in range(3):
@@ -238,7 +266,9 @@ async def test_harvest_multiple_basic(orchestrator, mock_source_registry):
 
 
 @pytest.mark.asyncio
-async def test_harvest_multiple_with_errors(orchestrator, mock_source_registry):
+async def test_harvest_multiple_with_errors(
+    orchestrator: HarvestOrchestrator, mock_source_registry: MagicMock
+) -> None:
     """测试并行收割错误处理"""
     # 设置模拟数据源
     for i in range(3):
@@ -273,7 +303,9 @@ async def test_harvest_multiple_with_errors(orchestrator, mock_source_registry):
 
 
 @pytest.mark.asyncio
-async def test_harvest_multiple_progress_callback(orchestrator, mock_source_registry):
+async def test_harvest_multiple_progress_callback(
+    orchestrator: HarvestOrchestrator, mock_source_registry: MagicMock
+) -> None:
     """测试并行收割进度回调"""
     # 设置模拟数据源
     for i in range(3):
@@ -292,7 +324,9 @@ async def test_harvest_multiple_progress_callback(orchestrator, mock_source_regi
 
     progress_calls = []
 
-    def progress_callback(completed, total, source_id, result):
+    def progress_callback(
+        completed: int, total: int, source_id: str, result: HarvestResult
+    ) -> None:
         progress_calls.append(
             {
                 "completed": completed,
@@ -322,7 +356,9 @@ async def test_harvest_multiple_progress_callback(orchestrator, mock_source_regi
 
 
 @pytest.mark.asyncio
-async def test_harvest_all_enabled(orchestrator, mock_source_registry):
+async def test_harvest_all_enabled(
+    orchestrator: HarvestOrchestrator, mock_source_registry: MagicMock
+) -> None:
     """测试收割所有启用的数据源"""
     # 设置模拟数据源（部分启用，部分禁用）
     mock_source_registry.sources = {
@@ -368,14 +404,14 @@ async def test_harvest_all_enabled(orchestrator, mock_source_registry):
 
 
 @pytest.mark.asyncio
-async def test_harvest_multiple_empty_list(orchestrator):
+async def test_harvest_multiple_empty_list(orchestrator: HarvestOrchestrator) -> None:
     """测试空列表处理"""
     results = await orchestrator.harvest_multiple([])
     assert results == {}
 
 
 @pytest.mark.asyncio
-async def test_harvest_statistics(orchestrator):
+async def test_harvest_statistics(orchestrator: HarvestOrchestrator) -> None:
     """测试收割统计信息"""
     results = {
         "source-1": HarvestResult(success=True, items_count=10),
@@ -396,7 +432,9 @@ async def test_harvest_statistics(orchestrator):
 
 
 @pytest.mark.asyncio
-async def test_harvest_multiple_concurrency_safety(orchestrator, mock_source_registry):
+async def test_harvest_multiple_concurrency_safety(
+    orchestrator: HarvestOrchestrator, mock_source_registry: MagicMock
+) -> None:
     """测试并发安全性"""
     num_sources = 10
 
@@ -443,7 +481,9 @@ async def test_harvest_multiple_concurrency_safety(orchestrator, mock_source_reg
 
 
 @pytest.mark.asyncio
-async def test_harvest_multiple_error_isolation(orchestrator, mock_source_registry):
+async def test_harvest_multiple_error_isolation(
+    orchestrator: HarvestOrchestrator, mock_source_registry: MagicMock
+) -> None:
     """测试错误隔离 - 一个源失败不影响其他源"""
     for i in range(3):
         source_id = f"isolation-test-{i}"

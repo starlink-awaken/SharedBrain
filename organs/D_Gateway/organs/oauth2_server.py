@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 import base64 as _base64
 
@@ -151,7 +152,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -193,7 +194,7 @@ class OAuth2Server(BaseMembrane):
         access_token_lifetime: int = 3600,
         refresh_token_lifetime: int = 86400 * 7,  # 7 天
         token_encryption_key: str | None = None,
-    ):
+    ) -> None:
         """
         初始化 OAuth2 服务器
 
@@ -253,7 +254,7 @@ class OAuth2Server(BaseMembrane):
             hashlib.sha256,
         ).hexdigest()
 
-    def register_client(self, client: OAuth2Client):
+    def register_client(self, client: OAuth2Client) -> None:
         """
         注册 OAuth2 客户端
 
@@ -606,7 +607,7 @@ class OAuth2Server(BaseMembrane):
             _log.debug("cleanup_expired_tokens: removed %d entries", len(expired_keys))
         return len(expired_keys)
 
-    def revoke_token(self, token: str):
+    def revoke_token(self, token: str) -> None:
         """
         吊销令牌
 
@@ -654,7 +655,7 @@ class OAuth2Server(BaseMembrane):
             self._authorization_codes[code] = code_entry
 
         # 5 分钟后过期
-        def _expire():
+        def _expire() -> None:
             import time as _time
 
             _time.sleep(300)  # 5 分钟

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Copilot"
 Layer: tests/unit
 Summary: SwarmOptimizer unit tests — topology optimization, detection strategies, evaluation.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Swarm Optimizer ≡ Test
+# 内涵 ≝ {Test, Swarm, Optimizer}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestSwarmOptimizer)}
+# 功能 ⊢ {Test_Swarm, Swarm_Optimizer, Optimizer_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Message Janitor Coverage ≡ Test
+# 内涵 ≝ {Test, Message, Janitor, Coverage}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestMessageJanitorCoverage)}
+# 功能 ⊢ {Test_Message, Message_Janitor, Janitor_Init}
+# =============================================================================
+
 """
 Coverage boost tests for organs/D-Execution/organs/message_janitor.py
 
@@ -5,7 +25,6 @@ Tests MessageJanitor init, start/stop lifecycle, cleanup on a real DB,
 and graceful degradation when DB is unavailable.
 """
 
-from __future__ import annotations
 
 import os
 import sqlite3

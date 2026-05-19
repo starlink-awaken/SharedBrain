@@ -72,7 +72,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -194,7 +194,7 @@ class Arena(BaseMembrane):
         self._scenarios[scenario.scenario_id] = scenario
         _log.debug("Arena: registered scenario %s", scenario.scenario_id)
 
-    def register_bug_replay(self, bug_id: str, scenario: Scenario, expected_result: Any) -> None:
+    def register_bug_replay(self, bug_id: str, scenario: Scenario, expected_result: object) -> None:
         """Register a bug replay case for regression testing."""
         self._scenarios[scenario.scenario_id] = scenario
         self._bug_replay_db[bug_id] = {

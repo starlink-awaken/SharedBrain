@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # SharedBrain B-OS (Biological OS) v10.0.0
 
 > **Maturity Level: HIVE CONSCIOUSNESS (Epoch Omega)**
@@ -34,17 +39,20 @@ The system is built on a **7-Chakra Layered Model**, enforced by the **Z-Microke
 - 🔐 **Privacy Vault**: `organs/D_Immunity/organs/privacy_vault.py` protects sensitive data boundaries.
 
 ## 🛠️ Quick Start
-1.  **Initialize**: `bos init`
-2.  **Launch Swarm**: `bos daemon start`
-3.  **Submit Vision**: `bos vision submit "Implement an autonomous agent for longevity research"`
-4.  **Monitor**: `./bin/bos pulse --follow`
+Follow the canonical onboarding guide: [`QUICKSTART.md`](./QUICKSTART.md)
+
+1.  **Initialize**: `bin/bos init`
+2.  **Launch Swarm**: `bin/bos daemon start`
+3.  **Submit Vision**: `bin/bos vision "Implement an autonomous agent for longevity research"`
+4.  **Monitor**: `bin/bos pulse --follow`
 
 ## 📜 Documentation
--   [Product Architecture](./ARCHITECTURE.md)
--   [Technology Stack](./conductor/tech-stack.md)
--   [Product Definition](./conductor/product.md)
--   [Task Tracks](./conductor/tracks.md)
--   [当前主线实施项目](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
+-   Human docs hub: [docs/README.md](./docs/README.md)
+-   Machine docs router: [docs/AGENTS.md](./docs/AGENTS.md)
+-   Product architecture baseline: [ARCHITECTURE.md](./ARCHITECTURE.md)
+-   Process docs (in-flight): [docs/99-internal/README.md](./docs/99-internal/README.md)
+-   Result docs (internal accepted): [docs/90-internal/README.md](./docs/90-internal/README.md)
+-   当前主线实施项目: [docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 
 ## 🤝 Community
 -   [Contributing](./CONTRIBUTING.md)

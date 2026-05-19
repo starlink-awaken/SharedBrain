@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 极致演化 — 极客品味与数字生命的生命周期重塑 (Apex Evolution)
 
 ## 1. Overview

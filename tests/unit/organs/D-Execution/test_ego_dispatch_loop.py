@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ego Dispatch Loop ≡ Test
+# 内涵 ≝ {Test, Ego, Dispatch, Loop}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestEgoDispatchLoop)}
+# 功能 ⊢ {Test_Ego, Ego_Dispatch, Dispatch_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: test
@@ -5,7 +25,6 @@
 # ---
 """Tests for EgoDispatchLoop — wiring EgoEngine → EgoTaskBridge → ExecutionScheduler."""
 
-from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, field

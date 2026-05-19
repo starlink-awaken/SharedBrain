@@ -11,7 +11,7 @@ import logging
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
-from typing import Any
+from typing import Any, cast
 
 from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
 from nucleus.Z_Microkernel.mesh.synapse.registry import get_synapse_registry
@@ -78,7 +78,7 @@ class InternalLlmWorker(KnowledgeEnhancementMixin, AgentDaemonBase, ISynapseWork
     def heartbeat(self) -> dict[str, Any]:
         return {"load": self.current_load, "health": "healthy", "remaining_eu": 100.0}
 
-    def _register_with_registry(self):
+    def _register_with_registry(self) -> None:
         """Register with SynapseRegistry for dynamic discovery"""
         if not HAS_SYNAPSE_REGISTRY:
             return
@@ -90,7 +90,7 @@ class InternalLlmWorker(KnowledgeEnhancementMixin, AgentDaemonBase, ISynapseWork
             _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
-    def _unregister_from_registry(self):
+    def _unregister_from_registry(self) -> None:
         """Unregister from SynapseRegistry"""
         if not HAS_SYNAPSE_REGISTRY or not self.synapse_id:
             return
@@ -101,23 +101,28 @@ class InternalLlmWorker(KnowledgeEnhancementMixin, AgentDaemonBase, ISynapseWork
         except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
-    def _execute_task_in_sandbox(self, payload, msg_id, summary):
+    def _execute_task_in_sandbox(
+        self,
+        payload: dict[str, Any] | MessageEnvelope,
+        msg_id: str,
+        summary: str,
+    ) -> tuple[dict[str, Any], float]:
         """Override to bypass file sandbox for internal LLM worker."""
         start_t = time.time()
         result = self.process_task(payload)
         return result, (time.time() - start_t) * 1000
 
-    def _resolve_oracle_result(self, result: Any) -> dict[str, Any]:
+    def _resolve_oracle_result(self, result: object) -> dict[str, Any]:
         if not inspect.isawaitable(result):
-            return result
+            return cast(dict[str, Any], result)
 
         try:
             asyncio.get_running_loop()
         except RuntimeError:
-            return asyncio.run(result)
+            return cast(dict[str, Any], asyncio.run(result))
 
         with ThreadPoolExecutor(max_workers=1) as executor:
-            return executor.submit(asyncio.run, result).result()
+            return cast(dict[str, Any], executor.submit(asyncio.run, result).result())
 
     def process_task(self, task_payload: dict[str, Any]) -> dict[str, Any]:
         """
@@ -186,7 +191,7 @@ class InternalLlmWorker(KnowledgeEnhancementMixin, AgentDaemonBase, ISynapseWork
             _log.info("❌ [{self.agent_id}] Error calling LLM: {e}")
             return {"status": "ERROR", "error": str(e), "worker_type": "InternalLlmWorker"}
 
-    def shutdown(self):
+    def shutdown(self) -> None:
         """Override shutdown to cleanup registry"""
         self._unregister_from_registry()
         super().shutdown()

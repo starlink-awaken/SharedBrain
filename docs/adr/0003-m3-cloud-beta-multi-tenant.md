@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-0003: M3 Cloud Beta - Multi-Tenant Architecture
 
 **状态:** Accepted  
@@ -65,6 +70,6 @@ Tenant
 
 ## 参考
 
-- [Cloud Deployment Guide](../../deployment/helm/bos-cloud/README.md)
-- [Billing System](../../organs/D_Cloud/organs/billing/)
+- Cloud Deployment Guide
+- Billing System
 - [Pricing Configuration](../../organs/D_Cloud/organs/billing/pricing.py)

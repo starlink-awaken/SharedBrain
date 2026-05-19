@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,14 +9,24 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'DHT-based Federation Router for cross-node bos:// routing.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dht Federation Router ≡ Router
+# 内涵 ≝ {Dht, Federation, Router}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DhtFederationRouter)}
+# 功能 ⊢ {Dht_Federation, Federation_Router, Router_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import logging
 from dataclasses import dataclass
+from types import TracebackType
 from typing import Any
 
 from nucleus.Z_Microkernel.constants import DHTDefaults
@@ -368,11 +380,16 @@ discovery and routing. It enables:
             await self._http_client.aclose()
             _log.info("[DHTFederationRouter] HTTP client closed")
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> DHTFederationRouter:
         """Async context manager entry."""
         return self
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         """Async context manager exit."""
         await self.close()
 

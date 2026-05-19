@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'QueenSystem: Template-driven hive spawn façade and lineage bridge.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Queen System ≡ Module
+# 内涵 ≝ {Queen, System}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, QueenSystem)}
+# 功能 ⊢ {Queen_System, Init_Queen, Validate_System}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from dataclasses import dataclass

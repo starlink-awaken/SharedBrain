@@ -5,6 +5,7 @@
 # ---
 """Dispatcher loop wiring EgoEngine → EgoTaskBridge → ExecutionScheduler."""
 
+
 from __future__ import annotations
 
 import logging
@@ -30,9 +31,9 @@ class EgoDispatchLoop:
 
     def __init__(
         self,
-        ego_engine: Any,
-        task_bridge: Any,
-        scheduler: Any,
+        ego_engine: object,
+        task_bridge: object,
+        scheduler: object,
         *,
         max_concurrent: int = 5,
     ) -> None:
@@ -108,7 +109,7 @@ class EgoDispatchLoop:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _dispatch_one(self, task: Any) -> dict[str, Any]:
+    def _dispatch_one(self, task: object) -> dict[str, Any]:
         """Convert and dispatch a single ``AutonomousTask``."""
         ego_task_id: str = task.task_id
 

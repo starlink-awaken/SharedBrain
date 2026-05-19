@@ -135,6 +135,7 @@
       "all surfaces: runbook_ref starts with docs/03-operations/ecosystem-rollback-runbook.md"
     ],
     "ssot_refs": [
+      "docs/04-releases/_truth/ecosystem-surface-manifest.json",
       "docs/04-releases/_truth/ecosystem-supported-journeys.json",
       "docs/04-releases/_truth/ecosystem-fail-close-contract.json",
       "docs/04-releases/_truth/ecosystem-operator-readiness.json",

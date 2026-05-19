@@ -31,7 +31,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
@@ -93,14 +92,14 @@ class GovernancePolicy:
     id: str
     name: str
     policy_type: PolicyType
-    rules: list[dict[str, Any]]
+    rules: list[dict[str, object]]
     priority: Priority
     status: PolicyStatus
     created_at: str
     updated_at: str
     version: int = 1
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "id": self.id,
             "name": self.name,
@@ -130,7 +129,7 @@ class ConflictResolution:
     reason: str
     resolved_at: str
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "conflict_id": self.conflict_id,
             "policy_ids": self.policy_ids,
@@ -186,7 +185,7 @@ class GovernanceEngine:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _connect(self):
+    def _connect(self) -> object:
         """Get database connection context manager."""
         conn = sqlite3.connect(self._db_path, check_same_thread=False)
         conn.row_factory = sqlite3.Row
@@ -280,7 +279,7 @@ class GovernanceEngine:
         return datetime.now(UTC).isoformat()
 
     @staticmethod
-    def evaluate_condition(actual: Any, condition_str: str) -> bool:
+    def evaluate_condition(actual: object, condition_str: str) -> bool:
         """Evaluate a comparison condition against an actual value.
 
         Supports: ==, !=, >, <, >=, <=
@@ -348,7 +347,7 @@ class GovernanceEngine:
         self,
         name: str,
         policy_type: PolicyType,
-        rules: list[dict[str, Any]],
+        rules: list[dict[str, object]],
         priority: Priority = Priority.MEDIUM,
     ) -> GovernancePolicy:
         """Register a new governance policy."""
@@ -425,7 +424,7 @@ class GovernanceEngine:
         return [self._row_to_policy(r) for r in rows]
 
     def update_policy(
-        self, policy_id: str, rules: list[dict[str, Any]] | None = None
+        self, policy_id: str, rules: list[dict[str, object]] | None = None
     ) -> GovernancePolicy | None:
         """Update policy rules and increment version."""
         policy = self.get_policy(policy_id)
@@ -493,8 +492,8 @@ class GovernanceEngine:
         return self.register_policy(name, policy_type, rules, priority)
 
     def execute_rule(
-        self, policy_id: str, rule_index: int, context: dict[str, Any]
-    ) -> dict[str, Any]:
+        self, policy_id: str, rule_index: int, context: dict[str, object]
+    ) -> dict[str, object]:
         """Execute a single rule from a policy."""
         policy = self.get_policy(policy_id)
         if policy is None:

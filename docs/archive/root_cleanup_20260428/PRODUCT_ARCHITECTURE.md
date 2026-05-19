@@ -423,10 +423,10 @@ bos memory share "experiment-results"
 
 ## 📚 相关文档
 
-- [系统架构](docs/02-developers/02-architecture/system-architecture.md)
-- [核心概念](docs/01-users/02-core-concepts/key-concepts.md)
-- [什么是 B-OS](docs/01-users/02-core-concepts/what-is-sharedbrain.md)
-- [架构图](docs/_assets/diagrams/)
+- [系统架构](../../02-developers/02-architecture/system-architecture.md)
+- [核心概念](../../01-users/02-core-concepts/key-concepts.md)
+- [什么是 B-OS](../../01-users/02-core-concepts/what-is-sharedbrain.md)
+- [架构图](../../_assets/diagrams/)
 
 ---
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # BM25 智能搜索模块
 
 D-Harvest 的 BM25 全文搜索实现，支持中英文混合分词。

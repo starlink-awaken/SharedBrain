@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -8,8 +10,16 @@ Layer: D
 Constraint: [!!] ZeroTrust_Enforcement
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Multi Authority Example ≡ Module
+# 内涵 ≝ {Multi, Authority, Example}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, MultiAuthorityExample)}
+# 功能 ⊢ {Multi_Authority, Authority_Example, Example_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 if __name__ == "__main__":
     print("Multi-Authority Examples")

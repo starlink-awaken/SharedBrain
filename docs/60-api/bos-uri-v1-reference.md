@@ -1,9 +1,10 @@
 ---
-Type: Reference
+Type: LeafNavigator
 Status: FROZEN
 Version: 1.0.0
 Frozen-Date: 2026-03-31
-Layer: L4
+Updated: '2026-05-17'
+Layer: L3
 Domain: docs/api
 Summary: BOS-URI v1 人类可读 API 参考 — 使用指南、示例和错误处理。
 Authority: docs/AGENTS.md
@@ -19,6 +20,56 @@ Tags:
 
 > **状态**: FROZEN v1.0.0 — 2026-03-31
 > **快速导航**: [端点清单](bos-uri-v1-endpoints.md) · [版本策略](bos-uri-v1-versioning.md) · [OpenAPI](https://petstore.swagger.io/?url=http://localhost:7420/openapi.json) · [内部指标](../02-developers/03-api/00-api-versioning-policy.md)
+
+## 🗺️ 位置与职责
+
+本页位于 `docs/60-api/`，为 operator / integrator 提供 BOS-URI v1 的冻结参考说明。
+它描述 BOS-URI 调用方式、审批控制面、错误处理和 SDK/CLI 基础用法，但不替代运行时实现和新的 Wave 1 contract matrix 真相源。
+
+## 📁 路由表
+
+| Route | Purpose | When to use |
+|---|---|---|
+| `bos-uri-v1-reference.md` | BOS-URI v1 冻结参考 | 需要查看 BOS-URI 基础调用、审批、错误格式时 |
+| `68-bos-execution-contract-matrix.md` | Wave 1 执行契约矩阵 | 需要核对 `_control_plane` / fallback 当前真相时 |
+| `bos-uri-v1-endpoints.md` | 端点索引 | 需要浏览具体 BOS-URI endpoint surface 时 |
+| `bos-uri-v1-versioning.md` | 版本策略 | 需要理解 v1 冻结边界与后续兼容策略时 |
+| `../01-users/03-guides/cli-guide.md` | CLI guide | 需要从 `bos call` / operator path 理解调用方式时 |
+
+## ✍️ 操作规范
+
+- 本页保持 `FROZEN` 语义：新增运行时真相应优先落到专门 truth/reference 页面，再决定是否补充这里的历史参考。
+- `_control_plane` 与 fallback 说明必须与 `68-bos-execution-contract-matrix.md` 保持一致。
+- 示例保持可复制验证，不把过时 CLI/daemon 路径写成推荐默认值。
+
+## 🔗 依赖关系
+
+- 上级入口：`README.md`
+- 运行时真相：`68-bos-execution-contract-matrix.md`
+- 相关 guide：`../01-users/03-guides/cli-guide.md`
+- 实现来源：`nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/60-api/bos-uri-v1-reference.md
+python3 -m pytest tests/unit/nucleus/Z-Microkernel/infrastructure/bos_daemon/test_execution_contract.py \
+  tests/unit/nucleus/bos_daemon/test_api_routes.py \
+  -q --override-ini="addopts=" --tb=no
+python3 ./bin/bos call --help >/dev/null
+```
+
+## 📚 文档位置
+
+- API 导航：`docs/60-api/README.md`
+- 执行契约矩阵：`68-bos-execution-contract-matrix.md`
+- CLI guide：`../01-users/03-guides/cli-guide.md`
+- Daemon API：`nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py`
+
+## 🔄 如何更新本文件
+
+- 只有在 v1 冻结参考必须同步运行时真相时才更新本页。
+- 修改后重新运行本页列出的 `context_compiler`、focused pytest 和 CLI smoke。
 
 ---
 
@@ -100,6 +151,30 @@ curl -s http://127.0.0.1:7420/events/stream
 
 ### 2.3 审批流程（Governance）
 
+Wave 1 执行契约冻结了 `_control_plane` 行为：
+
+- `bos://execution/*` 使用 `session_auto_attach_and_gate`：CLI 会 auto-attach 当前 possession session，daemon gate 会消费并评估 `_control_plane`。
+- 其他 BOS URI 使用 `passthrough_only`：daemon gate 不会消费 `_control_plane`，CLI 只会透传显式 `--control-plane` / `_control_plane`。
+- 仅 `bos://execution/swarm/governance_action` 允许 unresolved execution fallback。
+
+| Contract slice | Frozen mode | Meaning |
+|---|---|---|
+| `bos://execution/*` | `session_auto_attach_and_gate` | 自动附着 active session，并进入治理 gate |
+| other `bos://*` | `passthrough_only` | 仅透传显式 `_control_plane`，不触发 daemon gate |
+
+Operator 上手时，推荐先走 task/approval CLI 旅程，再按需下钻到原始 RPC：
+
+```bash
+bin/bos task submit --intent "Summarise the current repository status" --yes
+bin/bos task status <task_id>
+bin/bos results show <task_id>
+
+# Only when approval is required:
+bin/bos approval pending --limit 10
+bin/bos approval show <proposal_id>
+bin/bos approval submit <proposal_id> --approver you --reason "looks good"
+```
+
 当 `bos://execution/*` URI 被角色策略拦截时，返回 HTTP 202：
 
 ```bash
@@ -117,6 +192,10 @@ curl -s -X POST http://127.0.0.1:7420/bos/rpc \
     }
   }'
 # → HTTP 202: {"status": "approval_required", "proposal_id": "..."}
+
+# CLI 显式传入控制面 envelope（仅在需要覆盖 auto-attach 时）
+./bin/bos call bos://execution/status \
+  --control-plane '{"role_state":{"role_id":"operator"},"policies":[]}'
 
 # 查询待审批提案
 curl -s http://127.0.0.1:7420/approval/pending

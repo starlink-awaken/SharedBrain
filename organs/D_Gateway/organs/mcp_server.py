@@ -120,7 +120,7 @@ class BosMcpServer(BaseMembrane):
             return {"status": "error", "message": str(e)}
 
 
-def _get_synapse_link() -> Any | None:
+def _get_synapse_link() -> object | None:
     """Compatibility hook used by mcp_tools synapse handlers."""
     if _synapse_link is not None:
         return _synapse_link
@@ -188,7 +188,7 @@ class MCPClient(BaseMembrane):
         super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
         self.endpoint = endpoint
 
-    def _post(self, method: str, params: dict[str, Any]) -> Any:
+    def _post(self, method: str, params: dict[str, object]) -> object:
         payload = json.dumps(
             {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
         ).encode("utf-8")
@@ -205,7 +205,7 @@ class MCPClient(BaseMembrane):
         return data
 
     @staticmethod
-    def _as_result_dict(result: Any) -> dict[str, Any]:
+    def _as_result_dict(result: object) -> dict[str, object]:
         if isinstance(result, dict):
             return result
         return {
@@ -221,7 +221,7 @@ class MCPClient(BaseMembrane):
             return bool(result.get("pong", False))
         return bool(result)
 
-    def post_result(self, task_id: str, worker_id: str, **kwargs: Any) -> dict[str, Any]:
+    def post_result(self, task_id: str, worker_id: str, **kwargs: object) -> dict[str, object]:
         params = {"task_id": task_id, "worker_id": worker_id, **kwargs}
         return self._as_result_dict(self._post("post_result", params))
 

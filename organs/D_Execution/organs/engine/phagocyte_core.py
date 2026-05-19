@@ -1,16 +1,17 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import os
-from typing import Any
 
 from organs.D_Execution.organs.intent_digestor import Digestor
 
@@ -19,7 +20,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -110,7 +111,7 @@ class PhagocyteCore(BaseMembrane):
         self._refactor_engine = RefactoringEngine() if RefactoringEngine else None
         self._auditor = _auditor
 
-    def scan_trash(self, trash_dir: str = "support/trash"):
+    def scan_trash(self, trash_dir: str = "support/trash") -> None:
         """扫描 legacy 目录并自动创建吞噬意图粒子。
 
         Args:

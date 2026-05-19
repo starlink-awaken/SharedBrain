@@ -3,6 +3,7 @@ title: FAQ — 常见问题
 domain: docs
 layer: documentation
 status: active
+Authority: docs/AGENTS.md
 ---
 
 # FAQ — 常见问题 (Frequently Asked Questions)

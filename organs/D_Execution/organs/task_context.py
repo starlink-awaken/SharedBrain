@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
@@ -190,7 +192,7 @@ class TaskContext:
         return self._status
 
     @status.setter
-    def status(self, value: TaskStatus):
+    def status(self, value: TaskStatus) -> None:
         self._status = value
 
     @property
@@ -198,7 +200,7 @@ class TaskContext:
         return self._assigned_worker
 
     @assigned_worker.setter
-    def assigned_worker(self, value: str | None):
+    def assigned_worker(self, value: str | None) -> None:
         self._assigned_worker = value
         if value and not self._started_at:
             self._started_at = datetime.now(UTC)

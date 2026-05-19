@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Metrics collection for StateMgmt component.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# State Mgmt Metrics ≡ Module
+# 内涵 ≝ {State, Mgmt, Metrics}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, StateMgmtMetrics)}
+# 功能 ⊢ {State_Mgmt, Mgmt_Metrics, Metrics_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time

@@ -7,6 +7,7 @@ Layer: L0
 Domain: Overview
 Summary: SharedBrain B-OS - Complete Product & Architecture Overview
 Tags: [overview, architecture, product, features]
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain B-OS - 产品与架构全景图
@@ -430,10 +431,10 @@ bos heal run
 |------|------|
 | [README.md](../../README.md) | 项目入口与快速开始 |
 | [ARCHITECTURE.md](../../ARCHITECTURE.md) | 详细架构设计 |
-| [docs/archive/root_cleanup_20260428/SOUL.md](../../docs/archive/root_cleanup_20260428/SOUL.md) | 数字生命宪法 |
+| docs/archive/root_cleanup_20260428/SOUL.md | 数字生命宪法 |
 | [AGENTS.md](../../AGENTS.md) | Agent 操作协议 |
-| [Extension Guide](../30-user-guides/extension-framework-guide.md) | 扩展框架指南 |
-| [Dashboard Guide](../30-user-guides/dashboard-guide.md) | Dashboard v2.0 指南 |
+| Extension Guide | 扩展框架指南 |
+| Dashboard Guide | Dashboard v2.0 指南 |
 
 ---
 

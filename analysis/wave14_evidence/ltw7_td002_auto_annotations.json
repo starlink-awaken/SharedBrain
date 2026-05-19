@@ -1,0 +1,30 @@
+{
+  "todo_id": "ltw7-lane-td002-auto-annotations",
+  "wave": "wave14",
+  "lane": "LTW7",
+  "debt": "TD-002",
+  "generated_at": "2026-05-13T04:53:10Z",
+  "scope": {
+    "lanes": [
+      {
+        "name": "td002-cloud-ann",
+        "artifact": "analysis/wave14_evidence/ltw7_td002_cloud_ann.json",
+        "before": 23,
+        "after": 0
+      },
+      {
+        "name": "td002-continuity-voice-ann",
+        "artifact": "analysis/wave14_evidence/ltw7_td002_continuity_voice_ann.json",
+        "before": 34,
+        "after": 0
+      }
+    ],
+    "global_ann_debt": {
+      "before": 3135,
+      "after": 3078,
+      "delta": -57
+    }
+  },
+  "status": "partial_reduction",
+  "result": "TD-002 remains IN_PROGRESS with reduced ANN backlog."
+}

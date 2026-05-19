@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M11 Structured Errors ≡ Test
+# 内涵 ≝ {Test, M11, Structured, Errors}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM11StructuredErrors)}
+# 功能 ⊢ {Test_M11, M11_Structured, Structured_Init}
+# =============================================================================
+
 """
 # ---
 # domain: tests/unit
@@ -9,7 +29,6 @@ Unit tests for nucleus/interfaces/structured_errors.py — TD-004.
 Covers StructuredError and the four worker-level subclasses.
 """
 
-from __future__ import annotations
 
 import json
 import math

@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Immunity
 # layer: organ
@@ -13,7 +24,6 @@
 # 外延 ≝ {e | e ∈ D-Immunity ∧ monitors(e, AgentBehavior)}
 # 功能 ⊢ {TrackCallRate, DetectAnomaly, TriggerFreeze}
 # =============================================================================
-from __future__ import annotations
 
 import logging
 import threading

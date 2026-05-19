@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Governance Committee ≡ Test
+# 内涵 ≝ {Test, M10, Governance, Committee}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10GovernanceCommittee)}
+# 功能 ⊢ {Test_M10, M10_Governance, Governance_Init}
+# =============================================================================
+
 """Unit tests for D-Governance Committee module.
 
 Covers CommitteeFactory, Committee, DeliberationResult, ADRRecord.
 """
 
-from __future__ import annotations
 
 from organs.D_Governance.organs.collab_protocol import ADRRecord, CollabProtocolRegistry
 from organs.D_Governance.organs.committee import (

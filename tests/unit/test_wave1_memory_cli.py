@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -15,8 +17,16 @@ Tags:
 Authority: EPOCH DELTA Wave 1-B committee resolution
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Wave1 Memory Cli ≡ Test
+# 内涵 ≝ {Test, Wave1, Memory, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestWave1MemoryCli)}
+# 功能 ⊢ {Test_Wave1, Wave1_Memory, Memory_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

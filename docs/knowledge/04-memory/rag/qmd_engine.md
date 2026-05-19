@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # QMD: 本地优先的RAG搜索引擎
 
 链接: https://zhuanlan.zhihu.com/p/2016471943256254194

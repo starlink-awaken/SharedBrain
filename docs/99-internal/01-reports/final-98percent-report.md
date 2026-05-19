@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 冲刺98%+成熟度 - 最终完成报告
 
 ## 🎯 项目目标达成

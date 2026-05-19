@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # P2 全面设计文档 — SharedBrain B-OS 六大场景修复 (续)
 
 ## Context

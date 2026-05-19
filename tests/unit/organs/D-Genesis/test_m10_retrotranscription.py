@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Retrotranscription ≡ Test
+# 内涵 ≝ {Test, M10, Retrotranscription}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestM10Retrotranscription)}
+# 功能 ⊢ {Test_M10, M10_Retrotranscription, Retrotranscription_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: test
@@ -12,11 +32,8 @@ Covers four components that close the retrotranscription loop:
   4. SporeDistiller fallback distillation  (distill → genome)
 """
 
-from __future__ import annotations
 
 import asyncio
-import importlib
-import importlib.util
 import tempfile
 import time
 from dataclasses import dataclass
@@ -24,6 +41,8 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+
+from tests.unit.bootstrap import load_module_from_path
 
 # ═══════════════════════════════════════════════════════════════════════════════
 # 1. LearningEvolutionBridge
@@ -302,16 +321,10 @@ def _load_harvest_scheduler_module():
     directory.  Loading from the canonical path guarantees access to
     the ``_evolve_entries`` / ``harvest_and_evolve*`` methods.
     """
-    import sys
-
-    spec = importlib.util.spec_from_file_location(
+    return load_module_from_path(
         "harvest_scheduler_full",
         "organs/D-Governance/organs/harvest_scheduler.py",
     )
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["harvest_scheduler_full"] = mod
-    spec.loader.exec_module(mod)
-    return mod
 
 
 class TestHarvestSchedulerEvolution:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Intelligence
 # layer: organ
@@ -13,14 +15,13 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
 import os
 import sqlite3
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -66,7 +67,7 @@ _log = logging.getLogger(__name__)
 class PerceptionManager(BaseMembrane):
     """感知管理器 - 管理环境感知、资源发现和事件触发"""
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None) -> None:
         """
         初始化感知管理器
 
@@ -84,7 +85,7 @@ class PerceptionManager(BaseMembrane):
         self._monitoring_task = None
         self.initialize()
 
-    def _get_connection(self):
+    def _get_connection(self) -> Generator[sqlite3.Connection]:
         """获取数据库连接"""
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")
@@ -247,13 +248,13 @@ class PerceptionManager(BaseMembrane):
                     monitor_id: str,
                     path: str,
                     callback: Callable,
-                ):
+                ) -> None:
                     self.manager = manager
                     self.monitor_id = monitor_id
                     self.path = path
                     self.callback = callback
 
-                def on_created(self, event):
+                def on_created(self, event: object) -> None:
                     if not event.is_directory:
                         self.manager.trigger_event(
                             "file_created",
@@ -267,7 +268,7 @@ class PerceptionManager(BaseMembrane):
                         if self.callback:
                             self.callback("created", event.src_path)
 
-                def on_modified(self, event):
+                def on_modified(self, event: object) -> None:
                     if not event.is_directory:
                         self.manager.trigger_event(
                             "file_modified",
@@ -281,7 +282,7 @@ class PerceptionManager(BaseMembrane):
                         if self.callback:
                             self.callback("modified", event.src_path)
 
-                def on_deleted(self, event):
+                def on_deleted(self, event: object) -> None:
                     if not event.is_directory:
                         self.manager.trigger_event(
                             "file_deleted",
@@ -295,7 +296,7 @@ class PerceptionManager(BaseMembrane):
                         if self.callback:
                             self.callback("deleted", event.src_path)
 
-                def on_moved(self, event):
+                def on_moved(self, event: object) -> None:
                     if not event.is_directory:
                         self.manager.trigger_event(
                             "file_moved",

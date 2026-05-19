@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L3
 Summary: Test suite for D-Economy URI route registration failure scenarios.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Uri Registrar Failure ≡ Test
+# 内涵 ≝ {Test, Uri, Registrar, Failure}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestUriRegistrarFailure)}
+# 功能 ⊢ {Test_Uri, Uri_Registrar, Registrar_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 from unittest.mock import MagicMock, patch

@@ -1,10 +1,29 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Check Import Layer Isolation ≡ Module
+# 内涵 ≝ {Check, Import, Layer, Isolation}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CheckImportLayerIsolation)}
+# 功能 ⊢ {Check_Import, Import_Layer, Layer_Init}
+# =============================================================================
+
 """Check import layer isolation violations.
 
 Enforces that Z-Spore, Z-Microkernel, and organs layers do not directly
 import from nucleus.interfaces. They must use the facade modules instead.
 """
-from __future__ import annotations
 
 import subprocess
 import sys

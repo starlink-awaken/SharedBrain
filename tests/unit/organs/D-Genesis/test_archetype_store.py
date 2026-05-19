@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Archetype Store ≡ Test
+# 内涵 ≝ {Test, Archetype, Store}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestArchetypeStore)}
+# 功能 ⊢ {Test_Archetype, Archetype_Store, Store_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import threading
 

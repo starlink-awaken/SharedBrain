@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import hashlib
 import hmac
@@ -22,7 +24,7 @@ except ImportError:
     class BaseMembrane:  # type: ignore[no-redef]
         """Fallback stub when nucleus is not importable."""
 
-        def __init__(self, metadata_path: str = "unknown", **kwargs) -> None:
+        def __init__(self, metadata_path: str = "unknown", **kwargs: object) -> None:
             pass
 
         def validate_internal_state(self) -> bool:
@@ -76,7 +78,7 @@ logger = logging.getLogger("bos.memory.vector_gateway")
 class VectorMemoryGatewayV2(BaseMembrane):
     """Vector memory gateway with pluggable backends."""
 
-    def __init__(self, backend_preference: str | None = None):
+    def __init__(self, backend_preference: str | None = None) -> None:
         """
         Initialize the vector memory gateway.
 
@@ -112,7 +114,7 @@ class VectorMemoryGatewayV2(BaseMembrane):
         # Set default backend preference
         self.backend_preference = backend_preference or os.environ.get("BOS_VECTOR_BACKEND", "auto")
 
-    def _get_backend(self, role: str) -> Any:
+    def _get_backend(self, role: str) -> object:
         """
         Get or create backend for the specified role.
 

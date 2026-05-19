@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Z-Microkernel
 Summary: 'InstanceRegistry: Weak-reference based tracking of active class instances.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Instance Registry ≡ Module
+# 内涵 ≝ {Instance, Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, InstanceRegistry)}
+# 功能 ⊢ {Instance_Registry, Init_Instance, Validate_Registry}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import weakref

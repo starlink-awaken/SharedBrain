@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Architecture Debt Ledger v4
 
 > D-Memory + D-Execution + D-Bus + D-Membrane + P2P 架构债务清单

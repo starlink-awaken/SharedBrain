@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain Hive Sovereignty Blueprint Design
 
 **Goal:** 在现有 SharedBrain B-OS 架构之上，建立一套兼容当前实现、可持续迭代、可商业化运营的“蜂巢数字生命协议”，统一主权、角色、附身、群体协作、记忆挂载与治理机制。

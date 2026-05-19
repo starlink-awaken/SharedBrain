@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Authority: organs/D-Memory/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -49,7 +50,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -59,21 +60,43 @@ _log = logging.getLogger(__name__)
 class QueryResultCache:
     """TTL-based cache for query results with hot query tracking."""
 
-    def __init__(self, ttl_seconds: int = 300, max_size: int = 1000):
+    def __init__(self, ttl_seconds: int = 300, max_size: int = 1000) -> None:
         self.ttl_seconds = ttl_seconds
         self.max_size = max_size
         self._cache: OrderedDict[str, tuple[list, float]] = OrderedDict()
         self._query_counts: dict[str, int] = {}
 
-    def _hash_query(self, query: str, top_k: int, entity_types: list[str] | None) -> str:
+    def _hash_query(
+        self,
+        query: str,
+        top_k: int,
+        entity_types: list[str] | None,
+        *,
+        min_score: float = 0.0,
+        expand_graph: bool = True,
+    ) -> str:
         """Generate cache key from query parameters."""
 
         types_str = ",".join(sorted(entity_types or []))
-        return f"{query}:{top_k}:{types_str}"
+        return f"{query}:{top_k}:{types_str}:{min_score}:{int(expand_graph)}"
 
-    def get(self, query: str, top_k: int, entity_types: list[str] | None) -> list | None:
+    def get(
+        self,
+        query: str,
+        top_k: int,
+        entity_types: list[str] | None,
+        *,
+        min_score: float = 0.0,
+        expand_graph: bool = True,
+    ) -> list | None:
         """Get cached results if not expired."""
-        key = self._hash_query(query, top_k, entity_types)
+        key = self._hash_query(
+            query,
+            top_k,
+            entity_types,
+            min_score=min_score,
+            expand_graph=expand_graph,
+        )
 
         if key not in self._cache:
             return None
@@ -90,9 +113,24 @@ class QueryResultCache:
         self._query_counts[key] = self._query_counts.get(key, 0) + 1
         return results
 
-    def set(self, query: str, top_k: int, entity_types: list[str] | None, results: list) -> None:
+    def set(
+        self,
+        query: str,
+        top_k: int,
+        entity_types: list[str] | None,
+        results: list,
+        *,
+        min_score: float = 0.0,
+        expand_graph: bool = True,
+    ) -> None:
         """Cache results with current timestamp."""
-        key = self._hash_query(query, top_k, entity_types)
+        key = self._hash_query(
+            query,
+            top_k,
+            entity_types,
+            min_score=min_score,
+            expand_graph=expand_graph,
+        )
 
         # Evict oldest if at capacity
         if len(self._cache) >= self.max_size and key not in self._cache:
@@ -128,7 +166,7 @@ class SearchResult:
     final_score: float = 0.0
     explanation: dict = field(default_factory=dict)
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, object]:
         return {
             "entity": {"id": self.entity.entity_id, "name": self.entity.name},
             "vector_score": self.vector_score,
@@ -147,7 +185,7 @@ class EmbeddingCache(BaseMembrane):
         cache_path: str | None = None,
         max_memory_entries: int = 1000,
         max_memory_mb: float = 450.0,
-        **kwargs,
+        **kwargs: object,
     ) -> None:
         super().__init__()
         self.max_memory_entries = max_memory_entries
@@ -162,7 +200,7 @@ class EmbeddingCache(BaseMembrane):
         self._cache_misses = 0
         self._current_memory_bytes = 0
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         self._provider.execute(
             """
             CREATE TABLE IF NOT EXISTS embeddings (
@@ -303,7 +341,10 @@ class EmbeddingManager(BaseMembrane):
     """Manages text embeddings using sentence-transformers."""
 
     def __init__(
-        self, model_name: str = "all-MiniLM-L6-v2", cache: EmbeddingCache | None = None, **kwargs
+        self,
+        model_name: str = "all-MiniLM-L6-v2",
+        cache: EmbeddingCache | None = None,
+        **kwargs: object,
     ) -> None:
         super().__init__()
         self.cache = cache or EmbeddingCache()
@@ -319,7 +360,7 @@ class EmbeddingManager(BaseMembrane):
     def vector_dimension(self) -> int:
         return self._vector_dim
 
-    def _get_model(self):
+    def _get_model(self) -> object:
         if not HAS_SENTENCE_TRANSFORMERS:
             raise RuntimeError("sentence-transformers is not installed")
 
@@ -363,7 +404,7 @@ class EmbeddingManager(BaseMembrane):
             return 0.0
         return max(0.0, float(np.dot(a, b) / (norm_a * norm_b)))
 
-    def get_stats(self):
+    def get_stats(self) -> dict[str, object]:
         return {"mock": False, "cached_embeddings": self.cache.get_stats()["memory_entries"]}
 
 
@@ -372,13 +413,13 @@ class SemanticSearchEngine(BaseMembrane):
 
     def __init__(
         self,
-        graph_store=None,
-        embedding_manager=None,
+        graph_store: GraphStore | None = None,
+        embedding_manager: EmbeddingManager | None = None,
         weights: dict[str, float] | None = None,
-        meta_protocol_service=None,
+        meta_protocol_service: object | None = None,
         query_cache_ttl: int = 300,
         query_cache_max_size: int = 1000,
-        **kwargs,
+        **kwargs: object,
     ) -> None:
         super().__init__()
         self.graph_store = graph_store
@@ -439,6 +480,47 @@ class SemanticSearchEngine(BaseMembrane):
         if "popularity" in entity.properties:
             return float(entity.properties["popularity"])
         return 0.1
+
+    def _lookup_query_cache(
+        self,
+        query: str,
+        top_k: int,
+        entity_types: list[str] | None,
+        *,
+        min_score: float,
+        expand_graph: bool,
+    ) -> list[SearchResult] | None:
+        cached_results = self.query_cache.get(
+            query,
+            top_k,
+            entity_types,
+            min_score=min_score,
+            expand_graph=expand_graph,
+        )
+        if cached_results is None:
+            self._stats["cache_misses"] += 1
+            return None
+        self._stats["cache_hits"] += 1
+        return cached_results
+
+    def _cache_query_results(
+        self,
+        query: str,
+        top_k: int,
+        entity_types: list[str] | None,
+        results: list[SearchResult],
+        *,
+        min_score: float,
+        expand_graph: bool,
+    ) -> None:
+        self.query_cache.set(
+            query,
+            top_k,
+            entity_types,
+            results,
+            min_score=min_score,
+            expand_graph=expand_graph,
+        )
 
     def _enhance_with_op7_knowledge(
         self, query: str, results: list[SearchResult]
@@ -514,21 +596,24 @@ class SemanticSearchEngine(BaseMembrane):
         entity_types: list[str] | None = None,
         min_score: float = 0.0,
         expand_graph: bool = True,
-        **kwargs,
+        **kwargs: object,
     ) -> list[SearchResult]:
 
         start_time = time.time()
 
         # Check query cache first (ISC-2)
-        cached_results = self.query_cache.get(query, top_k, entity_types)
+        cached_results = self._lookup_query_cache(
+            query,
+            top_k,
+            entity_types,
+            min_score=min_score,
+            expand_graph=expand_graph,
+        )
         if cached_results is not None:
-            self._stats["cache_hits"] += 1
             self._stats["search_count"] += 1
             elapsed = (time.time() - start_time) * 1000
             self._stats["total_search_time_ms"] += elapsed
             return cached_results
-
-        self._stats["cache_misses"] += 1
 
         try:
             query_vec = self.embedding_manager.embed_query(query)
@@ -607,7 +692,14 @@ class SemanticSearchEngine(BaseMembrane):
             final_results = results[:top_k]
 
             # Cache the results (ISC-3)
-            self.query_cache.set(query, top_k, entity_types, final_results)
+            self._cache_query_results(
+                query,
+                top_k,
+                entity_types,
+                final_results,
+                min_score=min_score,
+                expand_graph=expand_graph,
+            )
 
             return final_results
 
@@ -673,7 +765,7 @@ class SemanticSearchEngine(BaseMembrane):
 
 
 def create_semantic_search_engine(
-    db_path: str | None = None, cache_path: str | None = None, **kwargs
+    db_path: str | None = None, cache_path: str | None = None, **kwargs: object
 ) -> SemanticSearchEngine:
     store = GraphStore(db_path=db_path) if db_path else None
     cache = EmbeddingCache(cache_path=cache_path)
@@ -681,7 +773,9 @@ def create_semantic_search_engine(
     return SemanticSearchEngine(graph_store=store, embedding_manager=manager)
 
 
-def quick_search(query: str, documents: list[str], top_k: int = 5, **kwargs) -> list[SearchResult]:
+def quick_search(
+    query: str, documents: list[str], top_k: int = 5, **kwargs: object
+) -> list[SearchResult]:
     """One-off semantic search over a list of strings."""
     engine = create_semantic_search_engine()
     for i, doc in enumerate(documents):

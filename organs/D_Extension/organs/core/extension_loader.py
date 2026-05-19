@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Extension/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -34,7 +35,8 @@ import zipfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from types import ModuleType
+from typing import Any, Protocol
 
 import yaml
 
@@ -123,6 +125,12 @@ class _FallbackSecurityReport:
     signature_valid: bool | None = None
 
 
+class _SecurityReportLike(Protocol):
+    passed: bool
+    score: float
+    threat_level: int
+
+
 _FALLBACK_SECURITY_PATTERN_SPECS = [
     ("__import__(", "code_injection", "high", "Dynamic import pattern"),
     ("compile(", "code_injection", "high", "Dynamic code compilation"),
@@ -170,7 +178,7 @@ class ExtensionLoader(BaseMembrane):
     SECURITY_MODERATE = "moderate"  # Reject critical/high findings
     SECURITY_PERMISSIVE = "permissive"  # Reject only critical
 
-    def __init__(self, security_policy: str = SECURITY_MODERATE):
+    def __init__(self, security_policy: str = SECURITY_MODERATE) -> None:
         super().__init__(metadata_path="organs/D-Extension/organs/core/extension_loader.py")
 
         self._loaded_extensions: dict[str, UnifiedExtension] = {}
@@ -541,7 +549,7 @@ class ExtensionLoader(BaseMembrane):
             _log.error("Failed to read manifest from %s: %s", path, e)
             return None
 
-    def _import_extension_module(self, path: Path, extension_id: str) -> Any:
+    def _import_extension_module(self, path: Path, extension_id: str) -> ModuleType | None:
         """Import extension module from path."""
         # Find the main module file
         module_file = path / "__init__.py"
@@ -574,7 +582,7 @@ class ExtensionLoader(BaseMembrane):
             _log.error("Failed to import module from %s: %s", module_file, e)
             return None
 
-    def _find_extension_class(self, module: Any) -> type[UnifiedExtension] | None:
+    def _find_extension_class(self, module: ModuleType) -> type[UnifiedExtension] | None:
         """Find UnifiedExtension subclass in module."""
         for name in dir(module):
             obj = getattr(module, name)
@@ -604,7 +612,7 @@ class ExtensionLoader(BaseMembrane):
             _log.error("Checksum verification failed: %s", e)
             return False
 
-    def _perform_security_scan(self, path: Path) -> Any:
+    def _perform_security_scan(self, path: Path) -> _FallbackSecurityReport:
         """Perform security scan on extension package."""
         # If a custom validator is set, use it
         if self._security_validator:
@@ -716,7 +724,7 @@ class ExtensionLoader(BaseMembrane):
     # Phase 2: Security Methods
     # =================================================================
 
-    def _perform_security_validation(self, package_path: Path) -> Any:
+    def _perform_security_validation(self, package_path: Path) -> _SecurityReportLike:
         """
         Perform comprehensive security validation (Phase 2).
 
@@ -732,7 +740,7 @@ class ExtensionLoader(BaseMembrane):
             # Fallback to basic validation
             return self._perform_security_scan(package_path)
 
-    def _check_security_policy(self, report: Any) -> bool:
+    def _check_security_policy(self, report: _SecurityReportLike | None) -> bool:
         """
         Check if security report passes current policy.
 
@@ -766,7 +774,7 @@ class ExtensionLoader(BaseMembrane):
     def _load_in_sandbox(
         self,
         package_path: Path,
-        security_report: Any,
+        security_report: _SecurityReportLike,
     ) -> LoadResult:
         """
         Load extension in sandbox (Phase 2).

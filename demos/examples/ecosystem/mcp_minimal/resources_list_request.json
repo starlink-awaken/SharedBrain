@@ -1,0 +1,6 @@
+{
+  "jsonrpc": "2.0",
+  "id": "starter-resources-list",
+  "method": "resources/list",
+  "params": {}
+}

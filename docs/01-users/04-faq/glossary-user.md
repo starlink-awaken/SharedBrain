@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS 术语表
 
 > B-OS 核心概念、术语和缩略语定义

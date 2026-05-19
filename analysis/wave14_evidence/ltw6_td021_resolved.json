@@ -1,0 +1,41 @@
+{
+  "todo_id": "ltw6-lane-td021-residual",
+  "wave": "wave14",
+  "lane": "LTW6",
+  "debt": "TD-021",
+  "generated_at": "2026-05-13T03:50:48Z",
+  "scope": {
+    "files_refactored": [
+      "tests/unit/nucleus/test_hot_loader.py",
+      "tests/unit/nucleus/test_hot_reload_state_persistence.py",
+      "tests/unit/nucleus/test_instance_patching_safety.py",
+      "tests/unit/test_script_artifact_hygiene.py",
+      "tests/unit/test_legacy_test_import_hygiene.py"
+    ],
+    "changes": [
+      "replace direct sys.path.insert/remove with monkeypatch.syspath_prepend in hot-reload tests",
+      "replace temporary sys.path push/pop with shared load_module_from_path helper",
+      "add fail-close AST guard to keep sys.path mutation scoped to bootstrap helpers"
+    ]
+  },
+  "residual_audit": {
+    "non_bootstrap_sys_path_mutations": {
+      "command": "python3 AST scan over tests/**/*.py excluding tests/**/bootstrap.py",
+      "result": "0"
+    },
+    "non_helper_importlib_bootstrap_calls": {
+      "command": "python3 AST scan over tests/**/*.py excluding unit/bootstrap.py, integration/bootstrap.py, unit/organs/_compat_loader.py",
+      "result": "0"
+    }
+  },
+  "focused_validation": {
+    "ruff": {
+      "command": ".venv/bin/ruff check tests/unit/nucleus/test_hot_loader.py tests/unit/nucleus/test_hot_reload_state_persistence.py tests/unit/nucleus/test_instance_patching_safety.py tests/unit/test_script_artifact_hygiene.py tests/unit/test_legacy_test_import_hygiene.py",
+      "result": "pass"
+    },
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/nucleus/test_hot_loader.py tests/unit/nucleus/test_hot_reload_state_persistence.py tests/unit/nucleus/test_instance_patching_safety.py tests/unit/test_script_artifact_hygiene.py tests/unit/test_legacy_test_import_hygiene.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no",
+      "result": "pass (46 passed)"
+    }
+  }
+}

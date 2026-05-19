@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Downstream Trigger ≡ Test
+# 内涵 ≝ {Test, Downstream, Trigger}
+# 外延 ≝ {e | e ∈ D-Harvest ∧ implements(e, TestDownstreamTrigger)}
+# 功能 ⊢ {Test_Downstream, Downstream_Trigger, Trigger_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: unit
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 from pathlib import Path

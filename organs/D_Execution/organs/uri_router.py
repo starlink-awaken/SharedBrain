@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import fnmatch
 import logging
@@ -70,7 +72,7 @@ class BosURIRouter(IURIRouter, BaseMembrane):
 
     _BOS_PATTERN = re.compile(r"^bos://([^/]+)/([^/]+)/([^/]+)$")
 
-    def __init__(self, synapse_registry=None) -> None:
+    def __init__(self, synapse_registry: object | None = None) -> None:
         super().__init__()
         self._routes: dict[str, str] = {}
         self._registry = synapse_registry
@@ -133,7 +135,9 @@ class CrossNodeURIRouter(BosURIRouter, BaseMembrane):
 
     _CROSS_NODE_PATTERN = re.compile(r"^bos://node-([^/]+)/([^/]+)/([^/]+)/([^/]+)$")
 
-    def __init__(self, federation_router=None, synapse_registry=None) -> None:
+    def __init__(
+        self, federation_router: object | None = None, synapse_registry: object | None = None
+    ) -> None:
         super().__init__(synapse_registry=synapse_registry)
         self._federation = federation_router
 
@@ -156,7 +160,7 @@ class CrossNodeURIRouter(BosURIRouter, BaseMembrane):
         # Local URI — standard resolution
         return super().resolve_uri(uri)
 
-    def route_cross_node(self, uri: str, envelope) -> dict:
+    def route_cross_node(self, uri: str, envelope: object) -> dict[str, object]:
         """
         High-level helper: parse cross-node URI and forward envelope via FederationRouter.
         Returns the receipt dict from the remote node.

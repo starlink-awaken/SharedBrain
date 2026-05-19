@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Service
@@ -9,8 +11,16 @@ Summary: "Shared prompt templates for the D-Memory cognitive sifter."
 Authority: AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Prompts ≡ Module
+# 内涵 ≝ {Prompts}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Prompts)}
+# 功能 ⊢ {Init_Prompts, Execute_Prompts, Validate_Prompts}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from typing import Any
 

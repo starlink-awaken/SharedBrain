@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Spawn Child Instance ≡ Module
+# 内涵 ≝ {Spawn, Child, Instance}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, SpawnChildInstance)}
+# 功能 ⊢ {Spawn_Child, Child_Instance, Instance_Init}
+# =============================================================================
+
+"""
 示例：使用 OrganIncubator 生成子实例
 
 这个示例演示了如何使用 B-OS 的繁殖能力：

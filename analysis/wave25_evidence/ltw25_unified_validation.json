@@ -1,0 +1,43 @@
+{
+  "wave": "LTW25",
+  "generated_at": "2026-05-14T01:20:30Z",
+  "validation": [
+    {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "status": "FAIL",
+      "summary": "pytest invocation failed: unrecognized argument --timeout=60 (pytest-timeout plugin unavailable in current environment)"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "status": "PASS",
+      "summary": "All checks passed."
+    },
+    {
+      "command": ".venv/bin/python bin/metadata_audit.py --strict",
+      "status": "FAIL",
+      "summary": "ModuleNotFoundError: No module named 'click'"
+    },
+    {
+      "command": ".venv/bin/python bin/validate_layer_isolation.py",
+      "status": "FAIL",
+      "summary": "ModuleNotFoundError: No module named 'pydantic'"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    }
+  ],
+  "gate_state": "PARTIAL_BLOCKED",
+  "blocker": "Runtime environment dependency drift: missing pytest-timeout plugin, click, and pydantic in current .venv."
+}

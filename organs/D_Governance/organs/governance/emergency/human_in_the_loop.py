@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """Human-in-the-loop confirmation mechanism for D-Governance.
 
 ---
@@ -35,7 +46,6 @@ Usage::
     confirmed = hitl.wait_for_confirmation(req.request_id, timeout_seconds=300)
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -43,7 +53,6 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -72,8 +81,8 @@ class ConfirmationRequest:
     """Represents a single human-in-the-loop confirmation request."""
 
     request_id: str
-    action: dict[str, Any]
-    context: dict[str, Any]
+    action: dict[str, object]
+    context: dict[str, object]
     status: HITLStatus = HITLStatus.PENDING
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
@@ -89,7 +98,7 @@ class ConfirmationRequest:
         """Return True if the request has expired."""
         return datetime.now(UTC) > self.expires_at
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "request_id": self.request_id,
             "action": self.action,
@@ -128,7 +137,7 @@ class HumanInTheLoop(BaseMembrane):
         self._lock = threading.RLock()
         self._requests: dict[str, ConfirmationRequest] = {}
         self._history: list[ConfirmationRequest] = []
-        self._approval_queue: Any = None  # Lazy-loaded
+        self._approval_queue: object = None  # Lazy-loaded
         self._conditions: dict[str, threading.Condition] = {}
         self.status = "ACTIVE"
         _log.info("HumanInTheLoop initialised")
@@ -137,7 +146,7 @@ class HumanInTheLoop(BaseMembrane):
     # ApprovalQueue integration
     # ------------------------------------------------------------------
 
-    def _get_approval_queue(self) -> Any:
+    def _get_approval_queue(self) -> object:
         """Lazily load ApprovalQueue to avoid circular imports."""
         if self._approval_queue is None:
             try:
@@ -154,8 +163,8 @@ class HumanInTheLoop(BaseMembrane):
 
     def request_confirmation(
         self,
-        action: dict[str, Any],
-        context: dict[str, Any] | None = None,
+        action: dict[str, object],
+        context: dict[str, object] | None = None,
         timeout_seconds: int = 300,
         requester: str = "system",
     ) -> ConfirmationRequest:
@@ -423,7 +432,7 @@ class HumanInTheLoop(BaseMembrane):
                     return hist
         return None
 
-    def get_stats(self) -> dict[str, Any]:
+    def get_stats(self) -> dict[str, object]:
         """Return statistics about the HITL pipeline."""
         with self._lock:
             pending_list = [
@@ -462,10 +471,10 @@ class HumanInTheLoop(BaseMembrane):
         _log.warning("[HITL] request timed out request_id=%s", request_id)
 
     # Required by BaseMembrane — no-op for this organ
-    def validate_access(self, operation: str, context: dict[str, Any]) -> bool:
+    def validate_access(self, operation: str, context: dict[str, object]) -> bool:
         return True
 
-    def get_metadata(self) -> dict[str, Any]:
+    def get_metadata(self) -> dict[str, object]:
         return {
             "name": "HumanInTheLoop",
             "domain": "D-Governance",
@@ -474,7 +483,7 @@ class HumanInTheLoop(BaseMembrane):
             "status": self.status,
         }
 
-    def get_registry_info(self) -> dict[str, Any]:
+    def get_registry_info(self) -> dict[str, object]:
         return {
             "bos_uri": "bos://governance/hitl",
             "endpoints": [

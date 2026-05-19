@@ -69,7 +69,7 @@ class TransferResult:
 class TransferOrchestrator(BaseMembrane):
     """迁移编排器"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 任务队列
@@ -89,7 +89,7 @@ class TransferOrchestrator(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         import sqlite3
 
@@ -290,7 +290,7 @@ class TransferOrchestrator(BaseMembrane):
             else 0,
         }
 
-    def _update_progress(self, task_id: str, progress: float):
+    def _update_progress(self, task_id: str, progress: float) -> None:
         """更新任务进度"""
         if task_id in self.tasks:
             task = self.tasks[task_id]
@@ -314,7 +314,7 @@ class TransferOrchestrator(BaseMembrane):
         """验证迁移结果（模拟）"""
         return {"passed": True, "metrics": {"confidence": 1.0, "completeness": 1.0}}
 
-    def _save_task(self, task: TransferTask):
+    def _save_task(self, task: TransferTask) -> None:
         """保存任务到数据库"""
         import sqlite3
 
@@ -349,7 +349,7 @@ class TransferOrchestrator(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_result(self, result: TransferResult, task_id: str):
+    def _save_result(self, result: TransferResult, task_id: str) -> None:
         """保存结果到数据库"""
         import sqlite3
 
@@ -382,7 +382,7 @@ class TransferOrchestrator(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[TransferOrchestrator] {message}")
 

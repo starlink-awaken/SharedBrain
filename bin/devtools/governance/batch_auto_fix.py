@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Batch Auto Fix ≡ Module
+# 内涵 ≝ {Batch, Auto, Fix}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BatchAutoFix)}
+# 功能 ⊢ {Batch_Auto, Auto_Fix, Fix_Init}
+# =============================================================================
+
 """
 Batch Auto-Fix - 批量自动修复文档质量问题
 
@@ -14,7 +34,6 @@ Usage:
     python3 bin/devtools/governance/batch_auto_fix.py --scan docs/20-architecture/ --min-score 70
 """
 
-from __future__ import annotations
 
 import argparse
 import logging

@@ -6,6 +6,7 @@ phase: build
 progress: 25/25
 phase: complete
 updated: 2026-03-17T13:07:00Z
+Authority: docs/AGENTS.md
 ---
 mode: interactive
 started: 2026-03-17T12:58:00Z

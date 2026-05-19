@@ -1,0 +1,29 @@
+SharedBrain Sovereign Hive Recovery
+
+Read these files first:
+1. docs/archive/root_cleanup_20260428/SOUL.md
+2. docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md
+3. docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/PRD.md
+4. AGENTS.md
+
+Recovery prompt:
+请先阅读 docs/archive/root_cleanup_20260428/SOUL.md、docs/99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md、docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/PRD.md、docs/90-internal/root-memory/WORK/20260325-sovereign-hive-blueprint/RECOVER_CONTEXT.txt 与 AGENTS.md，并基于这些文件恢复我们关于 SharedBrain 数字生命蜂巢架构、三种运行模式、主权分层记忆、蜂后体系与战略路线图的上下文，然后继续推进下一阶段。
+
+Current design summary:
+- Goal: evolve SharedBrain into a sovereign, fractal, continuously evolving digital-life hive.
+- Operating modes: possession mode, self mode, group mode; cockpit is the operator view through a possessed high-privilege agent.
+- Structure: main sovereignty chain + side collaboration network.
+- Foundational archetypes: sovereign, proxy, coordinator, specialist, governor, evolver.
+- First application roles: digital twin, digital steward, work assistant, family health assistant, queen system, reserve historian.
+- Queen system has three centers: reproduction, evolution, governance.
+- Memory strategy: sovereignty-layered memory + federated sync + unified read path.
+- Node resources are mounted through four bundles: memory, persona/setup, skills, tools.
+- Current implementation gaps: possession v1 is single-session/global-env, role formats are split, memory is storage-centric not sovereignty-view-centric, worker context is too thin, extension metadata lacks sovereignty/governance fields, tests are mostly smoke-level.
+
+Recommended next execution order:
+1. Define HiveNode canonical schema.
+2. Define Node Identity Contract.
+3. Design Possession v2 and cockpit session model.
+4. Design Memory Mount Contract.
+5. Unify role formats.
+6. Choose one MVP role, preferably digital twin or digital steward.

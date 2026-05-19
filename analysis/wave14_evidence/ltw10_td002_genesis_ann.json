@@ -1,0 +1,96 @@
+{
+  "task": "TD-002 D_Genesis ANN reduction slice",
+  "scope": "organs/D_Genesis + artifact only",
+  "baseline": {
+    "command": ".venv/bin/ruff check organs/D_Genesis --select ANN --output-format concise",
+    "ann_count": 211
+  },
+  "final": {
+    "command": ".venv/bin/ruff check organs/D_Genesis --select ANN",
+    "ann_count": 80,
+    "remaining_by_code": {
+      "ANN001": 30,
+      "ANN003": 3,
+      "ANN201": 26,
+      "ANN202": 16,
+      "ANN204": 5
+    },
+    "remaining_by_file": {
+      "organs/D_Genesis/organs/primordial_toolkit.py": 26,
+      "organs/D_Genesis/organs/demo_cellularized_organ.py": 14,
+      "organs/D_Genesis/organs/learning_orchestrator.py": 14,
+      "organs/D_Genesis/organs/life_compiler.py": 14,
+      "organs/D_Genesis/organs/exploration_engine.py": 12
+    }
+  },
+  "reduction": {
+    "fixed_count": 131,
+    "fixed_percent": 62.09
+  },
+  "validation": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis --select ANN",
+      "result": "fail",
+      "details": "80 ANN violations remain"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis",
+      "result": "pass",
+      "details": "All checks passed"
+    },
+    {
+      "command": ".venv/bin/pytest -q tests/unit/organs/D-Genesis/test_auto_healer.py tests/unit/organs/D-Genesis/test_predictive_healer.py tests/unit/organs/D-Genesis/test_evolution_results_archive.py tests/unit/organs/D-Genesis/test_mutation_proposal_engine.py tests/unit/organs/D-Genesis/test_knowledge_archetype_bridge.py tests/unit/organs/D-Genesis/test_refactoring_engine.py tests/unit/organs/D-Genesis/test_meta_learning_engine.py tests/unit/organs/D-Genesis/test_evolution_feedback_bridge.py tests/unit/organs/D-Genesis/test_exploration_engine.py tests/unit/organs/D-Genesis/test_runtime_differentiator.py",
+      "result": "pass",
+      "details": "141 passed"
+    }
+  ],
+  "changed_files": [
+    "organs/D_Genesis/organs/assembler.py",
+    "organs/D_Genesis/organs/autonomous_evolver.py",
+    "organs/D_Genesis/organs/archetype_extractor.py",
+    "organs/D_Genesis/organs/archetype_extractor.pyi",
+    "organs/D_Genesis/organs/archetype_submission_pipeline.py",
+    "organs/D_Genesis/organs/auto_healer.py",
+    "organs/D_Genesis/organs/cognitive_feedback_bridge.py",
+    "organs/D_Genesis/organs/community_dna_contribution.py",
+    "organs/D_Genesis/organs/demo_cellularized_organ.pyi",
+    "organs/D_Genesis/organs/evolution_analyzer.py",
+    "organs/D_Genesis/organs/evolution_config.py",
+    "organs/D_Genesis/organs/evolution_feedback_bridge.py",
+    "organs/D_Genesis/organs/evolution_forge.py",
+    "organs/D_Genesis/organs/evolution_forge.pyi",
+    "organs/D_Genesis/organs/evolution_loop.py",
+    "organs/D_Genesis/organs/evolution_results_archive.py",
+    "organs/D_Genesis/organs/evolution_scheduler.py",
+    "organs/D_Genesis/organs/evolution_scheduler.pyi",
+    "organs/D_Genesis/organs/experiment_sandbox.py",
+    "organs/D_Genesis/organs/exploration_engine.pyi",
+    "organs/D_Genesis/organs/fitness_function_versioning.py",
+    "organs/D_Genesis/organs/gene_stitcher.py",
+    "organs/D_Genesis/organs/genome_extension_gateway.py",
+    "organs/D_Genesis/organs/knowledge_archetype_bridge.py",
+    "organs/D_Genesis/organs/learning_evolution_bridge.py",
+    "organs/D_Genesis/organs/learning_orchestrator.pyi",
+    "organs/D_Genesis/organs/meta_learning_engine.py",
+    "organs/D_Genesis/organs/meta_learning_engine.pyi",
+    "organs/D_Genesis/organs/mutation_proposal_engine.py",
+    "organs/D_Genesis/organs/organ_incubator.py",
+    "organs/D_Genesis/organs/organ_incubator.pyi",
+    "organs/D_Genesis/organs/phagocyte.py",
+    "organs/D_Genesis/organs/predictive_healer.py",
+    "organs/D_Genesis/organs/refactoring_engine.py",
+    "organs/D_Genesis/organs/refactoring_engine.pyi",
+    "organs/D_Genesis/organs/reinforcement_learning_engine.py",
+    "organs/D_Genesis/organs/reinforcement_learning_engine.pyi",
+    "organs/D_Genesis/organs/retrotranscription_pipeline.py",
+    "organs/D_Genesis/organs/runtime_differentiator.py",
+    "organs/D_Genesis/organs/self_healing_engine.py",
+    "organs/D_Genesis/organs/spore_distiller.py",
+    "organs/D_Genesis/organs/uri_registrar.py",
+    "organs/D_Genesis/organs/uri_registrar.pyi"
+  ],
+  "blockers": [
+    "Remaining ANN violations are concentrated in heavily untyped runtime modules (primordial_toolkit.py, demo_cellularized_organ.py, learning_orchestrator.py, life_compiler.py, exploration_engine.py).",
+    "Completing to zero in this slice requires broad annotation of many public/private APIs in those files."
+  ]
+}

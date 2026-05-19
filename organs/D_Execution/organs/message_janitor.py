@@ -42,7 +42,7 @@ class MessageJanitor(BaseMembrane):
         self.running = False
         self._thread = None
 
-    def start(self):
+    def start(self) -> None:
         if self.running:
             return
         self.running = True
@@ -50,13 +50,13 @@ class MessageJanitor(BaseMembrane):
         self._thread.start()
         _log.info("🧹 [MessageJanitor] Started. Cleaning every {self.interval}s.")
 
-    def stop(self):
+    def stop(self) -> None:
         self.running = False
         if self._thread:
             self._thread.join(timeout=2)
         _log.info("🧹 [MessageJanitor] Stopped.")
 
-    def _run_loop(self):
+    def _run_loop(self) -> None:
         while self.running:
             try:
                 self.cleanup()
@@ -64,7 +64,7 @@ class MessageJanitor(BaseMembrane):
                 _log.info("❌ [MessageJanitor] Error during cleanup: {e}")
             time.sleep(self.interval)
 
-    def cleanup(self):
+    def cleanup(self) -> None:
         """Perform TTL enforcement and dead letter cleanup."""
         now = time.time()
         try:

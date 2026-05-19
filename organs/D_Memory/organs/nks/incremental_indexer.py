@@ -104,7 +104,7 @@ class IncrementalIndexer(BaseMembrane):
     - SQLite-backed persistence of index metadata
     """
 
-    def __init__(self, graph_store: GraphStore):
+    def __init__(self, graph_store: GraphStore) -> None:
         """
         Initialize IncrementalIndexer.
 
@@ -118,7 +118,7 @@ class IncrementalIndexer(BaseMembrane):
         self._init_schema()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _get_connection(self) -> Any:
+    def _get_connection(self) -> object:
         """Get database connection from GraphStore."""
         return self.store._get_connection()
 

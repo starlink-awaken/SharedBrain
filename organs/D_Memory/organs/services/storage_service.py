@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Storage Service ≡ Service
+# 内涵 ≝ {Storage, Service}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, StorageService)}
+# 功能 ⊢ {Storage_Service, Init_Storage, Validate_Service}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
@@ -9,7 +29,6 @@ SharedBrain 存储服务
 负责知识文件的存储、索引和版本管理。
 """
 
-from __future__ import annotations
 
 import hashlib
 import json
@@ -27,7 +46,7 @@ except ImportError:  # pragma: no cover - optional dependency for file IO paths 
 class StorageService:
     """知识存储服务"""
 
-    def __init__(self, knowledge_dir: str = "knowledge"):
+    def __init__(self, knowledge_dir: str = "knowledge") -> None:
         self.knowledge_dir = Path(knowledge_dir)
         self.meta_dir = self.knowledge_dir / "_meta"
         self.raw_dir = self.knowledge_dir / "_raw"
@@ -190,7 +209,7 @@ class StorageService:
 
         return {}
 
-    def _update_index(self, filepath: Path, metadata: dict):
+    def _update_index(self, filepath: Path, metadata: dict[str, object]) -> None:
         """更新索引文件"""
         index = self._load_index()
         index[str(filepath.relative_to(self.knowledge_dir))] = metadata

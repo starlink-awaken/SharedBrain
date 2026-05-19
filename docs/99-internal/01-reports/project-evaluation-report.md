@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS 项目能力评估报告
 
 **评估日期**: 2026-03-21

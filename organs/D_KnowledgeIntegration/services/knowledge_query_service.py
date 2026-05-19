@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Query Service ≡ Service
+# 内涵 ≝ {Knowledge, Query, Service}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, KnowledgeQueryService)}
+# 功能 ⊢ {Knowledge_Query, Query_Service, Service_Init}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -10,7 +30,6 @@
 直接与FactGraph交互，支持语义搜索、三元组查询、主体查询。
 """
 
-from __future__ import annotations
 
 import importlib
 import logging
@@ -115,7 +134,7 @@ class KnowledgeQueryService(IKnowledgeQueryService):
     - subject: 主体查询（递归查询）
     """
 
-    def __init__(self, factgraph: FactGraph):
+    def __init__(self, factgraph: FactGraph) -> None:
         """
         初始化知识查询服务
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain P0/P1 + Simplify 最终完成报告
 
 **完成时间**: 2026-03-23 23:00

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,7 +17,6 @@ Authority: docs/improvement_plan_unified.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -37,7 +38,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
 

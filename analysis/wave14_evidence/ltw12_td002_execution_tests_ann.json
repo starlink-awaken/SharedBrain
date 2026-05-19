@@ -1,0 +1,84 @@
+{
+  "lane": "LTW12",
+  "workstream": "TD-002 long-tail ANN reduction",
+  "scope": "D_Execution test hotspots",
+  "targets": [
+    "organs/D_Execution/organs/symphony/tests/test_stage_manager.py",
+    "organs/D_Execution/organs/symphony/tests/test_agent_matcher.py",
+    "organs/D_Execution/organs/symphony/tests/test_state_machine.py",
+    "organs/D_Execution/organs/symphony/tests/test_trigger_engine.py",
+    "organs/D_Execution/organs/symphony/tests/test_models.py"
+  ],
+  "before": {
+    "total_ann": 122,
+    "per_file": {
+      "organs/D_Execution/organs/symphony/tests/test_stage_manager.py": 38,
+      "organs/D_Execution/organs/symphony/tests/test_agent_matcher.py": 23,
+      "organs/D_Execution/organs/symphony/tests/test_state_machine.py": 21,
+      "organs/D_Execution/organs/symphony/tests/test_trigger_engine.py": 21,
+      "organs/D_Execution/organs/symphony/tests/test_models.py": 19
+    }
+  },
+  "after": {
+    "total_ann": 0,
+    "per_file": {
+      "organs/D_Execution/organs/symphony/tests/test_stage_manager.py": 0,
+      "organs/D_Execution/organs/symphony/tests/test_agent_matcher.py": 0,
+      "organs/D_Execution/organs/symphony/tests/test_state_machine.py": 0,
+      "organs/D_Execution/organs/symphony/tests/test_trigger_engine.py": 0,
+      "organs/D_Execution/organs/symphony/tests/test_models.py": 0
+    }
+  },
+  "delta": {
+    "total_ann_reduction": 122,
+    "per_file_reduction": {
+      "organs/D_Execution/organs/symphony/tests/test_stage_manager.py": 38,
+      "organs/D_Execution/organs/symphony/tests/test_agent_matcher.py": 23,
+      "organs/D_Execution/organs/symphony/tests/test_state_machine.py": 21,
+      "organs/D_Execution/organs/symphony/tests/test_trigger_engine.py": 21,
+      "organs/D_Execution/organs/symphony/tests/test_models.py": 19
+    }
+  },
+  "changed_files": [
+    "organs/D_Execution/organs/symphony/tests/test_stage_manager.py",
+    "organs/D_Execution/organs/symphony/tests/test_agent_matcher.py",
+    "organs/D_Execution/organs/symphony/tests/test_state_machine.py",
+    "organs/D_Execution/organs/symphony/tests/test_trigger_engine.py",
+    "organs/D_Execution/organs/symphony/tests/test_models.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN --output-format json | python3 -c '...'",
+      "result": "baseline computed: total=122 (38/23/21/21/19 by target order)",
+      "status": "pass"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN --fix --unsafe-fixes",
+      "result": "117 fixed automatically; 5 ANN001 remained in test_stage_manager callback params",
+      "status": "partial"
+    },
+    {
+      "command": "manual annotation patch in test_stage_manager callback params",
+      "result": "remaining 5 ANN001 resolved",
+      "status": "pass"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN",
+      "result": "All checks passed",
+      "status": "pass"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets>",
+      "result": "initially failed on I001 in test_trigger_engine import order; fixed by moving typing import; rerun passed",
+      "status": "pass"
+    },
+    {
+      "command": ".venv/bin/pytest -q <targets>",
+      "result": "blocked: ModuleNotFoundError: No module named 'nucleus' while importing organs/D_Execution/organs/symphony/tests/conftest.py",
+      "status": "blocked"
+    }
+  ],
+  "blockers": [
+    "Focused pytest execution is blocked by environment/module path setup: ModuleNotFoundError for 'nucleus'."
+  ]
+}

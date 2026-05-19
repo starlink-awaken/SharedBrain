@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Plugin ≡ Module
+# 内涵 ≝ {Plugin}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Plugin)}
+# 功能 ⊢ {Init_Plugin, Execute_Plugin, Validate_Plugin}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import json

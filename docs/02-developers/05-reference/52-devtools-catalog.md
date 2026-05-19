@@ -152,4 +152,4 @@ Use the runtime and devtools entry points together:
 3. Add it to the appropriate section in this catalog.
 4. If it belongs in `bos-dev`, add the subcommand to `bin/bos-dev`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for full guidance.
+See CONTRIBUTING.md for full guidance.

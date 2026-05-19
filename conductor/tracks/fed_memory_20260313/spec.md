@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Federated Memory Realization (TRK-FED_MEM)
 
 ## Overview

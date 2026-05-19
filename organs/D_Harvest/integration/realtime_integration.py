@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Realtime Integration ≡ Module
+# 内涵 ≝ {Realtime, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RealtimeIntegration)}
+# 功能 ⊢ {Realtime_Integration, Init_Realtime, Validate_Integration}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -16,10 +36,10 @@ Real-time FactGraph Integration — 实时FactGraph集成启动器
     await start_realtime_sync(factgraph=fg, knowledge_store=store)
 """
 
-from __future__ import annotations
 
 import asyncio
 import logging
+from types import TracebackType
 from typing import Any
 
 from .subscribers.factgraph_subscriber import FactGraphSubscriber
@@ -44,8 +64,8 @@ _worker_subscriber: Any = None
 # =============================================================================
 
 async def start_realtime_sync(
-    factgraph: Any,
-    knowledge_store: Any = None,
+    factgraph: object,
+    knowledge_store: object | None = None,
     enable_worker_notifications: bool = True,
     batch_size: int = 100,
     batch_timeout: float = 1.0,
@@ -162,12 +182,12 @@ class RealtimeSyncManager:
 
     def __init__(
         self,
-        factgraph: Any,
-        knowledge_store: Any = None,
+        factgraph: object,
+        knowledge_store: object | None = None,
         enable_worker_notifications: bool = True,
         batch_size: int = 100,
         batch_timeout: float = 1.0,
-    ):
+    ) -> None:
         """
         初始化管理器
 
@@ -198,12 +218,17 @@ class RealtimeSyncManager:
         """停止实时同步"""
         stop_realtime_sync()
 
-    async def __aenter__(self):
+    async def __aenter__(self) -> RealtimeSyncManager:
         """异步上下文管理器入口"""
         await self.start()
         return self
 
-    async def __aexit__(self, exc_type, exc_val, exc_tb):
+    async def __aexit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         """异步上下文管理器出口"""
         await self.stop()
 

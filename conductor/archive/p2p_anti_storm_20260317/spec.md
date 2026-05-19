@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: P2P Anti-Storm & Congestion Control (TRK-021-STORM)
 
 ## Overview

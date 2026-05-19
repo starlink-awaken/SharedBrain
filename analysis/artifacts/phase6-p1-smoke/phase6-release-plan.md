@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Phase6 Release Gate Plan
 
 - Timestamp: `2026-04-25T07:47:03.218315+00:00`

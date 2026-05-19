@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS Architecture Complexity Analysis
 **Date**: 2026-03-24
 **Team**: Team A (Architecture Simplification)

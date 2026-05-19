@@ -1,0 +1,81 @@
+{
+  "todo_id": "ltw11-r1-merge-validate",
+  "wave": "wave14",
+  "lane": "LTW11",
+  "debt": "TD-002",
+  "generated_at": "2026-05-13T07:27:24Z",
+  "scope": {
+    "lanes": [
+      {
+        "name": "td002-genesis-hotspot-a",
+        "artifact": "analysis/wave14_evidence/ltw11_td002_genesis_hotspot_a.json",
+        "before": 26,
+        "after": 0
+      },
+      {
+        "name": "td002-genesis-hotspot-b",
+        "artifact": "analysis/wave14_evidence/ltw11_td002_genesis_hotspot_b.json",
+        "before": 29,
+        "after": 0
+      },
+      {
+        "name": "td002-genesis-hotspot-c",
+        "artifact": "analysis/wave14_evidence/ltw11_td002_genesis_hotspot_c.json",
+        "before": 26,
+        "after": 0
+      }
+    ],
+    "global_ann_debt": {
+      "before": 2241,
+      "after": 2161,
+      "delta": -80
+    },
+    "domain_ann_debt": {
+      "organs/D_Genesis": {
+        "before": 80,
+        "after": 0,
+        "delta": -80
+      }
+    }
+  },
+  "validation": {
+    "genesis_ann": {
+      "command": ".venv/bin/ruff check organs/D_Genesis --select ANN --output-format json",
+      "result": "pass (0 findings)"
+    },
+    "global_ann": {
+      "command": ".venv/bin/ruff check organs --select ANN --output-format json",
+      "result": "pass_with_findings (2161 remaining)"
+    },
+    "unit_suite": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "result": "pass (14330 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed)"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check . 2>&1 | grep -v E902",
+      "result": "pass"
+    },
+    "metadata_audit": {
+      "command": ".venv/bin/python bin/metadata_audit.py --strict",
+      "result": "pass"
+    },
+    "layer_isolation": {
+      "command": ".venv/bin/python bin/validate_layer_isolation.py --strict",
+      "result": "pass"
+    },
+    "import_topology_default": {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "result": "pass"
+    },
+    "import_topology_include_organ_tests": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "result": "pass"
+    },
+    "import_topology_env_mutations": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "result": "pass"
+    }
+  },
+  "status": "partial_reduction",
+  "result": "TD-002 remains IN_PROGRESS with reduced ANN backlog."
+}

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,9 +7,18 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Evolution router - handles governance/evolution/* routes."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution ≡ Module
+# 内涵 ≝ {Evolution}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Evolution)}
+# 功能 ⊢ {Init_Evolution, Execute_Evolution, Validate_Evolution}
+# =============================================================================
+
 
 import logging
 from typing import Any
@@ -84,5 +95,5 @@ class EvolutionRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] evolution_optimize_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("governance", "evolution/optimize", self._handler)

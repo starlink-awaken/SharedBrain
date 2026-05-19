@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Execution
 # layer: organ
@@ -16,10 +18,19 @@ Tags:
 - backoff
 - hatcher
 - resilience
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Retry Policy ≡ Module
+# 内涵 ≝ {Retry, Policy}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RetryPolicy)}
+# 功能 ⊢ {Retry_Policy, Init_Retry, Validate_Policy}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import random
 from dataclasses import dataclass, field

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
 if __name__ == "__main__" and __package__ is None:
     import runpy as _runpy
@@ -46,11 +47,12 @@ from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
 from nucleus.Z_Microkernel.organs.capability_registry import AgentCard, CapabilityRegistry
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
-BOS_ROOT = str(ensure_project_root_on_sys_path())
 
-os.environ["BOS_ROOT"] = BOS_ROOT
-os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
-os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
+def _configure_runtime_env() -> None:
+    bos_root = str(ensure_project_root_on_sys_path())
+    os.environ["BOS_ROOT"] = bos_root
+    os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
+    os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
 
 
 def run_passive_worker(instance_id, persona, capabilities):
@@ -76,6 +78,7 @@ def run_passive_worker(instance_id, persona, capabilities):
 
 
 if __name__ == "__main__":
+    _configure_runtime_env()
     click.echo("Initializing Passive Workers Daemon with CapabilityRegistry...")
     # Clean DBs for clean demo
     db_path = os.environ["BOS_ROUTER_DB"]

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Concurrent ≡ Module
+# 内涵 ≝ {Concurrent}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Concurrent)}
+# 功能 ⊢ {Init_Concurrent, Execute_Concurrent, Validate_Concurrent}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 并发工具模块 - 支持并行收割执行
@@ -88,7 +107,7 @@ class ConcurrencyManager:
     - 结果收集
     """
 
-    def __init__(self, max_concurrent: int = 5):
+    def __init__(self, max_concurrent: int = 5) -> None:
         """
         初始化并发管理器
 
@@ -288,7 +307,7 @@ class ConcurrencyManager:
         """获取当前活跃任务数"""
         return len(self._active_tasks)
 
-    async def wait_all(self, timeout: float | None = None):
+    async def wait_all(self, timeout: float | None = None) -> None:
         """
         等待所有活跃任务完成
 
@@ -311,7 +330,7 @@ class ProgressTracker:
     进度跟踪器 - 跟踪并行收割进度
     """
 
-    def __init__(self, total: int):
+    def __init__(self, total: int) -> None:
         """
         初始化进度跟踪器
 
@@ -324,13 +343,13 @@ class ProgressTracker:
         self.failed = 0
         self._lock = asyncio.Lock()
 
-    async def record_success(self):
+    async def record_success(self) -> None:
         """记录成功"""
         async with self._lock:
             self.completed += 1
             self.succeeded += 1
 
-    async def record_failure(self):
+    async def record_failure(self) -> None:
         """记录失败"""
         async with self._lock:
             self.completed += 1

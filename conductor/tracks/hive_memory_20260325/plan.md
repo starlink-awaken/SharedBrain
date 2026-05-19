@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Hive Associative Memory (TRK-041-EVO)
 
 ## Phase 1: Connectivity - Swarm Memory Bridge [checkpoint: 71462ca]

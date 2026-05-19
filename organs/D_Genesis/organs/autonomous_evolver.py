@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,7 +13,6 @@ Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -41,7 +42,7 @@ class AutonomousEvolver(BaseMembrane):
     连接 Arena 错误用例 -> LLM 生成补丁 -> Devil 审计 -> 动态热加载合并的自循环大脑。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/autonomous_evolver.py")
 
     def process_failed_arena_case(

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Rfc Promotion Orchestrator ≡ Test
+# 内涵 ≝ {Test, Rfc, Promotion, Orchestrator}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestRfcPromotionOrchestrator)}
+# 功能 ⊢ {Test_Rfc, Rfc_Promotion, Promotion_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import pytest
 

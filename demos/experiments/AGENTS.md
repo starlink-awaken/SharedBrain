@@ -50,3 +50,25 @@ python docs/archive/legacy_20260428/demos/experiments/spontaneous_refactoring.py
 python docs/archive/legacy_20260428/demos/experiments/tests/test_ego_engine.py
 python docs/archive/legacy_20260428/demos/experiments/tests/test_crdt_sync.py
 ```
+
+
+## 🗺️ 位置与职责
+TBD
+
+## 📁 路由表
+TBD
+
+## ✍️ 操作规范
+TBD
+
+## 🔗 依赖关系
+TBD
+
+## ✅ 验证与测试
+TBD
+
+## 📚 文档位置
+TBD
+
+## 🔄 如何更新本文件
+TBD

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -17,7 +37,6 @@ Provides high-performance mail endpoints:
 - GET /api/mail/search - Full-text search with FTS optimization
 - GET /api/mail/thread/{id} - Thread view with preloading
 """
-from __future__ import annotations
 
 from ._infrastructure import (
     DEFAULT_PAGE_SIZE,

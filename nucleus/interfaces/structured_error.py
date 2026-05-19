@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Structured Error ≡ Module
+# 内涵 ≝ {Structured, Error}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, StructuredError)}
+# 功能 ⊢ {Structured_Error, Init_Structured, Validate_Error}
+# =============================================================================
+
 # ---
 # Type: Interface
 # Status: ACTIVE

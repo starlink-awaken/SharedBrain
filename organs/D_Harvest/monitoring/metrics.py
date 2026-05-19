@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metrics ≡ Module
+# 内涵 ≝ {Metrics}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Metrics)}
+# 功能 ⊢ {Init_Metrics, Execute_Metrics, Validate_Metrics}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Monitoring metrics export for D-Harvest components
@@ -57,12 +76,12 @@ class MetricsCollector:
     Tracks harvest performance, queue sizes, error rates, etc.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize metrics collector"""
         self._metrics: dict[str, float] = {}
         self._start_time = time.time()
 
-    def inc(self, name: str, value: float = 1.0, labels: dict[str, str] | None = None):
+    def inc(self, name: str, value: float = 1.0, labels: dict[str, str] | None = None) -> None:
         """
         Increment a counter metric
 
@@ -74,7 +93,7 @@ class MetricsCollector:
         key = self._make_key(name, labels)
         self._metrics[key] = self._metrics.get(key, 0.0) + value
 
-    def set(self, name: str, value: float, labels: dict[str, str] | None = None):
+    def set(self, name: str, value: float, labels: dict[str, str] | None = None) -> None:
         """
         Set a gauge metric
 
@@ -86,7 +105,7 @@ class MetricsCollector:
         key = self._make_key(name, labels)
         self._metrics[key] = value
 
-    def observe(self, name: str, value: float, labels: dict[str, str] | None = None):
+    def observe(self, name: str, value: float, labels: dict[str, str] | None = None) -> None:
         """
         Observe a histogram value
 
@@ -189,7 +208,7 @@ class HarvestMetrics:
     Predefined metrics for common harvest operations.
     """
 
-    def __init__(self, collector: MetricsCollector | None = None):
+    def __init__(self, collector: MetricsCollector | None = None) -> None:
         """
         Initialize harvest metrics
 
@@ -198,11 +217,11 @@ class HarvestMetrics:
         """
         self.collector = collector or MetricsCollector()
 
-    def harvest_started(self, source_id: str):
+    def harvest_started(self, source_id: str) -> None:
         """Record harvest start"""
         self.collector.inc("harvests_started_total", labels={"source_id": source_id})
 
-    def harvest_completed(self, source_id: str, items_count: int, duration_ms: float):
+    def harvest_completed(self, source_id: str, items_count: int, duration_ms: float) -> None:
         """Record harvest completion"""
         self.collector.inc("harvests_completed_total", labels={"source_id": source_id})
 
@@ -210,25 +229,25 @@ class HarvestMetrics:
 
         self.collector.inc("items_harvested_total", items_count, labels={"source_id": source_id})
 
-    def harvest_failed(self, source_id: str, error_type: str):
+    def harvest_failed(self, source_id: str, error_type: str) -> None:
         """Record harvest failure"""
         self.collector.inc(
             "harvests_failed_total", labels={"source_id": source_id, "error_type": error_type}
         )
 
-    def insert_latency(self, source_id: str, latency_ms: float):
+    def insert_latency(self, source_id: str, latency_ms: float) -> None:
         """Record FactGraph insert latency"""
         self.collector.observe("insert_latency_ms", latency_ms, labels={"source_id": source_id})
 
-    def queue_size(self, queue_name: str, size: int):
+    def queue_size(self, queue_name: str, size: int) -> None:
         """Record queue size"""
         self.collector.set(f"{queue_name}_queue_size", size, labels={"queue": queue_name})
 
-    def quality_gate_pass(self, source_id: str, score: float):
+    def quality_gate_pass(self, source_id: str, score: float) -> None:
         """Record quality gate pass"""
         self.collector.inc("quality_gate_passed_total", labels={"source_id": source_id})
 
-    def quality_gate_fail(self, source_id: str, score: float, reason: str):
+    def quality_gate_fail(self, source_id: str, score: float, reason: str) -> None:
         """Record quality gate failure"""
         self.collector.inc(
             "quality_gate_failed_total", labels={"source_id": source_id, "reason": reason}

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Version: 1.0.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Auth Models ≡ Module
+# 内涵 ≝ {Auth, Models}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AuthModels)}
+# 功能 ⊢ {Auth_Models, Init_Auth, Validate_Models}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import secrets
 from dataclasses import dataclass, field
@@ -257,7 +267,7 @@ class JWTClaims:
 class AuthenticationError(Exception):
     """认证错误"""
 
-    def __init__(self, message: str, code: str = None):
+    def __init__(self, message: str, code: str | None = None) -> None:
         super().__init__(message)
         self.code = code or "authentication_failed"
 
@@ -265,7 +275,7 @@ class AuthenticationError(Exception):
 class AuthorizationError(Exception):
     """授权错误"""
 
-    def __init__(self, message: str, code: str = None):
+    def __init__(self, message: str, code: str | None = None) -> None:
         super().__init__(message)
         self.code = code or "authorization_failed"
 
@@ -273,19 +283,19 @@ class AuthorizationError(Exception):
 class TokenRevokedError(AuthenticationError):
     """令牌已被吊销"""
 
-    def __init__(self, message: str = "Token has been revoked"):
+    def __init__(self, message: str = "Token has been revoked") -> None:
         super().__init__(message, code="token_revoked")
 
 
 class TokenExpiredError(AuthenticationError):
     """令牌已过期"""
 
-    def __init__(self, message: str = "Token has expired"):
+    def __init__(self, message: str = "Token has expired") -> None:
         super().__init__(message, code="token_expired")
 
 
 class InvalidTokenError(AuthenticationError):
     """无效令牌"""
 
-    def __init__(self, message: str = "Invalid token"):
+    def __init__(self, message: str = "Invalid token") -> None:
         super().__init__(message, code="invalid_token")

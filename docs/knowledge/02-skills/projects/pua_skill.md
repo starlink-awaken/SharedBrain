@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # PUA Skill：用企业 PUA 话术逼迫 AI 不遗余力
 
 来源: https://github.com/tanweai/pua

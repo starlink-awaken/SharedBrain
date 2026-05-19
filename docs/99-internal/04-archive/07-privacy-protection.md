@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代7: 全链路隐私保护详细设计
 
 ## 🎯 目标

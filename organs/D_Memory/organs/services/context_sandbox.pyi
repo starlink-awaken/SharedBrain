@@ -6,7 +6,7 @@ from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 from organs.D_Memory.organs.config import BosConfig as BosConfig
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: object) -> None: ...
 
 class ContextSandbox(BaseMembrane):
     root: Incomplete

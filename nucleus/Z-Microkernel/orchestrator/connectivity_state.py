@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Connectivity State ≡ Module
+# 内涵 ≝ {Connectivity, State}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ConnectivityState)}
+# 功能 ⊢ {Connectivity_State, Init_Connectivity, Validate_State}
+# =============================================================================
+
 """
 Connectivity State Management for B-OS Distributed Core.
 
@@ -12,7 +32,6 @@ Authority: nucleus/Z-Microkernel/orchestrator/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from datetime import datetime

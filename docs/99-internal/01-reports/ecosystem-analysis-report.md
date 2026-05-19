@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS 生态建设现状分析报告 | Ecosystem Analysis Report
 
 **报告日期 | Report Date**: 2026-03-24

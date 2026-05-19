@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: SporeDistiller — Autonomous Reverse Transcription (TRK-025-GEN)
 
 ## Overview

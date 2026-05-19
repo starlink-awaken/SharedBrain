@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M12 Demo ≡ Test
+# 内涵 ≝ {Test, M12, Demo}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM12Demo)}
+# 功能 ⊢ {Test_M12, M12_Demo, Demo_Init}
+# =============================================================================
+
 """Tests ensuring all demo sections run without exception.
 
 Covers M1-M12 integration via subprocess invocation of docs/archive/legacy_20260428/demos/tools/bos_demo.py.
 Each section is exercised independently, then the full run is validated.
 """
 
-from __future__ import annotations
 
 import subprocess
 import sys

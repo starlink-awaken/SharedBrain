@@ -1,29 +1,40 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Collect Baseline ≡ Test
+# 内涵 ≝ {Test, Collect, Baseline}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCollectBaseline)}
+# 功能 ⊢ {Test_Collect, Collect_Baseline, Baseline_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: unit
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 import sqlite3
-import sys
 from pathlib import Path
+
+from tests.unit.bootstrap import load_module_from_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 MODULE_PATH = PROJECT_ROOT / "scripts/collect_baseline.py"
 
 
 def _load_module():
-    module_name = "collect_baseline_under_test"
-    spec = importlib.util.spec_from_file_location(module_name, MODULE_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[module_name] = module
-    spec.loader.exec_module(module)
-    return module
+    return load_module_from_path("collect_baseline_under_test", MODULE_PATH)
 
 
 def test_collect_factgraph_count_returns_zero_on_database_error(monkeypatch, capsys) -> None:

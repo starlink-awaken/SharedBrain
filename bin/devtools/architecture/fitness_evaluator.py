@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fitness Evaluator ≡ Module
+# 内涵 ≝ {Fitness, Evaluator}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, FitnessEvaluator)}
+# 功能 ⊢ {Fitness_Evaluator, Init_Fitness, Validate_Evaluator}
+# =============================================================================
+
 # ---
 # domain: devtools
 # layer: tooling
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field

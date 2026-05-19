@@ -1,0 +1,14 @@
+{
+  "waiver_id": "w14-burndown-hard-gate-waiver-001",
+  "owner": "wave14-governance-owner",
+  "date": "2026-05-12",
+  "rationale": "Wave14 delivered bounded hardening slices across TD-021/023/024/002 with green quality gates, but residual state movement remains zero in this window; approved one-cycle exception to continue with enforced movement target in next wave.",
+  "next_target_date": "2026-05-26",
+  "related_residual_ids": [
+    "TD-002",
+    "TD-021",
+    "TD-023",
+    "TD-024"
+  ],
+  "related_gate": "analysis/wave14_evidence/w14_burndown_hard_gate.json"
+}

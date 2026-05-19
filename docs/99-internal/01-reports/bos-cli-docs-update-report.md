@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 文档更新报告 - B-OS CLI 100% 覆盖率
 
 **更新时间**: 2026-03-21 12:40 PM GMT+8
@@ -158,10 +163,10 @@ bos gateway healing history --limit 10
 
 ## 📚 相关文档链接
 
-- [BOS_CLI_100_PCT_FINAL_REPORT.md](./BOS_CLI_100_PCT_FINAL_REPORT.md) - CLI 100% 覆盖率完成报告
-- [BOS_CLI_100_PCT_VERIFICATION.md](./BOS_CLI_100_PCT_VERIFICATION.md) - 最终验证报告
-- [BOS_CLI_REFERENCE.md](./BOS_CLI_REFERENCE.md) - 完整 CLI 参考文档
-- [33-cli-guide.md](../30-user-guides/33-cli-guide.md) - CLI 用户指南
+- BOS_CLI_100_PCT_FINAL_REPORT.md - CLI 100% 覆盖率完成报告
+- BOS_CLI_100_PCT_VERIFICATION.md - 最终验证报告
+- BOS_CLI_REFERENCE.md - 完整 CLI 参考文档
+- 33-cli-guide.md - CLI 用户指南
 
 ---
 

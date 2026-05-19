@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Benchmark
@@ -15,8 +17,16 @@ Tags:
 - backpressure
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Sse Load ≡ Test
+# 内涵 ≝ {Test, Sse, Load}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSseLoad)}
+# 功能 ⊢ {Test_Sse, Sse_Load, Load_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import statistics
 import threading

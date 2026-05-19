@@ -1,0 +1,68 @@
+{
+  "slice": "ltw10_td002_excretion_ann",
+  "scope": "organs/D_Excretion",
+  "before": {
+    "ann_count": 176,
+    "commands": [
+      {
+        "command": ".venv/bin/ruff check organs/D_Excretion --select ANN --output-format concise",
+        "result": "failed (violations present)"
+      },
+      {
+        "command": "python3 -c \"...ruff --output-format json...\"",
+        "result": "176 ANN violations"
+      }
+    ]
+  },
+  "after": {
+    "ann_count": 0,
+    "commands": [
+      {
+        "command": ".venv/bin/ruff check organs/D_Excretion --select ANN",
+        "result": "passed"
+      },
+      {
+        "command": ".venv/bin/ruff check organs/D_Excretion",
+        "result": "passed"
+      }
+    ]
+  },
+  "changed_files": [
+    "organs/D_Excretion/organs/archiving/archive_index.py",
+    "organs/D_Excretion/organs/archiving/archive_manager.py",
+    "organs/D_Excretion/organs/archiving/archive_manager.pyi",
+    "organs/D_Excretion/organs/archiving/archive_policy.py",
+    "organs/D_Excretion/organs/archiving/tiered_storage.py",
+    "organs/D_Excretion/organs/cross_domain_dependency_analyzer.py",
+    "organs/D_Excretion/organs/distillation/distiller_daemon.pyi",
+    "organs/D_Excretion/organs/distillation/knowledge_distillation_pipeline.py",
+    "organs/D_Excretion/organs/distillation/knowledge_distiller.py",
+    "organs/D_Excretion/organs/distillation/knowledge_distiller.pyi",
+    "organs/D_Excretion/organs/gc/ai_predictive_cleanup.py",
+    "organs/D_Excretion/organs/gc/garbage_collector.py",
+    "organs/D_Excretion/organs/gc/garbage_collector.pyi",
+    "organs/D_Excretion/organs/gc/incremental_gc.py",
+    "organs/D_Excretion/organs/gc/universal_gc_scanner.py",
+    "organs/D_Excretion/organs/gc_engine.py",
+    "organs/D_Excretion/organs/lifecycle/lifecycle_engine.py",
+    "organs/D_Excretion/organs/lifecycle/lysosome.py",
+    "organs/D_Excretion/organs/lifecycle/lysosome.pyi",
+    "organs/D_Excretion/organs/lifecycle/lysosome_protocol.py",
+    "organs/D_Excretion/organs/lifecycle/lysosome_protocol.pyi",
+    "organs/D_Excretion/organs/memory_excretion_bridge.py",
+    "organs/D_Excretion/tests/test_universal_gc_scanner.py"
+  ],
+  "validation": {
+    "focused_tests": [
+      {
+        "command": "PYTHONPATH=. pytest -q organs/D_Excretion/tests/test_universal_gc_scanner.py",
+        "result": "failed during collection",
+        "blocker": "ModuleNotFoundError: No module named 'pydantic'"
+      },
+      {
+        "command": "PYTHONPATH=. pytest -q tests/unit/organs/D_Excretion",
+        "result": "no tests collected (exit 5)"
+      }
+    ]
+  }
+}

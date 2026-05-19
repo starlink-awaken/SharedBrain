@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,8 +17,16 @@ Tags:
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Thinking Bridge ≡ Module
+# 内涵 ≝ {Thinking, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ThinkingBridge)}
+# 功能 ⊢ {Thinking_Bridge, Init_Thinking, Validate_Bridge}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import TYPE_CHECKING
@@ -58,21 +68,21 @@ except (ModuleNotFoundError, ImportError):
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a: object, **kw: Any):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -118,7 +128,7 @@ class SymphonyThinkingBridge(BaseMembrane):
         return _STAGE_PROBLEM_MAP.get(stage_name.upper(), "unknown")
 
     @classmethod
-    def annotate_stage_output(cls, stage_name: str, output: dict) -> dict:  # type: ignore[type-arg]
+    def annotate_stage_output(cls, stage_name: str, output: dict[str, object]) -> dict[str, object]:
         """Add thinking_mode and thinking_steps to stage output dict."""
         result = dict(output)
         problem_type = cls.get_problem_type(stage_name)

@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
 Status: ACTIVE
 Layer: L0
 Summary: 'Unit tests for API Contract Validator'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Api Contract Validator ≡ Test
+# 内涵 ≝ {Test, Api, Contract, Validator}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestApiContractValidator)}
+# 功能 ⊢ {Test_Api, Api_Contract, Contract_Init}
+# =============================================================================
+
 
 import pytest
 

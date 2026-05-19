@@ -1,0 +1,599 @@
+[
+  {
+    "num": 1,
+    "title": "[D-Excretion] Fix layer violation: lysosome.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 79  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Excretion"
+  },
+  {
+    "num": 2,
+    "title": "[D-Excretion] Fix layer violation: distilled_knowledge_store.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 29  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Excretion"
+  },
+  {
+    "num": 3,
+    "title": "[D-Governance] Fix layer violation: consensus_mechanism.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 35  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nGovernance Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "governance-facade"
+    ],
+    "priority": "P1",
+    "organ": "D-Governance"
+  },
+  {
+    "num": 4,
+    "title": "[D-Governance] Fix layer violation: permission_matrix.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 35  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nGovernance Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "governance-facade"
+    ],
+    "priority": "P1",
+    "organ": "D-Governance"
+  },
+  {
+    "num": 5,
+    "title": "[D-Governance] Fix layer violation: audit_trail.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 36  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nGovernance Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "governance-facade"
+    ],
+    "priority": "P1",
+    "organ": "D-Governance"
+  },
+  {
+    "num": 6,
+    "title": "[D-Governance] Fix layer violation: policy_registry.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 20  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nGovernance Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "governance-facade"
+    ],
+    "priority": "P1",
+    "organ": "D-Governance"
+  },
+  {
+    "num": 7,
+    "title": "[D-Immunity] Fix layer violation: immunity_guard_threat.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 25  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Immunity"
+  },
+  {
+    "num": 8,
+    "title": "[D-Immunity] Fix layer violation: causality_resonance_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 18  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Immunity"
+  },
+  {
+    "num": 9,
+    "title": "[D-Immunity] Fix layer violation: metrics_collector.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 72  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Immunity"
+  },
+  {
+    "num": 10,
+    "title": "[D-Immunity] Fix layer violation: report_generator.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 86  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Immunity"
+  },
+  {
+    "num": 11,
+    "title": "[D-Logos] Fix layer violation: meta_validate.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 164  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Logos"
+  },
+  {
+    "num": 12,
+    "title": "[D-Economy] Fix layer violation: idempotency_manager.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 81  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Economy"
+  },
+  {
+    "num": 13,
+    "title": "[D-Economy] Fix layer violation: energy_optimizer.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 95  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Economy"
+  },
+  {
+    "num": 14,
+    "title": "[D-Genesis] Fix layer violation: meta_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 272  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 15,
+    "title": "[D-Genesis] Fix layer violation: meta_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 586  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 16,
+    "title": "[D-Genesis] Fix layer violation: meta_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 619  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 17,
+    "title": "[D-Genesis] Fix layer violation: meta_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 650  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 18,
+    "title": "[D-Genesis] Fix layer violation: reinforcement_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 121  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 19,
+    "title": "[D-Genesis] Fix layer violation: reinforcement_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 532  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 20,
+    "title": "[D-Genesis] Fix layer violation: reinforcement_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 565  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 21,
+    "title": "[D-Genesis] Fix layer violation: reinforcement_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 596  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 22,
+    "title": "[D-Genesis] Fix layer violation: reinforcement_learning_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 640  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 23,
+    "title": "[D-Genesis] Fix layer violation: doc_evolution_helper.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 23  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 24,
+    "title": "[D-Genesis] Fix layer violation: spore_distiller.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 21  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 25,
+    "title": "[D-Genesis] Fix layer violation: exploration_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 106  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 26,
+    "title": "[D-Genesis] Fix layer violation: exploration_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 350  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 27,
+    "title": "[D-Genesis] Fix layer violation: exploration_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 372  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 28,
+    "title": "[D-Genesis] Fix layer violation: exploration_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 394  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 29,
+    "title": "[D-Genesis] Fix layer violation: genome_extension_gateway.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 157  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 30,
+    "title": "[D-Genesis] Fix layer violation: learning_orchestrator.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 28  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 31,
+    "title": "[D-Genesis] Fix layer violation: phagocyte.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 13  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Genesis"
+  },
+  {
+    "num": 32,
+    "title": "[D-Gateway] Fix layer violation: mcp_server.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 21  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nTBD\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation"
+    ],
+    "priority": "P2",
+    "organ": "D-Gateway"
+  },
+  {
+    "num": 33,
+    "title": "[D-Memory] Fix layer violation: ontology_store.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 30  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Memory"
+  },
+  {
+    "num": 34,
+    "title": "[D-Memory] Fix layer violation: fact_graph.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 22  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Memory"
+  },
+  {
+    "num": 35,
+    "title": "[D-Memory] Fix layer violation: impact_analyzer.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 146  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Memory"
+  },
+  {
+    "num": 36,
+    "title": "[D-Memory] Fix layer violation: smart_test_selector.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 198  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Memory"
+  },
+  {
+    "num": 37,
+    "title": "[D-Execution] Fix layer violation: ils_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 36  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 38,
+    "title": "[D-Execution] Fix layer violation: ils_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 37  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 39,
+    "title": "[D-Execution] Fix layer violation: ils_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 120  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 40,
+    "title": "[D-Execution] Fix layer violation: ils_engine.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 108  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 41,
+    "title": "[D-Execution] Fix layer violation: agent_orchestrator.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 22  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 42,
+    "title": "[D-Execution] Fix layer violation: execution_coordinator.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 51  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nTBD\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation"
+    ],
+    "priority": "P2",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 43,
+    "title": "[D-Execution] Fix layer violation: intent_adapter.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 18  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 44,
+    "title": "[D-Execution] Fix layer violation: intent_adapter.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 58  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 45,
+    "title": "[D-Execution] Fix layer violation: intent_adapter.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 135  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 46,
+    "title": "[D-Execution] Fix layer violation: a2a_protocol.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 431  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 47,
+    "title": "[D-Execution] Fix layer violation: a2a_protocol.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 78  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 48,
+    "title": "[D-Execution] Fix layer violation: rule_matrix_compiler.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 77  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nPath Facade\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "path-facade"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 49,
+    "title": "[D-Execution] Fix layer violation: agent_daemon_base.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 15  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nSpore Gateway\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation",
+      "spore-gateway"
+    ],
+    "priority": "P0",
+    "organ": "D-Execution"
+  },
+  {
+    "num": 50,
+    "title": "[D-Execution] Fix layer violation: coordinator.py",
+    "body": "## \u67b6\u6784\u8fdd\u89c4\u62a5\u544a\n\n**\u6587\u4ef6**:   \n**\u884c\u53f7**: 703  \n**\u8fdd\u89c4\u89c4\u5219**: L2: Organs must use Z-Microkernel facade or Z-Spore interfaces\n\n### \u95ee\u9898\u5bfc\u5165\n\n\n### \u4fee\u590d\u65b9\u6848\n- [ ] \u5206\u6790\u4f7f\u7528\u573a\u666f\n- [ ] \u786e\u5b9aFacade\u63a5\u53e3\n- [ ] \u4fee\u6539\u5bfc\u5165\u8def\u5f84\n- [ ] \u6dfb\u52a0\u56de\u5f52\u6d4b\u8bd5\n- [ ] \u9a8c\u8bc1\u4fee\u590d\n\n### \u76f8\u5173Facade\nTBD\n\n### \u9a8c\u6536\u6807\u51c6\n- [ ] \u6587\u4ef6\u4e0d\u518d\u76f4\u63a5\u5bfc\u5165Z_Core\u6216Z_Spore\n- [ ] \u901a\u8fc7\u68c0\u67e5\n- [ ] \u5355\u5143\u6d4b\u8bd5\u901a\u8fc7\n",
+    "labels": [
+      "architecture",
+      "layer-violation"
+    ],
+    "priority": "P2",
+    "organ": "D-Execution"
+  }
+]

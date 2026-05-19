@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Voice Recognition ≡ Module
+# 内涵 ≝ {Voice, Recognition}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VoiceRecognition)}
+# 功能 ⊢ {Voice_Recognition, Init_Voice, Validate_Recognition}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: organ
@@ -6,7 +26,6 @@
 # ---
 """Voice Recognition Module — Whisper-based speech-to-text with multilingual support."""
 
-from __future__ import annotations
 
 import logging
 import tempfile

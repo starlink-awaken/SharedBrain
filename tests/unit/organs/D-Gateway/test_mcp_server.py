@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Mcp Server ≡ Test
+# 内涵 ≝ {Test, Mcp, Server}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestMcpServer)}
+# 功能 ⊢ {Test_Mcp, Mcp_Server, Server_Init}
+# =============================================================================
+
 import json
 from pathlib import Path
 from unittest.mock import AsyncMock, patch

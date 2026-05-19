@@ -1,13 +1,31 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Handlers ≡ Handler
+# 内涵 ≝ {Mcp, Handlers}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, McpHandlers)}
+# 功能 ⊢ {Mcp_Handlers, Init_Mcp, Validate_Handlers}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import os
 from datetime import datetime
-from typing import Any
 
 from ...interfaces.tool_interface_contract import ToolRequest
 from .tool import CalendarTool
@@ -30,7 +48,7 @@ def _detect_platform() -> str:
     return "icloud"
 
 
-def tool_calendar_list_calendars(params: dict, ctx: Any) -> dict:  # noqa: ARG001
+def tool_calendar_list_calendars(params: dict, ctx: object) -> dict:  # noqa: ARG001
     try:
         tool = CalendarTool(platform=_detect_platform())
         tool.initialize()
@@ -46,7 +64,7 @@ def tool_calendar_list_calendars(params: dict, ctx: Any) -> dict:  # noqa: ARG00
         return {"calendars": [], "count": 0, "success": False, "error": str(exc)}
 
 
-def tool_calendar_get_events(params: dict, ctx: Any) -> dict:  # noqa: ARG001
+def tool_calendar_get_events(params: dict, ctx: object) -> dict:  # noqa: ARG001
     try:
         start, end = _parse_calendar_dates(params)
         tool = CalendarTool(platform=_detect_platform())
@@ -73,7 +91,7 @@ def tool_calendar_get_events(params: dict, ctx: Any) -> dict:  # noqa: ARG001
         return {"events": [], "count": 0, "success": False, "error": str(exc)}
 
 
-def tool_calendar_create_event(params: dict, ctx: Any) -> dict:  # noqa: ARG001
+def tool_calendar_create_event(params: dict, ctx: object) -> dict:  # noqa: ARG001
     try:
         from dateutil.parser import parse as parse_dt
 
@@ -103,7 +121,7 @@ def tool_calendar_create_event(params: dict, ctx: Any) -> dict:  # noqa: ARG001
         return {"event": None, "success": False, "error": str(exc)}
 
 
-def tool_calendar_update_event(params: dict, ctx: Any) -> dict:  # noqa: ARG001
+def tool_calendar_update_event(params: dict, ctx: object) -> dict:  # noqa: ARG001
     try:
         tool = CalendarTool(platform=_detect_platform())
         tool.initialize()
@@ -115,7 +133,7 @@ def tool_calendar_update_event(params: dict, ctx: Any) -> dict:  # noqa: ARG001
         return {"event": None, "success": False, "error": str(exc)}
 
 
-def tool_calendar_delete_event(params: dict, ctx: Any) -> dict:  # noqa: ARG001
+def tool_calendar_delete_event(params: dict, ctx: object) -> dict:  # noqa: ARG001
     try:
         tool = CalendarTool(platform=_detect_platform())
         tool.initialize()
@@ -135,7 +153,7 @@ def tool_calendar_delete_event(params: dict, ctx: Any) -> dict:  # noqa: ARG001
         return {"deleted": False, "success": False, "error": str(exc)}
 
 
-def tool_calendar_check_conflicts(params: dict, ctx: Any) -> dict:  # noqa: ARG001
+def tool_calendar_check_conflicts(params: dict, ctx: object) -> dict:  # noqa: ARG001
     try:
         start, end = _parse_calendar_dates(params)
         tool = CalendarTool(platform=_detect_platform())

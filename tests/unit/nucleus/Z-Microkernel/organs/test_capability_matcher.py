@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,121 +9,142 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
-
-from __future__ import annotations
-
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
-# Component ≡ System_Module
-# 内涵 ≝ {Function, Interface, State}
-# 外延 ≝ {c | c ∈ System ∧ provides(c, Functionality)}
-# 功能 ⊢ {ProvideFunction, MaintainState, ExposeInterface}
+# Test Capability Matcher ≡ Test
+# 内涵 ≝ {Test, Capability, Matcher}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCapabilityMatcher)}
+# 功能 ⊢ {Test_Match, Score_Candidate, Registry_Delegation}
 # =============================================================================
-import unittest
-from datetime import datetime
-from unittest.mock import MagicMock
 
-from organs.D_Execution.organs.intent_particle import IntentParticle
-from organs.D_Execution.organs.role_matcher import CapabilityMatcher
-from organs.D_Memory.organs.role_profile import (
-    Permissions,
-    Personality,
-    RoleProfile,
-    RoleState,
-    RoleType,
+import json
+from pathlib import Path
+
+from nucleus.Z_Microkernel.organs.capability_matcher import matches_required, score_candidate
+from nucleus.Z_Microkernel.organs.capability_registry import (
+    AgentCard,
+    CapabilityRegistry,
+    TaskRequest,
 )
 
+PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
-class TestCapabilityMatcher(unittest.TestCase):
-    def setUp(self):
-        self.role_manager = MagicMock()
-        self.matcher = CapabilityMatcher(self.role_manager)
 
-        # Setup mock roles
-        self.roles = [
-            RoleProfile(
-                role_id="architect-1",
-                name="System Architect",
-                type=RoleType.ARCHITECT,
-                version="1.0.0",
-                created_at=datetime.now(),
-                updated_at=datetime.now(),
-                personality=Personality(
-                    traits=["logical"],
-                    communication_style="direct",
-                    decision_making="analytical",
-                    expertise_areas=["infra.design", "security.audit"],
-                    work_style="focused",
-                ),
-                permissions=Permissions(
-                    access_level=10,
-                    allowed_operations=["*"],
-                    resource_quota={},
-                    domain_access=["*"],
-                ),
-                state=RoleState(None, None, datetime.now(), 0, "active"),
-            ),
-            RoleProfile(
-                role_id="developer-1",
-                name="Backend Dev",
-                type=RoleType.DEVELOPER,
-                version="1.0.0",
-                created_at=datetime.now(),
-                updated_at=datetime.now(),
-                personality=Personality(
-                    traits=["efficient"],
-                    communication_style="technical",
-                    decision_making="pragmatic",
-                    expertise_areas=["code.python", "db.sqlite"],
-                    work_style="sprints",
-                ),
-                permissions=Permissions(
-                    access_level=5,
-                    allowed_operations=["read", "write"],
-                    resource_quota={},
-                    domain_access=["D-Execution"],
-                ),
-                state=RoleState(None, None, datetime.now(), 0, "active"),
-            ),
-        ]
-        self.role_manager.list_roles.return_value = self.roles
+def _candidate_row(
+    *,
+    capabilities: list[str],
+    priority_affinity: list[int],
+    max_concurrency: int,
+    current_load: int,
+    instance_id: str = "inst-1",
+) -> dict[str, object]:
+    return {
+        "instance_id": instance_id,
+        "capabilities": json.dumps(capabilities),
+        "priority_affinity": json.dumps(priority_affinity),
+        "max_concurrency": max_concurrency,
+        "current_load": current_load,
+    }
 
-    def test_match_exact_capability(self):
-        """测试精确能力匹配"""
-        particle = IntentParticle(
-            intent="Design the infrastructure", required_capabilities=["infra.design"]
+
+class TestCapabilityMatcher:
+    def test_required_agent_wildcard_satisfies_concrete_request(self) -> None:
+        assert matches_required(["code.*"], ["code.python"]) is True
+
+    def test_required_request_wildcard_satisfies_concrete_agent(self) -> None:
+        assert matches_required(["code.python"], ["code.*"]) is True
+
+    def test_required_missing_capability_fails(self) -> None:
+        assert matches_required(["code.python"], ["doc.write"]) is False
+
+    def test_score_priority_and_preferred_bonuses_are_additive(self) -> None:
+        request = TaskRequest(
+            task_id="task-1",
+            required_capabilities=["code.python"],
+            preferred_capabilities=["code.*", "test.*"],
+            priority=1,
+        )
+        candidate = _candidate_row(
+            capabilities=["code.python", "test.unit"],
+            priority_affinity=[1, 2],
+            max_concurrency=2,
+            current_load=1,
         )
 
-        match = self.matcher.match(particle)
-        self.assertIsNotNone(match)
-        self.assertEqual(match.role_id, "architect-1")
+        score = score_candidate(candidate, request)
 
-    def test_match_multiple_capabilities(self):
-        """测试多重能力匹配（必须全部满足）"""
-        particle = IntentParticle(
-            intent="Fix python database bug", required_capabilities=["code.python", "db.sqlite"]
+        assert score == 140.0
+
+    def test_score_preferred_match_is_one_directional(self) -> None:
+        request = TaskRequest(
+            task_id="task-2",
+            required_capabilities=["code.python"],
+            preferred_capabilities=["code.python"],
+        )
+        candidate = _candidate_row(
+            capabilities=["code.*"],
+            priority_affinity=[],
+            max_concurrency=1,
+            current_load=0,
         )
 
-        match = self.matcher.match(particle)
-        self.assertIsNotNone(match)
-        self.assertEqual(match.role_id, "developer-1")
+        score = score_candidate(candidate, request)
 
-    def test_match_fails_if_unmet(self):
-        """测试匹配失败情况"""
-        particle = IntentParticle(intent="Unknown task", required_capabilities=["quantum.physics"])
+        assert score == 100.0
 
-        match = self.matcher.match(particle)
-        self.assertIsNone(match)
+    def test_score_returns_none_when_candidate_is_at_capacity(self) -> None:
+        request = TaskRequest(task_id="task-3", required_capabilities=["code.python"])
+        candidate = _candidate_row(
+            capabilities=["code.python"],
+            priority_affinity=[],
+            max_concurrency=1,
+            current_load=1,
+        )
 
-    def test_match_by_glob(self):
-        """测试通配符匹配"""
-        particle = IntentParticle(intent="Audit something", required_capabilities=["security.*"])
-
-        match = self.matcher.match(particle)
-        self.assertIsNotNone(match)
-        self.assertEqual(match.role_id, "architect-1")
+        assert score_candidate(candidate, request) is None
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TestCapabilityRegistryDelegation:
+    def test_registry_source_delegates_matching_and_scoring_to_helper(self) -> None:
+        source = (
+            PROJECT_ROOT / "nucleus/Z-Microkernel/organs/capability_registry.py"
+        ).read_text(encoding="utf-8")
+
+        assert "from nucleus.Z_Microkernel.organs.capability_matcher import (" in source
+        assert "return matches_required(agent_caps, required)" in source
+        assert "score = score_candidate(row, request)" in source
+
+    def test_registry_finds_best_agent_with_helper_scoring(self, tmp_path: Path) -> None:
+        registry = CapabilityRegistry(db_path=str(tmp_path / "registry.db"))
+        registry.register(
+            AgentCard(
+                agent_id="agent-wildcard",
+                agent_instance_id="inst-1",
+                persona="Wildcard",
+                capabilities=["code.*", "test.unit"],
+                max_concurrency=2,
+                priority_affinity=[1],
+            )
+        )
+        registry.register(
+            AgentCard(
+                agent_id="agent-concrete",
+                agent_instance_id="inst-2",
+                persona="Concrete",
+                capabilities=["code.python"],
+                max_concurrency=2,
+                priority_affinity=[0],
+            )
+        )
+
+        best = registry.find_best_agent(
+            TaskRequest(
+                task_id="task-4",
+                required_capabilities=["code.python"],
+                preferred_capabilities=["test.*"],
+                priority=1,
+            )
+        )
+
+        assert best == "inst-1"

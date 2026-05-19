@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain 知识收集报告
 
 **PRD**: `20260325-221530_full-knowledge-collection`

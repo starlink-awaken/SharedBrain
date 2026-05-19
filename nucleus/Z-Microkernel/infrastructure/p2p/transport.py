@@ -4,8 +4,18 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Summary: UDP Transport layer for P2P communication.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Transport ≡ Module
+# 内涵 ≝ {Transport}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Transport)}
+# 功能 ⊢ {Init_Transport, Execute_Transport, Validate_Transport}
+# =============================================================================
+
 
 import asyncio
 import logging

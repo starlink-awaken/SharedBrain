@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metrics Collector ≡ Module
+# 内涵 ≝ {Metrics, Collector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MetricsCollector)}
+# 功能 ⊢ {Metrics_Collector, Init_Metrics, Validate_Collector}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -13,7 +33,6 @@ MetricsCollector — collects TraceContext data, aggregates P50/P95/P99
 with 5-minute rolling windows, and persists to SQLite.
 """
 
-from __future__ import annotations
 
 import math
 import sqlite3
@@ -105,7 +124,7 @@ class MetricsCollector(BaseMembrane):
         with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
-    def _conn(self):
+    def _conn(self) -> object:
         return managed_connection(sqlite3.connect(self._db_path))
 
     # ------------------------------------------------------------------

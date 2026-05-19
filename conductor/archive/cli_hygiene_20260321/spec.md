@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: CLI Experience & Hygiene Hardening (TRK-027-HYGIENE)
 
 ## Overview

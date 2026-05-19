@@ -13,6 +13,15 @@ Tags:
 Authority: conductor/tracks/next_phase_technical_plan_20260317/TECHNICAL_PLAN.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
 
 import sys
 

@@ -1,0 +1,13 @@
+{
+  "id": "ecos-8f384b7c-b76d-4b86-8306-",
+  "topic": "state.changed",
+  "publisher": "SSB_CLIENT",
+  "payload": "{\"summary\": \"System state recovered from STATE.yaml\", \"detail\": \"\", \"payload\": \"{\\\"summary\\\": \\\"System state recovered from STATE.yaml\\\", \\\"detail\\\": \\\"\\\", \\\"risk_level\\\": \\\"LOW\\\", \\\"action_required\\\": \\\"NONE\\\"}\", \"ecos_seq\": 9, \"ecos_timestamp\": \"2026-05-14T00:24:42.092314+08:00\"}",
+  "published_at": "2026-05-14T00:24:42.092314+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "8f384b7c-b76d-4b86-8306-d434ab29f4f5"
+  }
+}

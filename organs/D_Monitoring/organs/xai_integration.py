@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Xai Integration ≡ Module
+# 内涵 ≝ {Xai, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, XaiIntegration)}
+# 功能 ⊢ {Xai_Integration, Init_Xai, Validate_Integration}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: organ
@@ -26,6 +44,7 @@ Author: @Sage
 
 import asyncio
 import inspect
+from collections.abc import Callable
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -43,10 +62,10 @@ class _GovernanceXAIProxy:
     def __init__(
         self,
         *,
-        initialize_handler: Any,
-        start_handler: Any,
-        record_handler: Any,
-        explain_handler: Any,
+        initialize_handler: Callable[[str, dict[str, object]], object],
+        start_handler: Callable[[str, dict[str, object]], object],
+        record_handler: Callable[[str, dict[str, object]], object],
+        explain_handler: Callable[[str, dict[str, object]], object],
     ) -> None:
         self._initialize_handler = initialize_handler
         self._start_handler = start_handler
@@ -72,8 +91,8 @@ class _GovernanceXAIProxy:
         self,
         decision_id: str,
         component: str,
-        input_data: Any,
-        output_data: Any,
+        input_data: object,
+        output_data: object,
         metadata: dict[str, Any] | None = None,
     ) -> None:
         result = self._record_handler(
@@ -92,7 +111,7 @@ class _GovernanceXAIProxy:
     def explain_decision(
         self,
         decision_id: str,
-        output_data: Any,
+        output_data: object,
         confidence: float,
     ) -> _GovernanceExplanationProxy:
         result = self._explain_handler(
@@ -123,7 +142,7 @@ class XAIMonitoringIntegration(BaseMembrane):
     - Metric correlations
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         metadata_path = "organs/D-Monitoring/organs/xai_integration.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -321,7 +340,7 @@ class XAIMonitoringIntegration(BaseMembrane):
             "initialized": self._initialized,
         }
 
-    def _get_governance_router(self):
+    def _get_governance_router(self) -> object:
         if self._governance_router is None:
             from nucleus.Z_Microkernel.organs.uri_router import get_router
 
@@ -332,7 +351,7 @@ class XAIMonitoringIntegration(BaseMembrane):
 # ============== Test ==============
 
 
-async def test_xai_monitoring_integration():
+async def test_xai_monitoring_integration() -> None:
     """Test XAI-Monitoring integration"""
     print("Testing XAI-Monitoring Integration...")
 

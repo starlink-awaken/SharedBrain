@@ -87,7 +87,7 @@ class WorkerRegistry(BaseMembrane):
             conn.execute("CREATE INDEX IF NOT EXISTS idx_agents_last_seen ON agents(last_seen);")
             conn.commit()
 
-    def _get_connection(self):
+    def _get_connection(self) -> sqlite3.Connection:
         """获取数据库连接（带行工厂）"""
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")

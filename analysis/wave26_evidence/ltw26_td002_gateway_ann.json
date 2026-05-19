@@ -1,0 +1,45 @@
+{
+  "lane": "LTW26 lane B",
+  "domain": "organs/D_Gateway",
+  "baseline_ann": 40,
+  "final_ann": 0,
+  "reduced": 40,
+  "changed_files": [
+    "organs/D_Gateway/interfaces/tools/_tasks_tool/handler.py",
+    "organs/D_Gateway/organs/_extension_market/_client.py",
+    "organs/D_Gateway/organs/adaptive_circuit_breaker.py",
+    "organs/D_Gateway/organs/api_types.py",
+    "organs/D_Gateway/organs/cross_node_extension_discovery.py",
+    "organs/D_Gateway/organs/dht_federation_metrics.py",
+    "organs/D_Gateway/organs/extension_git_integration.py",
+    "organs/D_Gateway/organs/extension_signature_verifier.py",
+    "organs/D_Gateway/organs/family_hive.py",
+    "organs/D_Gateway/organs/federated_healing_bridge.py",
+    "organs/D_Gateway/organs/gene_gossip.py",
+    "organs/D_Gateway/organs/gene_receiver.py",
+    "organs/D_Gateway/organs/growth/mail_api_routes/_routes.py",
+    "organs/D_Gateway/organs/growth/outlook_adapter.py",
+    "organs/D_Gateway/organs/holo_memory_injector.py",
+    "organs/D_Gateway/organs/node_identity.py",
+    "organs/D_Gateway/organs/plugin_market_api.py",
+    "organs/D_Gateway/organs/raft_config_manager.py",
+    "organs/D_Gateway/organs/redis_message_queue.py",
+    "organs/D_Gateway/organs/reputation_ledger.py",
+    "organs/D_Gateway/organs/state_lock.py",
+    "organs/D_Gateway/organs/synapse_link.py",
+    "organs/D_Gateway/organs/unified_protocol_adapter.py",
+    "organs/D_Gateway/tools/calendar_tool/adapters.py",
+    "organs/D_Gateway/tools/calendar_tool/tool.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Gateway --select ANN",
+    ".venv/bin/ruff check --select ANN organs/D_Gateway/interfaces/tools/_tasks_tool/handler.py organs/D_Gateway/organs/_extension_market/_client.py organs/D_Gateway/organs/adaptive_circuit_breaker.py organs/D_Gateway/organs/api_types.py organs/D_Gateway/organs/cross_node_extension_discovery.py organs/D_Gateway/organs/dht_federation_metrics.py organs/D_Gateway/organs/extension_git_integration.py organs/D_Gateway/organs/extension_signature_verifier.py organs/D_Gateway/organs/family_hive.py organs/D_Gateway/organs/federated_healing_bridge.py organs/D_Gateway/organs/gene_gossip.py organs/D_Gateway/organs/gene_receiver.py organs/D_Gateway/organs/growth/mail_api_routes/_routes.py organs/D_Gateway/organs/growth/outlook_adapter.py organs/D_Gateway/organs/holo_memory_injector.py organs/D_Gateway/organs/node_identity.py organs/D_Gateway/organs/plugin_market_api.py organs/D_Gateway/organs/raft_config_manager.py organs/D_Gateway/organs/redis_message_queue.py organs/D_Gateway/organs/reputation_ledger.py organs/D_Gateway/organs/state_lock.py organs/D_Gateway/organs/synapse_link.py organs/D_Gateway/organs/unified_protocol_adapter.py organs/D_Gateway/tools/calendar_tool/adapters.py organs/D_Gateway/tools/calendar_tool/tool.py",
+    ".venv/bin/ruff check --ignore ANN organs/D_Gateway/interfaces/tools/_tasks_tool/handler.py organs/D_Gateway/organs/_extension_market/_client.py organs/D_Gateway/organs/adaptive_circuit_breaker.py organs/D_Gateway/organs/api_types.py organs/D_Gateway/organs/cross_node_extension_discovery.py organs/D_Gateway/organs/dht_federation_metrics.py organs/D_Gateway/organs/extension_git_integration.py organs/D_Gateway/organs/extension_signature_verifier.py organs/D_Gateway/organs/family_hive.py organs/D_Gateway/organs/federated_healing_bridge.py organs/D_Gateway/organs/gene_gossip.py organs/D_Gateway/organs/gene_receiver.py organs/D_Gateway/organs/growth/mail_api_routes/_routes.py organs/D_Gateway/organs/growth/outlook_adapter.py organs/D_Gateway/organs/holo_memory_injector.py organs/D_Gateway/organs/node_identity.py organs/D_Gateway/organs/plugin_market_api.py organs/D_Gateway/organs/raft_config_manager.py organs/D_Gateway/organs/redis_message_queue.py organs/D_Gateway/organs/reputation_ledger.py organs/D_Gateway/organs/state_lock.py organs/D_Gateway/organs/synapse_link.py organs/D_Gateway/organs/unified_protocol_adapter.py organs/D_Gateway/tools/calendar_tool/adapters.py organs/D_Gateway/tools/calendar_tool/tool.py",
+    ".venv/bin/python -m pytest tests/unit/organs/D-Gateway/test_gateway_basemembrane.py -q"
+  ],
+  "notes": [
+    "Used .venv/bin/ruff because `ruff` was not on PATH.",
+    "Initial `uv run ruff ...` was blocked by editable build discovery failure; direct venv Ruff succeeded.",
+    "Changes are annotation/signature-only; no runtime logic was modified."
+  ]
+}

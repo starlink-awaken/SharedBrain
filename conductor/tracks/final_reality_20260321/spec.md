@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Final Reality Singularity (TRK-031-FINAL)
 
 ## Overview

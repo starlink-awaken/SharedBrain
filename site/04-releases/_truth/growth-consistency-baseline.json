@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "updated": "2026-05-15",
+  "records": [
+    {
+      "surface": "observability-cli-pulse",
+      "maturity": "mature",
+      "owner_domain": "D-Monitoring",
+      "truth_source": "docs/01-users/03-guides/cli-guide.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "continuity-recovery-operations",
+      "maturity": "usable-but-narrow",
+      "owner_domain": "D-Continuity",
+      "truth_source": "docs/03-operations/runbook.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "ecosystem-extension-lifecycle",
+      "maturity": "usable-but-narrow",
+      "owner_domain": "D-Gateway",
+      "truth_source": "docs/01-users/03-guides/extension-dev.md",
+      "evidence": "tests/unit/scripts/test_governance_gate_scripts.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "role-ecosystem-packaging",
+      "maturity": "mature",
+      "owner_domain": "D-Governance",
+      "truth_source": "docs/01-users/03-guides/role-ecosystem-packaging.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    },
+    {
+      "surface": "docs-canonical-routing",
+      "maturity": "emerging",
+      "owner_domain": "D-Logos",
+      "truth_source": "docs/01-users/03-guides/canonical-routing-table.md",
+      "evidence": "tests/unit/test_public_docs_quality.py",
+      "last_reviewed": "2026-05-15"
+    }
+  ]
+}

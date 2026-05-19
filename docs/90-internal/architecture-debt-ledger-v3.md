@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 架构技术债务台账 V3（全新审查版）
 Generated: 2026-04-06
 Status: IN_PROGRESS

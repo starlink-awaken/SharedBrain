@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Immunity Guard Audit ≡ Module
+# 内涵 ≝ {Immunity, Guard, Audit}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ImmunityGuardAudit)}
+# 功能 ⊢ {Immunity_Guard, Guard_Audit, Audit_Init}
+# =============================================================================
+
 """ImmunityGuard audit mixin — audit hook, logging, and threat assessment.
 
 ---
@@ -12,7 +32,6 @@ Extracted from immunity_guard.py (lines 788–1081 and 1297–1516).
 are accessible on ``self`` after inheritance.
 """
 
-from __future__ import annotations
 
 import logging
 import os

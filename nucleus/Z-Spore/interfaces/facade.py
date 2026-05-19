@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Facade ≡ Module
+# 内涵 ≝ {Facade}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Facade)}
+# 功能 ⊢ {Init_Facade, Execute_Facade, Validate_Facade}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: Z-Microkernel
@@ -14,7 +34,6 @@ nucleus.interfaces, maintaining layer isolation.
 ARCH-DEBT(TRK-BOS-URI): 此 facade 的所有 export 暂通过直接 import 提供，待 BOS-URI 接口协议稳定后迁移至 bos://kernel/interfaces/* 路由。
 """
 
-from __future__ import annotations
 
 from . import (
     ActionType as ActionType,

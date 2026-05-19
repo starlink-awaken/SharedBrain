@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Di Container ≡ Module
+# 内涵 ≝ {Di, Container}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DiContainer)}
+# 功能 ⊢ {Di_Container, Init_Di, Validate_Container}
+# =============================================================================
+
 """
 Dependency Injection Container for B-OS Core Infrastructure.
 
@@ -12,7 +32,6 @@ Authority: nucleus/Z_Microkernel/infrastructure/README.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import threading

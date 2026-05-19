@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Arena Engine ≡ Engine
+# 内涵 ≝ {Arena, Engine}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ArenaEngine)}
+# 功能 ⊢ {Arena_Engine, Init_Arena, Validate_Engine}
+# =============================================================================
+
 """
 arena_engine — lightweight multi-agent task arena.
 
@@ -7,7 +27,6 @@ basic lifecycle tracking. Full implementation is in D-Execution internals;
 this module provides the public interface expected by the orchestrator.
 """
 
-from __future__ import annotations
 
 import sqlite3
 import threading

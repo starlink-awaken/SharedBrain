@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -10,8 +12,16 @@ Summary: Legacy BOS CLI shim. Redirects to `bin.bos_cli.main` with a warning.
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Cli ≡ CLI
+# 内涵 ≝ {Bos, Cli}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BosCli)}
+# 功能 ⊢ {Bos_Cli, Init_Bos, Validate_Cli}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib.util
 import runpy

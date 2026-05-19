@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Cross-Context Association (TRK-030-ASSOCIATION)
 
 ## Overview

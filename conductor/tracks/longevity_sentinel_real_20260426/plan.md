@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Longevity Sentinel
 
 ## Phase 1: Deep Perception & Grounding (Steps 1-7)

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Domain
@@ -8,8 +10,16 @@ Authority: organs/D-Excretion/AGENTS.md
 ---
 
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
 
-from __future__ import annotations
+
 
 from organs.D_Excretion.organs.archiving.archive_index import (
     ArchiveIndex,

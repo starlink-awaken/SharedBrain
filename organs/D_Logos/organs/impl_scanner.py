@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import ast
 import json
@@ -21,27 +23,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -133,7 +135,7 @@ class ImplementationManifest:
 class ImplementationScanner(BaseMembrane):
     """代码实现扫描器"""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path) -> None:
         super().__init__(metadata_path="organs/D-Logos/organs/impl_scanner.py")
         self.root = root
         self.entities: list[CodeEntity] = []
@@ -441,7 +443,7 @@ class ImplementationScanner(BaseMembrane):
         except ValueError:
             return ""
 
-    def export_manifest(self, output_path: Path):
+    def export_manifest(self, output_path: Path) -> None:
         """导出实现清单到 JSON"""
         if not self.manifest:
             raise ValueError("未扫描代码库，先调用 scan()")

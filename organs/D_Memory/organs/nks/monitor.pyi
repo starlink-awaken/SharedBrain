@@ -2,7 +2,6 @@ import threading
 from collections import deque
 from collections.abc import Callable as Callable
 from dataclasses import dataclass, field
-from typing import Any
 
 from _typeshed import Incomplete
 
@@ -53,8 +52,8 @@ class NKSMonitor(BaseMembrane):
     metrics_history: deque[NKSMetrics]
     def __init__(
         self,
-        graph_store: Any,
-        query_engine: Any,
+        graph_store: object,
+        query_engine: object,
         check_interval: int = 60,
         metrics_history_size: int = 1440,
     ) -> None: ...

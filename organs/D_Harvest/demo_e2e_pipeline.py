@@ -1,10 +1,29 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo E2e Pipeline ≡ Pipeline
+# 内涵 ≝ {Demo, E2e, Pipeline}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DemoE2ePipeline)}
+# 功能 ⊢ {Demo_E2e, E2e_Pipeline, Pipeline_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: demo
 # ---
-from __future__ import annotations
 
 """
 D-Harvest 端到端完整链路演示
@@ -25,6 +44,10 @@ import json
 import tempfile
 from datetime import datetime
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
 try:
     from bootstrap import ensure_project_root_on_sys_path
@@ -42,26 +65,26 @@ from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceCo
 from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 
 
-def print_section(title: str):
+def print_section(title: str) -> None:
     """打印分节标题"""
     print("\n" + "=" * 70)
     print(f"  {title}")
     print("=" * 70)
 
 
-def print_step(step_num: int, title: str):
+def print_step(step_num: int, title: str) -> None:
     """打印步骤标题"""
     print(f"\n📍 步骤 {step_num}: {title}")
     print("-" * 70)
 
 
-def print_status(status: str, message: str):
+def print_status(status: str, message: str) -> None:
     """打印状态消息"""
     icon = {"✅": "✅", "❌": "❌", "🔄": "🔄", "⚠️": "⚠️"}.get(status, "ℹ️")
     print(f"{icon} {message}")
 
 
-async def step1_harvest_from_source(db_path: Path):
+async def step1_harvest_from_source(db_path: Path) -> KnowledgeStore:
     """
     步骤1: 从外部数据源收割知识
     """
@@ -157,7 +180,7 @@ async def step1_harvest_from_source(db_path: Path):
     return store
 
 
-async def step2_import_to_factgraph(store: KnowledgeStore):
+async def step2_import_to_factgraph(store: KnowledgeStore) -> FactGraphImporter | None:
     """
     步骤2: 导入知识到FactGraph
     """
@@ -213,7 +236,7 @@ async def step2_import_to_factgraph(store: KnowledgeStore):
         return None
 
 
-async def step3_verify_data_flow(importer):
+async def step3_verify_data_flow(importer: FactGraphImporter | None) -> None:
     """
     步骤3: 验证端到端数据流
     """
@@ -240,7 +263,7 @@ async def step3_verify_data_flow(importer):
         print_status("❌", f"查询失败: {e}")
 
 
-def generate_report(results: dict):
+def generate_report(results: dict[str, object]) -> dict[str, object]:
     """
     生成端到端流程报告
     """
@@ -261,7 +284,7 @@ def generate_report(results: dict):
     return report
 
 
-async def main():
+async def main() -> None:
     """主流程"""
     print("\n" + "🚀" * 35)
     print("  D-Harvest 端到端完整链路演示")

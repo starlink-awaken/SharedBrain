@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#  Plugin Runner ≡ Module
+# 内涵 ≝ {, Plugin, Runner}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PluginRunner)}
+# 功能 ⊢ {Plugin_Runner, Init_Plugin, Validate_Runner}
+# =============================================================================
+
 """
 ---
 Type: Internal
@@ -21,7 +41,6 @@ Stdout: JSON result dict  { success, output, error, eu_consumed }
 Exit code: 0 always (errors are encoded in the result dict).
 """
 
-from __future__ import annotations
 
 import asyncio
 import json

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -20,7 +21,7 @@ from __future__ import annotations
 # =============================================================================
 from unittest.mock import MagicMock, patch
 
-from nucleus.Z_Spore.init.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 
 class MockOrgan(BaseMembrane):
@@ -38,7 +39,7 @@ def test_membrane_reports_energy_consumption():
     # 注入模拟总线 (假设 BaseMembrane 以后会使用某种方式获取总线)
     # 当前我们先通过 patch 内部可能调用的方法来验证
 
-    with patch("nucleus.Z_Spore.init.base_membrane.BaseMembrane._report_to_economy") as mock_report:
+    with patch("nucleus.Z_Microkernel.organs.base_membrane.BaseMembrane._report_to_economy") as mock_report:
         # 强制设置累积能量超过阈值 (0.1) 以触发立即报告
         BaseMembrane._energy_acc[organ.organ_id] = 1.0
         BaseMembrane._load_cache = (0.0, 0.0)

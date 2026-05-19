@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-001: 四阶段里程碑架构 (Four-Phase Milestone Architecture)
 
 **Status:** Accepted

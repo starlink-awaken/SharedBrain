@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -10,8 +12,16 @@ Summary: Detect circular dependencies in the SharedBrain Python import graph
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Circular Dep Detector ≡ Module
+# 内涵 ≝ {Circular, Dep, Detector}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CircularDepDetector)}
+# 功能 ⊢ {Circular_Dep, Dep_Detector, Detector_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 """
 Circular Dependency Detector for SharedBrain B-OS.

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 3. 运营效率深度分析
 
 ## 3.1 运维工作负载变化

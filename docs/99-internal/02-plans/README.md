@@ -24,6 +24,7 @@ Summary: Planning document index for roadmap notes, strategic discussions, and h
 | `m1-m2-execution-plan.md` | M1/M2 执行计划快照 | 需要了解 2026-04-01 的架构治理设想时 |
 | `product-strategy-v11.md` | 产品战略研讨文档 | 需要查看中长期愿景与路线图时 |
 | `week2-completion-report.md` | Week 2 完成报告 | 需要核对阶段性交付物时 |
+| `2026-05-16-next-phase-growth-governance-roadmap.md` | 当前下一阶段增长治理路线图 | 需要查看 30/90 天增长治理与产品化计划时 |
 
 ## ✍️ 操作规范
 
@@ -50,6 +51,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/plans/README.m
 - [m1-m2-execution-plan.md](m1-m2-execution-plan.md) — 历史执行计划快照（部分内容已过时）
 - [product-strategy-v11.md](product-strategy-v11.md) — 战略讨论/愿景文档（不等同于当前交付状态）
 - [week2-completion-report.md](week2-completion-report.md) — 阶段性完成报告（核心交付物已落地）
+- [2026-05-16-next-phase-growth-governance-roadmap.md](2026-05-16-next-phase-growth-governance-roadmap.md) — 当前下一阶段增长治理路线图
 - 迁移后的活跃实施计划请见 `docs/25-implementation/`
 - 已完成且仅供记录的计划/报告应逐步迁移到 `docs/90-internal/` 或归档目录
 

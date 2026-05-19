@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Context Compressor ≡ Module
+# 内涵 ≝ {Context, Compressor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ContextCompressor)}
+# 功能 ⊢ {Context_Compressor, Init_Context, Validate_Compressor}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
@@ -13,7 +33,6 @@ Implements a hot/warm/cold temperature model:
 Token counting uses a simple word-split proxy (no external deps).
 """
 
-from __future__ import annotations
 
 import logging
 import time

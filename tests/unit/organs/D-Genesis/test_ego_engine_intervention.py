@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L3
 Summary: Test suite for EgoEngine intervention weight computation and task degradation.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ego Engine Intervention ≡ Test
+# 内涵 ≝ {Test, Ego, Engine, Intervention}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestEgoEngineIntervention)}
+# 功能 ⊢ {Test_Ego, Ego_Engine, Engine_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

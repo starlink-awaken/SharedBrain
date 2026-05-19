@@ -7,6 +7,7 @@ progress: 8/8
 mode: interactive
 started: 2026-03-21T04:35:50Z
 updated: 2026-03-21T04:36:30Z
+Authority: docs/AGENTS.md
 ---
 
 ## Context

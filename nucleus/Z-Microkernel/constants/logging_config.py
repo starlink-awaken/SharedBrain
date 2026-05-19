@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Logging configuration and utilities for B-OS.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Logging Config ≡ Module
+# 内涵 ≝ {Logging, Config}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LoggingConfig)}
+# 功能 ⊢ {Logging_Config, Init_Logging, Validate_Config}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os

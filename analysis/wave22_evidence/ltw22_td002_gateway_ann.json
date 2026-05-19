@@ -1,0 +1,26 @@
+{
+  "lane": "LTW22 lane C",
+  "domain": "D_Gateway",
+  "baseline_ann": 84,
+  "final_ann": 64,
+  "reduced": 20,
+  "changed_files": [
+    "organs/D_Gateway/organs/api_gateway.py",
+    "organs/D_Gateway/organs/cross_node_synapse.py",
+    "organs/D_Gateway/organs/mcp_server.py",
+    "organs/D_Gateway/organs/memory_sync.py",
+    "organs/D_Gateway/organs/ws_server.py"
+  ],
+  "commands": [
+    "python3 -m ruff check organs/D_Gateway --select ANN --output-format json | python3 -c 'import json,sys,collections; data=json.load(sys.stdin); print(\"total\",len(data)); c=collections.Counter(d[\"filename\"] for d in data); [print(v,k) for k,v in c.most_common(15)]'",
+    "python3 -m ruff check organs/D_Gateway/organs/api_gateway.py organs/D_Gateway/organs/cross_node_synapse.py organs/D_Gateway/organs/mcp_server.py organs/D_Gateway/organs/memory_sync.py organs/D_Gateway/organs/ws_server.py --select ANN",
+    "python3 -m ruff check organs/D_Gateway --select ANN --output-format json | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))'",
+    "pytest -q tests/unit/organs/D-Gateway/test_mcp_server.py",
+    "python3 -m pytest -q tests/unit/organs/D-Gateway/test_gateway_basemembrane.py"
+  ],
+  "notes": [
+    "Edits were annotation-only in five highest-density D_Gateway files (4 ANN findings each baseline).",
+    "Focused ruff ANN check on changed files passes with zero ANN findings.",
+    "Focused pytest commands were executed but failed due environment/dependency gaps (missing pytest-async plugin and missing aiohttp/pydantic in runtime)."
+  ]
+}

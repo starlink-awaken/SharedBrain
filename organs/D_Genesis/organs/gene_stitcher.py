@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,14 +12,22 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 Summary: 'Legacy authority-chain healing organ with explicit backend injection.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gene Stitcher ≡ Module
+# 内涵 ≝ {Gene, Stitcher}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GeneStitcher)}
+# 功能 ⊢ {Gene_Stitcher, Init_Gene, Validate_Stitcher}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
 import os
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Protocol
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -31,7 +41,7 @@ class AuthorityMonitor(Protocol):
 
 
 class CommitGateway(Protocol):
-    def bulk_commit(self, commit_list: list[tuple[str, str]], reason: str) -> Any:
+    def bulk_commit(self, commit_list: list[tuple[str, str]], reason: str) -> object:
         """Commit a batch of file updates."""
 
 

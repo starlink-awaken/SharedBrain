@@ -48,7 +48,7 @@ class IOAuth2Server(Protocol):
     Concrete implementations: :class:`organs.D_Gateway.organs.oauth2_server.OAuth2Server`
     """
 
-    def validate_token(self, token: str):
+    def validate_token(self, token: str) -> object:
         """Validate a JWT access token and return an AuthenticatedUser.
 
         Raises:
@@ -58,7 +58,9 @@ class IOAuth2Server(Protocol):
         """
         ...
 
-    def issue_token(self, client_id: str, client_secret: str, *args, **kwargs):
+    def issue_token(
+        self, client_id: str, client_secret: str, *args: object, **kwargs: object
+    ) -> object:
         """Issue a new OAuth2 token for the given client credentials.
 
         Args:
@@ -83,7 +85,7 @@ class IRateLimiter(Protocol):
     Concrete implementations: :class:`organs.D_Gateway.organs.rate_limiter.RateLimiter`
     """
 
-    def is_allowed(self, client_ip: str, route_path: str, config) -> bool:
+    def is_allowed(self, client_ip: str, route_path: str, config: object) -> bool:
         """Check whether a request from *client_ip* on *route_path* is within limits.
 
         Args:
@@ -107,7 +109,9 @@ class IFederationRouter(Protocol):
         :class:`organs.D_Gateway.organs.federation_router.FederationRouter`
     """
 
-    def register_node(self, node_id: str, endpoint: str, capabilities=None) -> None:
+    def register_node(
+        self, node_id: str, endpoint: str, capabilities: list[str] | None = None
+    ) -> None:
         """Register or update a remote BOS node.
 
         Args:

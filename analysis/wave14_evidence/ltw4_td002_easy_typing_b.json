@@ -1,0 +1,39 @@
+{
+  "todo_id": "ltw4-lane-td002-easy-typing-b",
+  "wave": "wave14",
+  "generated_at": "2026-05-13T02:30:00Z",
+  "batch": "TD-002 easy return-annotation slice B",
+  "changes": [
+    {
+      "file": "organs/D_Execution/organs/engine/cognitive_bus.py",
+      "symbol": "CognitiveBus.validate_internal_state",
+      "annotation": "-> bool"
+    },
+    {
+      "file": "organs/D_Execution/organs/engine/sync_usage_to_eu.py",
+      "symbol": "UsageToEUSyncer.run_sync_cycle",
+      "annotation": "-> None"
+    },
+    {
+      "file": "organs/D_Execution/organs/isolated_process_runner.py",
+      "symbol": "IsolatedProcessRunner.shutdown",
+      "annotation": "-> None"
+    },
+    {
+      "file": "organs/D_Execution/organs/engine/resource_telemetry.py",
+      "symbol": "ResourceTelemetry.poll_all_nodes",
+      "annotation": "-> None"
+    },
+    {
+      "file": "organs/D_Execution/organs/engine/synapse_hub.py",
+      "symbol": "SynapseHub.load_archetypes",
+      "annotation": "-> None"
+    },
+    {
+      "file": "organs/D_Execution/organs/engine/internal_llm_worker.py",
+      "symbol": "InternalLlmWorker.shutdown",
+      "annotation": "-> None"
+    }
+  ],
+  "behavior_change": "none"
+}

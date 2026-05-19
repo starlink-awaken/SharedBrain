@@ -31,7 +31,7 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, Protocol, TypedDict
+from typing import Protocol, TypedDict
 
 
 class TraceContextProtocol(Protocol):
@@ -68,14 +68,14 @@ except ImportError:
         return None
 
     def traced(
-        _func: Callable[..., Any] | None = None,
+        _func: Callable[..., object] | None = None,
         *,
         domain: str = "",
-    ) -> Any:
+    ) -> object:
         if _func is not None:
             return _func
 
-        def decorator(func: Callable[..., Any]) -> Callable[..., Any]:
+        def decorator(func: Callable[..., object]) -> Callable[..., object]:
             return func
 
         return decorator
@@ -106,7 +106,7 @@ class WorkstreamSpec:
     description: str = ""
     tasks: list[str] = field(default_factory=list)
     status: WorkflowStatus = WorkflowStatus.PENDING
-    result: dict[str, Any] = field(default_factory=dict)
+    result: dict[str, object] = field(default_factory=dict)
     started_at: float | None = None
     completed_at: float | None = None
     tests_added: int = 0
@@ -164,7 +164,7 @@ class PhaseContext:
     """Context passed to `with engine.phase(...)` blocks."""
 
     phase: WorkflowPhase
-    data: dict[str, Any] = field(default_factory=dict)
+    data: dict[str, object] = field(default_factory=dict)
     workstreams: list[WorkstreamSpec] = field(default_factory=list)
     started_at: float = field(default_factory=time.time)
 

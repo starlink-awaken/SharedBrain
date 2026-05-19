@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -10,8 +12,16 @@ Tags: [p14, federation, p2p]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P14 Federation Multinode ≡ Test
+# 内涵 ≝ {Test, P14, Federation, Multinode}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestP14FederationMultinode)}
+# 功能 ⊢ {Test_P14, P14_Federation, Federation_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # P14 — P2P Federation Multi-Node Integration Tests

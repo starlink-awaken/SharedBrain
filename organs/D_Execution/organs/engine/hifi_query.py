@@ -1,25 +1,26 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
 import os
 from pathlib import Path
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -50,7 +51,7 @@ _log = logging.getLogger(__name__)
 class HifiQuery(BaseMembrane):
     def __init__(
         self, hifi_path: str = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
-    ):
+    ) -> None:
         super().__init__()
         self.root = Path(os.environ.get("BOS_ROOT", os.getcwd()))
         self.hifi_path = self.root / hifi_path

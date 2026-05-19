@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,17 +11,29 @@ Summary: D-Continuity owned BOS-URI registration seam for continuity contract op
 Authority: organs/D-Continuity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import asdict, dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, Protocol
 
 from organs.D_Continuity.organs.session.session_store import SessionState, SessionStore
 from organs.D_Continuity.organs.session.session_sync import SessionSync
 
 _INGRESS_SURFACE = "organs/D_Continuity/organs/uri_registrar.py"
+
+
+class _RouterLike(Protocol):
+    def register(self, namespace: str, route: str, handler: object) -> None: ...
 
 
 @dataclass
@@ -32,7 +46,7 @@ class ContinuityOwnershipBoundary:
         return asdict(self)
 
 
-def register_continuity_routes(router: Any) -> None:
+def register_continuity_routes(router: _RouterLike) -> None:
     """Attach D-Continuity-owned BOS-URI handlers to a router-like object."""
 
     def _params_object(params: dict[str, Any] | None) -> dict[str, Any] | None:

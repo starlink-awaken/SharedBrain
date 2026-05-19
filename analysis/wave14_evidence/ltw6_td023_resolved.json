@@ -1,0 +1,27 @@
+{
+  "todo_id": "ltw6-lane-td023-audit",
+  "wave": "wave14",
+  "lane": "LTW6",
+  "debt": "TD-023",
+  "generated_at": "2026-05-13T03:50:48Z",
+  "closure_basis": {
+    "alias_symlink_health": {
+      "command": "python3 symlink audit for canonical alias paths under organs/ and nucleus/",
+      "result": "pass (missing=0, broken=0)"
+    },
+    "topology_repro_gates": {
+      "commands": [
+        ".venv/bin/python bin/check_import_topology.py",
+        ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+        ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+        ".venv/bin/python bin/validate_layer_isolation.py --strict"
+      ],
+      "result": "all pass"
+    }
+  },
+  "status_migration": {
+    "from": "PARTIAL",
+    "to": "RESOLVED",
+    "reason": "Previously reported topology/alias blockers are no longer reproducible under current fail-close gates."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "wave": "wave13",
+  "lane": "preflight",
+  "created_at": "2026-05-12T01:39:27Z",
+  "journeys": {
+    "onboarding": [
+      {
+        "id": "TD-021",
+        "status": "PARTIAL",
+        "priority": "P1",
+        "why": "测试导入模式不统一提高新贡献者理解与调试成本。"
+      }
+    ],
+    "ops": [
+      {
+        "id": "TD-024",
+        "status": "PARTIAL",
+        "priority": "P1",
+        "why": "测试环境污染与副作用降低日常运维与回归效率。"
+      }
+    ],
+    "governance": [
+      {
+        "id": "TD-023",
+        "status": "PARTIAL",
+        "priority": "P1",
+        "why": "包拓扑/别名问题降低治理扫描与静态门禁确定性。"
+      }
+    ],
+    "plugin": [
+      {
+        "id": "TD-014",
+        "status": "RESOLVED",
+        "priority": "P2",
+        "why": "当前无活跃 plugin 类残留债务，保留最近高风险已解决项作为回归观察基线。"
+      }
+    ],
+    "workflow": [
+      {
+        "id": "TD-002",
+        "status": "IN_PROGRESS",
+        "priority": "P2",
+        "why": "执行/工作流热点模块仍有类型注解存量，影响长期演进效率。"
+      }
+    ]
+  }
+}

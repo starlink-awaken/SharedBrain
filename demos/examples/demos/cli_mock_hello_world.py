@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cli Mock Hello World ≡ CLI
+# 内涵 ≝ {Cli, Mock, Hello, World}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, CliMockHelloWorld)}
+# 功能 ⊢ {Cli_Mock, Mock_Hello, Hello_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: demo
 # status: active
 # ---
-from __future__ import annotations
 
 import os
 import re
@@ -21,6 +40,13 @@ def _free_port() -> int:
     with socket() as sock:
         sock.bind(("127.0.0.1", 0))
         return int(sock.getsockname()[1])
+
+
+def _resolve_repo_root() -> Path:
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "bin" / "bos_cli" / "main.py").exists():
+            return parent
+    raise RuntimeError("Could not locate repository root for CLI demo")
 
 
 def _run_cli(repo_root: Path, env: dict[str, str], *args: str) -> str:
@@ -106,7 +132,7 @@ def _seed_mock_result(db_path: Path, task_id: str) -> None:
 
 
 def main() -> int:
-    repo_root = Path(__file__).resolve().parents[3]
+    repo_root = _resolve_repo_root()
     api_port = _free_port()
     daemon_url = f"http://127.0.0.1:{api_port}"
 

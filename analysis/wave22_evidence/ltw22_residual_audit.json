@@ -1,0 +1,37 @@
+{
+  "wave": "LTW22",
+  "debt_id": "TD-002",
+  "generated_at": "2026-05-13T23:42:56Z",
+  "global_ann_total": 442,
+  "active_debt_count": 1,
+  "active_debts": [
+    "TD-002"
+  ],
+  "top_domains": [
+    {
+      "domain": "D_Execution",
+      "ann_count": 138
+    },
+    {
+      "domain": "D_Memory",
+      "ann_count": 104
+    },
+    {
+      "domain": "D_Harvest",
+      "ann_count": 78
+    },
+    {
+      "domain": "D_Gateway",
+      "ann_count": 64
+    },
+    {
+      "domain": "D_Logos",
+      "ann_count": 58
+    }
+  ],
+  "delta_from_ltw21": {
+    "previous_total": 501,
+    "current_total": 442,
+    "reduced": 59
+  }
+}

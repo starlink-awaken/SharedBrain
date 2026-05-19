@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Config Loader Comprehensive ≡ Test
+# 内涵 ≝ {Test, Config, Loader, Comprehensive}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestConfigLoaderComprehensive)}
+# 功能 ⊢ {Test_Config, Config_Loader, Loader_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 """Comprehensive tests for config_loader.py to boost branch coverage."""
 

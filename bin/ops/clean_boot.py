@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Ops
 Summary: 'Clean Boot: Wipes all databases and cell drafts for a fresh demonstration.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Clean Boot ≡ Module
+# 内涵 ≝ {Clean, Boot}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CleanBoot)}
+# 功能 ⊢ {Clean_Boot, Init_Clean, Validate_Boot}
+# =============================================================================
+
 
 import shutil
 

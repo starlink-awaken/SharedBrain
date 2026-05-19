@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,14 +11,21 @@ Summary: Session management for assistant conversations
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Session Manager ≡ Manager
+# 内涵 ≝ {Session, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SessionManager)}
+# 功能 ⊢ {Session_Manager, Init_Session, Validate_Manager}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time
 import uuid
 from dataclasses import dataclass, field
-from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +37,7 @@ class AssistantSession:
     user_id: str | None = None
     created_at: float = field(default_factory=time.time)
     last_activity: float = field(default_factory=time.time)
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
     command_count: int = 0
     active: bool = True
 
@@ -149,13 +158,18 @@ class SessionManager:
         if session:
             session.command_count += 1
 
-    def update_metadata(self, session_id: str, key: str, value: Any) -> None:
+    def update_metadata(self, session_id: str, key: str, value: object) -> None:
         """Update session metadata."""
         session = self._sessions.get(session_id)
         if session:
             session.metadata[key] = value
 
-    def get_metadata(self, session_id: str, key: str, default: Any = None) -> Any:
+    def get_metadata(
+        self,
+        session_id: str,
+        key: str,
+        default: object | None = None,
+    ) -> object | None:
         """Get session metadata."""
         session = self._sessions.get(session_id)
         if session:
@@ -198,7 +212,7 @@ class SessionManager:
         for sid, _ in sorted_sessions[:count]:
             self.end_session(sid)
 
-    def get_stats(self) -> dict[str, Any]:
+    def get_stats(self) -> dict[str, object]:
         """Get session manager statistics."""
         if not self._sessions:
             return {

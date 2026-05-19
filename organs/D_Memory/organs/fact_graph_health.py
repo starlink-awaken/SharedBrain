@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fact Graph Health ≡ Module
+# 内涵 ≝ {Fact, Graph, Health}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FactGraphHealth)}
+# 功能 ⊢ {Fact_Graph, Graph_Health, Health_Init}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
@@ -10,7 +30,6 @@ FactGraph Health Checker — 健康检查和降级状态监控
 用于EnhancedContextInjector和EvolutionFeedbackBridge的降级决策。
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -38,7 +57,7 @@ class FactGraphHealthChecker(BaseMembrane):
     线程安全，支持并发访问。
     """
 
-    def __init__(self, fact_graph: FactGraph | None = None):
+    def __init__(self, fact_graph: FactGraph | None = None) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/fact_graph_health.py")
         self._fact_graph = fact_graph
         self._lock = threading.Lock()

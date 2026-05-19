@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # CLI Commands Cheat Sheet
 
 Quick reference for `bos` CLI commands.
@@ -55,4 +60,4 @@ bos task status $task_id
 ## Related
 
 - [CLI Guide](../../01-users/03-guides/cli-guide.md)
-- [API Reference](../../02-developers/03-api/)
+- [API Reference](../../02-developers/03-api/README.md)

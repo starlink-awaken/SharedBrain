@@ -11,6 +11,15 @@ Authority: 5
 Keywords: [role, runtime, state, sqlite, integration, persistence]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Role State Persistence ≡ Test
+# 内涵 ≝ {Test, Role, State, Persistence}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRoleStatePersistence)}
+# 功能 ⊢ {Test_Role, Role_State, State_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/integration/test_role_state_persistence.py

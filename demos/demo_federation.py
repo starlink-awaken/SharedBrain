@@ -1,4 +1,22 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Federation ≡ Module
+# 内涵 ≝ {Demo, Federation}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoFederation)}
+# 功能 ⊢ {Demo_Federation, Init_Demo, Validate_Federation}
+# =============================================================================
+
+"""
 FamilyHiveNetwork + FederatedMemory 演示
 
 运行: python docs/archive/legacy_20260428/demos/demo_federation.py

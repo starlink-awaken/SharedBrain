@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: tests
 # layer: unit
@@ -14,8 +16,16 @@ Summary: Wave 1 guardrail for M4-T1 broad exception reduction.
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M4 Exception Governance Wave1 ≡ Test
+# 内涵 ≝ {Test, M4, Exception, Governance, Wave1}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM4ExceptionGovernanceWave1)}
+# 功能 ⊢ {Test_M4, M4_Exception, Exception_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 from pathlib import Path

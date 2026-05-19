@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from enum import Enum
@@ -189,7 +191,7 @@ class SQLiteSessionStorageAdapter(BaseMembrane):
     适配 EnhancedSession 与现有 SessionStorage
     """
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         super().__init__()
         if not SessionStorage:
             raise ImportError("SessionStorage not available")

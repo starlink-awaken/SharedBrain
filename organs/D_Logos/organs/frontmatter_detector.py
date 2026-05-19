@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Frontmatter Detector ≡ Module
+# 内涵 ≝ {Frontmatter, Detector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FrontmatterDetector)}
+# 功能 ⊢ {Frontmatter_Detector, Init_Frontmatter, Validate_Detector}
+# =============================================================================
+
 # ---
 # Type: Module
 # Status: ACTIVE
@@ -18,7 +38,6 @@ Usage:
     python3 organs/D_Logos/organs/frontmatter_detector.py --scan docs/20-architecture/
 """
 
-from __future__ import annotations
 
 import argparse
 import json

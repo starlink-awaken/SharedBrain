@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Context知识汇总
 
 ## 文章1: OpenViking - 专为AI Agent设计的上下文数据库

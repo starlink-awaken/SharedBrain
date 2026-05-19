@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,7 +16,6 @@ Authority: organs/D-Memory/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 

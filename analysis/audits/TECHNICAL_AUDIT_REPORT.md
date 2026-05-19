@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Technical Audit Report - Geek Perspective
 
 > **Historical audit snapshot only**: This report preserves a March 2026 technical audit

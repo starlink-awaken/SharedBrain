@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Z-Microkernel 全局单例 DI 迁移报告
 
 **执行者:** worker-4

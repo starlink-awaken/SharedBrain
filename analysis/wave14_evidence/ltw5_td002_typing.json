@@ -1,0 +1,49 @@
+{
+  "lane": "LTW5",
+  "task": "TD-002",
+  "scope": "organs/D_Execution low-risk return annotations",
+  "changed_files": [
+    {
+      "file": "organs/D_Execution/migrations/001_init_metabolic_ledger.py",
+      "symbols": [
+        "migrate -> None",
+        "main -> None"
+      ]
+    },
+    {
+      "file": "organs/D_Execution/migrations/002_add_resilience_to_ledger.py",
+      "symbols": [
+        "migrate -> None"
+      ]
+    },
+    {
+      "file": "organs/D_Execution/migrations/003_rename_required_caps.py",
+      "symbols": [
+        "migrate -> None"
+      ]
+    },
+    {
+      "file": "organs/D_Execution/organs/communication/message_broker.py",
+      "symbols": [
+        "MessageBroker.register_role -> None",
+        "MessageBroker.unregister_role -> None",
+        "MessageBroker.add_global_listener -> None"
+      ]
+    }
+  ],
+  "validation": {
+    "ruff_changed_files": {
+      "command": ".venv/bin/ruff check organs/D_Execution/migrations/001_init_metabolic_ledger.py organs/D_Execution/migrations/002_add_resilience_to_ledger.py organs/D_Execution/migrations/003_rename_required_caps.py organs/D_Execution/organs/communication/message_broker.py",
+      "result": "pass"
+    },
+    "import_smoke": {
+      "command": ".venv/bin/python -c importlib imports for changed modules",
+      "result": "pass"
+    },
+    "unit_tests": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "result": "pass on rerun",
+      "details": "14327 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed"
+    }
+  }
+}

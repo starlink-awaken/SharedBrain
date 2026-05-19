@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS 全流程验证报告
 
 **验证日期**: 2026-03-20
@@ -562,10 +567,10 @@ $ sqlite3 organs/D-Execution/data/tasks.db "SELECT * FROM visions WHERE id LIKE 
 
 ### B. 相关文档
 
-- [B-OS 用户手册](../30-user-guides/31-holo-swarm-manual.md)
-- [系统架构文档](../10-architecture/)
-- [API 文档](../50-api-reference/)
-- [部署指南](../70-docs/deployment/)
+- B-OS 用户手册
+- 系统架构文档
+- API 文档
+- 部署指南
 
 ### C. 联系信息
 

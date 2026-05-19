@@ -1,13 +1,26 @@
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Spontaneous Refactoring ≡ Module
+# 内涵 ≝ {Spontaneous, Refactoring}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, SpontaneousRefactoring)}
+# 功能 ⊢ {Spontaneous_Refactoring, Init_Spontaneous, Validate_Refactoring}
+# =============================================================================
+
+"""
 [RFC-023] Spontaneous Committee Refactoring Experiment.
 Simulates a committee deliberation for refactoring the FactGraph module.
 """
 import json
-import os
-import sys
-
-# Add root to sys.path
-sys.path.append(os.getcwd())
 
 from organs.D_Governance.organs.committee import Committee, CommitteeRole
 

@@ -1,0 +1,68 @@
+{
+  "wave": "wave12",
+  "review_round": "w12-r4",
+  "created_at": "2026-05-11T00:00:00Z",
+  "residuals": [
+    {
+      "journey": "onboarding",
+      "debt_id": "TD-021",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_risk": "Legacy import patterns still increase newcomer debugging and test-collection variance.",
+      "evidence": [
+        "analysis/wave12_evidence/product_debt_baseline.json:8",
+        "analysis/wave12_evidence/debt_residual_baseline.json:21",
+        "docs/25-implementation/milestones/tech-debt-tracker.md:81"
+      ],
+      "next_slice": "Continue replacing top-level import bootstrap usage in remaining historical tests."
+    },
+    {
+      "journey": "ops",
+      "debt_id": "TD-024",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_risk": "Test env side effects still reduce CI predictability and incident rehearsal fidelity.",
+      "evidence": [
+        "analysis/wave12_evidence/product_debt_baseline.json:16",
+        "analysis/wave12_evidence/debt_residual_baseline.json:35",
+        "docs/25-implementation/milestones/tech-debt-tracker.md:84"
+      ],
+      "next_slice": "Keep shrinking module-scope side effects and preserve purity-focused regression coverage."
+    },
+    {
+      "journey": "governance",
+      "debt_id": "TD-023",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_risk": "Alias/topology gaps still reduce static-governance certainty for full-repo scans.",
+      "evidence": [
+        "analysis/wave12_evidence/product_debt_baseline.json:24",
+        "analysis/wave12_evidence/debt_residual_baseline.json:28",
+        "docs/25-implementation/milestones/tech-debt-tracker.md:83"
+      ],
+      "next_slice": "Extend topology checks around remaining alias edge cases and package name debt."
+    },
+    {
+      "journey": "workflow",
+      "debt_id": "TD-002",
+      "status": "IN_PROGRESS",
+      "priority": "P2",
+      "residual_risk": "Type-hint stock debt in execution/workflow hotspots still slows safe evolution.",
+      "evidence": [
+        "analysis/wave12_evidence/product_debt_baseline.json:40",
+        "analysis/wave12_evidence/debt_residual_baseline.json:14",
+        "docs/25-implementation/milestones/tech-debt-tracker.md:67"
+      ],
+      "next_slice": "Continue narrow type-contract slices in runtime-critical modules and keep focused tests."
+    }
+  ],
+  "summary": {
+    "active_residual_count": 4,
+    "p1_count": 3,
+    "p2_count": 1,
+    "status_breakdown": {
+      "PARTIAL": 3,
+      "IN_PROGRESS": 1
+    }
+  }
+}

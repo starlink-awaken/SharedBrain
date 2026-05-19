@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alert Router ≡ Router
+# 内涵 ≝ {Alert, Router}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AlertRouter)}
+# 功能 ⊢ {Alert_Router, Init_Alert, Validate_Router}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Monitoring alert_router surface."""
 

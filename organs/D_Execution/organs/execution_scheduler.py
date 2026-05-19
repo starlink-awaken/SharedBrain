@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,8 +9,16 @@ Summary: Task scheduler with priority queue, state machine, and execution lifecy
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution Scheduler ≡ Module
+# 内涵 ≝ {Execution, Scheduler}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ExecutionScheduler)}
+# 功能 ⊢ {Execution_Scheduler, Init_Execution, Validate_Scheduler}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import dataclasses
 import enum

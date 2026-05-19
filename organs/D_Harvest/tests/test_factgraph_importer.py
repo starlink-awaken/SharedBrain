@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Factgraph Importer ≡ Test
+# 内涵 ≝ {Test, Factgraph, Importer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestFactgraphImporter)}
+# 功能 ⊢ {Test_Factgraph, Factgraph_Importer, Importer_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 FactGraph知识导入器测试
@@ -28,7 +47,7 @@ _log = logging.getLogger(__name__)
 class MockFactGraph:
     """Mock FactGraph for testing"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.facts = []
         self.closed = False
 
@@ -76,7 +95,7 @@ class MockFactGraph:
                 )
         return results
 
-    def close(self):
+    def close(self) -> None:
         """Mock close method"""
         self.closed = True
 
@@ -84,7 +103,7 @@ class MockFactGraph:
 class MockKnowledgeStore:
     """Mock KnowledgeStore for testing"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.items = {}
         self.next_id = 1
         self.synced_ids = set()
@@ -167,19 +186,21 @@ class MockKnowledgeStore:
 
 
 @pytest.fixture
-def mock_factgraph():
+def mock_factgraph() -> MockFactGraph:
     """创建Mock FactGraph"""
     return MockFactGraph()
 
 
 @pytest.fixture
-def mock_store():
+def mock_store() -> MockKnowledgeStore:
     """创建Mock KnowledgeStore"""
     return MockKnowledgeStore()
 
 
 @pytest.mark.asyncio
-async def test_importer_initialization(mock_store, mock_factgraph):
+async def test_importer_initialization(
+    mock_store: MockKnowledgeStore, mock_factgraph: MockFactGraph
+) -> None:
     """测试导入器初始化"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -193,7 +214,7 @@ async def test_importer_initialization(mock_store, mock_factgraph):
 
 
 @pytest.mark.asyncio
-async def test_normalize_node_id():
+async def test_normalize_node_id() -> None:
     """测试节点ID标准化"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -209,7 +230,7 @@ async def test_normalize_node_id():
 
 
 @pytest.mark.asyncio
-async def test_convert_to_triples(mock_store):
+async def test_convert_to_triples(mock_store: MockKnowledgeStore) -> None:
     """测试知识条目转换为三元组"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -241,7 +262,9 @@ async def test_convert_to_triples(mock_store):
 
 
 @pytest.mark.asyncio
-async def test_import_unsynced_knowledge(mock_store, mock_factgraph):
+async def test_import_unsynced_knowledge(
+    mock_store: MockKnowledgeStore, mock_factgraph: MockFactGraph
+) -> None:
     """测试导入未同步的知识"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -273,7 +296,9 @@ async def test_import_unsynced_knowledge(mock_store, mock_factgraph):
 
 
 @pytest.mark.asyncio
-async def test_sync_specific_items(mock_store, mock_factgraph):
+async def test_sync_specific_items(
+    mock_store: MockKnowledgeStore, mock_factgraph: MockFactGraph
+) -> None:
     """测试同步指定条目"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -297,7 +322,9 @@ async def test_sync_specific_items(mock_store, mock_factgraph):
 
 
 @pytest.mark.asyncio
-async def test_get_import_stats(mock_store, mock_factgraph):
+async def test_get_import_stats(
+    mock_store: MockKnowledgeStore, mock_factgraph: MockFactGraph
+) -> None:
     """测试获取导入统计信息"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -322,7 +349,9 @@ async def test_get_import_stats(mock_store, mock_factgraph):
 
 
 @pytest.mark.asyncio
-async def test_import_with_low_quality_filtering(mock_store, mock_factgraph):
+async def test_import_with_low_quality_filtering(
+    mock_store: MockKnowledgeStore, mock_factgraph: MockFactGraph
+) -> None:
     """测试低质量条目过滤"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -349,7 +378,7 @@ async def test_import_with_low_quality_filtering(mock_store, mock_factgraph):
     reason="factgraph_importer中传入None时逻辑有问题，self.fg会是新实例而非None", strict=False
 )
 @pytest.mark.asyncio
-async def test_import_without_factgraph():
+async def test_import_without_factgraph() -> None:
     """测试FactGraph不可用时的降级行为"""
     from organs.D_Harvest.organs.factgraph_importer import FactGraphImporter
 
@@ -364,7 +393,7 @@ async def test_import_without_factgraph():
     assert "FactGraph不可用" in result.errors[0]
 
 
-def test_node_id_validation():
+def test_node_id_validation() -> None:
     """测试节点ID验证逻辑"""
     import re
 

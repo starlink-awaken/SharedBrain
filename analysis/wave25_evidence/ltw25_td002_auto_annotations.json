@@ -1,0 +1,39 @@
+{
+  "wave": "LTW25",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-14T01:20:00Z",
+  "baseline_ann_total": 254,
+  "final_ann_total": 158,
+  "reduced_total": 96,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 74,
+      "final_ann": 48,
+      "reduced": 26,
+      "evidence": "analysis/wave25_evidence/ltw25_td002_execution_ann.json"
+    },
+    {
+      "lane": "logos",
+      "domain": "D_Logos",
+      "baseline_ann": 58,
+      "final_ann": 14,
+      "reduced": 44,
+      "evidence": "analysis/wave25_evidence/ltw25_td002_logos_ann.json"
+    },
+    {
+      "lane": "harvest",
+      "domain": "D_Harvest",
+      "baseline_ann": 48,
+      "final_ann": 22,
+      "reduced": 26,
+      "evidence": "analysis/wave25_evidence/ltw25_td002_harvest_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW25 achieved net ANN reduction despite environment drift blocking parts of unified validation."
+  ]
+}

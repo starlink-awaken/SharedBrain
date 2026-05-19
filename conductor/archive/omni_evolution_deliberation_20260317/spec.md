@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Omni-Sovereign Evolution & Multi-Agent Deliberation (TRK-023-EVO)
 
 ## Overview

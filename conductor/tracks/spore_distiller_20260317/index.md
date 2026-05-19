@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track spore_distiller_20260317 Context
 
 - [Specification](./spec.md)

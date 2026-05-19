@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-0002: State Management Abstraction (IStateBackend Protocol)
 
 **状态:** Accepted  
@@ -67,4 +72,4 @@ class IStateBackend(ABC):
 ## 参考
 
 - [IStateBackend Interface](../../nucleus/Z-Microkernel/interfaces/state_backend.py)
-- [State Management Guide](../../docs/30-user-guides/state-management.md)
+- State Management Guide

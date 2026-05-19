@@ -1,0 +1,29 @@
+{
+  "wave": "wave13",
+  "lane": "debt-audit",
+  "generated_at": "2026-05-12T02:08:37Z",
+  "baseline": {
+    "path": "analysis/wave13_evidence/debt_residual_baseline.json",
+    "captured_at": "2026-05-12T01:39:27Z",
+    "residual_count": 4
+  },
+  "current": {
+    "path": "analysis/wave13_evidence/debt_residual_current.json",
+    "residual_count": 4
+  },
+  "summary": {
+    "resolved_since_baseline_count": 0,
+    "new_since_baseline_count": 0,
+    "status_changed_count": 0,
+    "unchanged_count": 4
+  },
+  "resolved_since_baseline": [],
+  "new_since_baseline": [],
+  "status_changed": [],
+  "unchanged": [
+    "TD-002",
+    "TD-021",
+    "TD-023",
+    "TD-024"
+  ]
+}

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Phase 4 实施看板 - 🎉 COMPLETE!
 
 ## 🚀 v8.0.0-OMEGA RELEASE READY

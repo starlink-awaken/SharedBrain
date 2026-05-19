@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS — Phase 5+ Strategic Development Roadmap
 
 > **Document Version**: 1.0.0

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Topology Graph ≡ Test
+# 内涵 ≝ {Test, Topology, Graph}
+# 外延 ≝ {e | e ∈ D-Monitoring ∧ implements(e, TestTopologyGraph)}
+# 功能 ⊢ {Test_Topology, Topology_Graph, Graph_Init}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: test
@@ -5,7 +25,6 @@
 # ---
 """Unit tests for TopologyGraph — neuro-viz topology modelling."""
 
-from __future__ import annotations
 
 import time
 

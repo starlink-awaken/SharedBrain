@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,13 +7,21 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Committee router - handles governance/committee/* routes."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Committee ≡ Module
+# 内涵 ≝ {Committee}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Committee)}
+# 功能 ⊢ {Init_Committee, Execute_Committee, Validate_Committee}
+# =============================================================================
+
 
 import importlib
 import logging
-from typing import Any
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
@@ -27,13 +37,13 @@ class CommitteeRouter(BaseGovernanceRouter):
         super().__init__()
         self._hall = None
 
-    def _get_hall(self) -> Any:
+    def _get_hall(self) -> object:
         if self._hall is None:
             mod = importlib.import_module("organs.D_Governance.organs.governance.consensus.committee_hall")
             self._hall = mod.CommitteeHall()
         return self._hall
 
-    def _serialize_rfc(self, rfc: Any) -> dict[str, Any] | None:
+    def _serialize_rfc(self, rfc: object) -> dict[str, object] | None:
         if rfc is None:
             return None
         return {
@@ -44,7 +54,7 @@ class CommitteeRouter(BaseGovernanceRouter):
             "submitted_at": getattr(rfc, "submitted_at", None),
         }
 
-    async def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         """Handle committee routes."""
         try:
             hall = self._get_hall()
@@ -75,7 +85,7 @@ class CommitteeRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] committee_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("governance", "committee", self._handler)
         register("governance", "committee/vote", self._handler)
         register("governance", "committee/status", self._handler)

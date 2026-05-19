@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -12,10 +14,19 @@ Tags:
 - genesis
 - archetype
 - versioning
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Archetype Version Manager ≡ Test
+# 内涵 ≝ {Test, Archetype, Version, Manager}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestArchetypeVersionManager)}
+# 功能 ⊢ {Test_Archetype, Archetype_Version, Version_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import threading
 

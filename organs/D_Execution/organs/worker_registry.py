@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import time
@@ -145,7 +147,7 @@ class WorkerRegistry(BaseMembrane):
 
         return workers
 
-    def find_available_workers(self, role_profile) -> list[WorkerAbstract]:
+    def find_available_workers(self, role_profile: object) -> list[WorkerAbstract]:
         """查找可用的 Workers"""
         available = []
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Federated Memory Realization (TRK-FED_MEM)
 
 ## Phase 1: Foundation & Schema Extension [checkpoint: f9fe3e7]

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Swarm Discovery Bridge ≡ Module
+# 内涵 ≝ {Swarm, Discovery, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SwarmDiscoveryBridge)}
+# 功能 ⊢ {Swarm_Discovery, Discovery_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import threading
 import time

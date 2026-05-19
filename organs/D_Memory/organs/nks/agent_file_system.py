@@ -85,7 +85,7 @@ class AgentFileSystem(BaseMembrane):
     and snapshot management for the Neural Knowledge System.
     """
 
-    def __init__(self, root_dir: str, db_path: str | None = None):
+    def __init__(self, root_dir: str, db_path: str | None = None) -> None:
         """
         Initialize AgentFS.
 
@@ -109,7 +109,7 @@ class AgentFileSystem(BaseMembrane):
         self._init_db()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Initialize database schema."""
         # Files table
         self._db.execute(

@@ -1,0 +1,39 @@
+{
+  "wave": "LTW19",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-13T22:27:06Z",
+  "baseline_ann_total": 810,
+  "final_ann_total": 677,
+  "reduced_total": 133,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 242,
+      "final_ann": 222,
+      "reduced": 20,
+      "evidence": "analysis/wave19_evidence/ltw19_td002_execution_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 211,
+      "final_ann": 163,
+      "reduced": 48,
+      "evidence": "analysis/wave19_evidence/ltw19_td002_memory_ann.json"
+    },
+    {
+      "lane": "harvest",
+      "domain": "D_Harvest",
+      "baseline_ann": 171,
+      "final_ann": 106,
+      "reduced": 65,
+      "evidence": "analysis/wave19_evidence/ltw19_td002_harvest_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW19 gained high reduction from D_Harvest plus steady reductions in D_Memory and D_Execution."
+  ]
+}

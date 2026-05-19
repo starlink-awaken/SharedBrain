@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Config Validate ≡ Module
+# 内涵 ≝ {Bos, Config, Validate}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BosConfigValidate)}
+# 功能 ⊢ {Bos_Config, Config_Validate, Validate_Init}
+# =============================================================================
+
 """B-OS Configuration Validator.
 
 Validates database paths, environment variables, and configuration consistency.
@@ -8,7 +28,6 @@ Usage:
     python bin/bos_config_validate.py --check-env
 """
 
-from __future__ import annotations
 
 import argparse
 import importlib.util

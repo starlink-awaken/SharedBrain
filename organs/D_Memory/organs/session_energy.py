@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
@@ -72,7 +74,7 @@ class SessionEnergyError(Exception):
 class InsufficientEnergyError(SessionEnergyError):
     """能量不足"""
 
-    def __init__(self, remaining: float, required: float, operation: str):
+    def __init__(self, remaining: float, required: float, operation: str) -> None:
         self.remaining = remaining
         self.required = required
         self.operation = operation
@@ -191,7 +193,7 @@ class SessionEnergyTracker:
         self.reserved += amount
         return True
 
-    def release(self, amount: float):
+    def release(self, amount: float) -> None:
         """释放预留"""
         self.reserved = max(0, self.reserved - amount)
 
@@ -245,7 +247,7 @@ class SessionEnergyTracker:
 
         return cost
 
-    def _on_warning(self, remaining: float):
+    def _on_warning(self, remaining: float) -> None:
         """告警回调"""
         logger.warning(
             f"Session {self.session_id} energy low: {remaining}/{self.budget} "
@@ -261,7 +263,7 @@ class SessionEnergyTracker:
 class SessionEnergyManager(BaseMembrane):
     """会话能量管理器 - 跨会话调度"""
 
-    def __init__(self, ledger: EnergyLedger | None = None):
+    def __init__(self, ledger: EnergyLedger | None = None) -> None:
         super().__init__()
         self.ledger = ledger
         self._trackers: dict[str, SessionEnergyTracker] = {}

@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from collections.abc import Callable
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -31,6 +31,15 @@ Tags:
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Caching Query Engine ≡ Engine
+# 内涵 ≝ {Caching, Query, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CachingQueryEngine)}
+# 功能 ⊢ {Caching_Query, Query_Engine, Engine_Init}
+# =============================================================================
+
 
 _log = logging.getLogger(__name__)
 
@@ -82,7 +91,7 @@ class CachingQueryEngine(BaseMembrane):
         engine: GraphQueryEngine,
         cache: QueryCache,
         default_bypass: bool = False,
-    ):
+    ) -> None:
         """
         Initialize CachingQueryEngine.
 
@@ -96,17 +105,17 @@ class CachingQueryEngine(BaseMembrane):
         self.cache = cache
         self.default_bypass = default_bypass
 
-    def _get_cache_key(self, query_type: str, **kwargs: Any) -> str:
+    def _get_cache_key(self, query_type: str, **kwargs: object) -> str:
         """Generate cache key for query."""
         return self.cache.generate_cache_key(query_type, **kwargs)
 
     def _execute_with_cache(
         self,
         query_type: str,
-        method: callable,
+        method: Callable[..., object],
         bypass_cache: bool = False,
-        **kwargs: Any,
-    ) -> Any:
+        **kwargs: object,
+    ) -> object:
         """
         Execute query with caching support.
 

@@ -318,7 +318,7 @@ class _HealthHandler(BaseHTTPRequestHandler):
             self._send_json(404, {"error": "not found", "path": self.path})
 
 
-def _start_health_server(port: int) -> threading.Thread | None:
+def _start_health_server(port: int) -> tuple[HTTPServer, threading.Thread] | None:
     """Start the HTTP health server in a background daemon thread.
 
     Returns the Thread on success, or None if the port is already in use
@@ -342,7 +342,7 @@ def _start_health_server(port: int) -> threading.Thread | None:
     _log.info("Health endpoints available at http://0.0.0.0:%d/health", port)
     _log.info("Readiness probe  available at http://0.0.0.0:%d/ready", port)
     _log.info("Prometheus metrics available at http://0.0.0.0:%d/metrics", port)
-    return thread
+    return server, thread
 
 
 def _start_api_server() -> threading.Thread | None:
@@ -392,6 +392,7 @@ class BosDaemon:
 
     def __init__(self) -> None:
         self._running = False
+        self._health_server: HTTPServer | None = None
         self._health_thread: threading.Thread | None = None
         self._swarm_started = False
         self._shutdown_requested = False
@@ -424,7 +425,9 @@ class BosDaemon:
 
         # Start health server
         port = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
-        self._health_thread = _start_health_server(port)
+        health_server = _start_health_server(port)
+        if health_server is not None:
+            self._health_server, self._health_thread = health_server
 
         # Start FastAPI RPC server in background thread
         self._api_thread = _start_api_server()
@@ -441,10 +444,6 @@ class BosDaemon:
 
         # Initialize InferenceOracle with LLM providers
         self._init_inference_oracle()
-
-        # Register signal handlers for clean shutdown
-        signal.signal(signal.SIGTERM, self._handle_signal)
-        signal.signal(signal.SIGINT, self._handle_signal)
 
         # Mark synapse registry as ready
         checks["synapse_registry"] = True
@@ -645,26 +644,26 @@ class BosDaemon:
         except (ImportError, RuntimeError, OSError, ValueError) as exc:
             _log.warning("⚠️ Failed to stop swarm workers cleanly: %s", exc)
 
+    def _stop_health_server(self) -> None:
+        if self._health_server is None:
+            return
+        try:
+            self._health_server.shutdown()
+            self._health_server.server_close()
+        except (OSError, RuntimeError, ValueError) as exc:
+            _log.warning("⚠️ Failed to stop health server cleanly: %s", exc)
+        finally:
+            self._health_server = None
+        if self._health_thread is not None:
+            self._health_thread.join(timeout=1.0)
+            self._health_thread = None
+
     def stop(self) -> None:
         """Stop the daemon loop."""
         self._running = False
         self._stop_swarm_workers()
+        self._stop_health_server()
         _log.info("B-OS Daemon stopped.")
-
-
-# ---------------------------------------------------------------------------
-# Entry-point
-# ---------------------------------------------------------------------------
-
-
-def _graceful_shutdown(sig: int, frame: object) -> None:  # noqa: ARG001
-    """Handle SIGTERM/SIGINT for graceful shutdown."""
-    _log.info("Received signal %s, initiating graceful shutdown...", sig)
-    # uvicorn handles the actual shutdown; this just logs it
-
-
-signal.signal(signal.SIGTERM, _graceful_shutdown)
-signal.signal(signal.SIGINT, _graceful_shutdown)
 
 
 def main() -> None:
@@ -678,6 +677,8 @@ def main() -> None:
         pass  # setproctitle未安装，使用默认进程名
 
     daemon = BosDaemon()
+    signal.signal(signal.SIGTERM, daemon._handle_signal)
+    signal.signal(signal.SIGINT, daemon._handle_signal)
     try:
         daemon.start()
     except KeyboardInterrupt:

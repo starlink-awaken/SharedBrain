@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Cloud/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -137,7 +138,7 @@ class CloudRateLimiter(BaseMembrane):
         default_limit: int = 100,
         cleanup_interval: int = 300,
         bucket_ttl: int = 3600,
-    ):
+    ) -> None:
         """初始化限流器
 
         Args:
@@ -157,7 +158,7 @@ class CloudRateLimiter(BaseMembrane):
     def _start_cleanup_thread(self) -> None:
         """启动后台清理线程"""
 
-        def cleanup_loop():
+        def cleanup_loop() -> None:
             while True:
                 time.sleep(self._cleanup_interval)
                 self._cleanup_old_buckets()

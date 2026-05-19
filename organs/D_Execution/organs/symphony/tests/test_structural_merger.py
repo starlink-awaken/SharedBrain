@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
@@ -10,7 +12,6 @@ Authority: organs/D-Execution/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -42,13 +43,13 @@ _log = logging.getLogger(__name__)
 class TestStructuralMergerInitialization:
     """测试 StructuralMerger 初始化"""
 
-    def test_initialization(self):
+    def test_initialization(self) -> None:
         """测试基本初始化"""
         merger = StructuralMerger()
         assert merger.master_root is not None
         assert merger._merge_stats["total_merges"] == 0
 
-    def test_initialization_with_custom_root(self):
+    def test_initialization_with_custom_root(self) -> None:
         """测试自定义根目录初始化"""
         with tempfile.TemporaryDirectory() as tmpdir:
             custom_root = Path(tmpdir)
@@ -59,7 +60,7 @@ class TestStructuralMergerInitialization:
 class TestASTMerge:
     """测试 AST 合并功能"""
 
-    def test_simple_function_merge(self):
+    def test_simple_function_merge(self) -> None:
         """测试简单函数合并"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)
@@ -93,7 +94,7 @@ def new_function():
             assert "new_function" in result["content"]
             assert "base_function" in result["content"]
 
-    def test_function_replacement_with_detail_preference(self):
+    def test_function_replacement_with_detail_preference(self) -> None:
         """测试详细版本优先替换"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)
@@ -132,7 +133,7 @@ def new_function():
             # 确保保留了详细版本
             assert "Args:" in result["content"] or "list[str]" in result["content"]
 
-    def test_syntax_error_handling(self):
+    def test_syntax_error_handling(self) -> None:
         """测试语法错误处理"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)
@@ -153,7 +154,7 @@ def new_function():
 class TestAgentChainMerge:
     """测试多 Agent 链合并"""
 
-    def test_single_agent_merge(self):
+    def test_single_agent_merge(self) -> None:
         """测试单 Agent 合并"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)
@@ -175,7 +176,7 @@ class TestAgentChainMerge:
             assert result.success is True
             assert len(result.merged_files) == 1
 
-    def test_three_agent_conflict_detection(self):
+    def test_three_agent_conflict_detection(self) -> None:
         """测试三 Agent 冲突检测"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)
@@ -211,7 +212,7 @@ class TestAgentChainMerge:
             # 应该检测到冲突
             assert len(result.conflicts) >= 1
 
-    def test_prefer_detailed_strategy(self):
+    def test_prefer_detailed_strategy(self) -> None:
         """测试 PREFER_DETAILED 策略"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)
@@ -239,7 +240,7 @@ class TestAgentChainMerge:
 class TestThreeWayMerge:
     """测试三方合并"""
 
-    def test_no_conflict_merge(self):
+    def test_no_conflict_merge(self) -> None:
         """测试无冲突合并"""
         base = "line1\nline2\nline3\n"
         left = "line1\nline2 modified\nline3\n"
@@ -250,7 +251,7 @@ class TestThreeWayMerge:
         assert success is True
         assert isinstance(merged, str)
 
-    def test_identical_content(self):
+    def test_identical_content(self) -> None:
         """测试内容相同"""
         content = "line1\nline2\nline3\n"
 
@@ -259,7 +260,7 @@ class TestThreeWayMerge:
         assert success is True
         assert merged == content
 
-    def test_one_side_unchanged(self):
+    def test_one_side_unchanged(self) -> None:
         """测试一侧未变更"""
         base = "line1\nline2\nline3\n"
         left = "line1\nline2\nline3\n"
@@ -274,7 +275,7 @@ class TestThreeWayMerge:
 class TestMergeResult:
     """测试 MergeResult 数据结构"""
 
-    def test_successful_result(self):
+    def test_successful_result(self) -> None:
         """测试成功结果"""
         result = MergeResult(
             success=True,
@@ -286,7 +287,7 @@ class TestMergeResult:
         assert result.success is True
         assert len(result.merged_files) == 2
 
-    def test_result_with_metadata(self):
+    def test_result_with_metadata(self) -> None:
         """测试带元数据的结果"""
         result = MergeResult(
             success=False,
@@ -307,7 +308,7 @@ class TestMergeResult:
 class TestSymphonyIntegration:
     """测试 Symphony Protocol 集成"""
 
-    def test_truth_baseline_establishment(self):
+    def test_truth_baseline_establishment(self) -> None:
         """测试基准真理锁定"""
         merger = StructuralMerger()
         meta = {"added_files": ["test.py"], "modified_files": []}
@@ -318,7 +319,7 @@ class TestSymphonyIntegration:
         assert "protected_patterns" in baseline
         assert "Z-Core" in baseline["protected_patterns"]
 
-    def test_dependency_graph_building(self):
+    def test_dependency_graph_building(self) -> None:
         """测试依赖图构建"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)
@@ -338,7 +339,7 @@ class TestSymphonyIntegration:
 class TestNodeID:
     """测试节点 ID 生成"""
 
-    def test_function_node_id(self):
+    def test_function_node_id(self) -> None:
         """测试函数节点 ID"""
         merger = StructuralMerger()
         import ast
@@ -348,7 +349,7 @@ class TestNodeID:
 
         assert "FunctionDef:test_func" == node_id
 
-    def test_class_node_id(self):
+    def test_class_node_id(self) -> None:
         """测试类节点 ID"""
         merger = StructuralMerger()
         import ast
@@ -362,7 +363,7 @@ class TestNodeID:
 class TestMergeStatistics:
     """测试合并统计"""
 
-    def test_statistics_tracking(self):
+    def test_statistics_tracking(self) -> None:
         """测试统计跟踪"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmpdir = Path(tmpdir)

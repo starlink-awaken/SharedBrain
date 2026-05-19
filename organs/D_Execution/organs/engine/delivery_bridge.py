@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Delivery Bridge ≡ Module
+# 内涵 ≝ {Delivery, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DeliveryBridge)}
+# 功能 ⊢ {Delivery_Bridge, Init_Delivery, Validate_Bridge}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Bridge for task delivery lifecycle inside the execution engine.
@@ -78,7 +97,7 @@ class DeliveryBridge:
         self,
         *,
         max_retries: int | None = None,
-        event_publisher: Any | None = None,
+        event_publisher: object | None = None,
     ) -> None:
         self._max_retries = max_retries if max_retries is not None else self.DEFAULT_MAX_RETRIES
         self._event_publisher = event_publisher

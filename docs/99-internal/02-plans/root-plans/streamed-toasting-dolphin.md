@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain D-*/Z-* 架构优化计划 (v2 — 经 Critic 审查修订)
 
 ## Context

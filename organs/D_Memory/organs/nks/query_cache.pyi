@@ -16,7 +16,7 @@ from .query_engine import PathResult as PathResult
 @dataclass
 class CacheEntry:
     key: str
-    result: Any
+    result: object
     created_at: float
     ttl: float
     access_count: int = ...
@@ -36,11 +36,11 @@ class QueryCache(BaseMembrane):
     def __init__(
         self, default_ttl: float = 300.0, max_size: int = 1000, cleanup_interval: float = 60.0
     ) -> None: ...
-    def get(self, key: str) -> Any | None: ...
+    def get(self, key: str) -> object | None: ...
     def set(
         self,
         key: str,
-        result: Any,
+        result: object,
         ttl: float | None = None,
         entity_tags: set[str] | None = None,
         relation_tags: set[str] | None = None,
@@ -52,7 +52,7 @@ class QueryCache(BaseMembrane):
     def invalidate_all(self) -> None: ...
     def get_stats(self) -> dict[str, Any]: ...
     def ping(self) -> bool: ...
-    def generate_cache_key(self, query_type: str, **kwargs: Any) -> str: ...
+    def generate_cache_key(self, query_type: str, **kwargs: object) -> str: ...
 
 class CachingQueryEngine(BaseMembrane):
     TTL_CONFIG: dict[str, float]

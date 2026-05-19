@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Script
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Phase2 Resilience ≡ Test
+# 内涵 ≝ {Test, Phase2, Resilience}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, TestPhase2Resilience)}
+# 功能 ⊢ {Test_Phase2, Phase2_Resilience, Resilience_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import sqlite3

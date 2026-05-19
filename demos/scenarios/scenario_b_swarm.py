@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Demo
 Summary: 'Scenario B: Swarm Synergy — Gossip, Trust, and Nectar.'
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Scenario B Swarm ≡ Module
+# 内涵 ≝ {Scenario, B, Swarm}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ScenarioBSwarm)}
+# 功能 ⊢ {Scenario_B, B_Swarm, Swarm_Init}
+# =============================================================================
+
 
 import asyncio
 import sys

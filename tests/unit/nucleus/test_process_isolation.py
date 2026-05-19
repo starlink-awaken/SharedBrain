@@ -4,8 +4,18 @@ Type: Test
 Status: ACTIVE
 Version: 1.0.0
 Summary: Unit tests for multi-process isolation and supervisor resilience.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Process Isolation ≡ Test
+# 内涵 ≝ {Test, Process, Isolation}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestProcessIsolation)}
+# 功能 ⊢ {Test_Process, Process_Isolation, Isolation_Init}
+# =============================================================================
+
 
 import asyncio
 import json

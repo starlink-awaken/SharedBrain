@@ -45,12 +45,12 @@ class EmbeddingEngine(BaseMembrane):
     _instance = None
     _model = None
 
-    def __new__(cls):
+    def __new__(cls) -> EmbeddingEngine:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
-    def _load_model(self):
+    def _load_model(self) -> None:
         if self._model is None:
             try:
                 from sentence_transformers import SentenceTransformer

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 测试基建加固与系统功能闭环 (Test Hardening & Functional Closure)
 
 ## 1. 概述 (Overview)

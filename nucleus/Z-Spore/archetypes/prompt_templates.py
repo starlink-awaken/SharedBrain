@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Archetype
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Prompt template system for LLM interactions with versioning and caching.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Prompt Templates ≡ Module
+# 内涵 ≝ {Prompt, Templates}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PromptTemplates)}
+# 功能 ⊢ {Prompt_Templates, Init_Prompt, Validate_Templates}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging

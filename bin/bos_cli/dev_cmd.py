@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,8 +7,18 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: "@Builder"
 Summary: Unified developer commands for SharedBrain B-OS.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dev Cmd ≡ Module
+# 内涵 ≝ {Dev, Cmd}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, DevCmd)}
+# 功能 ⊢ {Dev_Cmd, Init_Dev, Validate_Cmd}
+# =============================================================================
+
 
 import argparse
 import subprocess

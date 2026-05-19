@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: UnitTest
@@ -13,8 +15,16 @@ Tags:
 - code-quality
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Code Quality Checker ≡ Test
+# 内涵 ≝ {Test, Code, Quality, Checker}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestCodeQualityChecker)}
+# 功能 ⊢ {Test_Code, Code_Quality, Quality_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from organs.D_Genesis.organs.code_quality_checker import CodeQualityChecker
 

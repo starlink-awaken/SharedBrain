@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Phase Manager ≡ Manager
+# 内涵 ≝ {Phase, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PhaseManager)}
+# 功能 ⊢ {Phase_Manager, Init_Phase, Validate_Manager}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Governance phase_manager surface."""
 

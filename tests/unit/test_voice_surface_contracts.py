@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: tests/unit
 Summary: "Voice surface contract tests for perception-bound ingress."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Voice Surface Contracts ≡ Test
+# 内涵 ≝ {Test, Voice, Surface, Contracts}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestVoiceSurfaceContracts)}
+# 功能 ⊢ {Test_Voice, Voice_Surface, Surface_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from organs.D_Voice.interfaces.voice_io import VoiceResult, voice_perception_surface_contract
 from organs.D_Voice.voice_intent_digestor import VoiceIntentDigestor

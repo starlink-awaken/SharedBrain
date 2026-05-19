@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Activation Demo ≡ Module
+# 内涵 ≝ {Activation, Demo}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ActivationDemo)}
+# 功能 ⊢ {Activation_Demo, Init_Activation, Validate_Demo}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -13,7 +32,6 @@ Shows: Full B-OS activation loop: daemon health → task submit → result → E
 Requires: Daemon running (python3 -m bin.bos_daemon.main)
 Run: python3 docs/archive/legacy_20260428/demos/examples/activation_demo.py
 """
-from __future__ import annotations
 
 import json
 import sys

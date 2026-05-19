@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -13,7 +15,6 @@ Tags:
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -36,7 +37,6 @@ Split-from: ils_core.py lines 288-1344
 """
 
 import fnmatch
-import importlib
 import json
 import logging
 import os
@@ -44,7 +44,7 @@ import time
 import uuid
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import yaml
 
@@ -70,6 +70,16 @@ _log = logging.getLogger(__name__)
 
 __all__ = ["ImmuneLawSystem"]
 
+class EconomyLedger(Protocol):
+    def apply_rebate(self, actor: str, amount: float, reason: str) -> None: ...
+
+    def charge(self, actor: str, amount: float, reason: str) -> None: ...
+
+
+class TasteScanner(Protocol):
+    def evaluate_taste(self, content: str) -> dict[str, float]: ...
+
+
 # ============================================================================
 # MAIN ILS CLASS
 # ============================================================================
@@ -90,6 +100,8 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         authorizer: AuthorizerPlugin | None = None,
         health_checker: HealthCheckerPlugin | None = None,
         event_logger: EventLoggerPlugin | None = None,
+        ledger: EconomyLedger | None = None,
+        taste_scanner: TasteScanner | None = None,
     ):
         """
         Initialize ILS with optional custom plugins.
@@ -149,22 +161,9 @@ class ImmuneLawSystem(ShieldMixin, WitnessMixin):
         except (OSError, RuntimeError, AttributeError):
             _log.info("WARNING: ProxyTrap activation failed in ILS: {e}")
 
-        # RFC-011: Initialize Aesthetic Economy components
-        self.ledger = None
-        self.taste_scanner = None
-        try:
-            energy_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
-            self.ledger = energy_module.EnergyLedger(
-                db_path=str(self._root_dir / "07-memory/02-state/energy_ledger.db")
-            )
-        except (ImportError, AttributeError):
-            self.ledger = None
-
-        try:
-            taste_module = importlib.import_module("organs.D_Economy.organs.taste_scanner")
-            self.taste_scanner = taste_module.TasteScanner()
-        except (ImportError, AttributeError):
-            _log.info("WARNING: Aesthetic Economy components not loaded")
+        # RFC-011: Optional Aesthetic Economy components are injected by the composition root.
+        self.ledger = ledger
+        self.taste_scanner = taste_scanner
 
     def _load_elevations(self) -> dict[str, Any]:
         if not self._elevation_path.exists():

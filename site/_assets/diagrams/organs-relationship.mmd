@@ -1,0 +1,44 @@
+flowchart TB
+    subgraph "Microkernel Layer"
+        MK[Symphony Bus]
+    end
+    
+    subgraph "D-Domains"
+        Exec[D-Execution<br/>🏃 Run Tasks]
+        Mem[D-Memory<br/>🧠 Store Knowledge]
+        Econ[D-Economy<br/>💰 Manage EU]
+        Imm[D-Immunity<br/>🛡️ Security]
+        Gen[D-Genesis<br/>🌱 Evolution]
+        Gate[D-Gateway<br/>🌐 Communication]
+        Harv[D-Harvest<br/>📊 Data Collection]
+        Gov[D-Governance<br/>⚖️ Rules]
+    end
+    
+    subgraph "Interactions"
+        Exec -->|charges| Econ
+        Exec -->|stores| Mem
+        Exec -->|logs| Imm
+        
+        Mem -->|queries| Harv
+        Mem -->|indexes| Gen
+        
+        Econ -->|rewards| Gov
+        
+        Gate -->|routes| Exec
+        Gate -->|authenticates| Imm
+        
+        Imm -->|audits| Exec
+        Imm -->|protects| Mem
+        
+        Gov -->|policies| Exec
+        Gov -->|policies| Econ
+    end
+    
+    MK --> Exec
+    MK --> Mem
+    MK --> Econ
+    MK --> Imm
+    MK --> Gen
+    MK --> Gate
+    MK --> Harv
+    MK --> Gov

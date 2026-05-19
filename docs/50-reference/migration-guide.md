@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Migration Guide
 
 Guidelines for migrating to new B-OS versions.

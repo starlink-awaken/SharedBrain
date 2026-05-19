@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,11 +11,18 @@ Summary: Dashboard V2 integration with existing Web Dashboard
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Web Dashboard Integration ≡ Dashboard
+# 内涵 ≝ {Web, Dashboard, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WebDashboardIntegration)}
+# 功能 ⊢ {Web_Dashboard, Dashboard_Integration, Integration_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
-from typing import Any
 
 try:
     from fastapi import APIRouter, FastAPI, Request, WebSocket, WebSocketDisconnect  # noqa: F401
@@ -173,7 +182,7 @@ class WebDashboardIntegration:
             "processing_latency_ms": 0.0,
         }
 
-    def get_router(self) -> Any:
+    def get_router(self) -> object:
         """Get FastAPI router with Dashboard V2 endpoints."""
         if not FASTAPI_AVAILABLE:
             raise ImportError("FastAPI is required for Web Dashboard integration")
@@ -183,12 +192,12 @@ class WebDashboardIntegration:
         router = APIRouter(prefix="/dashboard-v2", tags=["dashboard-v2"])
 
         @router.get("/", response_class=HTMLResponse)
-        async def dashboard_page():
+        async def dashboard_page() -> str:
             """Serve Dashboard V2 HTML page."""
             return self.frontend.get_dashboard_html()
 
         @router.websocket("/ws")
-        async def websocket_endpoint(websocket: WebSocket):
+        async def websocket_endpoint(websocket: WebSocket) -> None:
             """WebSocket endpoint for real-time updates."""
             await websocket.accept()
             self.dashboard.register_websocket(websocket)
@@ -220,12 +229,12 @@ class WebDashboardIntegration:
                 self.dashboard.unregister_websocket(websocket)
 
         @router.get("/api/metrics")
-        async def get_metrics():
+        async def get_metrics() -> dict[str, object]:
             """Get current metrics snapshot."""
             return self.dashboard.get_snapshot()
 
         @router.get("/api/alerts")
-        async def get_alerts(active_only: bool = True, severity: str | None = None):
+        async def get_alerts(active_only: bool = True, severity: str | None = None) -> dict[str, list[dict[str, object]]]:
             """Get alerts."""
             sev = AlertSeverity(severity) if severity else None
             alerts = self.dashboard.alerts.get_active_alerts(sev) if active_only else self.dashboard.alerts._alerts
@@ -246,7 +255,7 @@ class WebDashboardIntegration:
             }
 
         @router.post("/api/alerts/acknowledge")
-        async def acknowledge_alert(request: Request):
+        async def acknowledge_alert(request: Request) -> dict[str, object] | JSONResponse:
             """Acknowledge an alert."""
             data = await request.json()
             alert_id = data.get("alert_id")
@@ -257,7 +266,7 @@ class WebDashboardIntegration:
             return {"success": success}
 
         @router.post("/api/alerts/rules")
-        async def create_alert_rule(request: Request):
+        async def create_alert_rule(request: Request) -> dict[str, object]:
             """Create a new alert rule."""
             data = await request.json()
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Query Api ≡ API
+# 内涵 ≝ {Knowledge, Query, Api}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, KnowledgeQueryApi)}
+# 功能 ⊢ {Knowledge_Query, Query_Api, Api_Init}
+# =============================================================================
+
 # ---
 # domain: D-Excretion
 # layer: organ
@@ -9,7 +29,6 @@ KnowledgeQueryAPI - 蒸馏知识查询 API
 提供 RESTful 风格的查询接口
 """
 
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass

@@ -1,0 +1,25 @@
+{
+  "lane": "LTW15 lane A",
+  "domain": "D_Execution",
+  "baseline_ann": 351,
+  "final_ann": 313,
+  "reduced": 38,
+  "changed_files": [
+    "organs/D_Execution/organs/engine/a2a_protocol.py",
+    "organs/D_Execution/organs/engine/system_inventory.py",
+    "organs/D_Execution/organs/knowledge_extractor.py",
+    "organs/D_Execution/organs/llm/gemini_provider.py",
+    "organs/D_Execution/organs/symphony/trigger_engine.py",
+    "organs/D_Execution/organs/workspace_sandbox.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Execution --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Execution/organs/symphony/trigger_engine.py organs/D_Execution/organs/workspace_sandbox.py organs/D_Execution/organs/engine/a2a_protocol.py organs/D_Execution/organs/engine/system_inventory.py organs/D_Execution/organs/knowledge_extractor.py organs/D_Execution/organs/llm/gemini_provider.py",
+    ".venv/bin/ruff check organs/D_Execution/organs/symphony/trigger_engine.py organs/D_Execution/organs/workspace_sandbox.py organs/D_Execution/organs/engine/a2a_protocol.py organs/D_Execution/organs/engine/system_inventory.py organs/D_Execution/organs/knowledge_extractor.py organs/D_Execution/organs/llm/gemini_provider.py --select ANN",
+    "PYTHONPATH=. .venv/bin/pytest organs/D_Execution/organs/symphony/tests/test_trigger_engine.py -q"
+  ],
+  "notes": [
+    "Applied annotation-only signature refinements; no behavior changes.",
+    "Initial focused pytest run without PYTHONPATH failed with ModuleNotFoundError: nucleus; rerun with PYTHONPATH=. passed."
+  ]
+}

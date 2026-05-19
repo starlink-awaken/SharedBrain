@@ -1,0 +1,910 @@
+openapi: 3.1.0
+info:
+  title: SharedBrain B-OS API v1
+  version: "1.0.0"
+  description: |
+    BOS-URI v1 HTTP API — Multi-domain AI agent orchestration platform.
+    FROZEN as of 2026-03-31. Breaking changes require v2.
+  contact:
+    name: SharedBrain Core Team
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:7420
+    description: B-OS Daemon v1 (local development)
+  - url: http://127.0.0.1:7420
+    description: B-OS Daemon v1 (localhost alias)
+
+tags:
+  - name: RPC
+    description: BOS-URI RPC dispatch endpoints for cross-domain organ calls.
+  - name: Sessions
+    description: Agent session lifecycle management.
+  - name: Health
+    description: Liveness, readiness, and status probes for daemon and Kubernetes integrations.
+  - name: Observability
+    description: Prometheus metrics scrape endpoint and real-time SSE event streams.
+  - name: Governance
+    description: Control-plane approval and governance decision endpoints.
+  - name: Dashboard
+    description: Lightweight monitoring dashboard API (zero-auth, internal only).
+  - name: Info
+    description: API version and platform information.
+  - name: MCP
+    description: Model Context Protocol tool interface.
+
+# ---------------------------------------------------------------------------
+# RPC — BOS-URI 调用分发
+# ---------------------------------------------------------------------------
+paths:
+
+  # === RPC ===
+  /bos/rpc:
+    post:
+      tags: [RPC]
+      summary: Execute a BOS-URI RPC call
+      operationId: bosRpc
+      description: |
+        Dispatch a bos:// URI command to the registered organ handler via the URI router.
+        Returns the handler result as a JSON payload or a structured error frame if the
+        URI is unregistered, the router is unavailable, or the handler raises.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RpcRequest'
+            example:
+              uri: "bos://economy/ledger/balance"
+              params: {}
+              payload: {}
+      responses:
+        "200":
+          description: RPC result or structured error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RpcResult'
+        "202":
+          description: Approval required (control-plane gate intercepted the request)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalRequired'
+        "500":
+          description: Internal RPC dispatch error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /call:
+    post:
+      tags: [RPC]
+      summary: Execute a BOS-URI RPC call (legacy alias)
+      operationId: bosRpcLegacy
+      description: |
+        Legacy alias for POST /bos/rpc retained for backwards compatibility with
+        older CLI clients and scripts. Accepts the same RpcRequest body and returns
+        identical responses. New consumers should use /bos/rpc instead.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RpcRequest'
+      responses:
+        "200":
+          description: RPC result or structured error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RpcResult'
+        "202":
+          description: Approval required
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalRequired'
+
+  # === Sessions ===
+  /bos/session/create:
+    post:
+      tags: [Sessions]
+      summary: Create a new agent session
+      operationId: sessionCreate
+      description: |
+        Inject a SOUL definition and instantiate a new agent session in the SessionManager.
+        Returns the session_id on success. soul_data must include at minimum
+        an identity.role_id field.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCreateRequest'
+            example:
+              soul_data:
+                identity:
+                  role_id: "builder"
+      responses:
+        "200":
+          description: Session created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionCreateResponse'
+        "500":
+          description: Session creation failed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /bos/session/{session_id}:
+    get:
+      tags: [Sessions]
+      summary: Retrieve an agent session
+      operationId: sessionGet
+      description: |
+        Fetch the current SOUL and role information for the given session_id.
+        Returns a session_not_found error frame if no session with that ID exists.
+      parameters:
+        - name: session_id
+          in: path
+          required: true
+          schema:
+            type: string
+          example: "sess-abc-001"
+      responses:
+        "200":
+          description: Session found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionGetResponse'
+        "200":
+          description: Session not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # === Health ===
+  /health:
+    get:
+      tags: [Health]
+      summary: Detailed health check
+      operationId: healthDetailed
+      description: |
+        Detailed health-check. Checks daemon uptime, MCP server TCP reachability,
+        SQLite discovery-DB integrity, active worker count, and event stream health.
+      responses:
+        "200":
+          description: Health status with component breakdown
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /health/simple:
+    get:
+      tags: [Health]
+      summary: Simple liveness probe
+      operationId: healthSimple
+      description: |
+        Lightweight liveness probe — suitable for Docker HEALTHCHECK (< 50 ms).
+      responses:
+        "200":
+          description: Daemon is alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: "ok"
+
+  /ready:
+    get:
+      tags: [Health]
+      summary: Kubernetes readiness probe
+      operationId: readiness
+      description: |
+        K8s readinessProbe — verifies core dependencies are ready to serve traffic.
+        Returns 503 if storage or router are unavailable.
+      responses:
+        "200":
+          description: Daemon is ready to serve traffic
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+        "503":
+          description: Daemon not ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessResponse'
+
+  /status:
+    get:
+      tags: [Health]
+      summary: Legacy status snapshot
+      operationId: statusLegacy
+      description: |
+        Legacy status endpoint kept for older CLI/dashboard callers.
+        Internally delegates to /health.
+      responses:
+        "200":
+          description: Legacy status response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatusResponse'
+
+  # === Observability ===
+  /metrics:
+    get:
+      tags: [Observability]
+      summary: Prometheus metrics
+      operationId: metricsPrometheus
+      description: |
+        Prometheus metrics endpoint. Returns text format compatible with Prometheus scrape.
+      responses:
+        "200":
+          description: Prometheus metrics in text format
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: |
+                  # HELP bos_daemon_uptime_seconds BOS daemon uptime
+                  # TYPE bos_daemon_uptime_seconds gauge
+                  bos_daemon_uptime_seconds 3600.0
+
+  /bos/metrics_snapshot:
+    get:
+      tags: [Observability]
+      summary: Prometheus metrics as JSON
+      operationId: metricsSnapshot
+      description: Returns all registered Prometheus metrics in JSON format for dashboards.
+      responses:
+        "200":
+          description: JSON metrics snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricsSnapshot'
+
+  /bos/events:
+    get:
+      tags: [Observability]
+      summary: Real-time SSE event stream (legacy)
+      operationId: sseEventsLegacy
+      description: |
+        Server-Sent Events stream for real-time agent observability (legacy path).
+        Prefer /events/stream for new integrations.
+      responses:
+        "200":
+          description: SSE stream
+          content:
+            text/event-stream:
+              schema:
+                type: string
+                example: |
+                  data: {"event_type":"connected","listener_id":1,"timestamp":1743400000}
+
+  /events/stream:
+    get:
+      tags: [Observability]
+      summary: Real-time SSE event stream with heartbeat
+      operationId: sseEventsStream
+      description: |
+        Enhanced SSE stream with heartbeat keep-alive and task_id filtering.
+        Query params: filter — optional task_id to filter events.
+      parameters:
+        - name: filter
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Optional task_id to filter events
+      responses:
+        "200":
+          description: Enhanced SSE stream with heartbeat
+          content:
+            text/event-stream:
+              schema:
+                type: string
+
+  /bos/events/status:
+    get:
+      tags: [Observability]
+      summary: EventBus health and listener count
+      operationId: sseStatus
+      description: "Return EventBus health: active listener count and availability status."
+      responses:
+        "200":
+          description: EventBus status snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventStreamStatus'
+
+  # === Governance ===
+  /approval/pending:
+    get:
+      tags: [Governance]
+      summary: List pending approval proposals
+      operationId: approvalPending
+      description: Return currently queued approval proposals from the control-plane bridge.
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of pending proposals
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalPendingList'
+
+  /approval/pending/{proposal_id}:
+    get:
+      tags: [Governance]
+      summary: Show a pending approval proposal
+      operationId: approvalPendingShow
+      description: Return the details of a single queued approval proposal by id.
+      parameters:
+        - name: proposal_id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Proposal found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalProposalDetail'
+        "404":
+          description: Proposal not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /approval/submit:
+    post:
+      tags: [Governance]
+      summary: Submit an approval or denial for a pending proposal
+      operationId: approvalSubmit
+      description: |
+        Resolve a pending control-plane proposal created when an RPC request
+        triggered a require_approval gate decision (HTTP 202).
+        On approval the original request is executed and its result returned.
+        On denial a rejection record is persisted.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApprovalSubmitRequest'
+            example:
+              proposal_id: "abc-123-def"
+              decision: "approve"
+              approver: "admin"
+              reason: "task verified and approved"
+      responses:
+        "200":
+          description: Decision recorded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApprovalDecisionResponse'
+        "404":
+          description: Proposal not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "409":
+          description: Proposal already decided
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        "503":
+          description: Approval persistence error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  # === Dashboard ===
+  /dashboard/api/stats:
+    get:
+      tags: [Dashboard]
+      summary: Dashboard statistics
+      operationId: dashboardStats
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /dashboard/api/workers:
+    get:
+      tags: [Dashboard]
+      summary: List active workers
+      operationId: dashboardWorkers
+      responses:
+        "200":
+          description: Active workers list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  /dashboard/api/tasks:
+    get:
+      tags: [Dashboard]
+      summary: List tasks
+      operationId: dashboardTasks
+      responses:
+        "200":
+          description: Tasks list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  /dashboard/api/visions:
+    get:
+      tags: [Dashboard]
+      summary: List visions
+      operationId: dashboardVisions
+      responses:
+        "200":
+          description: Visions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+
+  /dashboard/api/health:
+    get:
+      tags: [Dashboard]
+      summary: Dashboard health summary
+      operationId: dashboardHealth
+      responses:
+        "200":
+          description: Dashboard health
+          content:
+            application/json:
+              schema:
+                type: object
+
+  /dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Dashboard root HTML page
+      operationId: dashboardRoot
+      responses:
+        "200":
+          description: Dashboard HTML
+          content:
+            text/html:
+              schema:
+                type: string
+
+  # === Info ===
+  /api/version:
+    get:
+      tags: [Info]
+      summary: API version information
+      operationId: apiVersion
+      description: Return the current API and platform version information from version.json.
+      responses:
+        "200":
+          description: Version info
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionInfo'
+
+  # === MCP Server ===
+  /tools/list:
+    get:
+      tags: [MCP]
+      summary: List available MCP tools
+      operationId: mcpListTools
+      responses:
+        "200":
+          description: Tool list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/McpTool'
+
+  /tools/call:
+    post:
+      tags: [MCP]
+      summary: Execute an MCP tool
+      operationId: mcpCallTool
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/McpCallRequest'
+      responses:
+        "200":
+          description: Tool execution result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/McpCallResponse'
+
+# ---------------------------------------------------------------------------
+# Schema Components
+# ---------------------------------------------------------------------------
+components:
+
+  schemas:
+
+    # --- Request ---
+    RpcRequest:
+      type: object
+      required: [uri]
+      properties:
+        uri:
+          type: string
+          description: BOS-URI in bos://domain/resource[/action] format
+          example: "bos://economy/ledger/balance"
+        params:
+          type: object
+          description: Optional key-value parameters passed to the handler
+          default: {}
+          example: {}
+        payload:
+          type: object
+          description: Optional payload body (alternative to params)
+          default: {}
+          example: {}
+
+    SessionCreateRequest:
+      type: object
+      required: [soul_data]
+      properties:
+        soul_data:
+          type: object
+          description: SOUL definition. Must include identity.role_id.
+          example:
+            identity:
+              role_id: "builder"
+
+    ApprovalSubmitRequest:
+      type: object
+      required: [proposal_id, decision, approver, reason]
+      properties:
+        proposal_id:
+          type: string
+          description: UUID of the pending approval proposal
+          example: "abc-123-def-456"
+        decision:
+          type: string
+          enum: [approve, deny]
+          description: Approve or deny the proposal
+          example: "approve"
+        approver:
+          type: string
+          description: Identifier of the approver
+          example: "admin"
+        reason:
+          type: string
+          description: Justification for the decision
+          example: "task verified and approved"
+
+    McpCallRequest:
+      type: object
+      required: [name, arguments]
+      properties:
+        name:
+          type: string
+          description: Name of the MCP tool to invoke
+          example: "web_search"
+        arguments:
+          type: object
+          description: Tool-specific arguments
+          example:
+            query: "example"
+
+    # --- Response ---
+    RpcResult:
+      type: object
+      description: Union of success result, error, or approval_required
+      additionalProperties: true
+
+    ApprovalRequired:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "approval_required"
+        proposal_id:
+          type: string
+          example: "abc-123"
+        approval_type:
+          type: string
+          example: "execution"
+
+    SessionCreateResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        session_id:
+          type: string
+          example: "sess-001"
+
+    SessionGetResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "success"
+        soul:
+          type: object
+          description: SOUL object from the session
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        version:
+          type: string
+          example: "5.5.0"
+        timestamp:
+          type: string
+          format: date-time
+        components:
+          type: object
+          properties:
+            daemon:
+              type: object
+            mcp_server:
+              type: object
+            database:
+              type: object
+            workers:
+              type: object
+            event_stream:
+              type: object
+        metadata:
+          type: object
+
+    ReadinessResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        checks:
+          type: object
+          additionalProperties:
+            type: string
+
+    StatusResponse:
+      type: object
+      properties:
+        microkernel:
+          type: object
+        components:
+          type: object
+        uptime_seconds:
+          type: integer
+        metadata:
+          type: object
+
+    MetricsSnapshot:
+      type: object
+      properties:
+        uptime_seconds:
+          type: number
+        timestamp:
+          type: number
+        eu:
+          type: object
+        http:
+          type: object
+        workers:
+          type: object
+        event_stream:
+          type: object
+        health:
+          type: object
+        memory_rss_bytes:
+          type: number
+
+    EventStreamStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        health:
+          type: string
+        listeners:
+          type: integer
+        max_listeners:
+          type: integer
+        pending_events:
+          type: integer
+        max_queue_depth:
+          type: integer
+        max_queue_fill_ratio:
+          type: number
+        saturated_listeners:
+          type: integer
+        dropped_events_total:
+          type: integer
+        delivery_loss_detected:
+          type: boolean
+
+    ApprovalPendingList:
+      type: object
+      properties:
+        status:
+          type: string
+        approvals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApprovalProposalSummary'
+        count:
+          type: integer
+
+    ApprovalProposalDetail:
+      type: object
+      properties:
+        status:
+          type: string
+        proposal:
+          $ref: '#/components/schemas/ApprovalProposalSummary'
+
+    ApprovalProposalSummary:
+      type: object
+      properties:
+        proposal_id:
+          type: string
+        work_id:
+          type: string
+        requested_by:
+          type: string
+        summary:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        uri:
+          type: string
+        approval_type:
+          type: string
+        governance_scope:
+          type: string
+        required_fields:
+          type: array
+          items:
+            type: string
+
+    ApprovalDecisionResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [approved, denied]
+        proposal_id:
+          type: string
+        decision_id:
+          type: string
+        result:
+          type: object
+          description: Present only when decision=approve
+
+    # --- Error ---
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: "error"
+        code:
+          type: string
+          description: Machine-readable error code
+          example: "router_unavailable"
+        message:
+          type: string
+          description: Human-readable error message
+          example: "Router subsystem unavailable"
+        component:
+          type: string
+          description: Component that generated the error
+          example: "bos_daemon.rpc"
+        detail:
+          type: object
+          description: Additional error context
+        hint:
+          type: string
+          description: Suggested remediation
+        retryable:
+          type: boolean
+          default: false
+        severity:
+          type: string
+          default: "error"
+
+    # --- MCP ---
+    McpTool:
+      type: object
+      properties:
+        name:
+          type: string
+          example: "web_search"
+        description:
+          type: string
+          example: "Search the web"
+        input_schema:
+          type: object
+          example:
+            type: object
+            properties:
+              query:
+                type: string
+
+    McpCallResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        result:
+          type: object
+        error:
+          type: string
+
+    VersionInfo:
+      type: object
+      properties:
+        version:
+          type: string
+          example: "9.0.0"
+        codename:
+          type: string
+          example: "Atlas"
+        status:
+          type: string
+          example: "Production Ready"
+        phase:
+          type: integer
+          example: 8
+        updated_at:
+          type: string
+          format: date-time

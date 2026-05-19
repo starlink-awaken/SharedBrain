@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,36 +11,43 @@ Summary: D-Memory owned BOS-URI registration seam for URIRouter memory routes.
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import inspect
 import logging
 import uuid
 from dataclasses import asdict, is_dataclass
-from typing import Any
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
 
-def register_memory_routes(router: Any) -> None:
+def register_memory_routes(router: object) -> None:
     """Attach D-Memory-owned BOS-URI handlers to a router-like object."""
 
-    legacy_exporter: Any | None = None
-    legacy_transfer: Any | None = None
-    legacy_persistence: Any | None = None
+    legacy_exporter: object | None = None
+    legacy_transfer: object | None = None
+    legacy_persistence: object | None = None
 
-    def _serialize_model(model: Any) -> dict[str, Any]:
+    def _serialize_model(model: object) -> dict[str, object]:
         if is_dataclass(model):
             return asdict(model)
         if isinstance(model, dict):
             return dict(model)
         return dict(vars(model))
 
-    def _legacy_audit(*, artifact_type: str, operation: str, reversible: bool) -> dict[str, Any]:
+    def _legacy_audit(*, artifact_type: str, operation: str, reversible: bool) -> dict[str, object]:
         return {
             "artifact_type": artifact_type,
             "operation": operation,
@@ -62,11 +71,11 @@ def register_memory_routes(router: Any) -> None:
         }.get(operation, operation.replace("_", " "))
 
     def _legacy_policy(
-        params: dict[str, Any] | None,
+        params: dict[str, object] | None,
         *,
         operation: str,
         allow_family: bool,
-    ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    ) -> tuple[dict[str, object] | None, dict[str, object] | None]:
         payload = params or {}
         blast_radius = str(payload.get("blast_radius", "node"))
         governed = bool(payload.get("governed", False))
@@ -119,28 +128,30 @@ def register_memory_routes(router: Any) -> None:
             None,
         )
 
-    def _get_legacy_exporter() -> Any:
+    def _get_legacy_exporter() -> object:
         nonlocal legacy_exporter
         if legacy_exporter is None:
             mod = importlib.import_module("organs.D_Memory.organs.legacy_keeper")
             legacy_exporter = mod.MemoryExporter()
         return legacy_exporter
 
-    def _get_legacy_transfer() -> Any:
+    def _get_legacy_transfer() -> object:
         nonlocal legacy_transfer
         if legacy_transfer is None:
             mod = importlib.import_module("organs.D_Memory.organs.legacy_keeper")
             legacy_transfer = mod.IdentityTransfer()
         return legacy_transfer
 
-    def _get_legacy_persistence() -> Any:
+    def _get_legacy_persistence() -> object:
         nonlocal legacy_persistence
         if legacy_persistence is None:
             mod = importlib.import_module("organs.D_Memory.organs.legacy_keeper")
             legacy_persistence = mod.EternalPersistence()
         return legacy_persistence
 
-    async def _memory_gateway_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_gateway_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         try:
             mod = importlib.import_module("organs.D_Memory.organs.memory_gateway")
             gw = getattr(mod, "global_memory_gateway", None)
@@ -172,7 +183,9 @@ def register_memory_routes(router: Any) -> None:
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Memory stub error: {exc}"}
 
-    async def _memory_workspace_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_workspace_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         try:
             hm_mod = importlib.import_module("organs.D_Memory.organs.holo_memory")
             memory = hm_mod.HoloMemory()
@@ -194,7 +207,9 @@ def register_memory_routes(router: Any) -> None:
         except (ImportError, AttributeError, RuntimeError) as exc:
             return {"status": "error", "message": f"D-Memory workspace stub error: {exc}"}
 
-    async def _fact_graph_handler(uri: str, params: dict | None = None) -> Any:
+    async def _fact_graph_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         try:
             fact_graph = importlib.import_module("organs.D_Memory.organs.fact_graph")
             graph = fact_graph.get_fact_graph()
@@ -221,7 +236,9 @@ def register_memory_routes(router: Any) -> None:
         except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
             return {"status": "error", "message": f"D-Memory fact stub error: {exc}"}
 
-    async def _memory_unified_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_unified_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         try:
             controller = importlib.import_module("organs.D_Memory.organs.main_controller")
             memory_ctrl = controller.ctrl
@@ -232,7 +249,9 @@ def register_memory_routes(router: Any) -> None:
         except Exception as exc:  # noqa: BLE001 - BOS-URI stub must fold arbitrary organ failures into error payloads
             return {"status": "error", "message": f"D-Memory unified handler error: {exc}"}
 
-    async def _memory_legacy_export_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_legacy_export_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         try:
             legacy_mod = importlib.import_module("organs.D_Memory.organs.legacy_keeper")
         except (ImportError, AttributeError) as exc:
@@ -279,7 +298,9 @@ def register_memory_routes(router: Any) -> None:
             ),
         }
 
-    async def _memory_legacy_transfer_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_legacy_transfer_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         transfer = _get_legacy_transfer()
         payload = params or {}
         action = str(payload.get("action", "create"))
@@ -375,7 +396,9 @@ def register_memory_routes(router: Any) -> None:
             "message": f"memory/transfer: unrecognized action {action}",
         }
 
-    async def _memory_legacy_archive_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_legacy_archive_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         payload = params or {}
         action = str(payload.get("action", "create"))
         persistence = _get_legacy_persistence()
@@ -434,7 +457,9 @@ def register_memory_routes(router: Any) -> None:
             "message": f"memory/archive: unrecognized action {action}",
         }
 
-    async def _memory_legacy_restore_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_legacy_restore_handler(
+        uri: str, params: dict[str, object] | None = None
+    ) -> object:
         payload = params or {}
         policy, error = _legacy_policy(payload, operation="restore", allow_family=True)
         if error is not None:

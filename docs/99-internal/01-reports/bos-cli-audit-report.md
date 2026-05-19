@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS CLI 全面审计报告
 
 **审计时间**: 2026-03-21

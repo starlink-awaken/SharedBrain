@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Archetype Bridge ≡ Module
+# 内涵 ≝ {Knowledge, Archetype, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, KnowledgeArchetypeBridge)}
+# 功能 ⊢ {Knowledge_Archetype, Archetype_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import importlib
 import json
@@ -18,7 +37,7 @@ logger = logging.getLogger(__name__)
 _SANITIZE_RE = re.compile(r"[^A-Za-z0-9_]")
 
 
-def _knowledge_distiller_mod() -> Any | None:
+def _knowledge_distiller_mod() -> object | None:
     """Lazy-load D-Excretion KnowledgeDistiller to comply with cross-organ import rules."""
     try:
         return importlib.import_module("organs.D_Excretion.organs.knowledge_distiller")
@@ -46,7 +65,7 @@ class KnowledgeArchetypeBridge(BaseMembrane):
     # Lazy accessors
     # ------------------------------------------------------------------
 
-    def _get_distiller(self) -> Any:
+    def _get_distiller(self) -> object:
         """Lazily instantiate KnowledgeDistiller via importlib."""
         if self._distiller is None:
             mod = _knowledge_distiller_mod()
@@ -55,7 +74,7 @@ class KnowledgeArchetypeBridge(BaseMembrane):
             self._distiller = mod.KnowledgeDistiller()
         return self._distiller
 
-    def _get_extractor(self) -> Any:
+    def _get_extractor(self) -> object:
         """Lazily instantiate ArchetypeExtractor (same organ — direct import)."""
         if self._extractor is None:
             try:

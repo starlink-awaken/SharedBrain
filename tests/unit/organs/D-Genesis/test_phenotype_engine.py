@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -11,10 +13,19 @@ Tags:
 - test
 - genesis
 - phenotype
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Phenotype Engine ≡ Test
+# 内涵 ≝ {Test, Phenotype, Engine}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestPhenotypeEngine)}
+# 功能 ⊢ {Test_Phenotype, Phenotype_Engine, Engine_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import threading
 

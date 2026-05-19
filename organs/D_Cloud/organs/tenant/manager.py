@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,10 +9,10 @@ Owner: "@CloudArchitect"
 Layer: L3
 Domain: D-Cloud
 Summary: "TenantManager — CRUD operations and lifecycle management for tenants."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -46,7 +48,7 @@ class TenantManager(BaseMembrane):
 
     DEFAULT_DB_PATH = "data/db/organs/cloud/tenants.db"
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         """初始化租户管理器
 
         Args:
@@ -212,7 +214,7 @@ class TenantManager(BaseMembrane):
                 return tenant
         return None
 
-    async def update_tenant(self, tenant_id: str, **kwargs) -> Tenant | None:
+    async def update_tenant(self, tenant_id: str, **kwargs: object) -> Tenant | None:
         """更新租户信息
 
         Args:

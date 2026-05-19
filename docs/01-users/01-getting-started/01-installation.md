@@ -1,11 +1,12 @@
 ---
-Type: Guide
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: '2026-03-21'
+Updated: '2026-05-17'
 Authority: docs/AGENTS.md
 Layer: L1
+Domain: docs/01-users/01-getting-started
 Summary: Complete installation guide for SharedBrain B-OS, covering prerequisites, virtual environment setup, dependencies, and verification.
 Tags:
   - installation
@@ -163,8 +164,8 @@ which python
 ### Core Dependencies
 
 ```bash
-# Install core requirements
-pip install -r requirements.txt
+# Install runtime-core requirements
+pip install -r requirements/core.txt
 
 # Or install in development mode
 pip install -e .
@@ -176,9 +177,9 @@ pip install -e .
 # Check installed packages
 pip list | grep -E "(bos|sharedbrain)"
 
-# Verify CLI is available
-which bos
-# Should output: /path/to/SharedBrain/.venv/bin/bos
+# Verify the repo-local CLI entrypoint
+bin/bos --help
+# Should print the top-level command catalog
 ```
 
 ---
@@ -228,11 +229,13 @@ touch data/.gitkeep
 
 ## Step 6: Verify Installation
 
-### Health Check
+### Health Check + offline bootstrap
 
 ```bash
-# Run health check (offline)
-bos health
+# Prepare the workspace and run offline-safe checks
+bin/bos init
+bin/bos doctor
+bin/bos health
 ```
 
 Expected output:
@@ -244,17 +247,20 @@ Expected output:
 ⚠ Daemon not running (expected for fresh install)
 ```
 
+> ✅ **Default operator path**: stay on the runtime core path (`bin/bos` CLI + daemon) for first success.
+> Frontend/demo surfaces are useful later, but they are lower-maturity surfaces than the core operator journey.
+
 ### Test Basic Commands
 
 ```bash
 # Check CLI version
-bos --version
+bin/bos --version
 
 # View help
-bos --help
+bin/bos --help
 
 # Check system status (offline)
-bos status
+bin/bos status
 ```
 
 ---
@@ -265,13 +271,13 @@ For full functionality, start the B-OS daemon:
 
 ```bash
 # Start daemon in foreground (for testing)
-bos daemon start
+bin/bos daemon start
 
 # Or start in background
-bos daemon start --detach
+bin/bos daemon start --detach
 
 # Verify daemon is running
-bos health
+bin/bos health
 ```
 
 ---
@@ -388,7 +394,48 @@ rm -rf ~/.sharedbrain
 - 🐛 [Issue Tracker](https://github.com/starlink-awaken/SharedBrain/issues)
 - 🤖 Run `bos help` for CLI assistance
 
----
+## 🗺️ 位置与职责
 
-*Last Updated: 2026-03-21*  
-*Next Review: 2026-04-21*
+本页是 `docs/01-users/01-getting-started/` 的安装叶子节点，负责把新用户带到可验证的本地安装完成状态。  
+它覆盖 prerequisites、virtualenv、core dependency install 和 first health checks，但不替代 quickstart / first-task 的 first-success journey。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|---|---|---|
+| `docs/01-users/01-getting-started/01-installation.md` | 安装与环境准备 | 首次 clone 仓库或重建干净环境时 |
+| `docs/01-users/01-getting-started/02-quick-start.md` | 最短 first-success 路径 | 安装完成后，需要快速跑通 CLI + daemon 时 |
+| `docs/01-users/01-getting-started/03-first-task.md` | 首任务详细教程 | 已完成安装，准备执行第一个真实任务时 |
+| `docs/01-users/03-guides/cli-guide.md` | CLI 命令真值 | 需要查看详细命令边界与参数时 |
+
+## ✍️ 操作规范
+
+- 安装路径默认先走 runtime core path（`bin/bos` CLI + daemon），不要把 frontend / demo / ecosystem growth surfaces 写成首个成功路径。
+- 保留 offline bootstrap 与 daemon-backed 边界说明，先完成 `init` / `doctor` / `health`，再进入 daemon workflows。
+- 依赖安装说明统一对齐 `requirements/core.txt` 与 repo-local `bin/bos` entrypoint。
+
+## 🔗 依赖关系
+
+- 依赖于：`requirements/core.txt`、`bin/bos`、`QUICKSTART.md`、`docs/01-users/03-guides/cli-guide.md`
+- 被依赖于：`docs/01-users/README.md`、`02-quick-start.md`、`03-first-task.md`、新用户 onboarding 路径
+
+## ✅ 验证与测试
+
+```bash
+python3 -m organs.D_Logos.organs.context_compiler --validate docs/01-users/01-getting-started/01-installation.md
+python3 -m pytest tests/unit/test_public_docs_quality.py -q --override-ini="addopts=" --tb=no
+python3 -m pytest tests/unit/test_backlog_doc_truth_refresh.py -q --override-ini="addopts=" --tb=no
+```
+
+## 📚 文档位置
+
+- root onboarding：`../../../QUICKSTART.md`
+- docs quickstart：`02-quick-start.md`
+- 首任务教程：`03-first-task.md`
+- CLI Guide：`../03-guides/cli-guide.md`
+
+## 🔄 如何更新本文件
+
+- 当安装依赖、bootstrap 命令或 repo-local CLI entrypoint 变化时，同步更新步骤与验证块。
+- 保留 runtime core default path 与 lower-maturity surfaces 的边界提示，不把增长面写成默认 onboarding。
+- 修改后重新运行本页验证命令。

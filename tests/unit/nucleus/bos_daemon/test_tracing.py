@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Tracing ≡ Test
+# 内涵 ≝ {Test, Tracing}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTracing)}
+# 功能 ⊢ {Test_Tracing, Init_Test, Validate_Tracing}
+# =============================================================================
+
 """Unit tests for nucleus.Z_Microkernel.infrastructure.bos_daemon.tracing
 
 Tests cover:
@@ -11,7 +31,6 @@ Tests cover:
   - re-entrant get_tracer() returns same object
 """
 
-from __future__ import annotations
 
 import contextlib
 import importlib

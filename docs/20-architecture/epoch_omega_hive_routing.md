@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Epoch Omega: Hive Consciousness Routing Protocol
 
 ## 1. Overview

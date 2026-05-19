@@ -308,9 +308,9 @@ docker-compose logs --tail=100 | grep ERROR
 
 ## 📚 Related Documentation
 
-- [Deployment Guide](../../docs/03-operations/deployment.md)
-- [运维手册](../../docs/03-operations/runbook.md)
-- [故障排查](../../docs/03-operations/troubleshooting.md)
+- [Deployment Guide](../../../../03-operations/deployment.md)
+- [运维手册](../../../../03-operations/runbook.md)
+- [故障排查](../../../../03-operations/troubleshooting.md)
 
 ## 🎉 Congratulations!
 

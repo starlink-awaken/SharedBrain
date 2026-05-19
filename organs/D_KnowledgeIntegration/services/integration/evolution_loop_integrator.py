@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Loop Integrator ≡ Module
+# 内涵 ≝ {Evolution, Loop, Integrator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EvolutionLoopIntegrator)}
+# 功能 ⊢ {Evolution_Loop, Loop_Integrator, Integrator_Init}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -9,7 +29,6 @@ EvolutionLoop集成适配器
 将PatternExtractor和BehaviorOptimizer接入D-Genesis的EvolutionLoop。
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -36,7 +55,7 @@ class EvolutionLoopIntegrator:
     3. FeedbackRecorder → 记录进化反馈
     """
 
-    def __init__(self, fact_graph: FactGraph, namespace: str = "knowledge_integration"):
+    def __init__(self, fact_graph: FactGraph, namespace: str = "knowledge_integration") -> None:
         """
         初始化集成器
 
@@ -291,7 +310,7 @@ class EvolutionLoopIntegrator:
         operation: str,
         status: str,
         duration_ms: float,
-        **kwargs: Any,
+        **kwargs: object,
     ) -> None:
         """记录结构化操作日志"""
         log_entry = {

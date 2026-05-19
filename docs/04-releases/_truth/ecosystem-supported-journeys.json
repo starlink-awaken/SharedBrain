@@ -3,6 +3,8 @@
   "version": 1,
   "updated": "2026-05-16",
   "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+  "surface_manifest_ref": "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+  "starter_kit_baseline_ref": "docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
   "journeys": [
     {
       "surface": "plugin",
@@ -27,7 +29,7 @@
       "journey_id": "mcp-min-supported-journey",
       "primary_actor": "builder",
       "entrypoint": "docs/02-developers/03-api/66-mcp-resources-and-prompts.md",
-      "starter_sample_ref": "docs/02-developers/03-api/66-mcp-resources-and-prompts.md",
+      "starter_sample_ref": "demos/examples/ecosystem/mcp_minimal/",
       "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
       "steps": ["start", "health-check", "list-resources", "invoke-bounded-request"],
       "success_condition": "MCP bridge responds for a bounded integration without becoming the sole production-critical route",
@@ -47,7 +49,7 @@
       "journey_id": "federation-min-supported-journey",
       "primary_actor": "operator",
       "entrypoint": "docs/03-operations/federation-productization-profile.md",
-      "starter_sample_ref": "docs/03-operations/federation-productization-profile.md",
+      "starter_sample_ref": "demos/examples/ecosystem/federation_single_node/",
       "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
       "steps": ["single-node-baseline", "promotion-review", "trusted-cluster-rollout", "tier-health-check"],
       "smoke_commands": [

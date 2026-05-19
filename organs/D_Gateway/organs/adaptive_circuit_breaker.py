@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Adaptive Circuit Breaker ≡ Module
+# 内涵 ≝ {Adaptive, Circuit, Breaker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AdaptiveCircuitBreaker)}
+# 功能 ⊢ {Adaptive_Circuit, Circuit_Breaker, Breaker_Init}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -13,7 +33,6 @@ Adaptive Circuit Breaker - 自适应熔断器
 根据历史成功率动态调整阈值，实现更智能的熔断决策。
 """
 
-from __future__ import annotations
 
 import enum
 import logging
@@ -83,7 +102,7 @@ class AdaptiveCircuitBreaker(BaseMembrane):
         open_duration_seconds: float = 30.0,
         half_open_max_requests: int = 3,
         window_size: int = 100
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/adaptive_circuit_breaker.py")
         self.name = name
 
@@ -281,7 +300,7 @@ class CircuitBreakerRegistry:
     def get_or_create(
         cls,
         name: str,
-        **kwargs
+        **kwargs: object
     ) -> AdaptiveCircuitBreaker:
         """获取或创建熔断器"""
         if name not in cls._breakers:

@@ -1,18 +1,21 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import importlib
 import json
 import logging
 import time
 import uuid
+from collections.abc import Generator
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -44,6 +47,30 @@ Summary: "A2A Swarm Protocol with SynapseRouter bridge for unified envelope rout
 _log = logging.getLogger(__name__)
 
 
+def _build_request_frame(
+    *,
+    message_id: str,
+    method: str,
+    params: dict[str, Any],
+    sender: str,
+    receiver: str,
+    version: str,
+    timestamp: float,
+) -> dict[str, Any]:
+    return {
+        "jsonrpc": "2.0",
+        "id": message_id,
+        "method": method,
+        "params": params,
+        "metadata": {
+            "sender": sender,
+            "receiver": receiver,
+            "timestamp": timestamp,
+            "version": version,
+        },
+    }
+
+
 class DeliveryResult(dict, BaseMembrane):
     """A JSON-RPC frame dict that is also awaitable for async transport delivery.
 
@@ -60,7 +87,7 @@ class DeliveryResult(dict, BaseMembrane):
         super().__init__(frame)
         self._target_id = target_id
 
-    def __await__(self):  # type: ignore[override]
+    def __await__(self) -> Generator[object, None, dict[str, object]]:  # type: ignore[override]
         return self._deliver().__await__()
 
     async def _deliver(self) -> dict[str, Any]:
@@ -147,7 +174,7 @@ class A2AProtocol(BaseMembrane):
 
         self.initialize()
 
-    def _get_energy_ledger(self):
+    def _get_energy_ledger(self) -> object | None:
         if not self._energy_ledger:
             try:
                 ledger_mod = importlib.import_module("organs.D_Economy.organs.energy_ledger")
@@ -156,7 +183,7 @@ class A2AProtocol(BaseMembrane):
                 _log.debug("[A2A] failed to load EnergyLedger (fail-open): %s", exc)
         return self._energy_ledger
 
-    def _get_registry(self):
+    def _get_registry(self) -> object | None:
         if not self._registry:
             try:
                 registry_mod = importlib.import_module(
@@ -228,18 +255,15 @@ class A2AProtocol(BaseMembrane):
             raise AuthError("Insufficient EU for A2A communication.")
 
         msg_id = str(uuid.uuid4())
-        frame = {
-            "jsonrpc": "2.0",
-            "id": msg_id,
-            "method": actual_method,
-            "params": actual_params,
-            "metadata": {
-                "sender": actual_from,
-                "receiver": actual_target,
-                "timestamp": time.time(),
-                "version": self.version,
-            },
-        }
+        frame = _build_request_frame(
+            message_id=msg_id,
+            method=actual_method,
+            params=actual_params,
+            sender=actual_from,
+            receiver=actual_target,
+            version=self.version,
+            timestamp=time.time(),
+        )
 
         self._msg_count += 1
         return DeliveryResult(frame, actual_target)
@@ -248,9 +272,9 @@ class A2AProtocol(BaseMembrane):
         self,
         from_agent: str,
         request_id: str,
-        result: Any | None = None,
-        error: dict | None = None,
-    ) -> dict[str, Any]:
+        result: object | None = None,
+        error: dict[str, object] | None = None,
+    ) -> dict[str, object]:
         """发起 A2A 响应。"""
         # 响应通常免税，或计入请求方预支（Kiro 协议 v1.0）
         frame = {
@@ -357,7 +381,7 @@ class A2AProtocol(BaseMembrane):
 
         return best_inst
 
-    def frame_to_envelope(self, frame: dict[str, Any]) -> Any:
+    def frame_to_envelope(self, frame: dict[str, Any]) -> object | None:
         """将 A2A JSON-RPC 帧转换为 MessageEnvelope（供 SynapseRouter 使用）。
 
         返回 MessageEnvelope 实例，或在无法导入时返回 None。
@@ -380,7 +404,7 @@ class A2AProtocol(BaseMembrane):
             eu_budget=meta.get("eu_budget", 0.0),
         )
 
-    def _route_via_synapse(self, envelope: Any) -> tuple[bool, Any]:
+    def _route_via_synapse(self, envelope: object | None) -> tuple[bool, object | None]:
         """尝试通过 SynapseRouter 路由 MessageEnvelope。
 
         Returns:
@@ -404,7 +428,7 @@ class A2AProtocol(BaseMembrane):
         method: str,
         params: dict[str, Any],
         timeout_per_agent: float = 30.0,
-    ) -> list[tuple[str, bool, Any]]:
+    ) -> list[tuple[str, bool, object]]:
         """Deliver a message to all *targets* in parallel.
 
         Each target gets its own independent send_request call executed

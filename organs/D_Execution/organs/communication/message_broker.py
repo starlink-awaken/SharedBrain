@@ -5,7 +5,6 @@ import queue
 import threading
 from collections import defaultdict
 from collections.abc import Callable
-from typing import Any
 
 from .role_message import RoleMessage
 
@@ -14,7 +13,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -58,13 +57,13 @@ class MessageBroker(BaseMembrane):
         self._lock = threading.RLock()
         self._global_listeners: list[Callable[[RoleMessage], None]] = []
 
-    def register_role(self, role_id: str):
+    def register_role(self, role_id: str) -> None:
         """Create a mailbox for a role"""
         with self._lock:
             if role_id not in self._queues:
                 self._queues[role_id] = queue.PriorityQueue()
 
-    def unregister_role(self, role_id: str):
+    def unregister_role(self, role_id: str) -> None:
         """Remove a role's mailbox"""
         with self._lock:
             if role_id in self._queues:
@@ -138,6 +137,6 @@ class MessageBroker(BaseMembrane):
         except queue.Empty:
             return None
 
-    def add_global_listener(self, callback: Callable[[RoleMessage], None]):
+    def add_global_listener(self, callback: Callable[[RoleMessage], None]) -> None:
         """Add a listener for all messages (e.g. for logging/debugging)"""
         self._global_listeners.append(callback)

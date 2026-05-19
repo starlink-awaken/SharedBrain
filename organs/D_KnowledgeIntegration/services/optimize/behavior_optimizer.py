@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Behavior Optimizer ≡ Module
+# 内涵 ≝ {Behavior, Optimizer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, BehaviorOptimizer)}
+# 功能 ⊢ {Behavior_Optimizer, Init_Behavior, Validate_Optimizer}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -9,7 +29,6 @@
 基于提取的模式生成优化提案。
 """
 
-from __future__ import annotations
 
 import logging
 import uuid
@@ -30,7 +49,7 @@ class BehaviorOptimizer(IBehaviorOptimizer):
     基于提取的进化模式生成优化提案。
     """
 
-    def __init__(self, fact_graph: FactGraph, min_pattern_confidence: float = 0.6):
+    def __init__(self, fact_graph: FactGraph, min_pattern_confidence: float = 0.6) -> None:
         """
         初始化行为优化器
 

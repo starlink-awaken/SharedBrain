@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Epoch Delta Core: 分布式自主核心
 
 ## Phase 1: 多进程沙盒与 AsyncIPC 基础设施 (P0) [checkpoint: 5c2b2e2]

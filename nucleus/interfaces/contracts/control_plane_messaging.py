@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Control Plane Messaging ≡ Module
+# 内涵 ≝ {Control, Plane, Messaging}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ControlPlaneMessaging)}
+# 功能 ⊢ {Control_Plane, Plane_Messaging, Messaging_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: interface
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Durable messaging contracts for inbox/outbox, retry, and dead-letter semantics.
@@ -13,7 +32,12 @@ EventStore shapes and define the minimum persistent records needed to connect
 them without replacing existing runtime components.
 """
 
-from typing import Any, Literal, NotRequired, TypedDict
+from collections.abc import Mapping
+from typing import Final, Literal, NotRequired, TypeAlias, TypedDict
+
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | Mapping[str, "JSONValue"]
+JSONPayload: TypeAlias = Mapping[str, JSONValue]
 
 DeliveryStatusValue = Literal[
     "queued",
@@ -33,7 +57,7 @@ class InboxRecord(TypedDict):
     topic: str
     status: DeliveryStatusValue
     created_at: str | float
-    payload: dict[str, Any]
+    payload: JSONPayload
     trace_id: NotRequired[str]
     correlation_id: NotRequired[str]
 
@@ -47,7 +71,7 @@ class OutboxRecord(TypedDict):
     topic: str
     status: DeliveryStatusValue
     created_at: str | float
-    payload: dict[str, Any]
+    payload: JSONPayload
     target_id: NotRequired[str]
     trace_id: NotRequired[str]
     correlation_id: NotRequired[str]
@@ -72,7 +96,7 @@ class DeadLetterRecord(TypedDict):
     source_id: str
     failed_at: str | float
     reason: str
-    payload: dict[str, Any]
+    payload: JSONPayload
     target_id: NotRequired[str]
     trace_id: NotRequired[str]
     correlation_id: NotRequired[str]
@@ -81,13 +105,13 @@ class DeadLetterRecord(TypedDict):
 class ControlPlaneMessagingContract:
     """Namespace sentinel for durable messaging contract constants."""
 
-    DELIVERY_STATUSES: list[str] = [
+    DELIVERY_STATUSES: Final[tuple[DeliveryStatusValue, ...]] = (
         "queued",
         "delivered",
         "acked",
         "retrying",
         "dead_letter",
-    ]
+    )
 
     REQUIRED_INBOX_FIELDS: list[str] = [
         "message_id",

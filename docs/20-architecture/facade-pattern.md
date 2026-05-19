@@ -5,6 +5,7 @@ Domain: Z-Microkernel
 Status: ACTIVE
 Version: 1.0.0
 Updated: 2026-03-31
+Authority: docs/AGENTS.md
 ---
 
 # Facade模式
@@ -384,7 +385,7 @@ class TestNewFacade:
 
 - [Gateway模式](./gateway-pattern.md) - 了解Gateway与Facade的区别
 - [迁移指南](../30-user-guides/migration-guide.md) - 详细的迁移步骤
-- [ADR-0003](../../99-internal/03-adrs/0003-td-023-facade-migration.md) - Facade迁移架构决策记录
+- ADR-0003 - Facade迁移架构决策记录
 
 ## 验证命令
 

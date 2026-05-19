@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 新一轮功能架构梳理与全域债务分析
 
 ## Phase 1: 全域债务扫描与审计 [checkpoint: 841fc8a]

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
@@ -9,8 +11,16 @@ Layer: L0
 Summary: 'Unit tests for M5-Omega URI route registration across all four new modules.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M5 Uri Omega Routes ≡ Test
+# 内涵 ≝ {Test, M5, Uri, Omega, Routes}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM5UriOmegaRoutes)}
+# 功能 ⊢ {Test_M5, M5_Uri, Uri_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import types
 from unittest.mock import MagicMock, patch

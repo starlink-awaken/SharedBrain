@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Structured Logger ≡ Test
+# 内涵 ≝ {Test, Structured, Logger}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestStructuredLogger)}
+# 功能 ⊢ {Test_Structured, Structured_Logger, Logger_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import json
 
@@ -122,6 +141,16 @@ class TestJsonSerialization:
         data = json.loads(StructuredLogger.to_json(entry))
         assert data["trace_id"] == "t1"
         assert data["span_id"] == "s1"
+
+    def test_to_json_includes_observability_envelope(self, logger: StructuredLogger):
+        entry = logger.error("boom", operation="cleanup")
+        data = json.loads(StructuredLogger.to_json(entry))
+        envelope = data["observability"]
+        assert envelope["signal"] == "log"
+        assert envelope["status"] == "error"
+        assert envelope["severity"] == "error"
+        assert envelope["failure"]["message"] == "boom"
+        assert envelope["context"]["operation"] == "cleanup"
 
 
 class TestMembraneContract:

@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Task Store Invariants ≡ Test
+# 内涵 ≝ {Test, Task, Store, Invariants}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTaskStoreInvariants)}
+# 功能 ⊢ {Test_Task, Task_Store, Store_Init}
+# =============================================================================
+
 from hypothesis import strategies as st
 
 from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState, TaskStore

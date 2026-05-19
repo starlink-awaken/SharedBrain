@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import re
@@ -53,7 +55,7 @@ class ResourceTelemetry(BaseMembrane):
             return {"quota_remaining": int(match.group(1)) / 100.0}
         return {"quota_remaining": 1.0}
 
-    def poll_all_nodes(self):
+    def poll_all_nodes(self) -> None:
         """[核心] 周期性探测所有已并网节点的生命体征"""
         _log.info("🩸 [Telemetry] 正在同步算力水位...")
         # 此处模拟调用具体的 CLI 并回写 Gateway

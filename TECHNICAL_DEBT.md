@@ -1,6 +1,11 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # 全域技术债务清单 (Technical Debt Ledger)
 
-Historical reference only. Current debt tracking lives in `docs/25-implementation/milestones/tech-debt-tracker.md`.
+Historical reference only. Current debt tracking lives in `docs/25-implementation/milestones/tech-debt-tracker.md`, and this file must not be used for active prioritization or current status counts.
 
 ## 状态摘要
 - **P0 (阻塞级)**: 0

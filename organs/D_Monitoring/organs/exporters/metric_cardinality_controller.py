@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metric Cardinality Controller ≡ Module
+# 内涵 ≝ {Metric, Cardinality, Controller}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MetricCardinalityController)}
+# 功能 ⊢ {Metric_Cardinality, Cardinality_Controller, Controller_Init}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import fnmatch
 from dataclasses import dataclass

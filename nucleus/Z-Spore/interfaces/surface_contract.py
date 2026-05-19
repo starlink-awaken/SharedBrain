@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -16,8 +18,16 @@ Tags:
   - mcp
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Surface Contract ≡ Module
+# 内涵 ≝ {Surface, Contract}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SurfaceContract)}
+# 功能 ⊢ {Surface_Contract, Init_Surface, Validate_Contract}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import dataclass, field
 from enum import StrEnum

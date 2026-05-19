@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Archetype
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Metrics collection for LLM Intent Classifier.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Intent Classifier Metrics ≡ Module
+# 内涵 ≝ {Intent, Classifier, Metrics}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IntentClassifierMetrics)}
+# 功能 ⊢ {Intent_Classifier, Classifier_Metrics, Metrics_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time

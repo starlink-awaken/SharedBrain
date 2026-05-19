@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Simple Fetch ≡ Test
+# 内涵 ≝ {Test, Simple, Fetch}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestSimpleFetch)}
+# 功能 ⊢ {Test_Simple, Simple_Fetch, Fetch_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 简单的WebSourceConnector fetch测试 - 测试基本的fetch功能
@@ -19,7 +38,7 @@ from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
 from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 
 
-async def test_simple_fetch():
+async def test_simple_fetch() -> bool:
     """测试简单的fetch和extract流程"""
     print("=" * 60)
     print("简单Fetch测试")
@@ -80,7 +99,7 @@ async def test_simple_fetch():
     return True
 
 
-async def main():
+async def main() -> int:
     try:
         success = await test_simple_fetch()
         return 0 if success else 1

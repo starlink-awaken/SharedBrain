@@ -1,7 +1,6 @@
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 from _typeshed import Incomplete
 
@@ -30,7 +29,7 @@ class CycleRunner:
         base_dir: str | Path = ".",
         test_command: list[str] | None = None,
         ruff_command: list[str] | None = None,
-        cognitive_loop: Any = None,
+        cognitive_loop: object = None,
     ) -> None: ...
     def create_plan(
         self,
@@ -50,4 +49,4 @@ class CycleRunner:
     def archive(self, plan: PhasePlan, gate_result: GateReviewResult) -> Path: ...
     def get_plan(self, phase: int) -> PhasePlan | None: ...
 
-def get_cycle_runner(**kwargs: Any) -> CycleRunner: ...
+def get_cycle_runner(**kwargs: object) -> CycleRunner: ...

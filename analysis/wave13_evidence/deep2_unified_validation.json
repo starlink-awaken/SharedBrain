@@ -1,0 +1,55 @@
+{
+  "run_id": "deep2-2026-05-12",
+  "wave_context": "wave13-post-closeout",
+  "executed_at": "2026-05-12T02:41:14Z",
+  "gates": [
+    {
+      "name": "pytest_unit",
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "status": "PASS",
+      "result": "14256 passed, 103 skipped, 1 xfailed, 5 subtests passed"
+    },
+    {
+      "name": "ruff_check",
+      "command": ".venv/bin/ruff check . 2>&1 | grep -v E902",
+      "status": "PASS",
+      "result": "All checks passed"
+    },
+    {
+      "name": "metadata_audit",
+      "command": ".venv/bin/python bin/metadata_audit.py --strict",
+      "status": "PASS",
+      "result": "1503 files scanned; missing frontmatter=0; topology violations=0"
+    },
+    {
+      "name": "layer_isolation",
+      "command": ".venv/bin/python bin/validate_layer_isolation.py --strict",
+      "status": "PASS",
+      "result": "No layer violations found"
+    },
+    {
+      "name": "import_topology_core",
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "status": "PASS",
+      "result": "Import topology clean"
+    },
+    {
+      "name": "import_topology_organ_tests",
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "status": "PASS",
+      "result": "Import topology clean"
+    },
+    {
+      "name": "import_topology_env_mutations",
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "status": "PASS",
+      "result": "Import topology clean"
+    }
+  ],
+  "effect_summary": {
+    "overall": "PASS",
+    "regression_detected": false,
+    "debt_state_reference": "analysis/wave13_evidence/debt_audit_summary.json",
+    "product_state_reference": "analysis/wave13_evidence/product_kpi_review.json"
+  }
+}

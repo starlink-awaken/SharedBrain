@@ -1,15 +1,35 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Life Compiler Writeback ≡ Test
+# 内涵 ≝ {Test, Life, Compiler, Writeback}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestLifeCompilerWriteback)}
+# 功能 ⊢ {Test_Life, Life_Compiler, Compiler_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import importlib
-import importlib.util
 from pathlib import Path
 
 import pytest
+
+from tests.unit.bootstrap import load_module_from_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 LIFE_COMPILER_PATH = PROJECT_ROOT / "organs/D_Genesis/organs/life_compiler.py"
@@ -24,10 +44,7 @@ def _exec_module_with_missing_basemembrane(path: Path, module_name: str, monkeyp
         return original_import(name, globals, locals, fromlist, level)
 
     monkeypatch.setattr("builtins.__import__", guarded_import)
-    spec = importlib.util.spec_from_file_location(module_name, path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    load_module_from_path(module_name, path)
 
 
 def _get_classes():

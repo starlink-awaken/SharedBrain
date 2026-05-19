@@ -1,15 +1,25 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Meta Validate Verify ≡ Module
+# 内涵 ≝ {Meta, Validate, Verify}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MetaValidateVerify)}
+# 功能 ⊢ {Meta_Validate, Validate_Verify, Verify_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -32,7 +42,7 @@ class _MetaVerifyMixin:
     Mixed into MetaValidateEngine in meta_validate.py.
     """
 
-    def _verify_syntax(self, report: Any) -> tuple[bool, list[str]]:
+    def _verify_syntax(self, report: object) -> tuple[bool, list[str]]:
         """语法验证"""
         errors = []
 
@@ -44,7 +54,7 @@ class _MetaVerifyMixin:
 
         return len(errors) == 0, errors
 
-    def _verify_logic(self, report: Any) -> tuple[bool, list[str]]:
+    def _verify_logic(self, report: object) -> tuple[bool, list[str]]:
         """逻辑验证"""
         errors = []
 
@@ -59,7 +69,7 @@ class _MetaVerifyMixin:
 
     def _verify_semantic(
         self,
-        report: Any,
+        report: object,
         ground_truth: GroundTruth,
     ) -> tuple[bool, list[FalsePositive], list[FalseNegative]]:
         """语义验证"""
@@ -175,7 +185,7 @@ class _MetaVerifyMixin:
             },
         )
 
-    def _is_likely_false_positive(self, issue: Any) -> bool:
+    def _is_likely_false_positive(self, issue: object) -> bool:
         """判断是否可能是误报"""
         # 简单启发式规则
         desc = getattr(issue, "description", "").lower()
@@ -193,7 +203,7 @@ class _MetaVerifyMixin:
 
     def calculate_confidence(
         self,
-        alignment_report: Any,
+        alignment_report: object,
     ) -> ConfidenceScore:
         """计算验证结果的置信度"""
         # 基于报告质量计算置信度

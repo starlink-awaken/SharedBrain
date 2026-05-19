@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Intelligent alerting rule engine with cooldown and severity levels
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alert Engine ≡ Engine
+# 内涵 ≝ {Alert, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AlertEngine)}
+# 功能 ⊢ {Alert_Engine, Init_Alert, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time

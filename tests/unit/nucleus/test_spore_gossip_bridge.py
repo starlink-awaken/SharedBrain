@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3 Integration
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Spore Gossip Bridge ≡ Test
+# 内涵 ≝ {Test, Spore, Gossip, Bridge}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSporeGossipBridge)}
+# 功能 ⊢ {Test_Spore, Spore_Gossip, Gossip_Init}
+# =============================================================================
+
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Claudeception Skill——让Claude Code自动积累开发经验
 
 ## 核心观点

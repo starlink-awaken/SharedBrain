@@ -221,5 +221,5 @@ uvicorn bos_daemon.api:app --host 127.0.0.1 --port 7420 2>&1 | tee /tmp/bos-debu
 - [GETTING_STARTED.md](../00-overview/05-getting-started.md) — first-time setup
 - [CLI_GUIDE.md](../30-user-guides/33-cli-guide.md) — full command reference
 - [ARCHITECTURE_SIMPLIFIED.md](../50-reference/53-architecture-simplified.md) — system internals
-- [40-operations/deployment/45-detailed-deployment.md](./archive/45-detailed-deployment.md) — advanced deployment
-- [40-operations/troubleshooting/60-troubleshooting-guide.md](./60-troubleshooting-guide.md) — extended troubleshooting
+- 40-operations/deployment/45-detailed-deployment.md — advanced deployment
+- 40-operations/troubleshooting/60-troubleshooting-guide.md — extended troubleshooting

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lock ≡ Module
+# 内涵 ≝ {Lock}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Lock)}
+# 功能 ⊢ {Init_Lock, Execute_Lock, Validate_Lock}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Source-level locking to prevent concurrent harvests
@@ -38,7 +57,7 @@ class SourceLock:
     Each lock contains metadata about the holder and timestamp.
     """
 
-    def __init__(self, lock_dir: Path | None = None, timeout_seconds: int = 3600):
+    def __init__(self, lock_dir: Path | None = None, timeout_seconds: int = 3600) -> None:
         """
         Initialize lock manager
 
@@ -50,7 +69,7 @@ class SourceLock:
         self.timeout_seconds = timeout_seconds
         self._ensure_lock_dir()
 
-    def _ensure_lock_dir(self):
+    def _ensure_lock_dir(self) -> None:
         """Create lock directory if it doesn't exist"""
         self.lock_dir.mkdir(parents=True, exist_ok=True)
 

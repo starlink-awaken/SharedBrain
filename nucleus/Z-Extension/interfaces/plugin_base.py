@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Plugin Base ≡ Module
+# 内涵 ≝ {Plugin, Base}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PluginBase)}
+# 功能 ⊢ {Plugin_Base, Init_Plugin, Validate_Base}
+# =============================================================================
+
 """
 ---
 Type: PluginBase
@@ -15,7 +35,6 @@ Keywords: [plugin, base, extension, interface]
 定义所有BOS插件必须实现的基础接口
 """
 
-from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import Any

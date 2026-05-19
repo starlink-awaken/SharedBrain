@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代5: 边缘计算支持详细设计
 
 ## 🎯 目标

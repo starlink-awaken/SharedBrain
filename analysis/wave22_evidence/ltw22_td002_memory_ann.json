@@ -1,0 +1,25 @@
+{
+  "lane": "LTW22 lane B",
+  "domain": "D_Memory",
+  "baseline_ann": 119,
+  "final_ann": 104,
+  "reduced": 15,
+  "changed_files": [
+    "organs/D_Memory/organs/nks/parallel_extractor.pyi",
+    "organs/D_Memory/organs/nks/query_cache.pyi",
+    "organs/D_Memory/organs/role_cache.pyi",
+    "organs/D_Memory/organs/session_energy.pyi",
+    "organs/D_Memory/organs/unified_memory_api.pyi"
+  ],
+  "commands": [
+    "python3 -m ruff check organs/D_Memory --select ANN --output-format json",
+    "python3 -m ruff check organs/D_Memory/organs/nks/parallel_extractor.pyi organs/D_Memory/organs/nks/query_cache.pyi organs/D_Memory/organs/role_cache.pyi organs/D_Memory/organs/session_energy.pyi organs/D_Memory/organs/unified_memory_api.pyi --select ANN",
+    "python3 - <<'PY' ... ruff ANN recount for organs/D_Memory ... PY",
+    "pytest organs/D_Memory/organs/nks/tests/test_query_cache.py -q"
+  ],
+  "notes": [
+    "Annotation-only edits were applied in high-density ANN files (.pyi stubs).",
+    "No runtime sqlite3 imports were introduced.",
+    "Focused pytest failed during collection because nucleus package path/dependency is unavailable in this environment."
+  ]
+}

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 全功能极客审计与修复 (Geek Audit & Fix)
 
 ## Phase 1: 全链路穿透与卡点识别 (P0)

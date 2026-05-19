@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Skills的本质：Anthropic官方技能系统深度解读
 
 来源: https://www.zhihu.com/question/1998417930208188232/answer/2015204681241108958

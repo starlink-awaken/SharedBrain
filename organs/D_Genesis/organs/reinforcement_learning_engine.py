@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -89,7 +90,7 @@ class Policy:
 class ReinforcementLearningEngine(BaseMembrane):
     """强化学习引擎 - 支持 Q-Learning、Policy Gradient 和 Experience Replay"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 任务注册表
@@ -190,7 +191,7 @@ class ReinforcementLearningEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _safe_add_column(self, conn: Any, table: str, column: str, col_def: str) -> None:
+    def _safe_add_column(self, conn: object, table: str, column: str, col_def: str) -> None:
         """Safely add a column if it doesn't exist."""
         cursor = conn.execute(f"PRAGMA table_info({table})")
         existing = {row[1] for row in cursor.fetchall()}
@@ -534,7 +535,7 @@ class ReinforcementLearningEngine(BaseMembrane):
             "buffer_utilization": len(self.replay_buffer) / self.buffer_size,
         }
 
-    def _save_task(self, agent: Any) -> None:
+    def _save_task(self, agent: RLTask) -> None:
         """保存任务到数据库"""
         import sqlite3
 

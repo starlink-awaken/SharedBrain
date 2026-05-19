@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -25,7 +27,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 功能 ⊢ {Entropy_Scanner, Init_Entropy, Validate_Scanner}
 # =============================================================================
 
-from __future__ import annotations
 
 import ast
 import math

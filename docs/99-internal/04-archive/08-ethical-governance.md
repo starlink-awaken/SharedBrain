@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代8: 伦理AI治理详细设计
 
 ## 🎯 目标

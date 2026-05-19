@@ -50,12 +50,12 @@ Constraint: "[!!] Preserve the physical runtime dependency law while extending s
 
 ## 📁 路由表
 
-- 根架构总览：`/Volumes/Workspace/SharedBrain/ARCHITECTURE.md`
-- 架构总入口：`/Volumes/Workspace/SharedBrain/docs/20-architecture/README.md`
-- contract map：`/Volumes/Workspace/SharedBrain/docs/20-architecture/41-hive-continuum-contract-map.md`
-- mapping registry：`/Volumes/Workspace/SharedBrain/docs/20-architecture/42-semantic-physical-mapping-matrix.md`
-- active next-phase plan：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
-- active release gate：`/Volumes/Workspace/SharedBrain/docs/99-internal/05-wip/active/release-readiness-checklist.md`
+- 根架构总览：`../../ARCHITECTURE.md`
+- 架构总入口：`./README.md`
+- contract map：`./41-hive-continuum-contract-map.md`
+- mapping registry：`./42-semantic-physical-mapping-matrix.md`
+- active next-phase plan：`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- active release gate：`../99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✍️ 操作规范
 
@@ -489,4 +489,4 @@ This model is recommended because it:
 - [`./41-hive-continuum-contract-map.md`](./41-hive-continuum-contract-map.md)
 - [`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`](../99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 - [`../99-internal/05-wip/active/release-readiness-checklist.md`](../99-internal/05-wip/active/release-readiness-checklist.md)
-- [`../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md`](../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md)
+- `../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md`

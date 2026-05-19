@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Remediation of Complex Execution Scenario Bugs
 
 ## Phase 1: D_Genesis Async LLM Response Fix [checkpoint: 8ec8bfd]

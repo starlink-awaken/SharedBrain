@@ -1,0 +1,13 @@
+{
+  "id": "ecos-recovery-handoff-1778689",
+  "topic": "state.changed",
+  "publisher": "SSB_CLIENT",
+  "payload": "{\"summary\": \"HANDOFF — Sprint 1 SSB implementation complete\", \"detail\": \"# HANDOFF — Sprint 1 SSB implementation complete\\n\\n**时间**: 2026-05-14T00:24:41.955176+08:00\\n**来源**: HERMES\\n**会话**: test-ssb-001\\n\\n---\\n\\n## 当前状态\\n\\nSSB client v1 implemented. Dual-write active.\\n\\n---\\n\\n## 待办事项\\n\\nNONE\\n\\n---\\n\\n## 引用\\n\\n[\\n  {\\n    \\\"type\\\": \\\"WORKFLOW\\\",\\n    \\\"id\\\": \\\"Sprint-1\\\"\\n  }\\n]\\n\", \"payload\": \"{\\\"summary\\\": \\\"HANDOFF — Sprint 1 SSB implementation complete\\\", \\\"detail\\\": \\\"# HANDOFF — Sprint 1 SSB implementation complete\\\\n\\\\n**时间**: 2026-05-14T00:24:41.955176+08:00\\\\n**来源**: HERMES\\\\n**会话**: test-ssb-001\\\\n\\\\n---\\\\n\\\\n## 当前状态\\\\n\\\\nSSB client v1 implemented. Dual-write active.\\\\n\\\\n---\\\\n\\\\n## 待办事项\\\\n\\\\nNONE\\\\n\\\\n---\\\\n\\\\n## 引用\\\\n\\\\n[\\\\n  {\\\\n    \\\\\\\"type\\\\\\\": \\\\\\\"WORKFLOW\\\\\\\",\\\\n    \\\\\\\"id\\\\\\\": \\\\\\\"Sprint-1\\\\\\\"\\\\n  }\\\\n]\\\\n\\\", \\\"risk_level\\\": \\\"LOW\\\", \\\"action_required\\\": \\\"NONE\\\"}\", \"ecos_seq\": 7, \"ecos_timestamp\": \"2026-05-14T00:24:41.965699+08:00\"}",
+  "published_at": "2026-05-14T00:24:41.965699+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "recovery-handoff-1778689481"
+  }
+}

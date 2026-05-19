@@ -42,7 +42,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 ## 📚 文档位置
 
-- [technical-debt-roadmap.md](technical-debt-roadmap.md) — 技术债路线图
+- technical-debt-roadmap.md — 技术债路线图
 
 ## 🔄 如何更新本文件
 

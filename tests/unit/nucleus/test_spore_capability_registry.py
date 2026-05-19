@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Spore Capability Registry ≡ Test
+# 内涵 ≝ {Test, Spore, Capability, Registry}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSporeCapabilityRegistry)}
+# 功能 ⊢ {Test_Spore, Spore_Capability, Capability_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Spore
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 """Comprehensive tests for Z-Spore capability_registry to boost branch coverage."""
 

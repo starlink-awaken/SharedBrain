@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for canonical documentation port consistency.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Docs Port Truthfulness ≡ Test
+# 内涵 ≝ {Test, Docs, Port, Truthfulness}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDocsPortTruthfulness)}
+# 功能 ⊢ {Test_Docs, Docs_Port, Port_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

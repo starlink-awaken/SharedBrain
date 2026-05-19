@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Voice Io ≡ Module
+# 内涵 ≝ {Voice, Io}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VoiceIo)}
+# 功能 ⊢ {Voice_Io, Init_Voice, Validate_Io}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: interfaces
@@ -13,7 +33,6 @@ Provides VoiceInputProvider, VoiceOutputProvider ABCs and the
 VoiceResult / VoiceConfig Pydantic models used throughout D-Voice.
 """
 
-from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import Any

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Validation Steps ≡ Module
+# 内涵 ≝ {Validation, Steps}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ValidationSteps)}
+# 功能 ⊢ {Validation_Steps, Init_Validation, Validate_Steps}
+# =============================================================================
+
 # ---
 # domain: D-Logos
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -23,7 +42,7 @@ from .base import PipelineStep
 class ValidateStep(PipelineStep):
     """验证步骤 - 使用 MetaValidateEngine 验证结果"""
 
-    def __init__(self, threshold: float = 90.0):
+    def __init__(self, threshold: float = 90.0) -> None:
         super().__init__("validate")
         self.threshold = threshold
 
@@ -83,7 +102,7 @@ class BatchValidateStep(PipelineStep):
         parallel: bool = True,
         max_workers: int = 4,
         isolate_failures: bool = True,
-    ):
+    ) -> None:
         super().__init__("batch_validate")
         self.items = items
         self.threshold = threshold
@@ -198,7 +217,7 @@ class BatchValidateStep(PipelineStep):
 class EvolveStep(PipelineStep):
     """演化步骤 - 使用 MetaEvolveEngine 更新文档"""
 
-    def __init__(self, auto_apply: bool = False):
+    def __init__(self, auto_apply: bool = False) -> None:
         super().__init__("evolve")
         self.auto_apply = auto_apply
 
@@ -260,7 +279,7 @@ class BatchEvolveStep(PipelineStep):
         parallel: bool = True,
         max_workers: int = 4,
         isolate_failures: bool = True,
-    ):
+    ) -> None:
         super().__init__("batch_evolve")
         self.items = items
         self.auto_apply = auto_apply

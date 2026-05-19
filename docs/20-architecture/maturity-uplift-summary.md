@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Maturity Uplift Campaign Summary
 
 ## Campaign Overview

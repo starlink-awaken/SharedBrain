@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L0
 Summary: WorkerProcessPool & ProcessSupervisor — Process-level isolation for agents.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Process Pool ≡ Module
+# 内涵 ≝ {Process, Pool}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ProcessPool)}
+# 功能 ⊢ {Process_Pool, Init_Process, Validate_Pool}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging

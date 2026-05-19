@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 import hashlib
 import hmac

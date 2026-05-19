@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Full System Verification & Value Showcase (TRK-037-SHOW)
 
 ## Phase 1: Bootstrapping the Proof

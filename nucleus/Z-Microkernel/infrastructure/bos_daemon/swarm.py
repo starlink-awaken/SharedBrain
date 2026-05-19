@@ -121,13 +121,18 @@ class WorkerProcessPool:
     def stop(self) -> None:
         """Stop all processes in the pool."""
         self._running = False
+        alive_processes: list[tuple[int, multiprocessing.Process]] = []
         for i, p in self.processes.items():
             if p.is_alive():
                 logger.info("[Pool] Terminating process %d (PID: %d)", i, p.pid)
                 p.terminate()
-                p.join(timeout=1)
-                if p.is_alive():
-                    p.kill()
+                alive_processes.append((i, p))
+        for _i, p in alive_processes:
+            p.join(timeout=1)
+        for i, p in alive_processes:
+            if p.is_alive():
+                logger.warning("[Pool] Killing unresponsive process %d (PID: %d)", i, p.pid)
+                p.kill()
         self.processes.clear()
 
 

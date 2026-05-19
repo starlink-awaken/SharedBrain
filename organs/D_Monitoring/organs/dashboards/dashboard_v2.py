@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Dashboard 2.0 - Real-time visualization with WebSocket streaming
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dashboard V2 ≡ Dashboard
+# 内涵 ≝ {Dashboard, V2}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DashboardV2)}
+# 功能 ⊢ {Dashboard_V2, Init_Dashboard, Validate_V2}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import json
@@ -117,12 +127,12 @@ class DashboardV2:
             ]
         }
 
-    def register_websocket(self, websocket: Any) -> None:
+    def register_websocket(self, websocket: object) -> None:
         """Register a WebSocket connection."""
         self._websockets.add(websocket)
         logger.info("[DashboardV2] WebSocket registered (total=%d)", len(self._websockets))
 
-    def unregister_websocket(self, websocket: Any) -> None:
+    def unregister_websocket(self, websocket: object) -> None:
         """Unregister a WebSocket connection."""
         self._websockets.discard(websocket)
         logger.info("[DashboardV2] WebSocket unregistered (total=%d)", len(self._websockets))

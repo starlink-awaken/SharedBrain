@@ -142,6 +142,46 @@ bos pulse --follow
 bos dashboard
 ```
 
+## Continuity chain (store -> sync -> restore -> recover)
+
+Use this ordered chain when validating continuity closure during incidents or drills.
+
+1. **store**: backup archive exists and is listable from `/backup/`.
+2. **sync**: a current backup job has succeeded and latest archive is visible.
+3. **restore**: selected archive is restored and integrity check returns readable snapshot output.
+4. **recover**: service rollout is healthy and live CLI stream confirms runtime activity.
+
+Machine contract source: `docs/04-releases/_truth/continuity-observability-contract.json`.
+
+## Continuity failure modes
+
+Use this table to classify and respond to continuity failures. Vocabulary matches the continuity contract JSON.
+
+| Step | Failure class | Operator decision |
+|---|---|---|
+| `store` | backup artifact missing or unreadable | Stop and re-establish backup existence before proceeding |
+| `sync` | scheduled or manual backup job failed, or latest archive is stale | Re-run or repair sync before making restore claims |
+| `restore` | restore command failed or integrity probe returned unreadable result | Treat state as untrusted; do not promote to recovery step |
+| `recover` | rollout unhealthy or live pulse absent after restart | Treat service as not recovered; continue incident flow |
+
+For each failure, use the commands in the corresponding section of this runbook. Do not skip a failed step.
+
+## Observability acceptance (CLI-first)
+
+For each continuity step, capture CLI-first acceptance evidence with:
+
+- `step`: store | sync | restore | recover
+- `status`: pass | fail
+- `proof`: one short command-derived statement
+- `timestamp`: UTC ISO8601 record time
+
+Acceptance checklist language:
+
+- store evidence: backup file listed under `/backup/`.
+- sync evidence: backup CronJob/manual Job succeeded and latest archive visible.
+- restore evidence: restore command returned success and integrity probe printed snapshot count.
+- recover evidence: `kubectl rollout status` passed and `bos pulse --follow` shows live events.
+
 ## Structured Log Access
 
 Logs are emitted as JSON Lines (JSONL) to both stderr and file.
@@ -176,6 +216,19 @@ Override log directory:
 # Set BOS_LOG_DIR env var in deployment to point to PVC
 env BOS_LOG_DIR=/app/logs bos daemon start
 ```
+## Failure modes
+
+Known failure modes for the continuity chain (store → sync → restore → recover):
+
+| Step | Failure symptom | First response |
+|---|---|---|
+| store | Backup archive absent from `/backup/`; CronJob not run in expected window | See [Backup Failure Response](#backup-failure-response) |
+| sync | Latest backup job failed or archive not visible; sync lag detected | Trigger manual backup job; check CronJob logs |
+| restore | Restore command failed or integrity check returned 0 snapshot nodes | Check PVC mount, re-run restore with explicit archive path |
+| recover | Daemon rollout status non-zero or pulse stream shows no live events | Check pod logs; use `kubectl rollout restart`; verify `bos pulse --follow` output |
+
+Contract source: `docs/04-releases/_truth/continuity-observability-contract.json`.
+
 ## Escalation
 
 1. **P0** (daemon down, backup failed): Page on-call immediately

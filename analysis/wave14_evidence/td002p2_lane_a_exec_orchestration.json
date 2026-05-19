@@ -1,0 +1,43 @@
+{
+  "todo_id": "td002p2-lane-a-exec-orchestration",
+  "changed_files": [
+    "organs/D_Execution/organs/capability_matcher.py",
+    "organs/D_Execution/organs/capability_matcher.pyi",
+    "organs/D_Execution/organs/result_summarizer.py",
+    "organs/D_Execution/organs/result_summarizer.pyi",
+    "tests/unit/organs/D-Execution/test_exec_orchestration_typing_contracts.py"
+  ],
+  "typing_delta": {
+    "organs/D_Execution/organs/capability_matcher.py": {
+      "any_reduction": [
+        "__init__(role_manager: Any) -> __init__(role_manager: object | None)",
+        "BaseMembrane fallback kwargs Any -> object"
+      ],
+      "new_contracts": [
+        "CapabilityEntry TypeAlias",
+        "CapabilityRegistryAgent TypedDict",
+        "non-string capability filtering before fnmatch/tokenization"
+      ]
+    },
+    "organs/D_Execution/organs/result_summarizer.py": {
+      "any_reduction": [
+        "list[Any] inputs -> list[ResultLike]",
+        "helper parameters Any -> ResultLike"
+      ],
+      "new_contracts": [
+        "OutputFormat TypeAlias",
+        "ResultRecord TypedDict",
+        "Mapping-aware result handling (dict-like objects)"
+      ]
+    }
+  },
+  "tests_added": [
+    {
+      "path": "tests/unit/organs/D-Execution/test_exec_orchestration_typing_contracts.py",
+      "cases": [
+        "mapping-like status failed is counted as failure",
+        "capability matcher ignores non-string capability entries"
+      ]
+    }
+  ]
+}

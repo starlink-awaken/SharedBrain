@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'HiveLeadAgent: Orchestrates distributed task execution across the swarm using auctions.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hive Lead Agent ≡ Agent
+# 内涵 ≝ {Hive, Lead, Agent}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HiveLeadAgent)}
+# 功能 ⊢ {Hive_Lead, Lead_Agent, Agent_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging

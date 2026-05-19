@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 30-user-guides Compatibility Index
 
 This directory preserves historical public documentation paths after the docs

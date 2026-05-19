@@ -1,0 +1,62 @@
+flowchart TB
+    subgraph "User Layer"
+        CLI[CLI / API]
+        Dashboard[Web Dashboard]
+    end
+
+    subgraph "B-OS Core"
+        direction TB
+        
+        subgraph "Z-Spore (L1 - Root)"
+            DNA[DNA / Archetypes]
+            Engine[Engine]
+        end
+        
+        subgraph "Z-Core (L2 - Law)"
+            Genome[Genome]
+            Intent[Intent]
+            Law[Law]
+        end
+        
+        subgraph "Z-Microkernel (L3 - Power)"
+            Router[BOS-URI Router]
+            Symphony[Symphony Bus]
+            Orchestrator[Orchestrator]
+        end
+    end
+
+    subgraph "D-Domains (L4+ - Organs)"
+        direction LR
+        
+        Exec[D-Execution]
+        Mem[D-Memory]
+        Econ[D-Economy]
+        Imm[D-Immunity]
+        Gen[D-Genesis]
+        Gateway[D-Gateway]
+    end
+
+    subgraph "Storage"
+        DB[(Database)]
+        KG[(Knowledge Graph)]
+        Cache[(Cache)]
+    end
+
+    CLI --> Router
+    Dashboard --> Router
+    
+    Router --> Symphony
+    Symphony --> Exec
+    Symphony --> Mem
+    Symphony --> Econ
+    Symphony --> Imm
+    Symphony --> Gen
+    Symphony --> Gateway
+    
+    DNA -.-> Router
+    Genome -.-> Router
+    Intent -.-> Router
+    
+    Exec --> KG
+    Mem --> DB
+    Gateway --> Cache

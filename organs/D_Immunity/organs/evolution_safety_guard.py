@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Safety Guard ≡ Module
+# 内涵 ≝ {Evolution, Safety, Guard}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EvolutionSafetyGuard)}
+# 功能 ⊢ {Evolution_Safety, Safety_Guard, Guard_Init}
+# =============================================================================
+
 """
 ---
 Type: EvolutionSafetyGuard
@@ -15,7 +35,6 @@ Keywords: [evolution, safety, guard, risk]
 防止有害的自动改进，确保系统稳定性
 """
 
-from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum

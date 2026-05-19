@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,14 +7,22 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Hive router - handles hive/* routes (members, share, delegate, federate, insights)."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hive ≡ Module
+# 内涵 ≝ {Hive}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Hive)}
+# 功能 ⊢ {Init_Hive, Execute_Hive, Validate_Hive}
+# =============================================================================
+
 
 import importlib
 import logging
 import uuid
-from typing import Any
 
 from .base import BaseGovernanceRouter
 
@@ -31,7 +41,7 @@ class HiveRouter(BaseGovernanceRouter):
         self._federated_learning = None
         self._emergent_intelligence = None
 
-    def _get_hive_network(self) -> Any:
+    def _get_hive_network(self) -> object:
         if self._hive_network is None:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.federation.family_hive"
@@ -39,7 +49,7 @@ class HiveRouter(BaseGovernanceRouter):
             self._hive_network = mod.FamilyHiveNetwork()
         return self._hive_network
 
-    def _get_cross_twin_memory(self) -> Any:
+    def _get_cross_twin_memory(self) -> object:
         if self._cross_twin_memory is None:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.federation.family_hive"
@@ -47,7 +57,7 @@ class HiveRouter(BaseGovernanceRouter):
             self._cross_twin_memory = mod.CrossTwinMemory()
         return self._cross_twin_memory
 
-    def _get_delegation_manager(self) -> Any:
+    def _get_delegation_manager(self) -> object:
         if self._delegation_manager is None:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.federation.family_hive"
@@ -57,7 +67,7 @@ class HiveRouter(BaseGovernanceRouter):
             )
         return self._delegation_manager
 
-    def _get_deliberation(self) -> Any:
+    def _get_deliberation(self) -> object:
         if self._deliberation is None:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.collaboration.collective_mind"
@@ -65,7 +75,7 @@ class HiveRouter(BaseGovernanceRouter):
             self._deliberation = mod.MultiTwinDeliberation()
         return self._deliberation
 
-    def _get_federated_learning(self) -> Any:
+    def _get_federated_learning(self) -> object:
         if self._federated_learning is None:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.collaboration.collective_mind"
@@ -73,7 +83,7 @@ class HiveRouter(BaseGovernanceRouter):
             self._federated_learning = mod.FederatedLearning()
         return self._federated_learning
 
-    def _get_emergent_intelligence(self) -> Any:
+    def _get_emergent_intelligence(self) -> object:
         if self._emergent_intelligence is None:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.collaboration.collective_mind"
@@ -81,7 +91,7 @@ class HiveRouter(BaseGovernanceRouter):
             self._emergent_intelligence = mod.EmergentIntelligence()
         return self._emergent_intelligence
 
-    def _serialize_hive_member(self, member: Any) -> dict[str, Any] | None:
+    def _serialize_hive_member(self, member: object) -> dict[str, object] | None:
         if member is None:
             return None
         trust_level = getattr(member, "trust_level", None)
@@ -100,7 +110,7 @@ class HiveRouter(BaseGovernanceRouter):
             "registered_at": registered_at,
         }
 
-    def _serialize_delegation_chain(self, chain: Any) -> dict[str, Any]:
+    def _serialize_delegation_chain(self, chain: object) -> dict[str, object]:
         return {
             "chain_id": getattr(chain, "chain_id", ""),
             "delegator": getattr(chain, "delegator", ""),
@@ -112,7 +122,7 @@ class HiveRouter(BaseGovernanceRouter):
             "created_at": getattr(chain, "created_at", None),
         }
 
-    def _serialize_deliberation_session(self, session: Any) -> dict[str, Any] | None:
+    def _serialize_deliberation_session(self, session: object) -> dict[str, object] | None:
         if session is None:
             return None
         status = getattr(session, "status", None)
@@ -137,7 +147,7 @@ class HiveRouter(BaseGovernanceRouter):
             "created_at": getattr(session, "created_at", None),
         }
 
-    def _serialize_proposal(self, proposal: Any) -> dict[str, Any]:
+    def _serialize_proposal(self, proposal: object) -> dict[str, object]:
         return {
             "proposal_id": getattr(proposal, "proposal_id", ""),
             "twin_id": getattr(proposal, "twin_id", ""),
@@ -145,7 +155,7 @@ class HiveRouter(BaseGovernanceRouter):
             "submitted_at": getattr(proposal, "submitted_at", None),
         }
 
-    def _serialize_vote(self, vote: Any) -> dict[str, Any]:
+    def _serialize_vote(self, vote: object) -> dict[str, object]:
         vote_type = getattr(vote, "vote_type", None)
         if hasattr(vote_type, "value"):
             vote_type = vote_type.value
@@ -157,7 +167,7 @@ class HiveRouter(BaseGovernanceRouter):
             "voted_at": getattr(vote, "voted_at", None),
         }
 
-    def _serialize_deliberation_outcome(self, outcome: Any) -> dict[str, Any] | None:
+    def _serialize_deliberation_outcome(self, outcome: object) -> dict[str, object] | None:
         if outcome is None:
             return None
         return {
@@ -168,7 +178,7 @@ class HiveRouter(BaseGovernanceRouter):
             "minority_position": getattr(outcome, "minority_position", ""),
         }
 
-    def _serialize_federated_round(self, round_state: Any) -> dict[str, Any] | None:
+    def _serialize_federated_round(self, round_state: object) -> dict[str, object] | None:
         if round_state is None:
             return None
         return {
@@ -179,7 +189,7 @@ class HiveRouter(BaseGovernanceRouter):
             "loss": getattr(round_state, "loss", 0.0),
         }
 
-    def _serialize_emergent_insight(self, insight: Any) -> dict[str, Any]:
+    def _serialize_emergent_insight(self, insight: object) -> dict[str, object]:
         return {
             "insight_id": getattr(insight, "insight_id", ""),
             "description": getattr(insight, "description", ""),
@@ -188,7 +198,7 @@ class HiveRouter(BaseGovernanceRouter):
             "emerged_at": getattr(insight, "emerged_at", None),
         }
 
-    def _cluster_approval_required_response(self, params: dict[str, Any]) -> dict[str, Any] | None:
+    def _cluster_approval_required_response(self, params: dict[str, object]) -> dict[str, object] | None:
         governance_scope = params.get("governance_scope", "family")
         if governance_scope != "cluster":
             return None
@@ -216,7 +226,7 @@ class HiveRouter(BaseGovernanceRouter):
             },
         }
 
-    async def _members_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _members_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.federation.family_hive"
@@ -256,7 +266,7 @@ class HiveRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] hive_members_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _share_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _share_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.federation.family_hive"
@@ -288,7 +298,7 @@ class HiveRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] hive_share_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _delegate_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _delegate_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             manager = self._get_delegation_manager()
             params = params or {}
@@ -318,7 +328,7 @@ class HiveRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] hive_delegate_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _revoke_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _revoke_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             manager = self._get_delegation_manager()
             params = params or {}
@@ -333,7 +343,7 @@ class HiveRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] hive_revoke_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _deliberate_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _deliberate_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             mod = importlib.import_module(
                 "organs.D_Governance.organs.governance.collaboration.collective_mind"
@@ -383,7 +393,7 @@ class HiveRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] hive_deliberate_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _federate_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _federate_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         """Handle hive federation actions with cluster-scope approval gating.
 
         `family` scope executes directly once the request is otherwise valid.
@@ -431,7 +441,7 @@ class HiveRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] hive_federate_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _insights_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _insights_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             insights = self._get_emergent_intelligence()
             params = params or {}
@@ -455,7 +465,7 @@ class HiveRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] hive_insights_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("hive", "members", self._members_handler)
         register("hive", "share", self._share_handler)
         register("hive", "delegate", self._delegate_handler)

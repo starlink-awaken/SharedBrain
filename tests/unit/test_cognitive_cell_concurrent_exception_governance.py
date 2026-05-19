@@ -1,27 +1,44 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cognitive Cell Concurrent Exception Governance ≡ Test
+# 内涵 ≝ {Test, Cognitive, Cell, Concurrent, Exception, Governance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCognitiveCellConcurrentExceptionGovernance)}
+# 功能 ⊢ {Test_Cognitive, Cognitive_Cell, Cell_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: unit
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 import threading
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path, load_module_from_path
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = PROJECT_ROOT / "tests/stress/test_cognitive_cell_concurrent.py"
+ensure_project_root_on_sys_path(PROJECT_ROOT)
 
 
 def _load_cognitive_stress_module():
-    spec = importlib.util.spec_from_file_location("wave45_cognitive_stress", MODULE_PATH)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module_from_path("wave45_cognitive_stress", MODULE_PATH)
 
 
 class ExternalCognitiveStressError(RuntimeError):

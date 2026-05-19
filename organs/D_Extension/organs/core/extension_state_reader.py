@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Extension State Reader ≡ Module
+# 内涵 ≝ {Extension, State, Reader}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ExtensionStateReader)}
+# 功能 ⊢ {Extension_State, State_Reader, Reader_Init}
+# =============================================================================
+
 # ---
 # domain: D-Extension
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 from collections.abc import Callable
 from typing import TYPE_CHECKING

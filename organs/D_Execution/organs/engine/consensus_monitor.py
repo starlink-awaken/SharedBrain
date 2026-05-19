@@ -142,7 +142,7 @@ class ConsensusMonitor(BaseMembrane):
         self,
         threshold: float = 0.5,
         max_agents: int = 10,
-        hatcher: Any = None,
+        hatcher: object | None = None,
     ) -> None:
         super().__init__(metadata_path="D-Execution/organs/engine/consensus_monitor.py")
 
@@ -152,7 +152,7 @@ class ConsensusMonitor(BaseMembrane):
 
         # Optional Hatcher instance for terminate() calls.
         # If None, a lazy import/get is attempted on first use.
-        self._hatcher: Any = hatcher
+        self._hatcher: object | None = hatcher
 
         # group_id → ConsensusGroup
         self._groups: dict[str, ConsensusGroup] = {}
@@ -230,7 +230,7 @@ class ConsensusMonitor(BaseMembrane):
         )
         return group
 
-    def on_result(self, result: Any) -> bool:
+    def on_result(self, result: object) -> bool:
         """Called by ResultBus when any subscribed worker posts a result.
 
         Steps:
@@ -465,7 +465,7 @@ class ConsensusMonitor(BaseMembrane):
 
         return cancelled
 
-    def _get_hatcher(self) -> Any:
+    def _get_hatcher(self) -> object | None:
         """Return the Hatcher instance, lazily importing if needed."""
         if self._hatcher is not None:
             return self._hatcher

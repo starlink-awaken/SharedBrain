@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,13 +7,21 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Approval ingress surface - handles governance/approval/* routes without becoming the truth store."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Approval ≡ Module
+# 内涵 ≝ {Approval}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Approval)}
+# 功能 ⊢ {Init_Approval, Execute_Approval, Validate_Approval}
+# =============================================================================
+
 
 import logging
 from dataclasses import asdict, is_dataclass
-from typing import Any
 
 from organs.D_Governance.organs.voting.approval_router import (
     STATUS_APPROVED,
@@ -29,7 +39,7 @@ _truth_router = None
 _TRUTH_REQUEST_CONTEXT_KEY = "truth_request_id"
 
 
-def _get_truth_router() -> Any:
+def _get_truth_router() -> object:
     global _truth_router
     if _truth_router is None:
         _truth_router = TruthApprovalRouter()
@@ -46,7 +56,7 @@ class ApprovalRouter(BaseGovernanceRouter):
     """
 
     @staticmethod
-    def _success_result(result: Any) -> dict[str, Any]:
+    def _success_result(result: object) -> dict[str, object]:
         if hasattr(result, "to_dict"):
             payload = result.to_dict()
         elif is_dataclass(result):
@@ -64,8 +74,8 @@ class ApprovalRouter(BaseGovernanceRouter):
         }
 
     @staticmethod
-    def _error_result(message: str, result: dict[str, Any] | None = None) -> dict[str, Any]:
-        payload: dict[str, Any] = {
+    def _error_result(message: str, result: dict[str, object] | None = None) -> dict[str, object]:
+        payload: dict[str, object] = {
             "status": "error",
             "message": message,
             "ownership": {
@@ -79,7 +89,7 @@ class ApprovalRouter(BaseGovernanceRouter):
         return payload
 
     @staticmethod
-    def _normalize_request_id(value: Any) -> str | None:
+    def _normalize_request_id(value: object) -> str | None:
         if not isinstance(value, str):
             return None
         stripped = value.strip()
@@ -88,11 +98,11 @@ class ApprovalRouter(BaseGovernanceRouter):
     def _resolve_correlated_request_id(
         self,
         *,
-        queue: Any,
-        truth_router: Any,
+        queue: object,
+        truth_router: object,
         action_id: str,
         request_id: str | None,
-    ) -> tuple[str | None, dict[str, Any] | None]:
+    ) -> tuple[str | None, dict[str, object] | None]:
         queue_item = queue.get_item(action_id)
         if queue_item is None:
             return None, self._error_result(
@@ -160,7 +170,7 @@ class ApprovalRouter(BaseGovernanceRouter):
             )
         return mapped_request_id, None
 
-    async def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             from organs.D_Governance.organs.voting.approval_queue import ApprovalQueue, RiskLevel
 
@@ -359,7 +369,7 @@ class ApprovalRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] approval_queue_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("governance", "approval/request", self._handler)
         register("governance", "approval/approve", self._handler)
         register("governance", "approval/reject", self._handler)

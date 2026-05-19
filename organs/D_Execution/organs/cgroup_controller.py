@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: 'CgroupController: Manages physical resource isolation using Cgroup v2 or process-level fallbacks.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cgroup Controller ≡ Module
+# 内涵 ≝ {Cgroup, Controller}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CgroupController)}
+# 功能 ⊢ {Cgroup_Controller, Init_Cgroup, Validate_Controller}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os
@@ -125,7 +136,7 @@ class CgroupController:
         else:
             self.provider = ProcessLevelProvider()
 
-    def enforce_isolation(self, cpu_weight: int = 100, mem_limit: int = 512 * 1024 * 1024):
+    def enforce_isolation(self, cpu_weight: int = 100, mem_limit: int = 512 * 1024 * 1024) -> None:
         """Enforce resource limits for the current process."""
         _log.info(f"Enforcing isolation: CPU={cpu_weight}, MEM={mem_limit} bytes")
         success = self.provider.set_limits(cpu_weight, mem_limit)

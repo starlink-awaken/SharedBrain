@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Trace Integrator ≡ Test
+# 内涵 ≝ {Test, M10, Trace, Integrator}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10TraceIntegrator)}
+# 功能 ⊢ {Test_M10, M10_Trace, Trace_Init}
+# =============================================================================
+
 """
 Unit tests for TraceIntegrator — WS-MON Phase 10A P0.
 
@@ -8,7 +28,6 @@ Tests cover:
 - Integration glue is correct
 """
 
-from __future__ import annotations
 
 import time
 from pathlib import Path

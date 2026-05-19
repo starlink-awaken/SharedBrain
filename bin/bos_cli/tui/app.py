@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
 Status: ACTIVE
 Version: 1.1.0
 Summary: Leviathan Command Center - Interactive Textual TUI with Swarm Alert support.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# App ≡ Module
+# 内涵 ≝ {App}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, App)}
+# 功能 ⊢ {Init_App, Execute_App, Validate_App}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 

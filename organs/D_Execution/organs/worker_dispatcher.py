@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Worker Dispatcher ≡ Worker
+# 内涵 ≝ {Worker, Dispatcher}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WorkerDispatcher)}
+# 功能 ⊢ {Worker_Dispatcher, Init_Worker, Validate_Dispatcher}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import asyncio
 import copy
@@ -293,14 +312,22 @@ class WorkerDispatcher:
             )
         except sqlite3.Error:
             tasks = []
-        coros = [self.send_single_task(t["task_id"], t["intent"], t["role_id"]) for t in tasks]
-        if coros:
+        if not tasks:
+            return
+        # Batch dispatch to avoid rate limit hammering
+        BATCH_SIZE = 50
+        sent_ok = 0
+        for i in range(0, len(tasks), BATCH_SIZE):
+            batch = tasks[i : i + BATCH_SIZE]
+            coros = [self.send_single_task(t["task_id"], t["intent"], t["role_id"]) for t in batch]
             results = await asyncio.gather(*coros)
-            _log.info(
-                "✅ [Orchestrator] Successfully dispatched %d/%d tasks.",
-                sum(1 for r in results if r),
-                len(tasks),
-            )
+            sent_ok += sum(1 for r in results if r)
+            await asyncio.sleep(1.0)  # breathe between batches
+        _log.info(
+            "✅ [Orchestrator] Successfully dispatched %d/%d tasks.",
+            sent_ok,
+            len(tasks),
+        )
 
     async def dispatch_queued_particles(
         self,

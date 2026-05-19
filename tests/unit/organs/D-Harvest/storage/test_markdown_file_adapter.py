@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Markdown File Adapter ≡ Test
+# 内涵 ≝ {Test, Markdown, File, Adapter}
+# 外延 ≝ {e | e ∈ D-Harvest ∧ implements(e, TestMarkdownFileAdapter)}
+# 功能 ⊢ {Test_Markdown, Markdown_File, File_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
@@ -11,7 +31,6 @@
 - ISC-32: frontmatter元数据格式正确
 - ISC-33: 去重功能正常工作
 """
-from __future__ import annotations
 
 import tempfile
 from pathlib import Path

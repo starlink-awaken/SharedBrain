@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bill Generator ≡ Generator
+# 内涵 ≝ {Bill, Generator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, BillGenerator)}
+# 功能 ⊢ {Bill_Generator, Init_Bill, Validate_Generator}
+# =============================================================================
+
 """---
 Type: BillGenerator
 Layer: L3
@@ -15,6 +33,7 @@ Keywords: [billing, invoice, generation, storage]
 
 import json
 import sqlite3
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 
@@ -34,7 +53,7 @@ from .usage_tracker import UsageTracker
 class BillGenerator:
     """账单生成器"""
 
-    def __init__(self, db_path: str, usage_tracker: UsageTracker | None = None):
+    def __init__(self, db_path: str, usage_tracker: UsageTracker | None = None) -> None:
         """初始化账单生成器
 
         Args:
@@ -45,7 +64,7 @@ class BillGenerator:
         self.usage_tracker = usage_tracker
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute("""
@@ -198,7 +217,7 @@ class BillGenerator:
 
         return bill
 
-    def _save_bill(self, bill: Bill):
+    def _save_bill(self, bill: Bill) -> None:
         """保存账单到数据库"""
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
@@ -232,7 +251,7 @@ class BillGenerator:
             )
             conn.commit()
 
-    def _row_to_bill(self, row) -> Bill:
+    def _row_to_bill(self, row: Sequence[object]) -> Bill:
         """数据库行转换为账单对象"""
         line_items_data = json.loads(row[9])
         line_items = [
@@ -355,6 +374,6 @@ Generated at: {datetime.now(UTC).isoformat()}
 
         return bill
 
-    def close(self):
+    def close(self) -> None:
         """关闭资源"""
         pass

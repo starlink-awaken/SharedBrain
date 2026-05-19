@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Tool ≡ Tool
+# 内涵 ≝ {Bos, Tool}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BosTool)}
+# 功能 ⊢ {Bos_Tool, Init_Bos, Validate_Tool}
+# =============================================================================
+
 # ---
 # Type: Tool
 # Layer: L0
@@ -29,7 +49,6 @@ Usage:
     return exit_codes.OK
 """
 
-from __future__ import annotations
 
 import argparse
 import importlib.util

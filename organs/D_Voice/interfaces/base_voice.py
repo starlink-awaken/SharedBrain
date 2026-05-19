@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Base Voice ≡ Module
+# 内涵 ≝ {Base, Voice}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, BaseVoice)}
+# 功能 ⊢ {Base_Voice, Init_Base, Validate_Voice}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: interfaces
@@ -13,7 +33,6 @@ These are instantiable stubs that return sensible defaults.  Subclass them
 to add provider-specific logic (see stt/whisper_adapter.py for an example).
 """
 
-from __future__ import annotations
 
 from .voice_io import VoiceConfig, VoiceInputProvider, VoiceOutputProvider, VoiceResult
 

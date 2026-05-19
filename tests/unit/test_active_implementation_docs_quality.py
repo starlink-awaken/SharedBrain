@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for root active implementation docs under docs/25-implementa
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Active Implementation Docs Quality ≡ Test
+# 内涵 ≝ {Test, Active, Implementation, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestActiveImplementationDocsQuality)}
+# 功能 ⊢ {Test_Active, Active_Implementation, Implementation_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """User veto mechanism for D-Governance.
 
 ---
@@ -32,7 +43,6 @@ Usage::
     pending = veto.get_pending_veto()
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -40,7 +50,6 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -91,9 +100,9 @@ class VetoEntry:
     acknowledged_at: datetime | None = None
     executed_at: datetime | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "id": self.id,
             "action_id": self.action_id,
@@ -135,8 +144,8 @@ class UserVeto(BaseMembrane):
         self._lock = threading.RLock()
         self._vetoable_actions: dict[str, VetoableAction] = {}
         self._veto_entries: dict[str, VetoEntry] = {}
-        self._audit_trail: Any = None  # Lazy-loaded
-        self._approval_queue: Any = None  # Lazy-loaded
+        self._audit_trail: object = None  # Lazy-loaded
+        self._approval_queue: object = None  # Lazy-loaded
         self.status = "ACTIVE"
         _log.info("UserVeto initialised")
 
@@ -144,7 +153,7 @@ class UserVeto(BaseMembrane):
     # Lazy loaders
     # ------------------------------------------------------------------
 
-    def _get_audit_trail(self) -> Any:
+    def _get_audit_trail(self) -> object:
         if self._audit_trail is None:
             try:
                 from organs.D_Governance.organs.audit.audit_trail import (
@@ -160,7 +169,7 @@ class UserVeto(BaseMembrane):
                 self._audit_trail = True
         return self._audit_trail if self._audit_trail is not True else None
 
-    def _get_approval_queue(self) -> Any:
+    def _get_approval_queue(self) -> object:
         if self._approval_queue is None:
             try:
                 from organs.D_Governance.organs.voting.approval_queue import ApprovalQueue
@@ -260,7 +269,7 @@ class UserVeto(BaseMembrane):
         action_id: str,
         reason: str,
         vetoer: str = "@Prime",
-        metadata: dict[str, Any] | None = None,
+        metadata: dict[str, object] | None = None,
     ) -> VetoEntry:
         """Issue a veto on an action.
 
@@ -463,7 +472,7 @@ class UserVeto(BaseMembrane):
 
         return results
 
-    def get_veto_stats(self) -> dict[str, Any]:
+    def get_veto_stats(self) -> dict[str, object]:
         """Return veto statistics."""
         with self._lock:
             all_entries = list(self._veto_entries.values())

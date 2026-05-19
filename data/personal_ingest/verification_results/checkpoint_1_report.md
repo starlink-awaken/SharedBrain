@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Checkpoint 1: 数据源提取质量报告
 
 **时间:** 2026-04-28T02:12:47.716721+00:00

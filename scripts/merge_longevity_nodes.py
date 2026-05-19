@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Merge Longevity Nodes ≡ Module
+# 内涵 ≝ {Merge, Longevity, Nodes}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, MergeLongevityNodes)}
+# 功能 ⊢ {Merge_Longevity, Longevity_Nodes, Nodes_Init}
+# =============================================================================
+
 import json
 import sqlite3
 

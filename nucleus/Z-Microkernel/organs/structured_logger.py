@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Structured Logger ≡ Module
+# 内涵 ≝ {Structured, Logger}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, StructuredLogger)}
+# 功能 ⊢ {Structured_Logger, Init_Structured, Validate_Logger}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: microkernel
 # status: active
 # ---
-from __future__ import annotations
 
 import json
 import re
@@ -26,6 +45,37 @@ class LogEntry:
     trace_id: str | None = None
     span_id: str | None = None
     extra: dict = field(default_factory=dict)
+
+    def to_observability_envelope(self) -> dict[str, Any]:
+        """Normalize log entry semantics for troubleshooting workflows."""
+
+        status_map = {
+            "ERROR": ("error", "error"),
+            "WARNING": ("degraded", "warning"),
+            "INFO": ("ok", "info"),
+            "DEBUG": ("ok", "info"),
+        }
+        status, severity = status_map.get(self.level, ("ok", "info"))
+        failure: dict[str, str] | None = None
+        if self.level == "ERROR":
+            failure = {"type": "LogError", "message": self.message}
+
+        return {
+            "envelope_version": "1.0",
+            "signal": "log",
+            "component": self.domain,
+            "status": status,
+            "severity": severity,
+            "message": self.message,
+            "timestamp": self.timestamp,
+            "failure": failure,
+            "context": {
+                "level": self.level,
+                "trace_id": self.trace_id,
+                "span_id": self.span_id,
+                **self.extra,
+            },
+        }
 
 
 class StructuredLogger(BaseMembrane):
@@ -117,5 +167,6 @@ class StructuredLogger(BaseMembrane):
                 "trace_id": entry.trace_id,
                 "span_id": entry.span_id,
                 "extra": entry.extra,
+                "observability": entry.to_observability_envelope(),
             }
         )

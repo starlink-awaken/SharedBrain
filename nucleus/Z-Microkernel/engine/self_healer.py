@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Kiro"
 Layer: L1
 Summary: SelfHealer - Orchestrates D-Genesis and D-Logos for autonomous recovery.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Self Healer ≡ Module
+# 内涵 ≝ {Self, Healer}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SelfHealer)}
+# 功能 ⊢ {Self_Healer, Init_Self, Validate_Healer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging

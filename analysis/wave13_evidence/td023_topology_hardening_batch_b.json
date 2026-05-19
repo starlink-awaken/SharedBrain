@@ -1,0 +1,118 @@
+{
+  "todo_id": "w13-lane-b-td023-topology-hardening-b",
+  "batch": "wave13-lane-b",
+  "focus": "td023 package topology / alias reliability hardening (precision-safe)",
+  "scope": {
+    "code": [
+      "bin/check_import_topology.py"
+    ],
+    "tests": [
+      "tests/unit/bin/test_import_topology_contract.py"
+    ]
+  },
+  "catalog": {
+    "source": "analysis/wave12_evidence/td023_alias_gap_catalog.json",
+    "remaining_blockers_before_batch_b": [
+      {
+        "id": "td023-gap-004",
+        "pattern": "Tuple/list destructuring assignment for dynamic import result",
+        "before_observed_violations": []
+      },
+      {
+        "id": "td023-gap-005",
+        "pattern": "Walrus assignment (NamedExpr) from dynamic import",
+        "before_observed_violations": []
+      },
+      {
+        "id": "td023-gap-007",
+        "pattern": "getattr(importlib, 'import_module') indirection",
+        "before_observed_violations": []
+      },
+      {
+        "id": "td023-gap-006",
+        "pattern": "Control-flow overwrite alias erasure",
+        "before_observed_violations": []
+      },
+      {
+        "id": "td023-gap-001",
+        "pattern": "Non-literal dynamic module name",
+        "before_observed_violations": []
+      }
+    ]
+  },
+  "hardening_fixes": [
+    {
+      "fix_id": "batch-b-fix-01",
+      "root_cause": "visit_Assign only tracked ast.Name targets and skipped destructuring bindings.",
+      "change": "Added recursive name-binding extraction for tuple/list destructuring and applied alias propagation per bound value.",
+      "risk_profile": "low false-positive risk (structural, exact tuple/list length matching)."
+    },
+    {
+      "fix_id": "batch-b-fix-02",
+      "root_cause": "No alias propagation for module-scope NamedExpr dynamic imports.",
+      "change": "Added visit_NamedExpr to track dynamic-imported sys module aliases at module scope.",
+      "risk_profile": "low false-positive risk (module-scope + Name target only)."
+    },
+    {
+      "fix_id": "batch-b-fix-03",
+      "root_cause": "import_module alias inference did not recognize getattr(importlib, 'import_module').",
+      "change": "Added explicit getattr-based import_module alias matcher and wired into Assign/AnnAssign tracking.",
+      "risk_profile": "low false-positive risk (requires literal 'import_module' and known importlib alias)."
+    }
+  ],
+  "before_after_probe": {
+    "method": "Executed targeted snippets through bin.check_import_topology.check_file in a temp directory.",
+    "after_results": {
+      "tuple_destructure": [
+        "module-scope-sys-path-mutation"
+      ],
+      "namedexpr": [
+        "module-scope-sys-path-mutation"
+      ],
+      "getattr_indirection": [
+        "module-scope-sys-path-mutation"
+      ],
+      "controlflow_overwrite": [],
+      "non_literal": []
+    },
+    "status": {
+      "fixed_in_batch_b": [
+        "tuple_destructure",
+        "namedexpr",
+        "getattr_indirection"
+      ],
+      "intentionally_deferred": [
+        "controlflow_overwrite",
+        "non_literal"
+      ]
+    }
+  },
+  "regression_contracts_added": [
+    "test_module_scope_tuple_destructured_dynamic_imported_sys_alias_is_reported",
+    "test_module_scope_walrus_dynamic_imported_sys_alias_is_reported",
+    "test_module_scope_getattr_import_module_alias_is_treated_as_dynamic_import",
+    "test_module_scope_rebound_getattr_import_module_alias_is_allowed"
+  ],
+  "validation": [
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_import_topology_contract.py -q",
+      "result": "pass (60 passed)"
+    },
+    {
+      "command": ".venv/bin/ruff check bin/check_import_topology.py tests/unit/bin/test_import_topology_contract.py",
+      "result": "pass"
+    }
+  ]
+}

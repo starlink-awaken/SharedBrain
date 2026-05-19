@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel Bus Adapter ≡ Module
+# 内涵 ≝ {Microkernel, Bus, Adapter}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MicrokernelBusAdapter)}
+# 功能 ⊢ {Microkernel_Bus, Bus_Adapter, Adapter_Init}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -16,7 +36,6 @@ Summary: Z-Microkernel EventBus → IEventBus 适配器 — M-D M1
     EventType 订阅    → fnmatch uri pattern 订阅（event_type.value 作为 pattern）
 """
 
-from __future__ import annotations
 
 import inspect
 import logging

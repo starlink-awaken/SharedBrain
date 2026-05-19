@@ -1,11 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Crystallization Gate ≡ Test
+# 内涵 ≝ {Test, Memory, Crystallization, Gate}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemoryCrystallizationGate)}
+# 功能 ⊢ {Test_Memory, Memory_Crystallization, Crystallization_Init}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: unit test
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 import sys
 from pathlib import Path
 
@@ -13,6 +31,7 @@ import pytest
 
 import organs.D_Memory.organs.crystallization_gate as gate_module
 from organs.D_Memory.organs.crystallization_gate import CrystallizationGate, KnowledgeUnit
+from tests.unit.bootstrap import load_module_from_path
 
 
 class _OperationalMutator:
@@ -102,10 +121,5 @@ def test_import_fails_fast_when_base_membrane_missing(
     monkeypatch.delitem(sys.modules, module_name, raising=False)
     monkeypatch.setattr("builtins.__import__", _failing_import)
 
-    spec = importlib.util.spec_from_file_location(module_name, module_path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-
     with pytest.raises(RuntimeError, match="CrystallizationGate requires BaseMembrane"):
-        spec.loader.exec_module(module)  # type: ignore[union-attr]
+        load_module_from_path(module_name, module_path)

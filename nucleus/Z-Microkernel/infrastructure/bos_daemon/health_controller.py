@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Controller ≡ Module
+# 内涵 ≝ {Health, Controller}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HealthController)}
+# 功能 ⊢ {Health_Controller, Init_Health, Validate_Controller}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: infrastructure
 # status: active
 # ---
-from __future__ import annotations
 
 """Health check endpoints, heartbeat pulse, metrics, and SSE observability.
 
@@ -32,6 +51,7 @@ from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 from . import api as _api  # module ref — bound once to avoid reimport drift
+from .event_stream_health import check_event_stream_component, load_event_stream_snapshot
 from .metrics import get_metrics_collector
 
 router = APIRouter()
@@ -39,7 +59,6 @@ _log = logging.getLogger(__name__)
 
 _SSE_HEARTBEAT_INTERVAL: float = 15.0
 _SSE_POLL_INTERVAL: float = 0.1
-_EVENT_STREAM_DEGRADED_FILL_RATIO: float = 0.8
 _LAST_EVENT_STREAM_DROPPED_EVENTS_TOTAL: int = 0
 
 _HEARTBEAT_DISCOVERY_ERRORS = (sqlite3.Error, OSError, RuntimeError, ValueError)
@@ -256,71 +275,12 @@ def _load_event_stream_snapshot() -> dict[str, Any]:
         _load_event_bus_class,
     )
 
-    EventBus = _load_event_bus_class()  # noqa: N806
-    if EventBus is None:
-        return {
-            "status": "unavailable",
-            "health": "unavailable",
-            "listeners": 0,
-            "max_listeners": 0,
-            "pending_events": 0,
-            "max_queue_depth": 0,
-            "max_queue_size": 0,
-            "max_queue_fill_ratio": 0.0,
-            "saturated_listeners": 0,
-            "dropped_events_total": 0,
-            "delivery_loss_detected": False,
-        }
-
-    bus = EventBus.get_instance()
-    snapshot_method = getattr(bus, "snapshot", None)
-    if callable(snapshot_method):
-        snapshot = dict(snapshot_method())
-    else:
-        max_listeners = int(getattr(EventBus, "MAX_LISTENERS", 0))
-        max_queue_size = int(getattr(EventBus, "MAX_QUEUE_SIZE", 0))
-        listeners = int(bus.listener_count())
-        snapshot = {
-            "listeners": listeners,
-            "max_listeners": max_listeners,
-            "pending_events": 0,
-            "max_queue_depth": 0,
-            "max_queue_size": max_queue_size,
-            "max_queue_fill_ratio": 0.0,
-            "saturated_listeners": 0,
-            "dropped_events_total": 0,
-        }
-
-    max_queue_fill_ratio = float(snapshot.get("max_queue_fill_ratio", 0.0))
-    dropped_events_total = int(snapshot.get("dropped_events_total", 0))
-    health = (
-        "degraded"
-        if int(snapshot.get("saturated_listeners", 0)) > 0
-        or max_queue_fill_ratio >= _EVENT_STREAM_DEGRADED_FILL_RATIO
-        else "healthy"
-    )
-
-    return {
-        "status": "active",
-        "health": health,
-        "listeners": int(snapshot.get("listeners", 0)),
-        "max_listeners": int(snapshot.get("max_listeners", 0)),
-        "pending_events": int(snapshot.get("pending_events", 0)),
-        "max_queue_depth": int(snapshot.get("max_queue_depth", 0)),
-        "max_queue_size": int(snapshot.get("max_queue_size", 0)),
-        "max_queue_fill_ratio": max_queue_fill_ratio,
-        "saturated_listeners": int(snapshot.get("saturated_listeners", 0)),
-        "dropped_events_total": dropped_events_total,
-        "delivery_loss_detected": dropped_events_total > 0,
-    }
+    return load_event_stream_snapshot(load_event_bus_class=_load_event_bus_class)
 
 
 def _check_event_stream() -> dict[str, Any]:
     """Expose event stream backpressure as a health component."""
-    snapshot = _load_event_stream_snapshot()
-    component = dict(snapshot)
-    component["status"] = snapshot["health"] if snapshot["status"] == "active" else "unavailable"
-    return component
+    return check_event_stream_component(_load_event_stream_snapshot())
 
 
 def _check_control_plane_posture() -> dict[str, Any]:

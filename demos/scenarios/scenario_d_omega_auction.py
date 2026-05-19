@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Demo
 Summary: 'Scenario D: Hive Consciousness — Distributed Auction and Routing.'
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Scenario D Omega Auction ≡ Module
+# 内涵 ≝ {Scenario, D, Omega, Auction}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ScenarioDOmegaAuction)}
+# 功能 ⊢ {Scenario_D, D_Omega, Omega_Init}
+# =============================================================================
+
 
 import asyncio
 import sys

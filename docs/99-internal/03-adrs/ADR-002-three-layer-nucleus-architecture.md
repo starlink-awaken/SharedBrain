@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-002: 三层 Nucleus 架构 (Z-Spore / Z-Microkernel / Z-Core)
 
 **Status:** Accepted

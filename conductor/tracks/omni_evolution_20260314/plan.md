@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: SharedBrain Omni-Evolution — Memory, Intelligence & Shield
 
 ## Phase 1: 分布式知识同步 (SYNC) [checkpoint: sync-ready]

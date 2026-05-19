@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib
@@ -58,7 +60,7 @@ class CognitiveBus(BaseMembrane):
         self.config = importlib.import_module("nucleus.Z_Spore.engine.env_resolver").Config
         self.active_persona = "@Sage"
 
-    def validate_internal_state(self):
+    def validate_internal_state(self) -> bool:
         """校验总线连通性"""
         return True
 
@@ -135,7 +137,7 @@ class CognitiveBus(BaseMembrane):
             _log.info("📝 [CognitiveBus] SCRIBE → {intent[:60]}")
         return record
 
-    def distill(self, raw_data: Any, focus: str = "Logic") -> dict[str, Any]:
+    def distill(self, raw_data: object, focus: str = "Logic") -> dict[str, Any]:
         """语义压缩接口 — 从原始数据提炼核心洞察。
         Self 模式调用 LLM；Possession 模式打印信号并返回 pass-through 结构。
         """
@@ -153,7 +155,7 @@ class CognitiveBus(BaseMembrane):
         result = self._call_internal_adapter(prompt, context=None, schema={"type": "json_object"})
         return {"focus": focus, "distilled": result.get("response"), "mode": "Self"}
 
-    def _resolve_oracle_result(self, result: Any) -> dict[str, Any]:
+    def _resolve_oracle_result(self, result: object) -> dict[str, Any]:
         if not inspect.isawaitable(result):
             return result
 

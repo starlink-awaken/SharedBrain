@@ -44,7 +44,7 @@ EOF
 
 # 3. 创建扩展代码
 cat > config/extensions/my-first-extension/__init__.py << 'EOF'
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from organs.D_Execution.organs.extension_interface import UnifiedExtension
 
 
@@ -88,7 +88,7 @@ if result.success:
     ext.activate()
     
     # 使用
-    from nucleus.interfaces.synapse import MessageEnvelope
+    from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
     
     envelope = MessageEnvelope(
         source="user",
@@ -468,6 +468,38 @@ class OptimizedExtension(UnifiedExtension):
         return result
 ```
 
+### 6.4 生态生产就绪策略（readiness / compatibility / rollback / fail-close）
+
+SharedBrain 对 Extension 与 MCP 生态采用统一发布就绪策略，机读真值为：
+`docs/04-releases/_truth/ecosystem-readiness-policy.json`。
+
+| Readiness 级别 | 适用场景 | 兼容性预期 | 发布要求 |
+|---|---|---|---|
+| `r0-experimental` | 探索验证 | 不提供跨版本兼容承诺 | 明确标注实验性质，禁止作为默认生产路径 |
+| `r1-pilot` | 受控试点 | 在试点窗口内尽力保持兼容 | 需要 owner 评审、已验证回滚、保留 core fallback |
+| `r2-production-candidate` | 广泛预生产 | 默认保持向后兼容；若破坏需迁移说明 | 需要兼容性证据、runbook 覆盖、回滚演练 |
+| `r3-production` | 生产关键路径 | 稳定兼容契约，破坏性变更需审批 | 需要运维 owner、告警与持续治理检查 |
+
+**默认 fail-close 策略：`conditional`（条件性 fail-close）**
+
+- 生产关键工作流：以下任一条件满足即 fail-close，必须阻断并回退到已知 core 路径：
+  - readiness 低于 `r3-production`
+  - 兼容性检查缺失或失败
+  - 回滚路径未定义或未验证
+  - 必需的安全/合规评审缺失
+  - 运行时出现持续性关键降级
+- 非关键工作流：允许降级运行，但必须满足：
+  - 明确风险标签（risk labeling）
+  - 明确 fallback 路径
+  - owner 明确确认
+
+**回滚路径最小要求**
+
+1. 可切回的已知可用版本（或可关闭开关）
+2. 文档化 fallback 命令/流程
+3. owner/on-call 确认
+4. 回滚后验证步骤
+
 ---
 
 ## 7. 故障排除
@@ -576,7 +608,7 @@ class APIClientExtension(UnifiedExtension):
 
 ## 9. 参考资源
 
-- [Extension Framework Architecture](../../20-architecture/)
+- [Extension Framework Architecture](../../20-architecture/README.md)
 - [BOS-URI Protocol](../../20-architecture/30-bos-uri-contract-protocol.md)
 
 ---

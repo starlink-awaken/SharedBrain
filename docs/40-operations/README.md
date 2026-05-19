@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 40-operations Compatibility Index
 
 This directory preserves historical public operations paths after the docs
@@ -10,6 +15,7 @@ refactor moved canonical operations content into `docs/03-operations/`.
 - [43-slo-baseline.md](43-slo-baseline.md)
 - [46-health-check-guide.md](46-health-check-guide.md)
 - [46-runbook.md](46-runbook.md)
+- [47-ops-governance-workflow.md](47-ops-governance-workflow.md)
 - [60-troubleshooting-guide.md](60-troubleshooting-guide.md)
 
 ## Notes

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cognitive Loop Patch ≡ Module
+# 内涵 ≝ {Cognitive, Loop, Patch}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CognitiveLoopPatch)}
+# 功能 ⊢ {Cognitive_Loop, Loop_Patch, Patch_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
 # status: active
 # ---
-from __future__ import annotations
 
 """
 CognitiveLoop 集成补丁
@@ -33,7 +52,7 @@ class KnowledgeEnhancedThinking:
     包装 CognitiveLoop 的 _think_phase 方法，注入知识查询能力。
     """
 
-    def __init__(self, provider: CognitiveLoopKnowledgeProvider | None = None):
+    def __init__(self, provider: CognitiveLoopKnowledgeProvider | None = None) -> None:
         if provider is None:
             from .cognitive_provider import CognitiveLoopKnowledgeProvider
 

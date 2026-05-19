@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'UmbilicalProtocol — parent-child instance communication protocol.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Umbilical Protocol ≡ Module
+# 内涵 ≝ {Umbilical, Protocol}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UmbilicalProtocol)}
+# 功能 ⊢ {Umbilical_Protocol, Init_Umbilical, Validate_Protocol}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import json

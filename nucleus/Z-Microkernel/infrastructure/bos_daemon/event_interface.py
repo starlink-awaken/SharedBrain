@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Event Interface ≡ Module
+# 内涵 ≝ {Event, Interface}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, EventInterface)}
+# 功能 ⊢ {Event_Interface, Init_Event, Validate_Interface}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: infrastructure
@@ -12,7 +32,6 @@ importing from the D-Execution layer at module load time.
 ARCH-01: Provides the abstraction layer that keeps Z-Microkernel self-contained.
 """
 
-from __future__ import annotations
 
 import importlib
 from typing import Any, Protocol, runtime_checkable

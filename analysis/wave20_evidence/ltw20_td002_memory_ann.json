@@ -1,0 +1,28 @@
+{
+  "lane": "LTW20 lane B",
+  "domain": "D_Memory",
+  "baseline_ann": 163,
+  "final_ann": 136,
+  "reduced": 27,
+  "changed_files": [
+    "organs/D_Memory/organs/archetype_loader.py",
+    "organs/D_Memory/organs/archiver.py",
+    "organs/D_Memory/organs/enhanced_session.py",
+    "organs/D_Memory/organs/legacy_keeper.py",
+    "organs/D_Memory/organs/lifecycle_engine.py",
+    "organs/D_Memory/organs/nks_task_planner.py",
+    "organs/D_Memory/organs/role_memory_manager.py",
+    "organs/D_Memory/organs/vector_memory_gateway.py",
+    "organs/D_Memory/organs/vector_memory_gateway_v2.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Memory --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Memory/organs/archetype_loader.py organs/D_Memory/organs/archiver.py organs/D_Memory/organs/enhanced_session.py organs/D_Memory/organs/legacy_keeper.py organs/D_Memory/organs/lifecycle_engine.py organs/D_Memory/organs/nks_task_planner.py organs/D_Memory/organs/role_memory_manager.py organs/D_Memory/organs/vector_memory_gateway.py organs/D_Memory/organs/vector_memory_gateway_v2.py --select ANN",
+    ".venv/bin/pytest tests/unit/organs/D-Memory/test_role_memory_manager.py -q"
+  ],
+  "notes": [
+    "Applied annotation-only edits to high-density ANN files under organs/D_Memory.",
+    "No direct sqlite3 imports were introduced in runtime organs.",
+    "LSP diagnostics server was unavailable in this environment; ruff and pytest were used as verification gates."
+  ]
+}

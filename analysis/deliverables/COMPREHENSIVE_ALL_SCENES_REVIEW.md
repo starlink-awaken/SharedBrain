@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # SharedBrain B-OS 全场景深度 Review 报告
 **Review Type:** 深度全面多角度分析  
 **Date:** 2026-03-21  

@@ -35,6 +35,9 @@ _LIFECYCLE_JSON = (
 _JOURNEYS_JSON = (
     PROJECT_ROOT / "docs/04-releases/_truth/ecosystem-supported-journeys.json"
 )
+_OPERATOR_READINESS_JSON = (
+    PROJECT_ROOT / "docs/04-releases/_truth/ecosystem-operator-readiness.json"
+)
 _PLUGIN_MIGRATION_MD = (
     PROJECT_ROOT / "docs/02-developers/04-plugin-dev/plugin-migration.md"
 )
@@ -207,6 +210,15 @@ def test_journey_has_proof_artifacts() -> None:
     """Plugin journey in ecosystem-supported-journeys.json must list proof_artifacts."""
     pj = _plugin_journey()
     assert pj.get("proof_artifacts"), "Plugin journey must have non-empty proof_artifacts"
+
+
+def test_operator_readiness_has_plugin_surface_record() -> None:
+    readiness = json.loads(_OPERATOR_READINESS_JSON.read_text(encoding="utf-8"))
+    plugin = readiness.get("surfaces", {}).get("plugin")
+
+    assert plugin is not None, "ecosystem-operator-readiness.json must define surfaces.plugin"
+    assert plugin["journey_id"] == "plugin-min-supported-journey"
+    assert plugin["operator_runbook"]
 
 
 # ---------------------------------------------------------------------------

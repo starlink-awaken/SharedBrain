@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M4 Basemembrane Import Hygiene ≡ Test
+# 内涵 ≝ {Test, M4, Basemembrane, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM4BasemembraneImportHygiene)}
+# 功能 ⊢ {Test_M4, M4_Basemembrane, Basemembrane_Init}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 from pathlib import Path
 
@@ -27,7 +46,6 @@ TARGETS = (
     "organs/D-Logos/organs/meta_validate.py",
     "organs/D-Logos/organs/meta_validate_benchmark.py",
     "organs/D-Logos/organs/pipeline.py",
-    "organs/D-Logos/organs/plugin_system.py",
     "organs/D-Logos/organs/req_manager.py",
     "organs/D-Logos/organs/tool_factory.py",
     "organs/D-Logos/organs/version_control.py",
@@ -35,6 +53,7 @@ TARGETS = (
     "organs/D-Memory/organs/archetype_loader.py",
     "organs/D-Memory/organs/checkpoint_manager.py",
     "organs/D-Memory/organs/config.py",
+    "organs/D_Economy/organs/energy_distributor.py",
     "organs/D-Memory/organs/cross_domain_analyzer.py",
     "organs/D-Memory/organs/embedding_engine.py",
     "organs/D-Memory/organs/enhanced_session.py",

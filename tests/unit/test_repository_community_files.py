@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for root-level open-source community files.
 Authority: AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Repository Community Files ≡ Test
+# 内涵 ≝ {Test, Repository, Community, Files}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRepositoryCommunityFiles)}
+# 功能 ⊢ {Test_Repository, Repository_Community, Community_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

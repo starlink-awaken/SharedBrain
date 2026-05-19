@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,9 +7,18 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Veto router - handles governance/user/veto/* routes."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Veto ≡ Module
+# 内涵 ≝ {Veto}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Veto)}
+# 功能 ⊢ {Init_Veto, Execute_Veto, Validate_Veto}
+# =============================================================================
+
 
 import logging
 from typing import Any
@@ -69,7 +80,7 @@ class VetoRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] user_veto_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("governance", "user/veto", self._handler)
         register("governance", "user/veto/pending", self._handler)
         register("governance", "user/veto/history", self._handler)

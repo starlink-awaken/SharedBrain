@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Omni-Sovereign Evolution & Deliberation (TRK-023-EVO)
 
 ## Phase 1: 委员会与多角色审议中枢 (Deliberation Hub) [checkpoint: 244230a]

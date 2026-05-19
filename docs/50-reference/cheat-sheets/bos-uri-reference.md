@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # BOS-URI Reference Cheat Sheet
 
 Quick reference for BOS-URI protocol.
@@ -73,4 +78,4 @@ if not result.get("success"):
 ## Related
 
 - [BOS-URI Protocol](../../02-developers/02-architecture/bos-core.md)
-- [API Reference](../../02-developers/03-api/)
+- [API Reference](../../02-developers/03-api/README.md)

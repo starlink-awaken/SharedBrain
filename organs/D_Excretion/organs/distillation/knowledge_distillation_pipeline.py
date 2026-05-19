@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,7 +17,6 @@ Authority: docs/improvement_plan_unified.md
 ---
 """
 
-from __future__ import annotations
 
 import hashlib
 
@@ -33,14 +34,13 @@ import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
 
@@ -68,8 +68,8 @@ class PipelineContext:
 
     source_id: str
     source_domain: str
-    raw_data: Any
-    metadata: dict = field(default_factory=dict)
+    raw_data: object
+    metadata: dict[str, object] = field(default_factory=dict)
     quality_score: float = 0.0
     importance_score: float = 0.0
     extracted_knowledge: list[dict] = field(default_factory=list)
@@ -104,19 +104,19 @@ class DataQualityAssessment(PipelineStage):
         _log.info(f"Quality assessment for {ctx.source_id}: {ctx.quality_score:.2f}")
         return ctx
 
-    def _score_completeness(self, data: Any) -> float:
+    def _score_completeness(self, data: object) -> float:
         """完整性评分"""
         if isinstance(data, dict):
             filled = sum(1 for v in data.values() if v is not None and v != "")
             return filled / max(len(data), 1)
         return 1.0
 
-    def _score_consistency(self, data: Any) -> float:
+    def _score_consistency(self, data: object) -> float:
         """一致性评分"""
         # 检查数据类型一致性
         return 1.0  # 简化实现
 
-    def _score_timeliness(self, data: Any) -> float:
+    def _score_timeliness(self, data: object) -> float:
         """时效性评分"""
         if isinstance(data, dict):
             timestamp = data.get("timestamp") or data.get("created_at")
@@ -128,7 +128,7 @@ class DataQualityAssessment(PipelineStage):
                 return math.exp(-age_days / 365)
         return 0.5
 
-    def _score_uniqueness(self, data: Any) -> float:
+    def _score_uniqueness(self, data: object) -> float:
         """唯一性评分 (基于内容哈希)"""
         # 这里可以查询数据库检查重复
         return 1.0  # 假设唯一
@@ -222,7 +222,7 @@ class KnowledgeExtraction(PipelineStage):
         _log.info(f"Extracted {len(ctx.extracted_knowledge)} knowledge items from {ctx.source_id}")
         return ctx
 
-    def _extract_triples(self, data: Any, source_id: str) -> list[dict]:
+    def _extract_triples(self, data: object, source_id: str) -> list[dict]:
         """提取(subject, predicate, object)三元组"""
         triples = []
 
@@ -244,7 +244,7 @@ class KnowledgeExtraction(PipelineStage):
 
         return triples
 
-    def _extract_entities(self, data: Any) -> list[dict]:
+    def _extract_entities(self, data: object) -> list[dict]:
         """提取实体"""
         entities = []
 
@@ -386,7 +386,11 @@ class KnowledgeDistillationPipeline(BaseMembrane):
         self._error_count = 0
 
     def process(
-        self, source_id: str, source_domain: str, raw_data: Any, metadata: dict | None = None
+        self,
+        source_id: str,
+        source_domain: str,
+        raw_data: object,
+        metadata: dict[str, object] | None = None,
     ) -> PipelineContext:
         """处理单个数据项"""
         ctx = PipelineContext(
@@ -408,7 +412,9 @@ class KnowledgeDistillationPipeline(BaseMembrane):
         return ctx
 
     def process_batch(
-        self, items: list[tuple[str, str, Any, dict]], eu_budget: float = 100.0
+        self,
+        items: list[tuple[str, str, object, dict[str, object]]],
+        eu_budget: float = 100.0,
     ) -> list[PipelineContext]:
         """批量处理 (带EU预算控制)"""
         results = []

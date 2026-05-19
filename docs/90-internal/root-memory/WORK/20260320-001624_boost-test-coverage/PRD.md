@@ -1,4 +1,9 @@
 ---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
+---
 task: Boost test coverage to 80%+
 slug: 20260320-001624_boost-test-coverage
 effort: extended

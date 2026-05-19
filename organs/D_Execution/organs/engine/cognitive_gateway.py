@@ -55,6 +55,25 @@ _log = logging.getLogger(__name__)
 _PROJECT_ROOT = os.environ.get("BOS_ROOT", os.getcwd())
 
 
+def _bootstrap_cognitive_schema(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS cognitive_pools (
+            model_id      TEXT PRIMARY KEY,
+            synapse_id    TEXT NOT NULL,
+            provider_id   TEXT NOT NULL,
+            iq_level      REAL NOT NULL,
+            cost_per_1k   REAL NOT NULL,
+            is_free       INTEGER NOT NULL DEFAULT 0,
+            specialties   TEXT NOT NULL,
+            quota_remains REAL NOT NULL DEFAULT 1.0,
+            status        TEXT NOT NULL DEFAULT 'ONLINE',
+            last_update   REAL NOT NULL
+        );"""
+    )
+    conn.commit()
+
+
 def _load_hub_class():
     global Hub
     try:
@@ -108,22 +127,7 @@ class CognitiveGateway(BaseMembrane):
 
     def initialize(self) -> None:
         with self._get_connection() as conn:
-            conn.execute(
-                """
-            CREATE TABLE IF NOT EXISTS cognitive_pools (
-                model_id      TEXT PRIMARY KEY,
-                synapse_id    TEXT NOT NULL,
-                provider_id   TEXT NOT NULL,
-                iq_level      REAL NOT NULL,
-                cost_per_1k   REAL NOT NULL,
-                is_free       INTEGER NOT NULL DEFAULT 0,
-                specialties   TEXT NOT NULL,
-                quota_remains REAL NOT NULL DEFAULT 1.0,
-                status        TEXT NOT NULL DEFAULT 'ONLINE',
-                last_update   REAL NOT NULL
-            );"""
-            )
-            conn.commit()
+            _bootstrap_cognitive_schema(conn)
 
     def call(
         self,

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'SynthesisEngine: Merges and validates multi-agent execution results.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Synthesis Engine ≡ Engine
+# 内涵 ≝ {Synthesis, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SynthesisEngine)}
+# 功能 ⊢ {Synthesis_Engine, Init_Synthesis, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import Any

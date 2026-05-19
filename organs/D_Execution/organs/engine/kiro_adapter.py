@@ -39,7 +39,7 @@ _log = logging.getLogger(__name__)
 
 
 class KiroCLI(AgentDaemonBase, BaseMembrane):
-    def __init__(self, **kwargs: Any) -> None:
+    def __init__(self, **kwargs: object) -> None:
         super().__init__(
             agent_id="kiro-cli",
             persona="Theoretical Execution",

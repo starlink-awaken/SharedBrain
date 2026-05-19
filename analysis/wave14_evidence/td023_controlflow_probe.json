@@ -1,0 +1,56 @@
+{
+  "todo_id": "w14-m1-td023-controlflow-probe",
+  "mission": "Medium-tier TD-023 control-flow alias-overwrite probe and bounded hardening",
+  "root_cause": "Alias tracking erased known module aliases when assignments appeared inside module-scope uncertain control flow (for example if/try branches). The checker then lost the alias before a later sys.path mutation call and missed violations.",
+  "bounded_fix": {
+    "file": "bin/check_import_topology.py",
+    "rules": [
+      "Assignments/named expressions inside uncertain module-scope control flow no longer erase known aliases.",
+      "If-tests with literal boolean constants are handled deterministically: only the runtime branch is traversed for alias updates.",
+      "Try blocks are treated as uncertain control flow for alias-erasure decisions."
+    ],
+    "non_goals": [
+      "No general path-sensitive data-flow engine.",
+      "No speculative branch-join analysis."
+    ]
+  },
+  "probe_results": {
+    "pre_fix": {
+      "conditional_overwrite": [],
+      "try_overwrite": [],
+      "constant_true_guard": []
+    },
+    "post_fix": {
+      "conditional_overwrite": [
+        "module-scope-sys-path-mutation"
+      ],
+      "try_overwrite": [
+        "module-scope-sys-path-mutation"
+      ],
+      "constant_true_guard": []
+    }
+  },
+  "tests_added": [
+    "test_module_scope_conditional_rebound_sys_import_alias_still_reports_mutation",
+    "test_module_scope_try_rebound_sys_import_alias_still_reports_mutation",
+    "test_module_scope_constant_true_rebound_sys_import_alias_is_allowed"
+  ],
+  "validation": {
+    "import_topology_default": {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "status": "pass"
+    },
+    "import_topology_include_organs": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "status": "pass"
+    },
+    "import_topology_include_organs_env": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "status": "pass"
+    },
+    "pytest_contract": {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_import_topology_contract.py -q",
+      "status": "pass"
+    }
+  }
+}

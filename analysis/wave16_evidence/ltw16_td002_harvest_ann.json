@@ -1,0 +1,21 @@
+{
+  "lane": "LTW16 lane C",
+  "domain": "D_Harvest",
+  "baseline_ann": 214,
+  "final_ann": 192,
+  "reduced": 22,
+  "changed_files": [
+    "organs/D_Harvest/demo_e2e_pipeline.py",
+    "organs/D_Harvest/demo_full_pipeline.py",
+    "organs/D_Harvest/observability/alerting.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Harvest/demo_e2e_pipeline.py organs/D_Harvest/demo_full_pipeline.py organs/D_Harvest/observability/alerting.py --select ANN",
+    "PYTHONPATH=/Volumes/Workspace/SharedBrain .venv/bin/pytest organs/D_Harvest/tests/test_knowledge_store.py -q"
+  ],
+  "notes": [
+    "Only type annotation and function signature updates were applied in-scope under organs/D_Harvest/**.",
+    "Focused ANN check on changed files passed with zero violations."
+  ]
+}

@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
 Status: ACTIVE
 Owner: "@Prime"
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Eternal Pulse ≡ Module
+# 内涵 ≝ {Eternal, Pulse}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, EternalPulse)}
+# 功能 ⊢ {Eternal_Pulse, Init_Eternal, Validate_Pulse}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging

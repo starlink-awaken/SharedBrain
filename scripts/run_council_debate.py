@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run Council Debate ≡ Module
+# 内涵 ≝ {Run, Council, Debate}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, RunCouncilDebate)}
+# 功能 ⊢ {Run_Council, Council_Debate, Debate_Init}
+# =============================================================================
+
 import asyncio
 
 from organs.D_Execution.organs.llm.provider import LLMRequest

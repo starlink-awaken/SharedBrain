@@ -94,7 +94,7 @@ class AccessDecision:
 class SOULParser(BaseMembrane):
     """Parser for docs/archive/root_cleanup_20260428/SOUL.md and related policy files."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize SOUL Parser."""
         super().__init__()
         self.rules: list[PolicyRule] = []
@@ -211,7 +211,7 @@ class PolicyEngine(BaseMembrane):
     Parses docs/archive/root_cleanup_20260428/SOUL.md to generate executable rules and evaluates access requests.
     """
 
-    def __init__(self, soul_path: str | None = None):
+    def __init__(self, soul_path: str | None = None) -> None:
         """
         Initialize PolicyEngine.
 
@@ -234,7 +234,7 @@ class PolicyEngine(BaseMembrane):
         self._load_policies()
         self._deduct_metabolic_tax(amount=5.0)
 
-    def _load_policies(self):
+    def _load_policies(self) -> None:
         """Load and parse policies from docs/archive/root_cleanup_20260428/SOUL.md."""
         if not self.soul_path.exists():
             # Use default policies if docs/archive/root_cleanup_20260428/SOUL.md not found
@@ -247,7 +247,7 @@ class PolicyEngine(BaseMembrane):
         self.rules = self.parser.parse_rule_block(content)
         self.roles = self.parser.parse_rbac_section(content)
 
-    def _load_default_policies(self):
+    def _load_default_policies(self) -> None:
         """Load default fallback policies."""
         # Default deny-all rule
         self.rules.append(
@@ -268,11 +268,11 @@ class PolicyEngine(BaseMembrane):
             allowed_operations=["read", "write", "delete", "execute"],
         )
 
-    def add_rule(self, rule: PolicyRule):
+    def add_rule(self, rule: PolicyRule) -> None:
         """Add a policy rule."""
         self.rules.append(rule)
 
-    def add_role(self, role: Role):
+    def add_role(self, role: Role) -> None:
         """Add an RBAC role."""
         self.roles[role.role_name] = role
 

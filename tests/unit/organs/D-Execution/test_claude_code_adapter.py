@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,8 +9,16 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Claude Code Adapter ≡ Test
+# 内涵 ≝ {Test, Claude, Code, Adapter}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestClaudeCodeAdapter)}
+# 功能 ⊢ {Test_Claude, Claude_Code, Code_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

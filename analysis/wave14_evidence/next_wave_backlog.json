@@ -1,0 +1,36 @@
+{
+  "wave": "wave15",
+  "seeded_from": {
+    "residual_delta": "analysis/wave14_evidence/debt_residual_delta.json",
+    "closeout_manifest": "analysis/wave14_evidence/closeout_manifest.json",
+    "kpi_review": "analysis/wave14_evidence/product_kpi_review.json",
+    "hard_gate": "analysis/wave14_evidence/w14_burndown_hard_gate.json"
+  },
+  "backlog": [
+    {
+      "task_id": "w15-td024-remediation-d",
+      "title": "Continue TD-024 import-time side-effect cleanup (batch D)",
+      "priority": "P1"
+    },
+    {
+      "task_id": "w15-td021-import-migration-d",
+      "title": "Continue TD-021 legacy loader migration (batch D)",
+      "priority": "P1"
+    },
+    {
+      "task_id": "w15-td023-path-sensitive-alias-policy",
+      "title": "Constrain TD-023 remaining path-sensitive alias/nonliteral edge cases",
+      "priority": "P1"
+    },
+    {
+      "task_id": "w15-td002-typing-slice-d",
+      "title": "Continue TD-002 runtime typing slice (batch D)",
+      "priority": "P2"
+    },
+    {
+      "task_id": "w15-hard-gate-no-waiver-target",
+      "title": "Achieve at least one non-waived residual movement in wave closeout",
+      "priority": "P1"
+    }
+  ]
+}

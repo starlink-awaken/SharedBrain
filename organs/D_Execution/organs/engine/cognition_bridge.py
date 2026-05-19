@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cognition Bridge ≡ Module
+# 内涵 ≝ {Cognition, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CognitionBridge)}
+# 功能 ⊢ {Cognition_Bridge, Init_Cognition, Validate_Bridge}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Bridge between the control-plane cognition loop and the execution engine.
@@ -82,7 +101,7 @@ class CognitionBridge:
     def __init__(
         self,
         *,
-        event_publisher: Any | None = None,
+        event_publisher: object | None = None,
     ) -> None:
         self._event_publisher = event_publisher
 

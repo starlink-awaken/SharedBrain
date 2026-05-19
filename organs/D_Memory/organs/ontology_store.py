@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Sage'
 Layer: L3
 Summary: 'OntologyStore: Centralized registry for B-OS concepts and relationships.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ontology Store ≡ Module
+# 内涵 ≝ {Ontology, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, OntologyStore)}
+# 功能 ⊢ {Ontology_Store, Init_Ontology, Validate_Store}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -25,7 +36,7 @@ class OntologyStore:
     使用 SQLite + JSON1 存储系统概念 (Concepts) 和关系。
     """
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         if db_path is None:
             from nucleus.Z_Microkernel.facades import get_path_resolver
 

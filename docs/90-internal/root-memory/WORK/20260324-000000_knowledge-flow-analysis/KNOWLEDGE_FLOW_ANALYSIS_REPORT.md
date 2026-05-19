@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS 知识流转架构分析报告
 
 **分析日期**: 2026-03-24

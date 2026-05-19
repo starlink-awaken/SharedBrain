@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Swarm Gene Exchange (TRK-035-EVO)
 
 ## Phase 1: The GenePackage & Transmitter [checkpoint: 355a6ec]

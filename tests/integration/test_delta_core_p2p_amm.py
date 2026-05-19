@@ -4,8 +4,18 @@ Type: Test
 Status: ACTIVE
 Version: 1.0.0
 Summary: Integration tests for Phase 2 (P2P) and Phase 3 (AMM).
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Delta Core P2p Amm ≡ Test
+# 内涵 ≝ {Test, Delta, Core, P2p, Amm}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDeltaCoreP2pAmm)}
+# 功能 ⊢ {Test_Delta, Delta_Core, Core_Init}
+# =============================================================================
+
 
 import pytest
 

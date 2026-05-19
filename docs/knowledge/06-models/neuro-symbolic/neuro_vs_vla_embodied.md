@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 95% vs 34%成功率：神经符号方法击败VLA模型
 
 来源: https://zhuanlan.zhihu.com/p/2019416096717980972

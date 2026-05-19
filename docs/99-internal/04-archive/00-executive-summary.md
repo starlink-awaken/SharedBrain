@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Phase 4: 99%+ 成熟度迭代 - 执行摘要
 
 ## 🎯 迭代概览

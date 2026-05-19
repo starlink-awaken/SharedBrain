@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import hashlib
 import hmac
@@ -66,7 +68,7 @@ logger = logging.getLogger("bos.memory.vector_gateway")
 
 
 class VectorMemoryGateway(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/vector_memory_gateway.py")
         self.secret_key = os.environ.get("BOS_MEMORY_SECRET", "dev_secret_key_123").encode()
 
@@ -90,7 +92,7 @@ class VectorMemoryGateway(BaseMembrane):
         self._model = None
         self._db_cache = {}
 
-    def _get_model(self):
+    def _get_model(self) -> object:
         if self._model is None:
             if SentenceTransformer is None:
                 raise RuntimeError("sentence-transformers not installed.")
@@ -98,7 +100,7 @@ class VectorMemoryGateway(BaseMembrane):
             self._model = SentenceTransformer("all-MiniLM-L6-v2")
         return self._model
 
-    def _get_table(self, role: str):
+    def _get_table(self, role: str) -> object:
         if lancedb is None:
             raise RuntimeError("lancedb not installed.")
 

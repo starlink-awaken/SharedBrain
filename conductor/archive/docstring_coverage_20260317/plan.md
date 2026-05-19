@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Omni-Cognitive Docstring Coverage (TRK-020-DOCS)
 
 ## Phase 1: 认知基线扫描 (Audit ## Phase 1: 认知基线扫描 (Audit & Discovery) Discovery) [checkpoint: d1x1]

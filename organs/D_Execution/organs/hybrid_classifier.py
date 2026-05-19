@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -14,8 +16,16 @@ Tags:
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hybrid Classifier ≡ Module
+# 内涵 ≝ {Hybrid, Classifier}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HybridClassifier)}
+# 功能 ⊢ {Hybrid_Classifier, Init_Hybrid, Validate_Classifier}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -23,17 +33,27 @@ import os
 import time
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from typing import Any, Protocol
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 _log = logging.getLogger(__name__)
+
+
+class _ClassificationLevel(Protocol):
+    value: str
+
+
+class _L1ClassificationResult(Protocol):
+    confidence: float
+    rationale: str
+    level: _ClassificationLevel
 
 
 # =============================================================================
@@ -252,7 +272,7 @@ class HybridIntentClassifier(BaseMembrane):
     def _fuse_results(
         self,
         intent_text: str,
-        l1_result: Any,
+        l1_result: _L1ClassificationResult,
         l2_result: tuple[str, float, str],
     ) -> HybridClassificationResult:
         """

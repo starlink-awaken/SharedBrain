@@ -19,7 +19,7 @@ class EvolutionTrigger:
 class EvolutionScheduler(BaseMembrane):
     def __init__(
         self,
-        learning_orchestrator=None,
+        learning_orchestrator: object | None = None,
         check_interval_seconds: float = 300.0,
         auto_start: bool = False,
     ) -> None: ...

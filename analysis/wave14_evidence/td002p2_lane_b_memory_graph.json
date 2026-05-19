@@ -1,0 +1,51 @@
+{
+  "todo_id": "td002p2-lane-b-memory-graph",
+  "scope": [
+    "organs/D_Memory/organs/fact_query_engine.py",
+    "organs/D_Memory/organs/fact_graph.py",
+    "organs/D_Memory/organs/fact_graph.pyi"
+  ],
+  "tdd": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests/unit/organs/D-Memory/test_fact_graph_extended.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no -k \"invalid_direction or query_stream_rejects\"",
+      "result": "3 failed (expected)",
+      "failures": [
+        "test_recursive_query_rejects_invalid_direction: DID NOT RAISE ValueError",
+        "test_query_stream_rejects_non_positive_batch_size: DID NOT RAISE ValueError",
+        "test_query_stream_rejects_non_int_batch_size: wrong exception/message"
+      ]
+    },
+    "green": {
+      "command": ".venv/bin/python -m pytest tests/unit/organs/D-Memory/test_fact_graph_extended.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no -k \"invalid_direction or query_stream_rejects\"",
+      "result": "3 passed"
+    }
+  },
+  "typing_hardening": {
+    "any_delta": {
+      "organs/D_Memory/organs/fact_graph.py": -1,
+      "organs/D_Memory/organs/fact_query_engine.py": -7,
+      "organs/D_Memory/organs/fact_graph.pyi": -4,
+      "total": -12
+    },
+    "notes": [
+      "Introduced typed protocols/TypedDict in FactQueryEngine.",
+      "Narrowed FactGraph metadata interfaces to FactMetadata alias.",
+      "Maintained .pyi parity for updated FactGraph signatures."
+    ]
+  },
+  "fail_close_regressions": [
+    "Invalid recursive_query direction now raises ValueError",
+    "Invalid query_stream batch_size types/values now raise TypeError/ValueError"
+  ],
+  "validation": {
+    "pytest_subset": {
+      "command": ".venv/bin/python -m pytest tests/unit/organs/D-Memory -q --timeout=60 --override-ini=\"addopts=\" --tb=no -k \"fact_graph or query_engine or relationship or knowledge_graph\"",
+      "result": "209 passed, 909 deselected"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check organs/D_Memory/organs/fact_graph.py organs/D_Memory/organs/fact_graph.pyi organs/D_Memory/organs/fact_query_engine.py tests/unit/organs/D-Memory/test_fact_graph_extended.py",
+      "result": "All checks passed"
+    }
+  },
+  "blockers": []
+}

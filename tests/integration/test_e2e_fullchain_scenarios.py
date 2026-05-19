@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test E2e Fullchain Scenarios ≡ Test
+# 内涵 ≝ {Test, E2e, Fullchain, Scenarios}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestE2eFullchainScenarios)}
+# 功能 ⊢ {Test_E2e, E2e_Fullchain, Fullchain_Init}
+# =============================================================================
+
 """
 E2E Full-Chain Scenario Tests for SharedBrain B-OS
 ===================================================
@@ -10,7 +30,6 @@ Run with:
         --timeout=120 --override-ini="addopts="
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib

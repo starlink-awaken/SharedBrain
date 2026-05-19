@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -9,8 +11,16 @@ Summary: 'Tests for EvolutionScheduler — autonomous evolution trigger system.'
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Evolution Scheduler ≡ Test
+# 内涵 ≝ {Test, Evolution, Scheduler}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestEvolutionScheduler)}
+# 功能 ⊢ {Test_Evolution, Evolution_Scheduler, Scheduler_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Tests for EvolutionScheduler (PA-4)

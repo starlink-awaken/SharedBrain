@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Instance Patching Safety ≡ Test
+# 内涵 ≝ {Test, Instance, Patching, Safety}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestInstancePatchingSafety)}
+# 功能 ⊢ {Test_Instance, Instance_Patching, Patching_Init}
+# =============================================================================
+
 import sys
 from unittest.mock import MagicMock, patch
 
@@ -43,7 +52,7 @@ async def test_idle_state_patching_safety():
     assert isinstance(agent, NewAgentLogic)
 
 @pytest.mark.asyncio
-async def test_hotloader_live_patch_integration(tmp_path):
+async def test_hotloader_live_patch_integration(tmp_path, monkeypatch):
     """Verify end-to-end integration: reload file -> patch live instance."""
     from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
     from nucleus.Z_Microkernel.infrastructure.instance_registry import get_instance_registry
@@ -56,7 +65,7 @@ async def test_hotloader_live_patch_integration(tmp_path):
     module_file = module_dir / "patch_mod.py"
     module_file.write_text("class PatchAgent: \n    def run(self): return 'V1'")
 
-    sys.path.insert(0, str(tmp_path))
+    monkeypatch.syspath_prepend(str(tmp_path))
     try:
         import patch_pkg.patch_mod as pm
         agent = pm.PatchAgent()
@@ -85,7 +94,6 @@ async def test_hotloader_live_patch_integration(tmp_path):
             del sys.modules["patch_pkg.patch_mod"]
         if "patch_pkg" in sys.modules:
             del sys.modules["patch_pkg"]
-        sys.path.remove(str(tmp_path))
 
 @pytest.mark.asyncio
 async def test_hotloader_triggers_surgeon_wiring():

@@ -947,9 +947,9 @@ HiveNode
 本蓝图的恢复入口：
 
 - 本文件：
-  [20260325-sovereign-hive-blueprint.md](/Volumes/Workspace/SharedBrain/docs/25-implementation/active/20260325-sovereign-hive-blueprint.md)
+  [20260325-sovereign-hive-blueprint.md](../99-internal/05-wip/active/20260325-sovereign-hive-blueprint.md)
 - 恢复记忆文件：
-  [PRD.md](/Volumes/Workspace/SharedBrain/MEMORY/WORK/20260325-sovereign-hive-blueprint/PRD.md)
+  `PRD.md`（外部会话工件，不纳入仓库版本管理）
 
 未来在新电脑或新会话中恢复时，应先阅读：
 
@@ -962,9 +962,9 @@ HiveNode
 
 ## 🔗 依赖关系
 
-- 上位依赖：`/Volumes/Workspace/SharedBrain/docs/archive/root_cleanup_20260428/SOUL.md`
-- 文档域依赖：`/Volumes/Workspace/SharedBrain/docs/AGENTS.md`
-- 架构域依赖：`/Volumes/Workspace/SharedBrain/nucleus/AGENTS.md`、`/Volumes/Workspace/SharedBrain/organs/AGENTS.md`
+- 上位依赖：`../archive/root_cleanup_20260428/SOUL.md`
+- 文档域依赖：`../AGENTS.md`
+- 架构域依赖：`../../nucleus/AGENTS.md`、`../../organs/AGENTS.md`
 - 关键实现映射：
   - `D-Memory` 承接主权分层记忆与挂载
   - `D-Execution` 承接节点运行、协调和群体执行

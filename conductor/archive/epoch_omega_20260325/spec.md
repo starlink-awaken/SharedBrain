@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Epoch Omega: Hive Consciousness Architecture & Prototype (TRK-038-OMEGA)
 
 ## Overview

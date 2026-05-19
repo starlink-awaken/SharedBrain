@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M9 Tenant ≡ Test
+# 内涵 ≝ {Test, M9, Tenant}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM9Tenant)}
+# 功能 ⊢ {Test_M9, M9_Tenant, Tenant_Init}
+# =============================================================================
+
 """Tests for Workstream R: Enterprise EU Multi-Tenant Quota System (M9).
 
 Test suite covering:
@@ -16,7 +36,6 @@ Test suite covering:
 - Tenant.needs_reset() correctness
 """
 
-from __future__ import annotations
 
 import threading
 import time

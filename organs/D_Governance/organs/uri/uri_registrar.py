@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -11,13 +31,11 @@ Summary: D-Governance owned BOS-URI registration seam.
 Backward-compatible thin wrapper.
 All logic moved to organs.D_Governance.organs.governance.routes.registry.
 """
-from __future__ import annotations
 
 import importlib  # noqa: F401 - compatibility patch target in unit tests
 import inspect
 import logging
 from functools import wraps
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -42,7 +60,7 @@ def _action_from_uri(resource: str, uri: str) -> str | None:
     return None
 
 
-def _normalize_params(resource: str, uri: str, params: dict[str, Any] | None) -> dict[str, Any]:
+def _normalize_params(resource: str, uri: str, params: dict[str, object] | None) -> dict[str, object]:
     payload = dict(params or {})
     if payload.get("action") is None:
         action = _action_from_uri(resource, uri)
@@ -51,30 +69,30 @@ def _normalize_params(resource: str, uri: str, params: dict[str, Any] | None) ->
     return payload
 
 
-def _wrap_handler(resource: str, handler: Any) -> Any:
+def _wrap_handler(resource: str, handler: object) -> object:
     if inspect.iscoroutinefunction(handler):
         @wraps(handler)
-        async def _async(uri: str, params: dict[str, Any] | None = None) -> Any:
+        async def _async(uri: str, params: dict[str, object] | None = None) -> object:
             return await handler(uri, _normalize_params(resource, uri, params))
 
         return _async
 
     @wraps(handler)
-    def _sync(uri: str, params: dict[str, Any] | None = None) -> Any:
+    def _sync(uri: str, params: dict[str, object] | None = None) -> object:
         return handler(uri, _normalize_params(resource, uri, params))
 
     return _sync
 
 
 class _CompatRouter:
-    def __init__(self, router: Any) -> None:
+    def __init__(self, router: object) -> None:
         self._router = router
 
-    def register(self, domain: str, resource: str, handler: Any) -> None:
+    def register(self, domain: str, resource: str, handler: object) -> None:
         self._router.register(domain, resource, _wrap_handler(resource, handler))
 
 
-def register_governance_routes(router: Any) -> None:
+def register_governance_routes(router: object) -> None:
     """Register all governance endpoints locally.
 
     Delegates to GovernanceRouterRegistry for SOLID-compliant routing.

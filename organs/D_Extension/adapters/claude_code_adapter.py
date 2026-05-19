@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Adapter
@@ -6,10 +8,19 @@ Layer: L3
 Domain: D-Extension
 Owner: '@Prime'
 Created: '2026-03-09'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Claude Code Adapter ≡ Module
+# 内涵 ≝ {Claude, Code, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ClaudeCodeAdapter)}
+# 功能 ⊢ {Claude_Code, Code_Adapter, Adapter_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import os
@@ -30,12 +41,12 @@ except (ImportError, ModuleNotFoundError):
 
 
 class ClaudeCodeAdapter(ICliAdapter, BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._eu_check_interval = 30
         self._running_monitors: dict[int, threading.Thread] = {}
 
-    def _eu_monitor_thread(self, process: subprocess.Popen, agent_id: str):
+    def _eu_monitor_thread(self, process: subprocess.Popen, agent_id: str) -> None:
         while process.poll() is None:
             time.sleep(self._eu_check_interval)
             balance = self._query_eu_balance()

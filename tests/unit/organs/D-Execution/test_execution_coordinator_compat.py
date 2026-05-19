@@ -14,6 +14,7 @@ import importlib
 import sqlite3
 import sys
 import types
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
@@ -94,6 +95,55 @@ def coordinator(monkeypatch):
 
     execution_coordinator_module = importlib.reload(execution_coordinator_module)
     return execution_coordinator_module.ExecutionCoordinator(_OrchestratorStub(), _DispatcherStub())
+
+
+def test_execution_dispatch_compat_surface_lives_in_helper_module() -> None:
+    compat_module = importlib.import_module("organs.D_Execution.organs.engine.dispatch.compat")
+    coordinator_source = Path(
+        "organs/D_Execution/organs/engine/dispatch/coordinator.py"
+    ).read_text(encoding="utf-8")
+    handler_source = Path(
+        "organs/D_Execution/organs/engine/dispatch/handlers/execution.py"
+    ).read_text(encoding="utf-8")
+
+    assert hasattr(compat_module, "ExecutionCompatHelper")
+    assert "def _compat_task_list" not in coordinator_source
+    assert "def _compat_task_status" not in coordinator_source
+    assert "def _compat_results_list" not in coordinator_source
+    assert "def _compat_swarm_radar" not in coordinator_source
+    assert "def _compat_swarm_governance_action" not in coordinator_source
+    assert "_CoordinatorProtocol" not in handler_source
+
+
+def test_supports_agent_lifecycle_requires_all_callable_members() -> None:
+    import organs.D_Execution.organs.execution_coordinator as execution_coordinator_module
+
+    class _InvalidLifecycle:
+        start_agent = "not-callable"
+
+        def stop_agent(self, _agent_id: str) -> bool:
+            return True
+
+        def get_status(self) -> dict[str, object]:
+            return {}
+
+    assert execution_coordinator_module._supports_agent_lifecycle(_InvalidLifecycle()) is False
+
+
+def test_supports_agent_lifecycle_accepts_callable_contract() -> None:
+    import organs.D_Execution.organs.execution_coordinator as execution_coordinator_module
+
+    class _ValidLifecycle:
+        def start_agent(self, _agent_id: str) -> str:
+            return "ok"
+
+        def stop_agent(self, _agent_id: str) -> bool:
+            return True
+
+        def get_status(self) -> dict[str, object]:
+            return {"status": "ACTIVE"}
+
+    assert execution_coordinator_module._supports_agent_lifecycle(_ValidLifecycle()) is True
 
 
 @pytest.mark.asyncio

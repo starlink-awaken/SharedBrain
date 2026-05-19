@@ -8,6 +8,7 @@ mode: interactive
 started: 2025-03-18T00:00:00Z
 updated: 2025-03-18T01:35:00Z
 iteration: "1.0"
+Authority: docs/AGENTS.md
 ---
 
 ## Decisions

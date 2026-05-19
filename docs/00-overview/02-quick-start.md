@@ -19,4 +19,4 @@ This file preserves the historical `docs/00-overview/02-quick-start.md` path.
 
 The canonical quick-start guide now lives at:
 
-- [../01-users/01-getting-started/02-quick-start.md](../01-users/01-getting-started/02-quick-start.md)
+- [../../QUICKSTART.md](../../QUICKSTART.md)

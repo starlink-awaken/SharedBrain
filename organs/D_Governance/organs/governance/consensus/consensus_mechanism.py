@@ -228,7 +228,7 @@ class ConsensusMechanism:
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _connect(self):
+    def _connect(self) -> object:
         """Get database connection context manager."""
         conn = sqlite3.connect(self._db_path, check_same_thread=False)
         conn.row_factory = sqlite3.Row

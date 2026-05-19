@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Scene 7-10 代码审查报告
 **Project:** SharedBrain B-OS v11.0  
 **Scope:** Federation Install → Economy System → Security & Immunity → High Threat Handling  

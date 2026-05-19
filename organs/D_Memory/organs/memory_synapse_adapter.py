@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Adapter
@@ -12,7 +14,6 @@ Tags: ["memory", "synapse", "adapter", "bridge", "holo-memory"]
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -80,7 +81,9 @@ class MemorySynapseAdapter(ISynapseWorker, BaseMembrane):
     COST_CLASS = "medium"
     DEFAULT_EU_BUDGET = 200.0
 
-    def __init__(self, memory: HoloMemory | None = None, eu_budget: float = DEFAULT_EU_BUDGET):
+    def __init__(
+        self, memory: HoloMemory | None = None, eu_budget: float = DEFAULT_EU_BUDGET
+    ) -> None:
         super().__init__()
         self._memory: HoloMemory | None = memory
         self._eu_budget = eu_budget

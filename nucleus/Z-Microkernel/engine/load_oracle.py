@@ -4,8 +4,18 @@ Type: Engine
 Status: ACTIVE
 Version: 1.0.0
 Summary: System Load Oracle for AMM dynamic pricing.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Load Oracle ≡ Module
+# 内涵 ≝ {Load, Oracle}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LoadOracle)}
+# 功能 ⊢ {Load_Oracle, Init_Load, Validate_Oracle}
+# =============================================================================
+
 
 import logging
 

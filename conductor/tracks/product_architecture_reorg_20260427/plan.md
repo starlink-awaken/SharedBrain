@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 深度梳理产品功能与功能架构
 
 ## Phase 1: 信息收集与现状摸底

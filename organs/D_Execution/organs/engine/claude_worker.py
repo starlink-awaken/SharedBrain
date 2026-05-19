@@ -45,7 +45,7 @@ _log = logging.getLogger(__name__)
 
 
 class ClaudeWorker(KnowledgeEnhancementMixin, AgentDaemonBase, BaseMembrane):
-    def __init__(self, agent_id: str = "Claude-Worker-01", **kwargs: Any) -> None:
+    def __init__(self, agent_id: str = "Claude-Worker-01", **kwargs: object) -> None:
         super().__init__(
             agent_id=agent_id,
             persona="Implementation Specialist",

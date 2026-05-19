@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -86,7 +87,7 @@ class InformationFlow:
 class CrossDomainAnalyzer(BaseMembrane):
     """跨域关联分析器 - 分析和关联不同域之间的信息"""
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None) -> None:
         """
         初始化跨域关联分析器
 
@@ -103,7 +104,7 @@ class CrossDomainAnalyzer(BaseMembrane):
         self._db = SQLiteRelationalProvider(self.db_path)
         self.initialize()
 
-    def _ensure_db(self):
+    def _ensure_db(self) -> None:
         """Initialize DB connection and apply pragmas."""
         self._db.connect()
         self._db.execute("PRAGMA busy_timeout=30000")

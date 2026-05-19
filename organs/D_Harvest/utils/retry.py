@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Retry ≡ Module
+# 内涵 ≝ {Retry}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Retry)}
+# 功能 ⊢ {Init_Retry, Execute_Retry, Validate_Retry}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Retry Strategy for Transient Failures
@@ -35,15 +54,15 @@ class RetryPolicy:
 class RetryExecutor:
     """Execute operations with retry logic"""
 
-    def __init__(self, policy: RetryPolicy | None = None):
+    def __init__(self, policy: RetryPolicy | None = None) -> None:
         self.policy = policy or RetryPolicy()
 
     async def execute_with_retry(
         self,
-        operation: Callable[[str], Awaitable],
+        operation: Callable[[str], Awaitable[object]],
         source_id: str,
-        on_retry: Callable | None = None,
-    ):
+        on_retry: Callable[[int, float, Exception], Awaitable[None]] | None = None,
+    ) -> object:
         """
         Execute operation with exponential backoff retry
 
@@ -91,7 +110,7 @@ class RetryExecutor:
 class CircuitBreaker:
     """Prevent retry storms during cascading failures"""
 
-    def __init__(self, failure_threshold: int = 5, timeout_seconds: float = 60.0):
+    def __init__(self, failure_threshold: int = 5, timeout_seconds: float = 60.0) -> None:
         self.failure_threshold = failure_threshold
         self.timeout_seconds = timeout_seconds
         self.failures = 0
@@ -116,14 +135,14 @@ class CircuitBreaker:
 
         return True
 
-    def record_success(self, source_id: str):
+    def record_success(self, source_id: str) -> None:
         """Record successful operation"""
         self.failures = 0
         if self.state == "HALF_OPEN":
             self.state = "CLOSED"
             _log.info(f"Circuit breaker CLOSED for {source_id}")
 
-    async def record_failure(self, source_id: str):
+    async def record_failure(self, source_id: str) -> None:
         """Record failed operation (async for consistent time handling)"""
         self.failures += 1
         # Use monotonic time from event loop for consistency with acquire()

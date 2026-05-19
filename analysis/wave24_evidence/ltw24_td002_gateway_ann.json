@@ -1,0 +1,28 @@
+{
+  "lane": "LTW24 lane C",
+  "domain": "D_Gateway",
+  "baseline_ann": 64,
+  "final_ann": 40,
+  "reduced": 24,
+  "changed_files": [
+    "organs/D_Gateway/organs/dht_routing_table.py",
+    "organs/D_Gateway/organs/discovery/dht_routing.py",
+    "organs/D_Gateway/organs/knowledge_injector.py",
+    "organs/D_Gateway/organs/mcp_protocol_handler.py",
+    "organs/D_Gateway/organs/mcp_tools.py",
+    "organs/D_Gateway/organs/nks_mcp_bridge.py",
+    "organs/D_Gateway/organs/peer_discovery.py",
+    "organs/D_Gateway/organs/soul_handshake.py"
+  ],
+  "commands": [
+    "baseline: python3 -m ruff check organs/D_Gateway --select ANN --output-format json (summarized via python)",
+    "focused_ruff: python3 -m ruff check <8 edited files> --select ANN",
+    "focused_pytest: python3 -m pytest tests/unit/organs/D-Gateway/test_dht_routing_table.py -q"
+  ],
+  "notes": [
+    "Annotation-only edits within organs/D_Gateway scope.",
+    "Focused ruff on edited files: pass.",
+    "Focused pytest: 31 passed.",
+    "LSP diagnostics unavailable: language server exited with code 1."
+  ]
+}

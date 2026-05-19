@@ -1,0 +1,78 @@
+{
+  "task": "TD-002 LTW14 lane C",
+  "goal": "Reduce ANN warnings with annotation-only, behavior-preserving edits.",
+  "targets": [
+    "organs/D_Logos/organs/_alignment_engine/engine.py",
+    "organs/D_Logos/organs/meta_validate.py",
+    "organs/D_Logos/organs/doc_extractor.py",
+    "organs/D_Logos/organs/plugin_system.py",
+    "organs/D_Logos/organs/req_manager.py",
+    "organs/D_Logos/organs/doc_generator.py"
+  ],
+  "baseline": {
+    "command": "python3 -m ruff check --select ANN --output-format json organs/D_Logos/organs/_alignment_engine/engine.py organs/D_Logos/organs/meta_validate.py organs/D_Logos/organs/doc_extractor.py organs/D_Logos/organs/plugin_system.py organs/D_Logos/organs/req_manager.py organs/D_Logos/organs/doc_generator.py",
+    "per_file": {
+      "organs/D_Logos/organs/_alignment_engine/engine.py": 17,
+      "organs/D_Logos/organs/meta_validate.py": 16,
+      "organs/D_Logos/organs/doc_extractor.py": 15,
+      "organs/D_Logos/organs/plugin_system.py": 14,
+      "organs/D_Logos/organs/req_manager.py": 14,
+      "organs/D_Logos/organs/doc_generator.py": 13
+    },
+    "total_ann": 89,
+    "exit_code": 1
+  },
+  "after": {
+    "command": "python3 -m ruff check --select ANN --output-format json organs/D_Logos/organs/_alignment_engine/engine.py organs/D_Logos/organs/meta_validate.py organs/D_Logos/organs/doc_extractor.py organs/D_Logos/organs/plugin_system.py organs/D_Logos/organs/req_manager.py organs/D_Logos/organs/doc_generator.py",
+    "per_file": {
+      "organs/D_Logos/organs/_alignment_engine/engine.py": 0,
+      "organs/D_Logos/organs/meta_validate.py": 0,
+      "organs/D_Logos/organs/doc_extractor.py": 0,
+      "organs/D_Logos/organs/plugin_system.py": 0,
+      "organs/D_Logos/organs/req_manager.py": 0,
+      "organs/D_Logos/organs/doc_generator.py": 0
+    },
+    "total_ann": 0,
+    "exit_code": 0
+  },
+  "delta": {
+    "per_file": {
+      "organs/D_Logos/organs/_alignment_engine/engine.py": -17,
+      "organs/D_Logos/organs/meta_validate.py": -16,
+      "organs/D_Logos/organs/doc_extractor.py": -15,
+      "organs/D_Logos/organs/plugin_system.py": -14,
+      "organs/D_Logos/organs/req_manager.py": -14,
+      "organs/D_Logos/organs/doc_generator.py": -13
+    },
+    "total_ann_delta": -89
+  },
+  "changed_files": [
+    "organs/D_Logos/organs/_alignment_engine/engine.py",
+    "organs/D_Logos/organs/meta_validate.py",
+    "organs/D_Logos/organs/doc_extractor.py",
+    "organs/D_Logos/organs/plugin_system.py",
+    "organs/D_Logos/organs/req_manager.py",
+    "organs/D_Logos/organs/doc_generator.py"
+  ],
+  "commands": [
+    {
+      "command": "python3 -m ruff check --select ANN organs/D_Logos/organs/_alignment_engine/engine.py organs/D_Logos/organs/meta_validate.py organs/D_Logos/organs/doc_extractor.py organs/D_Logos/organs/plugin_system.py organs/D_Logos/organs/req_manager.py organs/D_Logos/organs/doc_generator.py",
+      "result": "Baseline diagnostics emitted (89 total ANN findings)."
+    },
+    {
+      "command": "python3 -m ruff check --select ANN --output-format json organs/D_Logos/organs/_alignment_engine/engine.py organs/D_Logos/organs/meta_validate.py organs/D_Logos/organs/doc_extractor.py organs/D_Logos/organs/plugin_system.py organs/D_Logos/organs/req_manager.py organs/D_Logos/organs/doc_generator.py",
+      "result": "[] (0 ANN findings after annotation updates)."
+    },
+    {
+      "command": "python3 -m ruff check organs/D_Logos/organs/_alignment_engine/engine.py organs/D_Logos/organs/meta_validate.py organs/D_Logos/organs/doc_extractor.py organs/D_Logos/organs/plugin_system.py organs/D_Logos/organs/req_manager.py organs/D_Logos/organs/doc_generator.py",
+      "result": "All checks passed!"
+    },
+    {
+      "command": "python3 -m pytest tests/unit/organs/D-Logos/test_alignment_engine.py tests/unit/organs/D-Logos/test_plugin_system.py tests/unit/organs/D-Logos/test_req_manager.py tests/unit/organs/D-Logos/test_doc_generator_coverage.py tests/unit/organs/D-Logos/test_meta_validate.py",
+      "result": "94 passed in 0.20s"
+    }
+  ],
+  "blockers": [
+    "t-lsp_diagnostics failed for all target files with 'LSP server exited (code 1)', so LSP diagnostic verification could not be completed in this environment."
+  ]
+}

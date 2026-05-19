@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,17 +11,15 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 import logging
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -42,12 +42,12 @@ _log = logging.getLogger(__name__)
 class SystemInventory(BaseMembrane):
     def __init__(self) -> None:
         super().__init__()
-        self.capabilities = {}
+        self.capabilities: dict[str, dict[str, str | list[str]]] = {}
 
-    def register(self, name, description, methods):
+    def register(self, name: str, description: str, methods: list[str]) -> None:
         self.capabilities[name] = {"desc": description, "interfaces": methods}
 
-    def expose_to_agent(self):
+    def expose_to_agent(self) -> None:
         """生成一份格式化的清单，供 AI Agent 瞬间理解其可调用的物理力量"""
         _log.info("\n" + "🛠️" * 20)
         _log.info("🎒 B-OS 物理能力清单 (System Inventory)")

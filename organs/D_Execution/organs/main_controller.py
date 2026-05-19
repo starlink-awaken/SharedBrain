@@ -57,7 +57,8 @@ class ExecutionController(BaseMembrane):
         super().__init__(metadata_path="D-Execution/organs/main_controller.py")
         _log.info("✨ [Organ] Execution Controller activated.")
 
-    def validate_internal_state(self): return True
+    def validate_internal_state(self) -> bool:
+        return True
 
 if __name__ == "__main__":
     ctrl = ExecutionController()

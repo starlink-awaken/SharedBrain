@@ -1,26 +1,41 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Plugin Sdk Cli ≡ Test
+# 内涵 ≝ {Test, Bos, Plugin, Sdk, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosPluginSdkCli)}
+# 功能 ⊢ {Test_Bos, Bos_Plugin, Plugin_Init}
+# =============================================================================
+
 # ---
 # domain: sdk
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 from pathlib import Path
 
 from click.testing import CliRunner
+
+from tests.unit.bootstrap import load_module_from_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 CLI_PATH = PROJECT_ROOT / "sdk" / "bos-plugin-sdk" / "bos_plugin_sdk" / "cli.py"
 
 
 def _load_cli_module():
-    spec = importlib.util.spec_from_file_location("bos_plugin_sdk_cli_test", CLI_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module_from_path("bos_plugin_sdk_cli_test", CLI_PATH)
 
 
 def test_init_writes_readme_with_empty_capabilities_placeholder(tmp_path: Path) -> None:

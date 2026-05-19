@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,8 +8,16 @@ Layer: L3
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Immunity Integration ≡ Test
+# 内涵 ≝ {Test, Immunity, Integration}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestImmunityIntegration)}
+# 功能 ⊢ {Test_Immunity, Immunity_Integration, Integration_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import sqlite3
 

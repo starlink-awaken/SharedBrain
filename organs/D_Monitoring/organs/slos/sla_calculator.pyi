@@ -3,7 +3,7 @@ from collections.abc import Callable as Callable
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: object) -> None: ...
 
 class SLACalculator(BaseMembrane):
     TARGET_SLA: float

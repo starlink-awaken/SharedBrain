@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Execution
@@ -9,8 +11,16 @@ Authority: organs/D-Execution/AGENTS.md
 Summary: 'ConsensusMonitor chaos/load tests — 50+ workers, early-stopping, failure isolation, cancellation.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Consensus Monitor Chaos ≡ Test
+# 内涵 ≝ {Test, Consensus, Monitor, Chaos}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestConsensusMonitorChaos)}
+# 功能 ⊢ {Test_Consensus, Consensus_Monitor, Monitor_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import random
 import threading

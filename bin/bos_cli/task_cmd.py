@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Task Cmd ≡ Module
+# 内涵 ≝ {Task, Cmd}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, TaskCmd)}
+# 功能 ⊢ {Task_Cmd, Init_Task, Validate_Cmd}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import json
@@ -27,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 from .api_client import DaemonConnectionError, bos_call
+from .approval import emit_approval_journey_hints, emit_approval_preflight
 from .ui import (
     console,
     create_table,
@@ -49,6 +60,67 @@ EXIT_USAGE = 2
 # ---------------------------------------------------------------------------
 # Handlers
 # ---------------------------------------------------------------------------
+
+
+def _unwrap_success_data(result: dict[str, Any]) -> Any:
+    data = result.get("data")
+    if isinstance(data, dict) and data.get("status") == "success" and "data" in data:
+        return data.get("data")
+    return data
+
+
+def _task_status_next_step(task_id: str, data: dict[str, Any]) -> str:
+    status = str(data.get("status") or data.get("status_text") or "").upper()
+    if status in {"COMPLETED", "DONE", "FAILED", "ERROR", "CANCELLED"}:
+        return f"Next: run bos results show {task_id}."
+    if status in {"RUNNING", "IN_PROGRESS", "ACTIVE", "ASSIGNED"}:
+        return f"Next: rerun bos task status {task_id} or inspect live activity with bos pulse --limit 10."
+    return f"Next: rerun bos task status {task_id} or use bos task list to inspect the queue."
+
+
+def _emit_task_approval_required(
+    result: dict[str, Any],
+    *,
+    failure_message: str,
+    actor_label: str,
+) -> None:
+    details: list[str] = []
+    proposal_id = str(result.get("proposal_id", "") or "").strip()
+    if proposal_id:
+        details.append(f"proposal_id={proposal_id}")
+    approval_type = str(result.get("approval_type", "") or "").strip()
+    if approval_type:
+        details.append(f"approval_type={approval_type}")
+    governance_scope = str(result.get("governance_scope", "") or "").strip()
+    if governance_scope:
+        details.append(f"governance_scope={governance_scope}")
+    blast_radius = str(result.get("blast_radius", "") or "").strip()
+    if blast_radius:
+        details.append(f"blast_radius={blast_radius}")
+    suffix = f" ({', '.join(details)})" if details else ""
+    print_warning(f"{failure_message}: approval required{suffix}")
+
+    summary = str(result.get("summary", "") or "").strip()
+    if summary:
+        console.print(f"Summary: {summary}")
+    requested_by = str(result.get("requested_by", "") or "").strip()
+    if requested_by:
+        console.print(f"Requested by: {requested_by}")
+    if approval_type:
+        console.print(f"Approval type: {approval_type}")
+    if governance_scope:
+        console.print(f"Scope: {governance_scope}")
+    if blast_radius:
+        console.print(f"Blast radius: {blast_radius}")
+    required_fields = result.get("required_fields", [])
+    if isinstance(required_fields, list) and required_fields:
+        console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
+
+    emit_approval_preflight(result, actor_label=actor_label)
+    print_info("List the current approval queue with `bos approval pending --limit 10`.")
+    if proposal_id:
+        print_info(f"Inspect this proposal with `bos approval show {proposal_id}`.")
+    emit_approval_journey_hints()
 
 
 def _handle_task_submit_headless(args: argparse.Namespace) -> None:
@@ -238,7 +310,10 @@ def handle_task_submit(args: argparse.Namespace) -> None:
                     "error": {
                         "code": "daemon_unreachable",
                         "message": "Daemon unreachable",
-                        "hint": "Try: bos daemon start — then retry bos task submit",
+                        "hint": (
+                            "Run bos daemon start, then retry bos task submit. "
+                            "If startup keeps failing, run bos doctor."
+                        ),
                     }
                 },
                 "Daemon unreachable",
@@ -260,13 +335,26 @@ def handle_task_submit(args: argparse.Namespace) -> None:
             )
         sys.exit(EXIT_ERROR)
 
+    if result.get("status") == "approval_required":
+        if is_json:
+            print(json.dumps(result))
+        else:
+            _emit_task_approval_required(
+                result,
+                failure_message="Task submission blocked",
+                actor_label="task submission",
+            )
+        sys.exit(EXIT_ERROR)
     if result.get("status") == "success":
         if is_json:
             print(json.dumps(result))
         else:
+            task_id = result.get("data", {}).get("task_id", "unknown")
             print_success(
-                f"Intent accepted! Task ID: {result.get('data', {}).get('task_id', 'unknown')}"
+                f"Intent accepted! Task ID: {task_id}"
             )
+            print_info(f"Next: run bos task status {task_id}.")
+            print_info("Use bos task list if you want to inspect the broader queue.")
     else:
         if is_json:
             print(json.dumps(result))
@@ -283,12 +371,13 @@ def handle_task_list(args: argparse.Namespace) -> None:
     try:
         result = bos_call("bos://execution/task/list")
         if result.get("status") == "success":
-            tasks = result.get("data", [])
+            tasks = _unwrap_success_data(result) or []
             if not tasks:
                 if is_json:
                     print(json.dumps([]))
                 else:
                     print_info("No tasks recorded yet.")
+                    print_info('Next: run bos task submit --intent "..." --yes.')
                 return
 
             if is_json:
@@ -311,6 +400,7 @@ def handle_task_list(args: argparse.Namespace) -> None:
                     f"{t.get('progress', 0)}%",
                 )
             console.print(table)
+            print_info("Next: pick a task ID and run bos task status <task_id>.")
         else:
             if is_json:
                 print(json.dumps(result))
@@ -320,7 +410,8 @@ def handle_task_list(args: argparse.Namespace) -> None:
         if is_json:
             print(json.dumps([]))
         else:
-            print_info("No tasks recorded yet (Offline).")
+            print_info("Daemon is offline, so remote task history is unavailable.")
+            print_info("Next: run bos daemon start, then retry bos task list.")
     except (OSError, ValueError) as e:
         if is_json:
             print(json.dumps({"status": "error", "message": str(e)}))
@@ -342,9 +433,11 @@ def handle_task_status(args: argparse.Namespace) -> None:
     try:
         result = bos_call("bos://execution/task/status", {"task_id": args.task_id})
         if result.get("status") == "success":
-            data = result.get("data", {})
+            data = _unwrap_success_data(result) or {}
             if is_json:
-                print(json.dumps(result))
+                normalized = dict(result)
+                normalized["data"] = data
+                print(json.dumps(normalized))
                 return
 
             console.rule(f"[bold magenta]Task Status: {args.task_id}")
@@ -360,6 +453,17 @@ def handle_task_status(args: argparse.Namespace) -> None:
 
             if data.get("error"):
                 console.print(f"[red]**Error**:[/] {data.get('error')}")
+            console.print(_task_status_next_step(args.task_id, data))
+        elif result.get("status") == "approval_required":
+            if is_json:
+                print(json.dumps(result))
+            else:
+                _emit_task_approval_required(
+                    result,
+                    failure_message=f"Task {args.task_id} is blocked",
+                    actor_label="task status",
+                )
+            sys.exit(EXIT_ERROR)
         else:
             if is_json:
                 print(json.dumps(result))
@@ -368,13 +472,13 @@ def handle_task_status(args: argparse.Namespace) -> None:
                 print_error_payload(
                     {
                         "error": {
-                            "code": result.get("error", {}).get("code", "unknown"),
-                            "message": result.get("message", "Failed to get task status"),
-                            "hint": "Check if the task ID is correct. Did you mean to run 'bos task list'?",
-                        }
-                    },
-                    "Status Error",
-                )
+                        "code": result.get("error", {}).get("code", "unknown"),
+                        "message": result.get("message", "Failed to get task status"),
+                        "hint": "Run 'bos task list' to pick a valid task ID.",
+                    }
+                },
+                "Status Error",
+            )
             sys.exit(EXIT_ERROR)
     except DaemonConnectionError:
         if is_json:
@@ -385,7 +489,10 @@ def handle_task_status(args: argparse.Namespace) -> None:
                     "error": {
                         "code": "daemon_unreachable",
                         "message": "Daemon unreachable",
-                        "hint": f"Try: bos daemon start — then retry bos task status {args.task_id}",
+                        "hint": (
+                            f"Run bos daemon start, then retry bos task status {args.task_id}. "
+                            "If startup keeps failing, run bos doctor."
+                        ),
                     }
                 },
                 "Daemon Error",

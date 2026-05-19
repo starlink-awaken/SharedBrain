@@ -1,0 +1,49 @@
+{
+  "lane": "TD-002",
+  "scope": "organs/D_Cloud",
+  "task": "Clear remaining Ruff ANN violations with behavior-preserving typing-only edits",
+  "ann_counts": {
+    "before": 23,
+    "after": 0
+  },
+  "changed_files": [
+    "organs/D_Cloud/__init__.py",
+    "organs/D_Cloud/organs/billing/bill_generator.py",
+    "organs/D_Cloud/organs/billing/models.py",
+    "organs/D_Cloud/organs/billing/stripe_integration.py",
+    "organs/D_Cloud/organs/billing/usage_tracker.py",
+    "organs/D_Cloud/organs/gateway/router.py",
+    "organs/D_Cloud/organs/tenant/manager.py",
+    "organs/D_Cloud/organs/tenant/middleware.py",
+    "organs/D_Cloud/organs/tenant/models.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Cloud --select ANN --output-format concise",
+      "phase": "before",
+      "result": "failed",
+      "summary": "Found 23 errors (ANN violations)."
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Cloud --select ANN --output-format concise",
+      "phase": "after",
+      "result": "passed",
+      "summary": "All checks passed."
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Cloud",
+      "phase": "after",
+      "result": "passed",
+      "summary": "All checks passed."
+    },
+    {
+      "command": ".venv/bin/python -m pytest tests/unit/cloud/test_billing.py tests/unit/cloud/test_gateway.py tests/unit/cloud/test_tenant.py",
+      "phase": "after",
+      "result": "passed",
+      "summary": "108 passed in 0.29s."
+    }
+  ],
+  "notes": [
+    "All applied changes are annotation-only and preserve runtime logic."
+  ]
+}

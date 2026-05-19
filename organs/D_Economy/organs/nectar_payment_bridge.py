@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Component
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'NectarPaymentBridge: Handles metabolic costs for swarm gene exchange.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nectar Payment Bridge ≡ Module
+# 内涵 ≝ {Nectar, Payment, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, NectarPaymentBridge)}
+# 功能 ⊢ {Nectar_Payment, Payment_Bridge, Bridge_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
@@ -33,7 +44,7 @@ class NectarPaymentBridge:
     负责在基因共享过程中执行经济结算。
     """
 
-    def __init__(self, ledger: EnergyLedger | None = None):
+    def __init__(self, ledger: EnergyLedger | None = None) -> None:
         self._ledger = ledger or get_ledger()
 
     async def pay_for_gene_async(self, sender_id: str, gene_name: str, amount: float = 10.0) -> bool:

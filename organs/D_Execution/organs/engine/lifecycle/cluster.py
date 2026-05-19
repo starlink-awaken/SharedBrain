@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cluster ≡ Module
+# 内涵 ≝ {Cluster}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Cluster)}
+# 功能 ⊢ {Init_Cluster, Execute_Cluster, Validate_Cluster}
+# =============================================================================
+
 """
 ---
 Type: Engine Submodule
@@ -14,7 +34,6 @@ state synchronization. Delegates connectivity state to ConnectivityManager.
 Does NOT hold worker data; only cluster topology metadata.
 """
 
-from __future__ import annotations
 
 import logging
 import time

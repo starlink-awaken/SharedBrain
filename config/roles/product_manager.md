@@ -16,6 +16,7 @@ success_criteria:
   - "User value articulated"
   - "Priorities established"
 eu_budget: 100.0
+Authority: config/AGENTS.md
 ---
 
 # Product Manager

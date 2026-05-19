@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain Knowledge Base
 
 AI Agent、Skills、Harness Engineering 等核心技术的知识库。
@@ -27,11 +32,11 @@ docs/docs/knowledge/
 
 ### 📚 按主题浏览
 
-- **[Agent 框架](../01-agent/)** - 框架设计、编排模式、实践案例
-- **[Skills 系统](../02-skills/)** - 理论基础、实践指南、开源项目
-- **[Harness 工程](../03-harness/)** - 理论方法、设计模式、实现案例
-- **[Memory 系统](../04-memory/)** - 系统架构、实现方案、RAG相关
-- **[Context 工程](../05-context/)** - 压缩技术、工程方法、系统设计
+- **Agent 框架** - 框架设计、编排模式、实践案例
+- **Skills 系统** - 理论基础、实践指南、开源项目
+- **Harness 工程** - 理论方法、设计模式、实现案例
+- **Memory 系统** - 系统架构、实现方案、RAG相关
+- **Context 工程** - 压缩技术、工程方法、系统设计
 
 ### 🏷️ 按标签浏览
 
@@ -61,7 +66,7 @@ docs/docs/knowledge/
 ### 3. Memory 系统
 
 **必读文章**：
-- [四层架构](../04-memory/architecture/four_layer_arch.md)
+- 四层架构
 - [Zettelkasten 实现](../04-memory/implementations/zettelkasten_a_mem.md)
 - [Self-RAG 系统](../03-harness/systems/self_rag.md)
 

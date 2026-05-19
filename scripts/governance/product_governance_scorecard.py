@@ -45,6 +45,62 @@ _CHANGE_SLICE_MODULE = _load_sibling_module(
     "product_governance_scorecard_change_slice",
     "validate_change_slice_baseline.py",
 )
+_GROWTH_CONSISTENCY_MODULE = _load_sibling_module(
+    "product_governance_scorecard_growth_consistency",
+    "validate_growth_consistency_baseline.py",
+)
+_GROWTH_LANE_TRUTHS_MODULE = _load_sibling_module(
+    "product_governance_scorecard_growth_lane_truths",
+    "validate_growth_lane_truths.py",
+)
+_ECOSYSTEM_TRUTHS_MODULE = _load_sibling_module(
+    "product_governance_scorecard_ecosystem_truths",
+    "validate_ecosystem_truths.py",
+)
+
+
+def _resolve_ecosystem_truth_dir(*paths: Path) -> Path:
+    parents = {path.parent.resolve() for path in paths}
+    if len(parents) != 1:
+        raise ValueError("ecosystem truth artifacts must live in one shared directory")
+    return next(iter(parents))
+
+
+def _validate_ecosystem_artifact(
+    *,
+    artifact_path: Path,
+    artifact_name: str,
+    required_keys: set[str],
+    strict: bool,
+) -> dict[str, Any]:
+    try:
+        if not artifact_path.exists():
+            raise ValueError(f"{artifact_name} not found at {artifact_path}")
+        payload = json.loads(artifact_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError(f"{artifact_name} root must be a JSON object")
+        missing = sorted(required_keys - set(payload.keys()))
+        if missing:
+            raise ValueError(f"{artifact_name} missing required keys: {', '.join(missing)}")
+        return {
+            "script": f"validate_{artifact_name}",
+            "status": "pass",
+            "exit_code": 0,
+            "artifact_path": str(artifact_path),
+            "version": payload.get("version"),
+            "timestamp": _now_iso(),
+        }
+    except (ValueError, json.JSONDecodeError, OSError) as exc:
+        status = "fail" if strict else "warn"
+        exit_code = 4 if strict else 2
+        return {
+            "script": f"validate_{artifact_name}",
+            "status": status,
+            "exit_code": exit_code,
+            "message": str(exc),
+            "artifact_path": str(artifact_path),
+            "timestamp": _now_iso(),
+        }
 
 
 def _safe_check(
@@ -74,6 +130,12 @@ def build_scorecard(
     registry_path: Path,
     fragments_dir: Path,
     change_slice_baseline_path: Path,
+    growth_consistency_baseline_path: Path,
+    growth_lane_truths_dir: Path,
+    ecosystem_adoption_gate_path: Path,
+    ecosystem_starter_kit_baseline_path: Path,
+    ecosystem_scenario_proof_bundle_path: Path,
+    ecosystem_operator_readiness_path: Path,
     changed_files: list[str] | None,
     strict: bool,
 ) -> dict[str, Any]:
@@ -108,6 +170,35 @@ def build_scorecard(
                 "head_ref": "HEAD",
             },
         ),
+        "growth_consistency_baseline": _safe_check(
+            name="validate_growth_consistency_baseline",
+            runner=_GROWTH_CONSISTENCY_MODULE.validate_growth_consistency_baseline,
+            strict=strict,
+            kwargs={
+                "baseline_path": growth_consistency_baseline_path,
+                "check_paths": True,
+            },
+        ),
+        "growth_lane_truths": _safe_check(
+            name="validate_growth_lane_truths",
+            runner=_GROWTH_LANE_TRUTHS_MODULE.validate_growth_lane_truths,
+            strict=strict,
+            kwargs={"truth_dir": growth_lane_truths_dir},
+        ),
+        "ecosystem_truths": _safe_check(
+            name="validate_ecosystem_truths",
+            runner=_ECOSYSTEM_TRUTHS_MODULE.validate_ecosystem_truths,
+            strict=strict,
+            kwargs={
+                "truth_dir": _resolve_ecosystem_truth_dir(
+                    ecosystem_adoption_gate_path,
+                    ecosystem_starter_kit_baseline_path,
+                    ecosystem_scenario_proof_bundle_path,
+                    ecosystem_operator_readiness_path,
+                ),
+                "check_paths": True,
+            },
+        ),
     }
 
     failing_checks = sorted(name for name, payload in checks.items() if payload["status"] == "fail")
@@ -139,6 +230,20 @@ def build_scorecard(
             "registry": str(registry_path),
             "fragments_dir": str(fragments_dir),
             "change_slice_baseline": str(change_slice_baseline_path),
+            "growth_consistency_baseline": str(growth_consistency_baseline_path),
+            "growth_lane_truths_dir": str(growth_lane_truths_dir),
+            "ecosystem_truths_dir": str(
+                _resolve_ecosystem_truth_dir(
+                    ecosystem_adoption_gate_path,
+                    ecosystem_starter_kit_baseline_path,
+                    ecosystem_scenario_proof_bundle_path,
+                    ecosystem_operator_readiness_path,
+                )
+            ),
+            "ecosystem_adoption_gate": str(ecosystem_adoption_gate_path),
+            "ecosystem_starter_kit_baseline": str(ecosystem_starter_kit_baseline_path),
+            "ecosystem_scenario_proof_bundle": str(ecosystem_scenario_proof_bundle_path),
+            "ecosystem_operator_readiness": str(ecosystem_operator_readiness_path),
         },
         "timestamp": _now_iso(),
     }
@@ -169,6 +274,36 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Path to change-slice baseline JSON",
     )
     parser.add_argument(
+        "--growth-consistency-baseline",
+        default="docs/04-releases/_truth/growth-consistency-baseline.json",
+        help="Path to growth consistency baseline JSON",
+    )
+    parser.add_argument(
+        "--growth-lane-truths-dir",
+        default="docs/04-releases/_truth",
+        help="Path to growth-lane truth artifact directory",
+    )
+    parser.add_argument(
+        "--ecosystem-adoption-gate",
+        default="docs/04-releases/_truth/ecosystem-adoption-gate.json",
+        help="Path to ecosystem adoption gate JSON",
+    )
+    parser.add_argument(
+        "--ecosystem-starter-kit-baseline",
+        default="docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
+        help="Path to ecosystem starter kit baseline JSON",
+    )
+    parser.add_argument(
+        "--ecosystem-scenario-proof-bundle",
+        default="docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+        help="Path to ecosystem scenario proof bundle JSON",
+    )
+    parser.add_argument(
+        "--ecosystem-operator-readiness",
+        default="docs/04-releases/_truth/ecosystem-operator-readiness.json",
+        help="Path to ecosystem operator readiness JSON",
+    )
+    parser.add_argument(
         "--changed-files-json",
         help="Optional JSON file with changed file paths (array of strings) to override git diff collection",
     )
@@ -193,6 +328,12 @@ def main(argv: list[str] | None = None) -> int:
         registry_path=Path(args.registry),
         fragments_dir=Path(args.fragments_dir),
         change_slice_baseline_path=Path(args.change_slice_baseline),
+        growth_consistency_baseline_path=Path(args.growth_consistency_baseline),
+        growth_lane_truths_dir=Path(args.growth_lane_truths_dir),
+        ecosystem_adoption_gate_path=Path(args.ecosystem_adoption_gate),
+        ecosystem_starter_kit_baseline_path=Path(args.ecosystem_starter_kit_baseline),
+        ecosystem_scenario_proof_bundle_path=Path(args.ecosystem_scenario_proof_bundle),
+        ecosystem_operator_readiness_path=Path(args.ecosystem_operator_readiness),
         changed_files=changed_files,
         strict=args.strict,
     )

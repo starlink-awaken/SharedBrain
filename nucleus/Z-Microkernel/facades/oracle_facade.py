@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Oracle Facade ≡ Module
+# 内涵 ≝ {Oracle, Facade}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, OracleFacade)}
+# 功能 ⊢ {Oracle_Facade, Init_Oracle, Validate_Facade}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -12,7 +32,6 @@ Provides a clean interface for Organs to access LLM inference services
 without directly importing from nucleus.Z_Microkernel.infrastructure.oracle.
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Any, ClassVar

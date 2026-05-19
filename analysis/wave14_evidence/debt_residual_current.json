@@ -1,0 +1,41 @@
+{
+  "wave": "wave14",
+  "lane": "debt-audit",
+  "generated_at": "2026-05-12T03:07:00Z",
+  "source": {
+    "tracker": "docs/25-implementation/milestones/tech-debt-tracker.md",
+    "focus_ids": [
+      "TD-002",
+      "TD-021",
+      "TD-023",
+      "TD-024"
+    ]
+  },
+  "residual_count": 4,
+  "residuals": [
+    {
+      "id": "TD-002",
+      "status": "IN_PROGRESS",
+      "priority": "P2",
+      "residual_reason": "status_not_resolved"
+    },
+    {
+      "id": "TD-021",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_reason": "status_not_resolved"
+    },
+    {
+      "id": "TD-023",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_reason": "status_not_resolved"
+    },
+    {
+      "id": "TD-024",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_reason": "status_not_resolved"
+    }
+  ]
+}

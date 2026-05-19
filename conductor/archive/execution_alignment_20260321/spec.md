@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Execution Engine Data Alignment (TRK-026-ALIGN)
 
 ## Overview

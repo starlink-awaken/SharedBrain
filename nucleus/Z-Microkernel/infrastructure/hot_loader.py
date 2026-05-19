@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Z-Microkernel
 Summary: 'HotLoader: Atomic runtime module reloading with syntax validation and rollback.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hot Loader ≡ Loader
+# 内涵 ≝ {Hot, Loader}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HotLoader)}
+# 功能 ⊢ {Hot_Loader, Init_Hot, Validate_Loader}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 import importlib

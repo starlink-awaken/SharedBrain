@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 知识流转分析 - 执行摘要
 
 **分析日期**: 2026-03-24

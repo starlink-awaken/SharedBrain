@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Core Steps ≡ Module
+# 内涵 ≝ {Core, Steps}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CoreSteps)}
+# 功能 ⊢ {Core_Steps, Init_Core, Validate_Steps}
+# =============================================================================
+
 # ---
 # domain: D-Logos
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -29,7 +48,7 @@ class ScanStep(PipelineStep):
         code_dir: Path | None = None,
         parallel: bool = True,
         max_workers: int = 4,
-    ):
+    ) -> None:
         super().__init__("scan")
         self.docs_dir = docs_dir
         self.code_dir = code_dir
@@ -90,7 +109,7 @@ class BatchScanStep(PipelineStep):
         parallel: bool = True,
         max_workers: int = 4,
         isolate_failures: bool = True,
-    ):
+    ) -> None:
         super().__init__("batch_scan")
         self.items = items
         self.parallel = parallel
@@ -210,7 +229,7 @@ class BatchScanStep(PipelineStep):
 class AlignStep(PipelineStep):
     """对齐步骤 - 分析文档-代码差异"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("align")
 
     def execute(self, context: dict, progress: ProgressInfo) -> StepResult:
@@ -270,7 +289,7 @@ class BatchAlignStep(PipelineStep):
         parallel: bool = True,
         max_workers: int = 4,
         isolate_failures: bool = True,
-    ):
+    ) -> None:
         super().__init__("batch_align")
         self.items = items
         self.parallel = parallel

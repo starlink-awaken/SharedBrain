@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import time
@@ -15,7 +17,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum
 from threading import Lock
-from typing import Any
+from typing import Protocol
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -96,6 +98,31 @@ class WorkerLockError(Exception):
     pass
 
 
+class _RoleStateStorageProtocol(Protocol):
+    def get_version(self, role_id: str) -> int: ...
+    def save(self, state: dict) -> bool: ...
+    def atomic_save(self, role_id: str, state: dict, expected_version: int) -> tuple[bool, str | None]: ...
+
+
+class _WorkerProtocol(Protocol):
+    def can_accept_task(self) -> bool: ...
+
+
+class _WorkerRegistryProtocol(Protocol):
+    def get_worker(self, worker_id: str) -> _WorkerProtocol | None: ...
+    def update_worker_status(self, worker_id: str, status: str) -> None: ...
+
+
+class _SessionProtocol(Protocol):
+    role_id: str
+    worker_id: str
+
+
+class _SessionStorageProtocol(Protocol):
+    def get(self, session_id: str) -> _SessionProtocol | None: ...
+    def update_session_status(self, session_id: str, status: str) -> None: ...
+
+
 class AtomicStateManager(BaseMembrane):
     """
     原子状态管理器
@@ -113,10 +140,10 @@ class AtomicStateManager(BaseMembrane):
 
     def __init__(
         self,
-        role_state_storage: Any | None = None,
-        session_storage: Any | None = None,
-        worker_registry: Any | None = None,
-    ):
+        role_state_storage: _RoleStateStorageProtocol | None = None,
+        session_storage: _SessionStorageProtocol | None = None,
+        worker_registry: _WorkerRegistryProtocol | None = None,
+    ) -> None:
         super().__init__(metadata_path="organs/D-Continuity/organs/state/atomic_state_manager.py")
         self.role_state_storage = role_state_storage
         self.session_storage = session_storage
@@ -375,7 +402,7 @@ class AtomicStateManager(BaseMembrane):
         session_id: str,
         status: TransactionStatus,
         error: str | None = None,
-    ):
+    ) -> None:
         """记录事务"""
         tx = Transaction(
             transaction_id=str(uuid.uuid4()),
@@ -433,7 +460,7 @@ def create_atomic_manager(
 class _SQLiteRoleStateStorage(BaseMembrane):
     """SQLite 后端的角色状态存储，供 AtomicStateManager 内部使用。"""
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         super().__init__()
         import sqlite3
 
@@ -487,7 +514,7 @@ class _SQLiteRoleStateStorage(BaseMembrane):
             _log.error("%s: %s", type(e).__name__, e)
             return False
 
-    def atomic_save(self, role_id: str, state: dict, expected_version: int):
+    def atomic_save(self, role_id: str, state: dict, expected_version: int) -> tuple[bool, str | None]:
         """乐观锁保存：仅当版本匹配时写入。返回 (success, error_msg)。"""
         import json
         import sqlite3
@@ -527,7 +554,7 @@ class _SQLiteRoleStateStorage(BaseMembrane):
 class _SQLiteAtomicStateManager(AtomicStateManager, BaseMembrane):
     """AtomicStateManager with SQLite-backed persistence."""
 
-    def __init__(self, db_path: str = ".bos_atomic_states.db"):
+    def __init__(self, db_path: str = ".bos_atomic_states.db") -> None:
         storage = _SQLiteRoleStateStorage(db_path)
         super().__init__(role_state_storage=storage)
         self._db_path = db_path

@@ -1,16 +1,14 @@
-from typing import Any
-
 from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
 
 class EnergyDistributor(BaseMembrane):
     ledger: Incomplete
-    def __init__(self, ledger=None) -> None: ...
+    def __init__(self, ledger: object | None = None) -> None: ...
     def distribute(
         self,
-        parent: Any,
-        children: list[Any],
+        parent: object,
+        children: list[object],
         strategy: str = "POOLING",
         explicit_shares: dict[str, float] | None = None,
     ) -> bool: ...

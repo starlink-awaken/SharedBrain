@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'EconomyController — top-level orchestrator for the D-Economy domain.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Economy Controller ≡ Module
+# 内涵 ≝ {Economy, Controller}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EconomyController)}
+# 功能 ⊢ {Economy_Controller, Init_Economy, Validate_Controller}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import sqlite3

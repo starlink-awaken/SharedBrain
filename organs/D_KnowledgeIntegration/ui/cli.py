@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -6,26 +8,40 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: Knowledge Integration command-line interface.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cli ≡ CLI
+# 内涵 ≝ {Cli}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Cli)}
+# 功能 ⊢ {Init_Cli, Execute_Cli, Validate_Cli}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
+import importlib
 import sys
 from pathlib import Path
 
 
-def _get_search_service_class():
-    from organs.D_Memory.organs import SearchService
+def _get_memory_service_class(service_name: str) -> type[object]:
+    try:
+        memory_services = importlib.import_module("organs.D_Memory.organs")
+    except (ImportError, ModuleNotFoundError, AttributeError) as exc:
+        raise RuntimeError("D-Memory services are unavailable") from exc
+    return getattr(memory_services, service_name)
 
-    return SearchService
+
+def _get_search_service_class() -> type[object]:
+    return _get_memory_service_class("SearchService")
 
 
-def _get_storage_service_class():
-    from organs.D_Memory.organs import StorageService
-
-    return StorageService
+def _get_storage_service_class() -> type[object]:
+    return _get_memory_service_class("StorageService")
 
 
 def cmd_add(args: argparse.Namespace) -> None:

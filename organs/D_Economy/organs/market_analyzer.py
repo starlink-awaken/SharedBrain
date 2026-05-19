@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -8,8 +10,16 @@ Layer: L3
 Authority: organs/D-Economy/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Market Analyzer ≡ Module
+# 内涵 ≝ {Market, Analyzer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MarketAnalyzer)}
+# 功能 ⊢ {Market_Analyzer, Init_Market, Validate_Analyzer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os
@@ -24,7 +34,7 @@ class MarketAnalyzer:
     职责: 根据系统实时状态计算 EU 扣费倍率。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._last_update = 0.0
         self._cached_multiplier = 1.0
         self._update_interval = 10.0  # 10秒刷新一次

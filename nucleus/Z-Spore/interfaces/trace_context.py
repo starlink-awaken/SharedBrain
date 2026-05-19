@@ -2,6 +2,16 @@ from __future__ import annotations
 
 """
 ---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+
+"""
+---
 Type: Interface
 Status: ACTIVE
 Version: 1.0.0

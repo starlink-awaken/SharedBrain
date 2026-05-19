@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Detect Api Drift ≡ API
+# 内涵 ≝ {Detect, Api, Drift}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, DetectApiDrift)}
+# 功能 ⊢ {Detect_Api, Api_Drift, Drift_Init}
+# =============================================================================
+
 """
 detect_api_drift.py
 
@@ -16,7 +36,6 @@ Usage:
   python3 scripts/detect_api_drift.py --repo-root /path/to/repo
 """
 
-from __future__ import annotations
 
 import argparse
 import os

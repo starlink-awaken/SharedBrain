@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Genesis
 # layer: organ
@@ -13,8 +15,16 @@ Layer: L3
 Summary: Computes real RL rewards from task execution outcomes.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Task Reward Computer ≡ Module
+# 内涵 ≝ {Task, Reward, Computer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TaskRewardComputer)}
+# 功能 ⊢ {Task_Reward, Reward_Computer, Computer_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import threading

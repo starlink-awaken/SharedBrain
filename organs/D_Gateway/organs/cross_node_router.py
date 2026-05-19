@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -24,6 +25,7 @@ import asyncio
 import json
 import logging
 import os
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 import httpx
@@ -33,7 +35,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -44,7 +46,11 @@ logger = logging.getLogger("bos.cross_node_router")
 _DISPATCH_TIMEOUT_SECONDS = 30.0
 
 
-async def _retry_with_backoff(fn, max_retries: int = 3, base_delay: float = 0.1):
+async def _retry_with_backoff(
+    fn: Callable[[], Awaitable[dict[str, Any] | None]],
+    max_retries: int = 3,
+    base_delay: float = 0.1,
+) -> dict[str, Any] | None:
     """Retry *fn* with exponential back-off on transient network errors.
 
     Args:
@@ -74,7 +80,7 @@ class CrossNodeRouter(BaseMembrane):
     (Phase 2)
     """
 
-    def __init__(self, node_registry=None):
+    def __init__(self, node_registry: object | None = None) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/cross_node_router.py")
         self.registry = node_registry
         if not self.registry:
@@ -136,7 +142,7 @@ class CrossNodeRouter(BaseMembrane):
             )
         headers = {"Authorization": f"Bearer {_cluster_key}"}
 
-        async def _do_dispatch():
+        async def _do_dispatch() -> dict[str, Any] | None:
             async with httpx.AsyncClient(timeout=30.0) as client:
                 try:
                     response = await client.post(url, json=task_payload, headers=headers)

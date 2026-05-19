@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Assistant ≡ Module
+# 内涵 ≝ {Bos, Assistant}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BosAssistant)}
+# 功能 ⊢ {Bos_Assistant, Init_Bos, Validate_Assistant}
+# =============================================================================
+
 # ---
 # Type: Tool
 # Layer: L0
@@ -16,7 +36,6 @@ Usage:
     bos_assistant.py --status
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib.util

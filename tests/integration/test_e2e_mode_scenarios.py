@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test E2e Mode Scenarios ≡ Test
+# 内涵 ≝ {Test, E2e, Mode, Scenarios}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestE2eModeScenarios)}
+# 功能 ⊢ {Test_E2e, E2e_Mode, Mode_Init}
+# =============================================================================
+
 # ---
 # domain: integration
 # layer: test
@@ -14,7 +34,6 @@ Run::
         --timeout=60 --tb=long --override-ini="addopts="
 """
 
-from __future__ import annotations
 
 import importlib
 import json
@@ -55,7 +74,7 @@ class TestPossessionMode:
 
     @pytest.fixture()
     def interfaces_mod(self):
-        return _import("nucleus.interfaces.possession")
+        return _import("nucleus.Z_Spore.interfaces.possession")
 
     @pytest.fixture()
     def mcp_mod(self):
@@ -306,7 +325,7 @@ class TestSwarmMode:
 
     @pytest.fixture()
     def swarm_interfaces(self):
-        return _import("nucleus.interfaces.swarm")
+        return _import("nucleus.Z_Spore.interfaces.swarm")
 
     @pytest.fixture()
     def slm_mod(self):

@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib
@@ -14,6 +16,7 @@ import logging
 import os
 import threading
 import time
+from collections.abc import Callable
 from typing import Any
 
 from nucleus.Z_Microkernel.mesh.protocols.bos_agent_router_bridge import (
@@ -70,7 +73,7 @@ except (ImportError, ModuleNotFoundError):
 logger = logging.getLogger("bos_daemon.cli_avatar_worker")
 
 
-def _get_harvest_context_injector_factory() -> Any | None:
+def _get_harvest_context_injector_factory() -> Callable[..., object] | None:
     try:
         context_injector_mod = importlib.import_module(
             "organs.D_KnowledgeIntegration.services.context_injector"
@@ -92,7 +95,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
 
     def __init__(
         self, worker_id: str, cli_command: list[str], persona: str, capabilities: list[str]
-    ):
+    ) -> None:
         super().__init__()
         self.worker_id = worker_id
         self.cli_command = cli_command  # e.g., ["claude", "-p"]

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 4. 未来演进深度分析
 
 ## 4.1 成熟度演进路线图

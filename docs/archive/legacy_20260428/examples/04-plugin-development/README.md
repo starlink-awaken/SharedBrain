@@ -24,8 +24,8 @@ my_plugin/
 
 ## Documentation
 
-- [Extension Development Guide](../../docs/01-users/03-guides/extension-dev.md)
-- [Plugin Migration Guide](../../docs/02-developers/04-plugin-dev/plugin-migration.md)
+- [Extension Development Guide](../../../../02-developers/04-plugin-dev/extension-dev.md)
+- [Plugin Migration Guide](../../../../02-developers/04-plugin-dev/plugin-migration.md)
 
 ## Getting Started
 

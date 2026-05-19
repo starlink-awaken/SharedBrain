@@ -1,0 +1,17 @@
+{
+  "waiver_id": "w14-m2-td002-typing-slice-c-waiver-001",
+  "todo_id": "w14-m2-td002-typing-slice-c",
+  "owner": "wave14-typing-lane-owner",
+  "reason": "Typing slice implementation and focused validations are complete, but the required broad filtered test command includes pre-existing D-Memory fail-fast/order-sensitive failures unrelated to modified control-plane contract files.",
+  "created_at": "2026-05-12T03:07:00Z",
+  "evidence": {
+    "typing_slice_artifact": "analysis/wave14_evidence/td002_typing_slice_c.json",
+    "failing_command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no -k \"workflow or execution or governance or memory\"",
+    "failing_tests_prefix": "tests/unit/organs/D-Memory/test_nks_consensus_wiring.py",
+    "independent_probe": ".venv/bin/python -m pytest tests/unit/organs/D-Memory/test_nks_consensus_wiring.py -q --override-ini=\"addopts=\" --tb=no"
+  },
+  "next_target": {
+    "date": "2026-05-26",
+    "follow_up": "stabilize D-Memory fail-fast import tests to eliminate order-sensitive module cache pollution in filtered runs"
+  }
+}

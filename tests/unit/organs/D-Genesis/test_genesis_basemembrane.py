@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -9,8 +11,16 @@ Summary: 'BaseMembrane compliance sweep — D-Genesis 20%→75% coverage.'
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Genesis Basemembrane ≡ Test
+# 内涵 ≝ {Test, Genesis, Basemembrane}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestGenesisBasemembrane)}
+# 功能 ⊢ {Test_Genesis, Genesis_Basemembrane, Basemembrane_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # BaseMembrane compliance: verifies all newly converted D-Genesis classes

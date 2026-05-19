@@ -1,5 +1,3 @@
-from typing import Any
-
 from _typeshed import Incomplete
 
 from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
@@ -18,4 +16,6 @@ class NKSTaskPlanner(BaseMembrane):
     worker_id: Incomplete
     success: Incomplete
     output: Incomplete
-    def plan_and_execute(self, tasks: list[dict[str, Any]], worker_fn: Any = None) -> list[Any]: ...
+    def plan_and_execute(
+        self, tasks: list[dict[str, object]], worker_fn: object | None = None
+    ) -> list[object]: ...

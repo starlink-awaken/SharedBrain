@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Archetype
@@ -7,10 +9,19 @@ Status: PLANNED
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Hybrid intent classifier using rules for SIMPLE cases and LLM for COMPLEX cases.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Intent Classifier Llm ≡ Module
+# 内涵 ≝ {Intent, Classifier, Llm}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IntentClassifierLlm)}
+# 功能 ⊢ {Intent_Classifier, Classifier_Llm, Llm_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from dataclasses import dataclass

@@ -4,8 +4,18 @@ Type: Scenario
 Status: ACTIVE
 Version: 1.0.0
 Summary: Hive Immune Response Demo - Simulating Hard Crash and Collective RCA.
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Scenario F Swarm Rca ≡ Module
+# 内涵 ≝ {Scenario, F, Swarm, Rca}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ScenarioFSwarmRca)}
+# 功能 ⊢ {Scenario_F, F_Swarm, Swarm_Init}
+# =============================================================================
+
 
 import asyncio
 import os

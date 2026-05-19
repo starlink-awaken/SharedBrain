@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # SharedBrain B-OS 系统功能全面梳理报告
 
 > 生成时间: 2026-04-04  

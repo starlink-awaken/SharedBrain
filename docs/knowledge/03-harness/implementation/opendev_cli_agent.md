@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # OpenDev：CLI原生的AI编程智能体
 
 来源: https://zhuanlan.zhihu.com/p/2018777786983163094

@@ -73,7 +73,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/50-reference/5
 - [../../20-architecture/README.md](../../20-architecture/README.md) — architecture navigator
 - [../../20-architecture/40-vnext-layer-model.md](../../20-architecture/40-vnext-layer-model.md) — formal current-state layer model
 - [../../20-architecture/41-hive-continuum-contract-map.md](../../20-architecture/41-hive-continuum-contract-map.md) — control-plane and federation contract map
-- [../../../docs/archive/root_cleanup_20260428/SOUL.md](../../../docs/archive/root_cleanup_20260428/SOUL.md) — constitutional source
+- ../../../docs/archive/root_cleanup_20260428/SOUL.md — constitutional source
 
 ## 🔄 如何更新本文件
 
@@ -239,8 +239,8 @@ So the updated mental model is:
 ## Post-PR13 / current operator approval journey
 
 - Cluster-scope `bos://hive/federate/*` calls and cluster-scope `bos://memory/export|transfer|archive|restore` calls can return `approval_required` with a durable `DecisionProposalRecord`.
-- `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos federation approval-pending`, and `bos federation approval-show` are current read surfaces over the same queued approval truth. The CLI command names remain under `bos federation` for operator compatibility even when the proposal is not federation-specific.
-- `POST /approval/submit` and `bos federation approval-submit` are the current operator write surfaces across both federation and legacy continuity approvals; `DecisionProposalRecord` / `ApprovalRequest` remain the control-plane truth contracts.
+- `GET /approval/pending`, `GET /approval/pending/{proposal_id}`, `bos approval pending --limit 10`, and `bos approval show <proposal_id>` are the current read surfaces over the same queued approval truth. `bos federation approval-pending` and `bos federation approval-show` remain compatibility aliases only for older operator flows.
+- `POST /approval/submit` and `bos approval submit <proposal_id> --approver <name> --reason <text>` are the preferred operator write surfaces across both federation and legacy continuity approvals; `bos federation approval-submit` remains a compatibility alias and `DecisionProposalRecord` / `ApprovalRequest` remain the control-plane truth contracts.
 
 ## See also
 
@@ -248,4 +248,4 @@ So the updated mental model is:
 - [`docs/20-architecture/README.md`](../../20-architecture/README.md) — architecture navigator
 - [`docs/20-architecture/40-vnext-layer-model.md`](../../20-architecture/40-vnext-layer-model.md) — formal current-state layer model
 - [`docs/20-architecture/41-hive-continuum-contract-map.md`](../../20-architecture/41-hive-continuum-contract-map.md) — control-plane and federation contract map
-- [`docs/archive/root_cleanup_20260428/SOUL.md`](../../../docs/archive/root_cleanup_20260428/SOUL.md) — constitutional source
+- `docs/archive/root_cleanup_20260428/SOUL.md` — constitutional source
