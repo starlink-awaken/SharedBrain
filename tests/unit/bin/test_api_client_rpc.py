@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,8 +9,16 @@ Authority: bin/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Api Client Rpc ≡ Test
+# 内涵 ≝ {Test, Api, Client, Rpc}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestApiClientRpc)}
+# 功能 ⊢ {Test_Api, Api_Client, Client_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import io
 import json
@@ -101,6 +111,54 @@ def test_bos_call_uses_active_possession_session_for_execution_calls(
                     "characteristics": {"constraints": []},
                 },
             }
+        if path == "/bos/rpc":
+            captured["path"] = path
+            captured["method"] = method
+            captured["payload"] = payload
+            return {"status": "success"}
+        raise AssertionError(f"Unexpected path: {path}")
+
+    monkeypatch.setattr(client, "make_request", _fake_make_request)
+
+    result = client.bos_call("bos://execution/task/list", {"limit": 2})
+
+    assert result == {"status": "success"}
+    assert captured["path"] == "/bos/rpc"
+    assert captured["method"] == "POST"
+    rpc_payload = captured["payload"]
+    assert isinstance(rpc_payload, dict)
+    params = rpc_payload["params"]
+    assert params["limit"] == 2
+    envelope = params["_control_plane"]
+    assert envelope["role_state"]["role_id"] == "engineer"
+    assert envelope["role_state"]["session_id"] == "session-123"
+    assert envelope["policies"] == [
+        {
+            "role_id": "engineer",
+            "resource": "bos://execution/*",
+            "action": "call",
+            "effect": "allow",
+            "reason": "active possession session",
+        }
+    ]
+
+
+def test_bos_call_falls_back_to_local_session_when_session_fetch_is_unreachable(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+):
+    import bin.bos_cli.api_client as client
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".bos_session").write_text(
+        json.dumps({"session_id": "session-123", "role_id": "engineer"})
+    )
+
+    captured: dict[str, object] = {}
+
+    def _fake_make_request(path: str, method: str = "GET", payload: dict | None = None) -> dict:
+        if path == "/bos/session/session-123":
+            raise client.DaemonConnectionError("offline")
         if path == "/bos/rpc":
             captured["path"] = path
             captured["method"] = method

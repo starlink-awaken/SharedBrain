@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import collections
 import contextlib
@@ -16,6 +18,7 @@ import math
 import os
 import threading
 import time
+from collections.abc import Generator
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
@@ -26,7 +29,7 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 _event_bus = None
 
 
-def _get_event_bus():
+def _get_event_bus() -> object | None:
     global _event_bus
     if _event_bus is None:
         try:
@@ -135,21 +138,26 @@ class _LRUDict(collections.OrderedDict):
         super().__init__()
         self.maxsize = maxsize
 
-    def __setitem__(self, key, value):
+    def __setitem__(self, key: object, value: object) -> None:
         super().__setitem__(key, value)
         self.move_to_end(key)
         if len(self) > self.maxsize:
             oldest = next(iter(self))
             del self[oldest]
 
-    def __getitem__(self, key):
+    def __getitem__(self, key: object) -> object:
         value = super().__getitem__(key)
         self.move_to_end(key)
         return value
 
 
 class HoloMemory(BaseMembrane):
-    """负责管理短时工作记忆 (WM) 与 长时固化记忆 (LTM) 的生命周期。"""
+    """负责管理短时工作记忆 (WM) 与 长时固化记忆 (LTM) 的生命周期。
+
+    Structured fact persistence remains owned by FactGraph. The graph-oriented
+    helper methods in this class are compatibility shims that delegate to an
+    explicit FactGraph seam instead of storing graph state inside HoloMemory.
+    """
 
     _WM_MAX_SIZE: int = int(os.environ.get("BOS_WM_MAX_SIZE", "1000"))
     MAX_WM_SIZE = _WM_MAX_SIZE  # backward-compat alias
@@ -167,12 +175,19 @@ class HoloMemory(BaseMembrane):
         "temporary": 0.001,  # ~18min decay to 0.7
     }
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(
+        self,
+        db_path: str | None = None,
+        fact_graph: Any | None = None,
+    ) -> None:
         # BaseMembrane 继承
         super().__init__(metadata_path="D-Memory/organs/holo_memory.py")
         self.db_path = db_path or os.environ.get(
             "BOS_MEMORY_DB", str(ProjectPaths.get_db_path("memory", "memory.db"))
         )
+        self._fact_graph = fact_graph
+        self._fact_graph_seam = fact_graph
+        self._fact_graph_resolver = get_fact_graph
         # Working Memory (WM) — LRU-evicting dict; bounded by _WM_MAX_SIZE
         self._wm: _LRUDict = _LRUDict(maxsize=self._WM_MAX_SIZE)
         self._wm_lock: threading.Lock = threading.Lock()
@@ -184,6 +199,13 @@ class HoloMemory(BaseMembrane):
         self.initialize()
         # Flow tracker for monitoring memory transitions (v1.4)
         self._flow_tracker = self.MemoryFlowTracker()
+
+    def _get_fact_graph(self) -> Any:
+        """Return the delegated FactGraph owner for structured fact operations."""
+        if self._fact_graph_seam is None:
+            self._fact_graph_seam = self._fact_graph_resolver()
+            self._fact_graph = self._fact_graph_seam
+        return self._fact_graph_seam
 
     def _open_connection(self) -> tuple[SQLiteRelationalProvider, Any]:
         provider = SQLiteRelationalProvider(self.db_path)
@@ -203,7 +225,7 @@ class HoloMemory(BaseMembrane):
         return provider, conn
 
     @contextlib.contextmanager
-    def _get_connection(self):
+    def _get_connection(self) -> Generator[Any]:
         provider, conn = self._open_connection()
         try:
             yield conn
@@ -575,12 +597,28 @@ class HoloMemory(BaseMembrane):
         )
         return result
 
+    def _persist_wm_node_to_ltm(self, key: str) -> tuple[bool, MNode | None]:
+        """Persist a WM node without dropping it on LTM write failure."""
+        with self._wm_lock:
+            node = self._wm.get(key)
+        if node is None:
+            return False, None
+
+        success = self._persist_to_ltm(node)
+        if not success:
+            return False, node
+
+        with self._wm_lock:
+            current = self._wm.get(key)
+            if current is node:
+                self._wm.pop(key, None)
+        return True, node
+
     # 修改 consolidate 方法来触发流动追踪
     def consolidate(self, key: str) -> bool:
         """固化 WM 节点至 LTM。"""
-        with self._wm_lock:
-            node = self._wm.pop(key, None)
-        if not node:
+        success, node = self._persist_wm_node_to_ltm(key)
+        if not success or node is None:
             return False
         # 记录流动事件
         self._flow_tracker.record(
@@ -590,30 +628,25 @@ class HoloMemory(BaseMembrane):
             to_tier="ltm",
             metadata={"importance": node.importance},
         )
-        return self._persist_to_ltm(node)
+        return True
 
     # 修改 _auto_consolidate 方法来触发流动追踪
     def _auto_consolidate(self, key: str) -> None:
         """自动固化: 静默尝试将节点固化到 LTM，失败不影响主流程。"""
         try:
-            with self._wm_lock:
-                node = self._wm.get(key)
-                if not node:
-                    return
-                # 从 WM 移除
-                self._wm.pop(key, None)
-
-            # 尝试持久化（不抛出异常）
-            success = self._persist_to_ltm(node)
+            success, node = self._persist_wm_node_to_ltm(key)
+            if node is None:
+                return
             # 记录流动事件
-            self._flow_tracker.record(
-                event_type="auto_consolidate",
-                key=key,
-                from_tier="wm",
-                to_tier="ltm",
-                metadata={"importance": node.importance, "success": success},
-            )
-            _log.debug("🧠 [HoloMemory] Auto-consolidated: %s", key)
+            if success:
+                self._flow_tracker.record(
+                    event_type="auto_consolidate",
+                    key=key,
+                    from_tier="wm",
+                    to_tier="ltm",
+                    metadata={"importance": node.importance, "success": success},
+                )
+                _log.debug("🧠 [HoloMemory] Auto-consolidated: %s", key)
         except Exception as exc:  # noqa: BLE001
             # 静默失败，不影响主流程
             _log.warning("🧠 [HoloMemory] Auto-consolidate failed for %s: %s", key, exc)
@@ -705,11 +738,12 @@ class HoloMemory(BaseMembrane):
 
     def extract_and_store_facts(self, source_text: str, source_uri: str) -> int:
         """
-        从文本中提取三元组并存入图谱。
+        从文本中提取三元组并委托 FactGraph 存入结构化事实。
         注意：此处为快速落地，目前支持处理预格式化的 JSON 数组 `[{"sub": "A", "pred": "B", "obj": "C"}]`。
         如果接入真实的 LLM Gateway，可以在此进行 NLP 抽取。
         """
         facts_added = 0
+        fact_graph = self._get_fact_graph()
         try:
             # 尝试作为 JSON 解析
             data = json.loads(source_text)
@@ -717,7 +751,7 @@ class HoloMemory(BaseMembrane):
                 for item in data:
                     if "sub" in item and "pred" in item and "obj" in item:
                         metadata = {"source_uri": source_uri, **item.get("metadata", {})}
-                        get_fact_graph().add_fact(item["sub"], item["pred"], item["obj"], metadata)
+                        fact_graph.add_fact(item["sub"], item["pred"], item["obj"], metadata)
                         facts_added += 1
         except json.JSONDecodeError:
             # 如果不是 JSON，暂时回退（需要 LLM 抽取）
@@ -728,8 +762,12 @@ class HoloMemory(BaseMembrane):
     def query_graph(
         self, start_entity: str, max_depth: int = 2, direction: str = "forward"
     ) -> list[dict[str, Any]]:
-        """执行图谱的递归查询"""
-        return get_fact_graph().recursive_query(start_entity, max_depth=max_depth, direction=direction)
+        """执行 FactGraph 的递归查询（HoloMemory 不拥有图谱存储）。"""
+        return self._get_fact_graph().recursive_query(
+            start_entity,
+            max_depth=max_depth,
+            direction=direction,
+        )
 
     def keyword_search(self, query: str, limit: int = 5) -> list[dict[str, Any]]:
         """Full-text search using FTS5."""

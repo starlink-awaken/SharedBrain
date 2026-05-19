@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -60,6 +61,43 @@ from .state_machine import SymphonyStateMachine
 _log = logging.getLogger(__name__)
 logger = logging.getLogger(__name__)
 
+USING_BASE_MEMBRANE_FALLBACK = False
+FALLBACK_BASE_MEMBRANE_PUBLIC_API = (
+    "__init__",
+    "initialize",
+    "shutdown",
+    "call",
+    "status",
+)
+
+
+def _load_optional_thinking_bridge() -> type[Any] | None:
+    """Resolve the optional thinking bridge without leaking import ownership."""
+    try:
+        from .thinking_bridge import SymphonyThinkingBridge  # noqa: PLC0415
+    except ImportError:
+        return None
+    return SymphonyThinkingBridge
+
+
+def _annotate_thinking_note(
+    state_machine: SymphonyStateMachine,
+    thinking_bridge: type[Any] | None,
+    stage: SymphonyStage,
+) -> None:
+    """Best-effort stage note enrichment; never blocks transitions."""
+    if thinking_bridge is None:
+        return
+    try:
+        path = thinking_bridge.get_thinking_path(stage.name)
+        if path is None or state_machine._current_stage_entry is None:  # noqa: SLF001
+            return
+        state_machine._current_stage_entry.notes = (  # noqa: SLF001
+            f"thinking:{path.name}|mode:{path.mode.value if path.mode else 'none'}"
+        )
+    except (AttributeError, TypeError, ValueError):  # noqa: BLE001
+        return
+
 
 if TYPE_CHECKING:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -67,6 +105,7 @@ else:
     try:
         from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
     except (ModuleNotFoundError, ImportError):
+        USING_BASE_MEMBRANE_FALLBACK = True
 
         class BaseMembrane:
             """Minimal stub used when the nucleus is not present."""
@@ -122,13 +161,7 @@ class StageManager(BaseMembrane):
             "on_complete": [],
         }
         # Non-invasive ThinkingBridge — lazy import, never raises
-        self._thinking_bridge = None
-        try:
-            from .thinking_bridge import SymphonyThinkingBridge  # noqa: PLC0415
-
-            self._thinking_bridge = SymphonyThinkingBridge
-        except ImportError:
-            pass
+        self._thinking_bridge = _load_optional_thinking_bridge()
 
     def start(self, task: dict[str, Any]) -> TransitionResult:
         """
@@ -181,18 +214,7 @@ class StageManager(BaseMembrane):
             self._notify_callbacks("on_enter", stage)
             self._notify_callbacks("on_transition", current, stage)
 
-            # Non-invasive ThinkingBridge: annotate latest stage history entry
-            try:
-                if self._thinking_bridge is not None:
-                    path = self._thinking_bridge.get_thinking_path(stage.name)
-                    if path is not None:
-                        self._state_machine.get_stage_history()
-                        # Also annotate the current (in-progress) entry via state machine
-                        if self._state_machine._current_stage_entry is not None:  # noqa: SLF001 # type: ignore[attr-defined]
-                            note = f"thinking:{path.name}|mode:{path.mode.value if path.mode else 'none'}"
-                            self._state_machine._current_stage_entry.notes = note  # noqa: SLF001 # type: ignore[attr-defined]
-            except (AttributeError, TypeError, ValueError):  # noqa: BLE001
-                pass  # never break stage transitions
+            _annotate_thinking_note(self._state_machine, self._thinking_bridge, stage)
 
             # 检查是否完成
             if stage == SymphonyStage.COMPLETE:

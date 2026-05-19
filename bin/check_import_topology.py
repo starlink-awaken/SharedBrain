@@ -14,6 +14,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 TEST_ROOT = PROJECT_ROOT / "tests"
 ORGANS_ROOT = PROJECT_ROOT / "organs"
+DEMO_EXPERIMENTS_ROOT = PROJECT_ROOT / "demos" / "experiments"
 ALLOWED_MODULE_SCOPE_MUTATION_FILES = {
     TEST_ROOT / "unit" / "bootstrap.py",
     TEST_ROOT / "integration" / "bootstrap.py",
@@ -52,7 +53,7 @@ def _is_sys_path_mutation_call(
     node: ast.Call, *, sys_aliases: set[str], sys_path_aliases: set[str]
 ) -> bool:
     func = node.func
-    if not isinstance(func, ast.Attribute) or func.attr not in {"insert", "append", "extend"}:
+    if not isinstance(func, ast.Attribute) or func.attr not in {"insert", "append", "extend", "pop"}:
         return False
     value = func.value
     if isinstance(value, ast.Name):
@@ -168,31 +169,112 @@ def _literal_module_from_dynamic_import_call(
     importlib_aliases: set[str],
     import_module_aliases: set[str],
     builtin_import_aliases: set[str],
+    builtins_aliases: set[str],
+    literal_module_name_aliases: dict[str, str] | None = None,
 ) -> str | None:
+    module_name_arg = _dynamic_import_module_name_arg(
+        node,
+        importlib_aliases=importlib_aliases,
+        import_module_aliases=import_module_aliases,
+        builtin_import_aliases=builtin_import_aliases,
+        builtins_aliases=builtins_aliases,
+    )
+    if module_name_arg is None:
+        return None
+    return _resolve_literal_module_name(
+        module_name_arg,
+        literal_module_name_aliases=literal_module_name_aliases,
+    )
+
+
+def _dynamic_import_module_name_arg(
+    node: ast.expr,
+    *,
+    importlib_aliases: set[str],
+    import_module_aliases: set[str],
+    builtin_import_aliases: set[str],
+    builtins_aliases: set[str],
+) -> ast.expr | None:
     if not isinstance(node, ast.Call):
+        return None
+    func = node.func
+    is_dynamic_import_call = False
+    if isinstance(func, ast.Name):
+        is_dynamic_import_call = func.id in import_module_aliases | builtin_import_aliases
+    elif isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name):
+        is_dynamic_import_call = (
+            (func.attr == "import_module" and func.value.id in importlib_aliases)
+            or (func.attr == "__import__" and func.value.id in builtins_aliases)
+        )
+    if not is_dynamic_import_call:
         return None
     module_name_arg: ast.expr | None = node.args[0] if node.args else None
     if module_name_arg is None:
         keyword_name_arg = next((kw.value for kw in node.keywords if kw.arg == "name"), None)
         if isinstance(keyword_name_arg, ast.expr):
             module_name_arg = keyword_name_arg
-    if module_name_arg is None:
-        return None
-    if not isinstance(module_name_arg, ast.Constant) or not isinstance(module_name_arg.value, str):
-        return None
-    func = node.func
-    if isinstance(func, ast.Name):
-        if func.id in import_module_aliases | builtin_import_aliases:
-            return module_name_arg.value
-        return None
-    if (
-        isinstance(func, ast.Attribute)
-        and func.attr == "import_module"
-        and isinstance(func.value, ast.Name)
-        and func.value.id in importlib_aliases
-    ):
+    return module_name_arg
+
+
+def _resolve_literal_module_name(
+    module_name_arg: ast.expr,
+    *,
+    literal_module_name_aliases: dict[str, str] | None = None,
+) -> str | None:
+    if isinstance(module_name_arg, ast.NamedExpr):
+        resolved_named_expr = _resolve_literal_module_name(
+            module_name_arg.value,
+            literal_module_name_aliases=literal_module_name_aliases,
+        )
+        if (
+            resolved_named_expr is not None
+            and literal_module_name_aliases is not None
+            and isinstance(module_name_arg.target, ast.Name)
+        ):
+            literal_module_name_aliases[module_name_arg.target.id] = resolved_named_expr
+        return resolved_named_expr
+    if isinstance(module_name_arg, ast.Constant) and isinstance(module_name_arg.value, str):
         return module_name_arg.value
+    if (
+        literal_module_name_aliases is not None
+        and isinstance(module_name_arg, ast.Name)
+        and module_name_arg.id in literal_module_name_aliases
+    ):
+        return literal_module_name_aliases[module_name_arg.id]
     return None
+
+
+def _is_import_module_getattr_alias(
+    node: ast.expr, *, importlib_aliases: set[str], getattr_aliases: set[str]
+) -> bool:
+    if not isinstance(node, ast.Call):
+        return False
+    if not isinstance(node.func, ast.Name) or node.func.id not in getattr_aliases:
+        return False
+    if len(node.args) < 2:
+        return False
+    module_obj, attr_name = node.args[0], node.args[1]
+    return (
+        isinstance(module_obj, ast.Name)
+        and module_obj.id in importlib_aliases
+        and isinstance(attr_name, ast.Constant)
+        and attr_name.value == "import_module"
+    )
+
+
+def _iter_name_bindings(target: ast.expr, value: ast.expr) -> list[tuple[str, ast.expr]]:
+    if isinstance(target, ast.Name):
+        return [(target.id, value)]
+    if (
+        isinstance(target, (ast.Tuple, ast.List))
+        and isinstance(value, (ast.Tuple, ast.List))
+        and len(target.elts) == len(value.elts)
+    ):
+        bindings: list[tuple[str, ast.expr]] = []
+        for nested_target, nested_value in zip(target.elts, value.elts, strict=False):
+            bindings.extend(_iter_name_bindings(nested_target, nested_value))
+        return bindings
+    return []
 
 
 class _ModuleScopeMutationVisitor(ast.NodeVisitor):
@@ -200,6 +282,7 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self._path = path
         self._check_env_mutations = check_env_mutations
         self._scope_depth = 0
+        self._uncertain_control_flow_depth = 0
         self._sys_aliases: set[str] = {"sys", "_sys"}
         self._sys_runtime_aliases: set[str] = set()
         self._sys_path_aliases: set[str] = set()
@@ -215,8 +298,29 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self._os_environ_mutation_aliases: set[str] = set()
         self._importlib_aliases: set[str] = {"importlib", "_importlib"}
         self._import_module_aliases: set[str] = set()
+        self._getattr_aliases: set[str] = {"getattr"}
         self._builtin_import_aliases: set[str] = {"__import__"}
+        self._builtins_aliases: set[str] = {"builtins", "_builtins"}
+        self._literal_module_name_aliases: dict[str, str] = {}
+        self._seen_nonliteral_dynamic_import_sites: set[tuple[int, int]] = set()
         self.violations: list[ImportTopologyViolation] = []
+
+    def _in_uncertain_control_flow(self) -> bool:
+        return self._uncertain_control_flow_depth > 0
+
+    def _visit_module_scope_uncertain_statements(self, statements: list[ast.stmt]) -> None:
+        self._uncertain_control_flow_depth += 1
+        try:
+            for statement in statements:
+                self.visit(statement)
+        finally:
+            self._uncertain_control_flow_depth -= 1
+
+    @staticmethod
+    def _static_bool(test: ast.expr) -> bool | None:
+        if isinstance(test, ast.Constant) and isinstance(test.value, bool):
+            return test.value
+        return None
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
         self._scope_depth += 1
@@ -238,6 +342,33 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
         self.generic_visit(node)
         self._scope_depth -= 1
 
+    def visit_If(self, node: ast.If) -> None:
+        if self._scope_depth == 0:
+            self.visit(node.test)
+            static_bool = self._static_bool(node.test)
+            if static_bool is True:
+                for statement in node.body:
+                    self.visit(statement)
+                return
+            if static_bool is False:
+                for statement in node.orelse:
+                    self.visit(statement)
+                return
+            self._visit_module_scope_uncertain_statements(node.body)
+            self._visit_module_scope_uncertain_statements(node.orelse)
+            return
+        self.generic_visit(node)
+
+    def visit_Try(self, node: ast.Try) -> None:
+        if self._scope_depth == 0:
+            self._visit_module_scope_uncertain_statements(node.body)
+            for handler in node.handlers:
+                self._visit_module_scope_uncertain_statements(handler.body)
+            self._visit_module_scope_uncertain_statements(node.orelse)
+            self._visit_module_scope_uncertain_statements(node.finalbody)
+            return
+        self.generic_visit(node)
+
     def visit_Import(self, node: ast.Import) -> None:
         if self._scope_depth == 0:
             for alias in node.names:
@@ -250,6 +381,8 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     self._os_aliases.add(alias_name)
                 elif alias.name == "importlib":
                     self._importlib_aliases.add(alias_name)
+                elif alias.name == "builtins":
+                    self._builtins_aliases.add(alias_name)
         self.generic_visit(node)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
@@ -270,12 +403,40 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     self._os_environ_aliases.add(imported_name)
                 elif module == "importlib" and alias.name == "import_module":
                     self._import_module_aliases.add(imported_name)
+                elif module == "builtins" and alias.name == "getattr":
+                    self._getattr_aliases.add(imported_name)
                 elif module == "builtins" and alias.name == "__import__":
                     self._builtin_import_aliases.add(imported_name)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
         if self._scope_depth == 0:
+            dynamic_import_name_arg = _dynamic_import_module_name_arg(
+                node,
+                importlib_aliases=self._importlib_aliases,
+                import_module_aliases=self._import_module_aliases,
+                builtin_import_aliases=self._builtin_import_aliases,
+                builtins_aliases=self._builtins_aliases,
+            )
+            if dynamic_import_name_arg is not None and _resolve_literal_module_name(
+                dynamic_import_name_arg,
+                literal_module_name_aliases=self._literal_module_name_aliases,
+            ) is None:
+                location = (node.lineno, node.col_offset)
+                if location not in self._seen_nonliteral_dynamic_import_sites:
+                    self._seen_nonliteral_dynamic_import_sites.add(location)
+                    self.violations.append(
+                        ImportTopologyViolation(
+                            path=_display_path(self._path),
+                            line=node.lineno,
+                            code="module-scope-nonliteral-dynamic-module-name",
+                            message=(
+                                "Module-scope dynamic import with non-literal module name "
+                                "cannot be deterministically governed; use a literal module name "
+                                "or static import."
+                            ),
+                        )
+                    )
             if _is_sys_path_mutation_call(
                 node,
                 sys_aliases=self._sys_aliases | self._sys_runtime_aliases,
@@ -361,164 +522,205 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
 
     def visit_Assign(self, node: ast.Assign) -> None:
         if self._scope_depth == 0:
-            dynamic_imported_module = _literal_module_from_dynamic_import_call(
-                node.value,
-                importlib_aliases=self._importlib_aliases,
-                import_module_aliases=self._import_module_aliases,
-                builtin_import_aliases=self._builtin_import_aliases,
-            )
-            value_is_sys_module_alias = (
-                isinstance(node.value, ast.Name)
-                and node.value.id in self._sys_aliases | self._sys_runtime_aliases
-            ) or dynamic_imported_module == "sys"
-            value_is_site_module_alias = (
-                isinstance(node.value, ast.Name)
-                and node.value.id in self._site_aliases | self._site_runtime_aliases
-            ) or dynamic_imported_module == "site"
-            value_is_os_module_alias = (
-                isinstance(node.value, ast.Name)
-                and node.value.id in self._os_aliases | self._os_runtime_aliases
-            ) or dynamic_imported_module == "os"
-            value_is_importlib_alias = (
-                isinstance(node.value, ast.Name) and node.value.id in self._importlib_aliases
-            )
-            value_is_site_addsitedir_alias = (
-                isinstance(node.value, ast.Name) and node.value.id in self._site_addsitedir_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "addsitedir"
-                and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._site_aliases | self._site_runtime_aliases
-            )
-            value_is_os_putenv_alias = (
-                isinstance(node.value, ast.Name) and node.value.id in self._os_putenv_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "putenv"
-                and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
-            )
-            value_is_os_unsetenv_alias = (
-                isinstance(node.value, ast.Name) and node.value.id in self._os_unsetenv_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "unsetenv"
-                and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
-            )
-            value_is_sys_path = (
-                isinstance(node.value, ast.Name)
-                and node.value.id in self._sys_path_aliases | self._sys_path_runtime_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "path"
-                and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._sys_aliases | self._sys_runtime_aliases
-            )
-            value_is_os_environ = (
-                isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr == "environ"
-                and isinstance(node.value.value, ast.Name)
-                and node.value.value.id in self._os_aliases | self._os_runtime_aliases
-            )
-            value_is_os_environ_mutation_alias = (
-                isinstance(node.value, ast.Name)
-                and node.value.id in self._os_environ_mutation_aliases
-            ) or (
-                isinstance(node.value, ast.Attribute)
-                and node.value.attr in {"update", "setdefault", "__setitem__", "pop", "popitem", "clear"}
-                and (
-                    (
-                        isinstance(node.value.value, ast.Name)
-                        and node.value.value.id in self._os_environ_aliases
-                    )
-                    or (
-                        isinstance(node.value.value, ast.Attribute)
-                        and node.value.value.attr == "environ"
-                        and isinstance(node.value.value.value, ast.Name)
-                        and node.value.value.value.id in self._os_aliases | self._os_runtime_aliases
-                    )
-                )
-            )
+            in_uncertain_flow = self._in_uncertain_control_flow()
+            allow_alias_erasure = not in_uncertain_flow
+            bindings: list[tuple[str, ast.expr]] = []
             for target in node.targets:
-                if not isinstance(target, ast.Name):
-                    continue
-                if target.id in self._import_module_aliases and not (
-                    isinstance(node.value, ast.Name)
-                    and node.value.id in self._import_module_aliases
-                ):
-                    self._import_module_aliases.discard(target.id)
-                if target.id in self._builtin_import_aliases and not (
-                    isinstance(node.value, ast.Name)
-                    and node.value.id in self._builtin_import_aliases
-                ):
-                    self._builtin_import_aliases.discard(target.id)
-                value_is_import_module_alias = (
-                    isinstance(node.value, ast.Name)
-                    and node.value.id in self._import_module_aliases
-                ) or (
-                    isinstance(node.value, ast.Attribute)
-                    and node.value.attr == "import_module"
-                    and isinstance(node.value.value, ast.Name)
-                    and node.value.value.id in self._importlib_aliases
+                bindings.extend(_iter_name_bindings(target, node.value))
+            for target_name, bound_value in bindings:
+                dynamic_imported_module = _literal_module_from_dynamic_import_call(
+                    bound_value,
+                    importlib_aliases=self._importlib_aliases,
+                    import_module_aliases=self._import_module_aliases,
+                    builtin_import_aliases=self._builtin_import_aliases,
+                    builtins_aliases=self._builtins_aliases,
+                    literal_module_name_aliases=self._literal_module_name_aliases,
                 )
-                if value_is_import_module_alias:
-                    self._import_module_aliases.add(target.id)
-                if isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases:
-                    self._builtin_import_aliases.add(target.id)
-                if target.id in self._importlib_aliases and not value_is_importlib_alias:
-                    self._importlib_aliases.discard(target.id)
-                if value_is_importlib_alias:
-                    self._importlib_aliases.add(target.id)
-                if target.id in self._sys_aliases and not value_is_sys_module_alias:
-                    self._sys_aliases.discard(target.id)
-                if value_is_sys_module_alias:
-                    self._sys_runtime_aliases.add(target.id)
-                elif target.id in self._sys_runtime_aliases:
-                    self._sys_runtime_aliases.discard(target.id)
-                if target.id in self._site_aliases and not value_is_site_module_alias:
-                    self._site_aliases.discard(target.id)
-                if value_is_site_module_alias:
-                    self._site_runtime_aliases.add(target.id)
-                elif target.id in self._site_runtime_aliases:
-                    self._site_runtime_aliases.discard(target.id)
-                if target.id in self._os_aliases and not value_is_os_module_alias:
-                    self._os_aliases.discard(target.id)
-                if value_is_os_module_alias:
-                    self._os_runtime_aliases.add(target.id)
-                elif target.id in self._os_runtime_aliases:
-                    self._os_runtime_aliases.discard(target.id)
-                if target.id in self._site_addsitedir_aliases and not value_is_site_addsitedir_alias:
-                    self._site_addsitedir_aliases.discard(target.id)
-                if value_is_site_addsitedir_alias:
-                    self._site_addsitedir_aliases.add(target.id)
-                if target.id in self._os_putenv_aliases and not value_is_os_putenv_alias:
-                    self._os_putenv_aliases.discard(target.id)
-                if value_is_os_putenv_alias:
-                    self._os_putenv_aliases.add(target.id)
-                if target.id in self._os_unsetenv_aliases and not value_is_os_unsetenv_alias:
-                    self._os_unsetenv_aliases.discard(target.id)
-                if value_is_os_unsetenv_alias:
-                    self._os_unsetenv_aliases.add(target.id)
-                if target.id in self._sys_path_aliases and not value_is_sys_path:
-                    self._sys_path_aliases.discard(target.id)
-                if target.id in self._sys_path_runtime_aliases and not value_is_sys_path:
-                    self._sys_path_runtime_aliases.discard(target.id)
-                if value_is_sys_path:
-                    self._sys_path_runtime_aliases.add(target.id)
-                if target.id in self._os_environ_aliases and not value_is_os_environ:
-                    self._os_environ_aliases.discard(target.id)
-                if self._check_env_mutations and value_is_os_environ:
-                    self._os_environ_aliases.add(target.id)
+                if in_uncertain_flow:
+                    self._literal_module_name_aliases.pop(target_name, None)
+                elif allow_alias_erasure and target_name in self._literal_module_name_aliases and not (
+                    isinstance(bound_value, ast.Constant) and isinstance(bound_value.value, str)
+                ):
+                    self._literal_module_name_aliases.pop(target_name, None)
                 if (
-                    target.id in self._os_environ_mutation_aliases
+                    not in_uncertain_flow
+                    and isinstance(bound_value, ast.Constant)
+                    and isinstance(bound_value.value, str)
+                ):
+                    self._literal_module_name_aliases[target_name] = bound_value.value
+                value_is_sys_module_alias = (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._sys_aliases | self._sys_runtime_aliases
+                ) or dynamic_imported_module == "sys"
+                value_is_site_module_alias = (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._site_aliases | self._site_runtime_aliases
+                ) or dynamic_imported_module == "site"
+                value_is_os_module_alias = (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._os_aliases | self._os_runtime_aliases
+                ) or dynamic_imported_module == "os"
+                value_is_importlib_alias = (
+                    isinstance(bound_value, ast.Name) and bound_value.id in self._importlib_aliases
+                ) or dynamic_imported_module == "importlib"
+                value_is_import_module_getattr_alias = _is_import_module_getattr_alias(
+                    bound_value,
+                    importlib_aliases=self._importlib_aliases,
+                    getattr_aliases=self._getattr_aliases,
+                )
+                value_is_site_addsitedir_alias = (
+                    isinstance(bound_value, ast.Name) and bound_value.id in self._site_addsitedir_aliases
+                ) or (
+                    isinstance(bound_value, ast.Attribute)
+                    and bound_value.attr == "addsitedir"
+                    and isinstance(bound_value.value, ast.Name)
+                    and bound_value.value.id in self._site_aliases | self._site_runtime_aliases
+                )
+                value_is_os_putenv_alias = (
+                    isinstance(bound_value, ast.Name) and bound_value.id in self._os_putenv_aliases
+                ) or (
+                    isinstance(bound_value, ast.Attribute)
+                    and bound_value.attr == "putenv"
+                    and isinstance(bound_value.value, ast.Name)
+                    and bound_value.value.id in self._os_aliases | self._os_runtime_aliases
+                )
+                value_is_os_unsetenv_alias = (
+                    isinstance(bound_value, ast.Name) and bound_value.id in self._os_unsetenv_aliases
+                ) or (
+                    isinstance(bound_value, ast.Attribute)
+                    and bound_value.attr == "unsetenv"
+                    and isinstance(bound_value.value, ast.Name)
+                    and bound_value.value.id in self._os_aliases | self._os_runtime_aliases
+                )
+                value_is_sys_path = (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._sys_path_aliases | self._sys_path_runtime_aliases
+                ) or (
+                    isinstance(bound_value, ast.Attribute)
+                    and bound_value.attr == "path"
+                    and isinstance(bound_value.value, ast.Name)
+                    and bound_value.value.id in self._sys_aliases | self._sys_runtime_aliases
+                )
+                value_is_os_environ = (
+                    isinstance(bound_value, ast.Name) and bound_value.id in self._os_environ_aliases
+                ) or (
+                    isinstance(bound_value, ast.Attribute)
+                    and bound_value.attr == "environ"
+                    and isinstance(bound_value.value, ast.Name)
+                    and bound_value.value.id in self._os_aliases | self._os_runtime_aliases
+                )
+                value_is_os_environ_mutation_alias = (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._os_environ_mutation_aliases
+                ) or (
+                    isinstance(bound_value, ast.Attribute)
+                    and bound_value.attr
+                    in {"update", "setdefault", "__setitem__", "pop", "popitem", "clear"}
+                    and (
+                        (
+                            isinstance(bound_value.value, ast.Name)
+                            and bound_value.value.id in self._os_environ_aliases
+                        )
+                        or (
+                            isinstance(bound_value.value, ast.Attribute)
+                            and bound_value.value.attr == "environ"
+                            and isinstance(bound_value.value.value, ast.Name)
+                            and bound_value.value.value.id in self._os_aliases | self._os_runtime_aliases
+                        )
+                    )
+                )
+                if allow_alias_erasure and target_name in self._import_module_aliases and not (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._import_module_aliases
+                ):
+                    self._import_module_aliases.discard(target_name)
+                if allow_alias_erasure and target_name in self._builtin_import_aliases and not (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._builtin_import_aliases
+                ):
+                    self._builtin_import_aliases.discard(target_name)
+                value_is_import_module_alias = (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._import_module_aliases
+                ) or (
+                    isinstance(bound_value, ast.Attribute)
+                    and bound_value.attr == "import_module"
+                    and isinstance(bound_value.value, ast.Name)
+                    and bound_value.value.id in self._importlib_aliases
+                )
+                if value_is_import_module_getattr_alias:
+                    value_is_import_module_alias = True
+                if value_is_import_module_alias:
+                    self._import_module_aliases.add(target_name)
+                if (
+                    isinstance(bound_value, ast.Name)
+                    and bound_value.id in self._builtin_import_aliases
+                ):
+                    self._builtin_import_aliases.add(target_name)
+                if allow_alias_erasure and target_name in self._importlib_aliases and not value_is_importlib_alias:
+                    self._importlib_aliases.discard(target_name)
+                if value_is_importlib_alias:
+                    self._importlib_aliases.add(target_name)
+                if allow_alias_erasure and target_name in self._sys_aliases and not value_is_sys_module_alias:
+                    self._sys_aliases.discard(target_name)
+                if value_is_sys_module_alias:
+                    self._sys_runtime_aliases.add(target_name)
+                elif allow_alias_erasure and target_name in self._sys_runtime_aliases:
+                    self._sys_runtime_aliases.discard(target_name)
+                if allow_alias_erasure and target_name in self._site_aliases and not value_is_site_module_alias:
+                    self._site_aliases.discard(target_name)
+                if value_is_site_module_alias:
+                    self._site_runtime_aliases.add(target_name)
+                elif allow_alias_erasure and target_name in self._site_runtime_aliases:
+                    self._site_runtime_aliases.discard(target_name)
+                if allow_alias_erasure and target_name in self._os_aliases and not value_is_os_module_alias:
+                    self._os_aliases.discard(target_name)
+                if value_is_os_module_alias:
+                    self._os_runtime_aliases.add(target_name)
+                elif allow_alias_erasure and target_name in self._os_runtime_aliases:
+                    self._os_runtime_aliases.discard(target_name)
+                if (
+                    allow_alias_erasure
+                    and target_name in self._site_addsitedir_aliases
+                    and not value_is_site_addsitedir_alias
+                ):
+                    self._site_addsitedir_aliases.discard(target_name)
+                if value_is_site_addsitedir_alias:
+                    self._site_addsitedir_aliases.add(target_name)
+                if allow_alias_erasure and target_name in self._os_putenv_aliases and not value_is_os_putenv_alias:
+                    self._os_putenv_aliases.discard(target_name)
+                if value_is_os_putenv_alias:
+                    self._os_putenv_aliases.add(target_name)
+                if (
+                    allow_alias_erasure
+                    and target_name in self._os_unsetenv_aliases
+                    and not value_is_os_unsetenv_alias
+                ):
+                    self._os_unsetenv_aliases.discard(target_name)
+                if value_is_os_unsetenv_alias:
+                    self._os_unsetenv_aliases.add(target_name)
+                if allow_alias_erasure and target_name in self._sys_path_aliases and not value_is_sys_path:
+                    self._sys_path_aliases.discard(target_name)
+                if (
+                    allow_alias_erasure
+                    and target_name in self._sys_path_runtime_aliases
+                    and not value_is_sys_path
+                ):
+                    self._sys_path_runtime_aliases.discard(target_name)
+                if value_is_sys_path:
+                    self._sys_path_runtime_aliases.add(target_name)
+                if allow_alias_erasure and target_name in self._os_environ_aliases and not value_is_os_environ:
+                    self._os_environ_aliases.discard(target_name)
+                if self._check_env_mutations and value_is_os_environ:
+                    self._os_environ_aliases.add(target_name)
+                if (
+                    allow_alias_erasure
+                    and target_name in self._os_environ_mutation_aliases
                     and not value_is_os_environ_mutation_alias
                 ):
-                    self._os_environ_mutation_aliases.discard(target.id)
+                    self._os_environ_mutation_aliases.discard(target_name)
                 if self._check_env_mutations and value_is_os_environ_mutation_alias:
-                    self._os_environ_mutation_aliases.add(target.id)
+                    self._os_environ_mutation_aliases.add(target_name)
             if any(
                 _is_sys_path_target(
                     target,
@@ -561,9 +763,31 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         if self._scope_depth == 0 and node.value is not None and isinstance(node.target, ast.Name):
+            in_uncertain_flow = self._in_uncertain_control_flow()
+            allow_alias_erasure = not in_uncertain_flow
+            dynamic_imported_module = _literal_module_from_dynamic_import_call(
+                node.value,
+                importlib_aliases=self._importlib_aliases,
+                import_module_aliases=self._import_module_aliases,
+                builtin_import_aliases=self._builtin_import_aliases,
+                builtins_aliases=self._builtins_aliases,
+                literal_module_name_aliases=self._literal_module_name_aliases,
+            )
+            if in_uncertain_flow:
+                self._literal_module_name_aliases.pop(node.target.id, None)
+            elif allow_alias_erasure and node.target.id in self._literal_module_name_aliases and not (
+                isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
+            ):
+                self._literal_module_name_aliases.pop(node.target.id, None)
+            if (
+                not in_uncertain_flow
+                and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, str)
+            ):
+                self._literal_module_name_aliases[node.target.id] = node.value.value
             value_is_importlib_alias = (
                 isinstance(node.value, ast.Name) and node.value.id in self._importlib_aliases
-            )
+            ) or dynamic_imported_module == "importlib"
             value_is_import_module_alias = (
                 isinstance(node.value, ast.Name) and node.value.id in self._import_module_aliases
             ) or (
@@ -571,21 +795,41 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                 and node.value.attr == "import_module"
                 and isinstance(node.value.value, ast.Name)
                 and node.value.value.id in self._importlib_aliases
+            ) or _is_import_module_getattr_alias(
+                node.value,
+                importlib_aliases=self._importlib_aliases,
+                getattr_aliases=self._getattr_aliases,
             )
-            if node.target.id in self._import_module_aliases and not value_is_import_module_alias:
+            if (
+                allow_alias_erasure
+                and node.target.id in self._import_module_aliases
+                and not value_is_import_module_alias
+            ):
                 self._import_module_aliases.discard(node.target.id)
             if value_is_import_module_alias:
                 self._import_module_aliases.add(node.target.id)
-            if node.target.id in self._builtin_import_aliases and not (
-                isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases
+            if (
+                allow_alias_erasure
+                and node.target.id in self._builtin_import_aliases
+                and not (isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases)
             ):
                 self._builtin_import_aliases.discard(node.target.id)
             if isinstance(node.value, ast.Name) and node.value.id in self._builtin_import_aliases:
                 self._builtin_import_aliases.add(node.target.id)
-            if node.target.id in self._importlib_aliases and not value_is_importlib_alias:
+            if allow_alias_erasure and node.target.id in self._importlib_aliases and not value_is_importlib_alias:
                 self._importlib_aliases.discard(node.target.id)
             if value_is_importlib_alias:
                 self._importlib_aliases.add(node.target.id)
+            value_is_sys_module_alias = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._sys_aliases | self._sys_runtime_aliases
+            ) or dynamic_imported_module == "sys"
+            if allow_alias_erasure and node.target.id in self._sys_aliases and not value_is_sys_module_alias:
+                self._sys_aliases.discard(node.target.id)
+            if value_is_sys_module_alias:
+                self._sys_runtime_aliases.add(node.target.id)
+            elif allow_alias_erasure and node.target.id in self._sys_runtime_aliases:
+                self._sys_runtime_aliases.discard(node.target.id)
             value_is_os_environ = (
                 isinstance(node.value, ast.Name) and node.value.id in self._os_environ_aliases
             ) or (
@@ -613,17 +857,52 @@ class _ModuleScopeMutationVisitor(ast.NodeVisitor):
                     )
                 )
             )
-            if node.target.id in self._os_environ_aliases and not value_is_os_environ:
+            if allow_alias_erasure and node.target.id in self._os_environ_aliases and not value_is_os_environ:
                 self._os_environ_aliases.discard(node.target.id)
             if self._check_env_mutations and value_is_os_environ:
                 self._os_environ_aliases.add(node.target.id)
             if (
-                node.target.id in self._os_environ_mutation_aliases
+                allow_alias_erasure
+                and node.target.id in self._os_environ_mutation_aliases
                 and not value_is_os_environ_mutation_alias
             ):
                 self._os_environ_mutation_aliases.discard(node.target.id)
             if self._check_env_mutations and value_is_os_environ_mutation_alias:
                 self._os_environ_mutation_aliases.add(node.target.id)
+        self.generic_visit(node)
+
+    def visit_NamedExpr(self, node: ast.NamedExpr) -> None:
+        if self._scope_depth == 0 and isinstance(node.target, ast.Name):
+            in_uncertain_flow = self._in_uncertain_control_flow()
+            allow_alias_erasure = not in_uncertain_flow
+            dynamic_imported_module = _literal_module_from_dynamic_import_call(
+                node.value,
+                importlib_aliases=self._importlib_aliases,
+                import_module_aliases=self._import_module_aliases,
+                builtin_import_aliases=self._builtin_import_aliases,
+                builtins_aliases=self._builtins_aliases,
+                literal_module_name_aliases=self._literal_module_name_aliases,
+            )
+            if in_uncertain_flow:
+                self._literal_module_name_aliases.pop(node.target.id, None)
+            elif allow_alias_erasure and node.target.id in self._literal_module_name_aliases and not (
+                isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)
+            ):
+                self._literal_module_name_aliases.pop(node.target.id, None)
+            if (
+                not in_uncertain_flow
+                and isinstance(node.value, ast.Constant)
+                and isinstance(node.value.value, str)
+            ):
+                self._literal_module_name_aliases[node.target.id] = node.value.value
+            value_is_sys_module_alias = (
+                isinstance(node.value, ast.Name)
+                and node.value.id in self._sys_aliases | self._sys_runtime_aliases
+            ) or dynamic_imported_module == "sys"
+            if value_is_sys_module_alias:
+                self._sys_runtime_aliases.add(node.target.id)
+            elif allow_alias_erasure and node.target.id in self._sys_runtime_aliases:
+                self._sys_runtime_aliases.discard(node.target.id)
         self.generic_visit(node)
 
     def visit_AugAssign(self, node: ast.AugAssign) -> None:
@@ -707,6 +986,16 @@ def iter_organ_test_python_files() -> list[Path]:
     )
 
 
+def iter_demo_experiment_python_files() -> list[Path]:
+    if not DEMO_EXPERIMENTS_ROOT.exists():
+        return []
+    return sorted(
+        path
+        for path in DEMO_EXPERIMENTS_ROOT.rglob("*.py")
+        if "__pycache__" not in path.parts
+    )
+
+
 def check_file(path: Path, *, check_env_mutations: bool = False) -> list[ImportTopologyViolation]:
     resolved_path = path.resolve()
     if resolved_path in ALLOWED_MODULE_SCOPE_MUTATION_FILES:
@@ -750,6 +1039,7 @@ def check_file(path: Path, *, check_env_mutations: bool = False) -> list[ImportT
 def scan_project(
     *,
     include_organ_tests: bool = False,
+    include_demo_experiments: bool = False,
     check_env_mutations: bool = False,
 ) -> list[ImportTopologyViolation]:
     violations: list[ImportTopologyViolation] = []
@@ -757,6 +1047,9 @@ def scan_project(
         violations.extend(check_file(path, check_env_mutations=check_env_mutations))
     if include_organ_tests:
         for path in iter_organ_test_python_files():
+            violations.extend(check_file(path, check_env_mutations=check_env_mutations))
+    if include_demo_experiments:
+        for path in iter_demo_experiment_python_files():
             violations.extend(check_file(path, check_env_mutations=check_env_mutations))
     return violations
 
@@ -772,6 +1065,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Also scan organs/**/tests for module-scope sys.path mutations.",
     )
     parser.add_argument(
+        "--include-demo-experiments",
+        action="store_true",
+        help="Also scan demos/experiments for module-scope sys.path mutations.",
+    )
+    parser.add_argument(
         "--check-env-mutations",
         action="store_true",
         help="Also flag module-scope os.environ / os.putenv mutations in tests.",
@@ -780,6 +1078,7 @@ def main(argv: list[str] | None = None) -> int:
 
     violations = scan_project(
         include_organ_tests=args.include_organ_tests,
+        include_demo_experiments=args.include_demo_experiments,
         check_env_mutations=args.check_env_mutations,
     )
     if args.json:

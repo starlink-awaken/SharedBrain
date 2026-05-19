@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -13,7 +15,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 
-from __future__ import annotations
 
 import os
 import tempfile
@@ -204,6 +205,138 @@ class TestHoloMemory:
         mem = HoloMemory(db_path)
         result = mem.forget("this_key_never_existed")
         assert result is False
+
+    def test_consolidate_failure_keeps_node_in_wm_and_skips_flow_record(self, db_path):
+        """A failed LTM persist must not drop the WM copy or emit a false success flow event."""
+        from unittest.mock import patch
+
+        mem = HoloMemory(db_path)
+        mem.wm_store("fragile_key", "fragile_value", importance=0.9, auto_consolidate=False)
+
+        with patch.object(mem, "_persist_to_ltm", return_value=False):
+            result = mem.consolidate("fragile_key")
+
+        assert result is False
+        assert mem.wm_retrieve("fragile_key") == "fragile_value"
+        assert mem.is_consolidated("fragile_key") is False
+        assert mem.get_flow_events() == []
+
+    def test_auto_consolidate_failure_keeps_node_in_wm_and_skips_flow_record(self, db_path):
+        """Auto-consolidation must also preserve WM state when LTM persistence fails."""
+        from unittest.mock import patch
+
+        mem = HoloMemory(db_path)
+        mem.wm_store("auto_fragile_key", "fragile_value", importance=0.9, auto_consolidate=False)
+
+        with patch.object(mem, "_persist_to_ltm", return_value=False):
+            mem._auto_consolidate("auto_fragile_key")
+
+        assert mem.wm_retrieve("auto_fragile_key") == "fragile_value"
+        assert mem.is_consolidated("auto_fragile_key") is False
+        assert mem.get_flow_events() == []
+
+    def test_default_consolidate_counts_failed_keys_and_continues(self, db_path):
+        """A failed key should stay in WM while other eligible keys still consolidate."""
+        from unittest.mock import patch
+
+        mem = HoloMemory(db_path)
+        mem.wm_store("fragile_key", "fragile_value", importance=0.9, auto_consolidate=False)
+        mem.wm_store("durable_key", "durable_value", importance=0.9, auto_consolidate=False)
+
+        original_persist = mem._persist_to_ltm
+
+        def _persist_with_single_failure(node):
+            if node.key == "fragile_key":
+                return False
+            return original_persist(node)
+
+        with patch.object(mem, "_persist_to_ltm", side_effect=_persist_with_single_failure):
+            result = mem._default_consolidate()
+
+        assert result["wm_size_before"] == 2
+        assert result["wm_keys_evaluated"] == 2
+        assert result["consolidated_to_ltm"] == 1
+        assert result["consolidate_failed"] == 1
+        assert mem.wm_retrieve("fragile_key") == "fragile_value"
+        assert mem.is_consolidated("fragile_key") is False
+        assert mem.is_consolidated("durable_key") is True
+        assert [event["key"] for event in mem.get_flow_events()] == ["durable_key"]
+
+    def test_holo_memory_connection_overrides_provider_pragmas(self, db_path):
+        """HoloMemory should keep its explicit SQLite overrides on top of DAL defaults."""
+        mem = HoloMemory(db_path)
+
+        provider, conn = mem._open_connection()
+        try:
+            assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "delete"
+            assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1
+            assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 30000
+            assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        finally:
+            provider.disconnect()
+
+    def test_extract_and_store_facts_delegates_to_injected_fact_graph(self, db_path):
+        """Structured fact extraction should delegate persistence to FactGraph."""
+        from unittest.mock import MagicMock, call
+
+        fact_graph = MagicMock()
+        mem = HoloMemory(db_path, fact_graph=fact_graph)
+
+        added = mem.extract_and_store_facts(
+            '[{"sub": "B-OS", "pred": "has_organ", "obj": "D-Memory"}, {"sub": "D-Memory", "pred": "has_component", "obj": "FactGraph", "metadata": {"kind": "module"}}]',
+            "bos://test/doc1",
+        )
+
+        assert added == 2
+        assert fact_graph.add_fact.call_args_list == [
+            call("B-OS", "has_organ", "D-Memory", {"source_uri": "bos://test/doc1"}),
+            call(
+                "D-Memory",
+                "has_component",
+                "FactGraph",
+                {"source_uri": "bos://test/doc1", "kind": "module"},
+            ),
+        ]
+
+    def test_query_graph_delegates_to_injected_fact_graph(self, db_path):
+        """Graph traversal should use the explicit FactGraph seam, not hidden storage."""
+        from unittest.mock import MagicMock
+
+        fact_graph = MagicMock()
+        fact_graph.recursive_query.return_value = [{"path": "B-OS->D-Memory"}]
+        mem = HoloMemory(db_path, fact_graph=fact_graph)
+
+        result = mem.query_graph("B-OS", max_depth=3, direction="backward")
+
+        assert result == [{"path": "B-OS->D-Memory"}]
+        fact_graph.recursive_query.assert_called_once_with(
+            "B-OS",
+            max_depth=3,
+            direction="backward",
+        )
+
+    def test_get_fact_graph_caches_default_fact_graph_seam(self, db_path, monkeypatch):
+        """HoloMemory should resolve the default FactGraph seam once and then reuse it."""
+        fact_graph = object()
+        calls: list[str] = []
+
+        monkeypatch.setattr(
+            "organs.D_Memory.organs.holo_memory.get_fact_graph",
+            lambda: calls.append("called") or fact_graph,
+        )
+
+        mem = HoloMemory(db_path)
+
+        assert mem._get_fact_graph() is fact_graph  # noqa: SLF001
+        assert mem._get_fact_graph() is fact_graph  # noqa: SLF001
+        assert calls == ["called"]
+
+    def test_holo_memory_keeps_default_fact_graph_resolution_explicit(self, db_path):
+        """Default graph ownership should live behind explicit seam slots."""
+        mem = HoloMemory(db_path)
+
+        assert mem._fact_graph_seam is None  # noqa: SLF001
+        assert callable(mem._fact_graph_resolver)  # noqa: SLF001
 
     # ---- LRU MRU touch ----
 

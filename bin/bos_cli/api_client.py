@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -15,7 +17,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -33,6 +34,11 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from typing import Any, ParamSpec, TypeVar
+
+from nucleus.Z_Microkernel.infrastructure.bos_daemon.execution_contract import (
+    CONTROL_PLANE_MODE_SESSION_GATE,
+    describe_bos_uri_contract,
+)
 
 from .ui import print_warning
 
@@ -220,7 +226,8 @@ def _derive_session_policies(role_id: str, soul: dict[str, Any] | None) -> list[
 
 
 def _build_session_control_plane(uri: str) -> dict[str, Any] | None:
-    if not uri.startswith("bos://execution/"):
+    contract = describe_bos_uri_contract(uri)
+    if contract["control_plane_mode"] != CONTROL_PLANE_MODE_SESSION_GATE:
         return None
 
     session = _load_active_session_metadata()
@@ -230,7 +237,10 @@ def _build_session_control_plane(uri: str) -> dict[str, Any] | None:
     role_id = session["role_id"]
     session_id = session["session_id"]
     soul: dict[str, Any] | None = None
-    session_payload = make_request(f"/bos/session/{session_id}")
+    try:
+        session_payload = make_request(f"/bos/session/{session_id}")
+    except DaemonConnectionError:
+        session_payload = None
     if isinstance(session_payload, dict) and session_payload.get("status") == "success":
         maybe_soul = session_payload.get("soul")
         if isinstance(maybe_soul, dict):

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -13,8 +15,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Main ≡ Module
+# 内涵 ≝ {Main}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Main)}
+# 功能 ⊢ {Init_Main, Execute_Main, Validate_Main}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # 0. Formal Summary
@@ -41,7 +51,10 @@ import time
 from dataclasses import dataclass
 from typing import cast
 
-import yaml  # type: ignore[import-untyped]
+try:
+    import yaml  # type: ignore[import-untyped]
+except ModuleNotFoundError:  # pragma: no cover - optional dependency in lightweight test envs
+    yaml = None  # type: ignore[assignment]
 
 from .api_client import DaemonConnectionError, bos_call, make_request
 from .ask import handle_ask
@@ -302,6 +315,15 @@ def _scan_role_files(bos_root: str) -> list[str]:
 
 def _parse_role_meta(path: str) -> _RoleMeta:
     """Parse a role YAML file and extract display metadata."""
+    if yaml is None:
+        return _RoleMeta(
+            role_id=os.path.basename(path),
+            persona="?",
+            capabilities=[],
+            constraints=[],
+            ttl="?",
+            path=path,
+        )
     try:
         with open(path) as fh:
             data = yaml.safe_load(fh) or {}
@@ -717,6 +739,9 @@ def _soul_data_from_runtime_projection(
 
 def handle_possess(args: argparse.Namespace) -> None:
     """Load soul file and create a possession session in the daemon."""
+    if yaml is None:
+        print_error("PyYAML is required for possess command. Install dependency: pyyaml")
+        sys.exit(EXIT_ERROR)
 
     # --- A1: --list mode (interactive role browser) ---
     if getattr(args, "list", False):
@@ -1288,7 +1313,8 @@ def handle_results_list(args: argparse.Namespace) -> None:
             pass
 
     if not results:
-        print_info("No results yet. Submit a task with: bos task submit --intent '...'")
+        print_info("No results yet.")
+        print_info("Next: run bos task submit --intent '...' --yes, then check bos task status <task_id>.")
         return
 
     table = create_table(
@@ -1358,6 +1384,7 @@ def handle_results_show(args: argparse.Namespace) -> None:
     if not matches:
         print_error(f"No results found for task_id: {task_id}")
         print_info("Use 'bos results list' to see available results.")
+        print_info(f"If the task is still running, re-check it with 'bos task status {task_id}'.")
         return
 
     task_results = matches
@@ -1537,6 +1564,11 @@ def main() -> None:
 
         handle_help(parser, subparsers, args)
         return
+    if args.command == "ecosystem":
+        from .ecosystem_cmd import handle_ecosystem
+
+        handle_ecosystem(args)
+        return
 
     if args.command == "status":
         from .status import handle_bos_status
@@ -1619,11 +1651,17 @@ def main() -> None:
             handle_federation_approval_submit,
             handle_federation_connect,
             handle_federation_disconnect,
+            handle_federation_doctor,
+            handle_federation_guide,
             handle_federation_ping,
             handle_federation_status,
         )
 
-        if args.federation_cmd == "status":
+        if args.federation_cmd == "guide":
+            handle_federation_guide(args)
+        elif args.federation_cmd == "doctor":
+            handle_federation_doctor(args)
+        elif args.federation_cmd == "status":
             handle_federation_status(args)
         elif args.federation_cmd == "ping":
             handle_federation_ping(args)
@@ -1637,6 +1675,25 @@ def main() -> None:
             handle_federation_approval_show(args)
         elif args.federation_cmd == "approval-submit":
             handle_federation_approval_submit(args)
+    elif args.command == "approval":
+        from .approval import (
+            handle_approval_doctor,
+            handle_approval_guide,
+            handle_approval_pending,
+            handle_approval_show,
+            handle_approval_submit,
+        )
+
+        if args.approval_cmd == "guide":
+            handle_approval_guide(args)
+        elif args.approval_cmd == "doctor":
+            handle_approval_doctor(args)
+        elif args.approval_cmd == "pending":
+            handle_approval_pending(args)
+        elif args.approval_cmd == "show":
+            handle_approval_show(args)
+        elif args.approval_cmd == "submit":
+            handle_approval_submit(args)
     elif args.command == "plugin":
         from .plugin import handle_plugin
 

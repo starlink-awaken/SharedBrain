@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -21,7 +23,6 @@ Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
 # 🧱 B-OS 基础细胞膜协议 (Base Membrane Protocol v1.3.0)
 # 目的: 提供物理沙盒拦截、基于威胁等级的访问控制、以及强制性能量代谢（EU 计费）。
 
-from __future__ import annotations
 
 import logging
 import os
