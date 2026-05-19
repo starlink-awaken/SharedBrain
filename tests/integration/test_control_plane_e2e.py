@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Control Plane E2e ≡ Test
+# 内涵 ≝ {Test, Control, Plane, E2e}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestControlPlaneE2e)}
+# 功能 ⊢ {Test_Control, Control_Plane, Plane_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: integration-test
 # status: active
 # milestone: 4
 # ---
-from __future__ import annotations
 
 """End-to-end integration tests for the control-plane flow.
 
@@ -30,8 +49,8 @@ from nucleus.Z_Microkernel.syscall.role_policy_gate import RolePolicyDecision
 
 
 @pytest.fixture(autouse=True)
-def _set_bos_root(monkeypatch):
-    monkeypatch.setenv("BOS_ROOT", "/tmp/sharedbrain-integration-test")
+def _set_bos_root(monkeypatch, tmp_path):
+    monkeypatch.setenv("BOS_ROOT", str(tmp_path))
 
 
 # ---------------------------------------------------------------------------

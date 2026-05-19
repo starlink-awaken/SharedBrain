@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Regression coverage for dashboard_v2 sparkline error handling.
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Dashboard V2 Cli ≡ Test
+# 内涵 ≝ {Test, Dashboard, V2, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDashboardV2Cli)}
+# 功能 ⊢ {Test_Dashboard, Dashboard_V2, V2_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

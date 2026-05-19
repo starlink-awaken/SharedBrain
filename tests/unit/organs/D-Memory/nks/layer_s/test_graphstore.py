@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -35,6 +36,7 @@ from organs.D_Memory.organs.nks.graph_store import (
     GraphStore,
     Relation,
 )
+from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
 
 class TestGraphStore:
@@ -63,6 +65,66 @@ class TestGraphStore:
         assert stats["canonical_relations"] == 0, "Should start with 0 relations"
         assert graph_store.ping(), "Health check should pass"
         print("  ✓ Initialization successful")
+
+    def test_graphstore_connections_keep_storage_dal_provider_defaults(self):
+        """GraphStore should inherit WAL + foreign-key defaults from storage_dal."""
+        graph_store = GraphStore(db_path=str(self.db_path))
+
+        provider, conn = graph_store._open_connection()
+        try:
+            assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
+            assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+        finally:
+            provider.disconnect()
+
+    def test_graphstore_uses_explicit_provider_factory(self):
+        """GraphStore should keep its DAL ownership behind an explicit provider seam."""
+        graph_store = GraphStore(db_path=str(self.db_path))
+
+        assert graph_store._provider_factory is SQLiteRelationalProvider
+
+    def test_graphstore_open_connection_does_not_add_local_sqlite_policy(self, monkeypatch):
+        """GraphStore should rely on storage_dal connect policy instead of issuing its own PRAGMAs."""
+
+        class _FakeConnection:
+            def __init__(self) -> None:
+                self.execute_calls: list[str] = []
+
+            def execute(self, sql: str, *_args, **_kwargs):
+                self.execute_calls.append(sql)
+                return self
+
+        class _FakeProvider:
+            instances: list[_FakeProvider] = []
+
+            def __init__(self, db_path: str) -> None:
+                self.db_path = db_path
+                self._conn = None
+                self.connect_calls = 0
+                _FakeProvider.instances.append(self)
+
+            def connect(self) -> None:
+                self.connect_calls += 1
+                self._conn = fake_conn
+
+            def disconnect(self) -> None:
+                return None
+
+        fake_conn = _FakeConnection()
+        monkeypatch.setattr(
+            "organs.D_Memory.organs.nks.graph_store.SQLiteRelationalProvider",
+            _FakeProvider,
+        )
+
+        graph_store = object.__new__(GraphStore)
+        graph_store.db_path = self.db_path
+
+        provider, conn = GraphStore._open_connection(graph_store)
+
+        assert provider is _FakeProvider.instances[0]
+        assert conn is fake_conn
+        assert provider.connect_calls == 1
+        assert fake_conn.execute_calls == []
 
     def test_02_entity_crud(self):
         """Test 2.2: Entity CRUD operations."""

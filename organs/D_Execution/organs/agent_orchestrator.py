@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Agent Orchestrator ≡ Orchestrator
+# 内涵 ≝ {Agent, Orchestrator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AgentOrchestrator)}
+# 功能 ⊢ {Agent_Orchestrator, Init_Agent, Validate_Orchestrator}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -7,7 +27,6 @@ Layer: L3
 ArterialOrchestrator facade — delegates to VisionManager, TaskDecomposer, WorkerDispatcher.
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib  # noqa: F401 — tests patch this via module attribute
@@ -17,12 +36,14 @@ import sqlite3
 import time  # noqa: F401
 import uuid  # noqa: F401
 from abc import abstractmethod
+from collections.abc import Callable
 from typing import Any
 
 from nucleus.Z_Microkernel.facades import get_path_resolver
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
 from nucleus.Z_Spore.interfaces.swarm import TaskResult
+from organs.D_Execution.organs.engine.arena_protocol import ArenaReviewProtocol
 
 resolver = get_path_resolver()
 from organs.D_Execution.organs.engine.orchestration.vision_executor import VisionExecutor
@@ -65,10 +86,10 @@ def _build_semantic_orchestrator() -> object:
     return SemanticOrchestrator()
 
 
-def _build_arena_engine() -> object:
-    from bin.devtools.arena_engine import ArenaEngine
+def _build_arena_engine() -> ArenaReviewProtocol:
+    from organs.D_Execution.organs.engine.arena_factory import build_arena_engine
 
-    return ArenaEngine(agent_id="Orchestrator-Master")
+    return build_arena_engine()
 
 
 def _load_evolver() -> type[Any] | None:
@@ -96,7 +117,11 @@ class ArterialOrchestrator(BaseMembrane):
     def DEFAULT_DB_PATH(self) -> str:
         return str(resolver.resolve_db("execution", "tasks.db"))
 
-    def __init__(self, db_path: str | None = None) -> None:
+    def __init__(
+        self,
+        db_path: str | None = None,
+        arena_factory: Callable[[], ArenaReviewProtocol] | None = None,
+    ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/agent_orchestrator.py")
         self.db_path = db_path or self.DEFAULT_DB_PATH
         self.hifi_path = os.environ.get("BOS_HIFI_PATH", "support/docs/full_system.hifi.json")
@@ -113,8 +138,10 @@ class ArterialOrchestrator(BaseMembrane):
 
         self._bind_store_and_workers(self.db_path)
 
+        self._arena: ArenaReviewProtocol | None = None
         try:
-            self._arena = _build_arena_engine()
+            build_arena = arena_factory or _build_arena_engine
+            self._arena = build_arena()
         except (ImportError, ModuleNotFoundError, TypeError, ValueError, AttributeError) as e:
             logger.warning(f"⚠️ [Orchestrator] ArenaEngine init failed: {e}")
         try:
@@ -253,7 +280,7 @@ class ArterialOrchestrator(BaseMembrane):
             soul_context=soul_context,
         )
 
-    def get_swarm_results(self, worker_id: str) -> Any:
+    def get_swarm_results(self, worker_id: str) -> object | None:
         if hasattr(self, "_worker_manager"):
             return self._worker_manager.get_results(worker_id)
 
@@ -393,12 +420,12 @@ class ArterialOrchestrator(BaseMembrane):
     async def _phase_polishing(self, vision_id: str) -> None:
         await self._decomposer.phase_polishing(vision_id)
 
-    def _get_symphony_runner(self) -> Any:
+    def _get_symphony_runner(self) -> object:
         if hasattr(self, "_symphony_runner"):
             return self._symphony_runner
         from organs.D_Execution.organs.symphony_protocol_runner import SymphonyProtocolRunner
 
-        self._symphony_runner: Any = SymphonyProtocolRunner(self)  # type: ignore[arg-type]
+        self._symphony_runner: object = SymphonyProtocolRunner(self)  # type: ignore[arg-type]
         return self._symphony_runner
 
     # ─── Master approval ─────────────────────────────────────────────────

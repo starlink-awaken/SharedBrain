@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -11,8 +13,16 @@ Tags: [test, memory, holo, api, p17]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Holo Memory Api ≡ Test
+# 内涵 ≝ {Test, Holo, Memory, Api}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestHoloMemoryApi)}
+# 功能 ⊢ {Test_Holo, Holo_Memory, Memory_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

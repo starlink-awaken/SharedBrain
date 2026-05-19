@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -6,19 +8,98 @@ Version: 1.0.0
 Owner: "@Builder"
 Layer: L0
 Summary: Advanced TUI Dashboard for B-OS lifecycle visualization.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dashboard ≡ Dashboard
+# 内涵 ≝ {Dashboard}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Dashboard)}
+# 功能 ⊢ {Init_Dashboard, Execute_Dashboard, Validate_Dashboard}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import datetime
 import time
 
-from rich.layout import Layout
-from rich.live import Live
-from rich.panel import Panel
-from rich.table import Table
-from rich.text import Text
+try:
+    from rich.layout import Layout
+    from rich.live import Live
+    from rich.panel import Panel
+    from rich.table import Table
+    from rich.text import Text
+except ImportError:  # pragma: no cover - optional rich dependency for lightweight envs
+    class Text(str):
+        def __new__(cls, value: str = "", style: str | None = None):  # noqa: ARG003
+            return super().__new__(cls, value)
+
+        @staticmethod
+        def assemble(*parts: tuple[str, str]) -> str:
+            return "".join(part for part, _style in parts)
+
+    class Panel:
+        def __init__(self, renderable: object, title: str = "", border_style: str = "") -> None:
+            self.renderable = renderable
+            self.title = title
+            self.border_style = border_style
+
+    class Table:
+        def __init__(self, box: object = None, expand: bool = False) -> None:  # noqa: ARG002
+            self.columns: list[str] = []
+            self.rows: list[tuple[object, ...]] = []
+
+        @classmethod
+        def grid(cls, expand: bool = False) -> Table:  # noqa: ARG003
+            return cls(expand=expand)
+
+        def add_column(self, name: str = "", **kwargs: object) -> None:  # noqa: ARG002
+            self.columns.append(name)
+
+        def add_row(self, *values: object) -> None:
+            self.rows.append(values)
+
+    class Layout:
+        def __init__(self, name: str | None = None, size: int | None = None, ratio: int | None = None) -> None:  # noqa: ARG002
+            self.name = name or ""
+            self.renderable: object | None = None
+            self._children: dict[str, Layout] = {}
+
+        def split(self, *layouts: Layout) -> None:
+            for layout in layouts:
+                if layout.name:
+                    self._children[layout.name] = layout
+
+        def split_row(self, *layouts: Layout) -> None:
+            self.split(*layouts)
+
+        def update(self, renderable: object) -> None:
+            self.renderable = renderable
+
+        def __getitem__(self, key: str) -> Layout:
+            if key in self._children:
+                return self._children[key]
+            for child in self._children.values():
+                try:
+                    return child[key]
+                except KeyError:
+                    continue
+            raise KeyError(key)
+
+    class Live:
+        def __init__(self, *_args: object, **_kwargs: object) -> None:
+            pass
+
+        def __enter__(self) -> Live:
+            return self
+
+        def __exit__(self, _exc_type: object, _exc: object, _tb: object) -> bool:
+            return False
+
+        def update(self, _layout: object) -> None:
+            return None
 
 from .api_client import DaemonConnectionError, bos_call, make_request
 

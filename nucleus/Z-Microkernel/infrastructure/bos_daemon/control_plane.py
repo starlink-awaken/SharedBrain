@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Control Plane ≡ Module
+# 内涵 ≝ {Control, Plane}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ControlPlane)}
+# 功能 ⊢ {Control_Plane, Init_Control, Validate_Plane}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: infrastructure
 # status: active
 # ---
-from __future__ import annotations
 
 """Control-plane gate, RolePolicyGate integration, and approval routing.
 
@@ -32,6 +51,9 @@ from nucleus.Z_Spore.interfaces.contracts.control_plane_work_items import (
 )
 
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
+from . import control_plane_pending_read_model as _pending_read_model
+from . import control_plane_truth_sync as _truth_sync
+from .execution_contract import expects_control_plane_gate
 
 router = APIRouter()
 _approval_submit_lock = asyncio.Lock()
@@ -41,9 +63,6 @@ _CONTROL_PLANE_GATE_MODE_ENV = "BOS_CONTROL_PLANE_GATE_MODE"
 _CONTROL_PLANE_GATE_OPT_IN = "opt_in"
 _CONTROL_PLANE_GATE_DEFAULT_DENY = "default_deny"
 _CONTROL_PLANE_TRUTH_COMMITTEE_ID = "daemon-gate"
-_TRUTH_STATUS_APPROVED = "approved"
-_TRUTH_STATUS_REJECTED = "rejected"
-_TRUTH_STATUS_ROUTED = "routed"
 _HIGH_BLAST_RADII: frozenset[str] = frozenset({"cluster", "global", "system"})
 
 
@@ -99,57 +118,12 @@ def _get_approval_truth_router() -> Any:
     return _approval_truth_router
 
 
-def _normalize_truth_request_id(value: Any) -> str | None:
-    if not isinstance(value, str):
-        return None
-    stripped = value.strip()
-    return stripped or None
-
-
-def _serialize_truth_payload(proposal: dict[str, Any]) -> dict[str, Any]:
-    payload = proposal.get("payload", {})
-    params = payload.get("params", {})
-    required_fields = payload.get("required_fields", [])
-    ownership = payload.get("ownership", {})
-    return {
-        "proposal_id": proposal.get("proposal_id", ""),
-        "work_id": proposal.get("work_id", ""),
-        "summary": proposal.get("summary", ""),
-        "uri": payload.get("uri", ""),
-        "params": dict(params) if isinstance(params, dict) else {},
-        "approval_type": payload.get("approval_type", ""),
-        "governance_scope": payload.get("governance_scope", ""),
-        "blast_radius": payload.get("blast_radius", ""),
-        "required_fields": list(required_fields) if isinstance(required_fields, list) else [],
-        "ownership": dict(ownership) if isinstance(ownership, dict) else {},
-    }
-
-
 def _ensure_truth_request_id(proposal: DecisionProposalRecord | dict[str, Any]) -> str:
-    proposal_data = cast(dict[str, Any], proposal)
-    truth_router = _get_approval_truth_router()
-    payload = proposal_data.setdefault("payload", {})
-    existing_request_id = _normalize_truth_request_id(payload.get("truth_request_id"))
-    if existing_request_id is not None:
-        existing_request = truth_router.get_request(existing_request_id)
-        if existing_request is not None:
-            return existing_request_id
-
-    requester = (
-        str(proposal_data.get("requested_by", "") or "").strip() or "control-plane:daemon-gate"
+    return _truth_sync.ensure_truth_request_id(
+        proposal,
+        truth_router=_get_approval_truth_router(),
+        committee_id=_CONTROL_PLANE_TRUTH_COMMITTEE_ID,
     )
-    approval_type = str(payload.get("approval_type", "") or "").strip() or "control_plane"
-    request = truth_router.submit_request(
-        request_type=approval_type,
-        payload=_serialize_truth_payload(proposal_data),
-        requester=requester,
-    )
-    request_id = str(request.id)
-    routed = truth_router.route_to_committee(request_id, _CONTROL_PLANE_TRUTH_COMMITTEE_ID)
-    if routed is not True:
-        raise RuntimeError(f"Failed to route canonical approval request {request_id}")
-    payload["truth_request_id"] = request_id
-    return request_id
 
 
 def _sync_truth_decision(
@@ -159,34 +133,14 @@ def _sync_truth_decision(
     approver: str,
     reason: str,
 ) -> str:
-    truth_router = _get_approval_truth_router()
-    truth_request_id = _ensure_truth_request_id(proposal)
-    request = truth_router.get_request(truth_request_id)
-    desired_status = _TRUTH_STATUS_APPROVED if decision == "approve" else _TRUTH_STATUS_REJECTED
-
-    if request is not None and request.status == desired_status:
-        return truth_request_id
-
-    if request is not None and request.status == "pending":
-        routed = truth_router.route_to_committee(truth_request_id, _CONTROL_PLANE_TRUTH_COMMITTEE_ID)
-        if routed is not True:
-            raise RuntimeError(f"Failed to route canonical approval request {truth_request_id}")
-        request = truth_router.get_request(truth_request_id)
-
-    if request is not None and request.status not in {_TRUTH_STATUS_ROUTED, desired_status}:
-        raise RuntimeError(
-            f"Canonical approval request {truth_request_id} is already in terminal state {request.status}"
-        )
-
-    decision_recorded = truth_router.record_decision(
-        request_id=truth_request_id,
-        decision=desired_status,
-        reason=reason,
+    return _truth_sync.sync_truth_decision(
+        proposal=proposal,
+        decision=decision,
         approver=approver,
+        reason=reason,
+        truth_router=_get_approval_truth_router(),
+        committee_id=_CONTROL_PLANE_TRUTH_COMMITTEE_ID,
     )
-    if decision_recorded is not True:
-        raise RuntimeError(f"Failed to record canonical approval decision for {truth_request_id}")
-    return truth_request_id
 
 
 def _normalize_control_plane_policies(
@@ -397,7 +351,7 @@ def _maybe_gate_control_plane_execution(
     The gate is deliberately opt-in: only requests targeting ``bos://execution/*``
     that carry a ``_control_plane`` envelope are evaluated.
     """
-    if not uri.startswith("bos://execution/"):
+    if not expects_control_plane_gate(uri):
         return None
 
     gate_mode = _get_control_plane_gate_mode()
@@ -704,35 +658,11 @@ def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
 
 
 def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
-    payload = proposal.get("payload", {})
-    ownership = payload.get("ownership")
-    return {
-        "proposal_id": proposal.get("proposal_id", ""),
-        "work_id": proposal.get("work_id", ""),
-        "requested_by": proposal.get("requested_by", ""),
-        "summary": proposal.get("summary", ""),
-        "created_at": proposal.get("created_at", ""),
-        "uri": payload.get("uri", ""),
-        "approval_type": payload.get("approval_type", ""),
-        "governance_scope": payload.get("governance_scope", ""),
-        "blast_radius": payload.get("blast_radius", ""),
-        "required_fields": list(payload.get("required_fields", []))
-        if isinstance(payload.get("required_fields"), list)
-        else [],
-        "ownership": dict(ownership) if isinstance(ownership, dict) else {},
-    }
+    return _pending_read_model.serialize_pending_proposal(proposal)
 
 
 def _list_pending_proposals(*, limit: int = 20) -> list[dict[str, Any]]:
-    bridge = _api._get_control_plane_bridge()
-    proposals: list[dict[str, Any]] = []
-    for record in bridge.list_outbox(statuses={"queued"}):
-        if record.get("topic") != "control_plane.proposals":
-            continue
-        proposal = record.get("payload", {})
-        if isinstance(proposal, dict):
-            proposals.append(_serialize_pending_proposal(proposal))
-    return proposals[: max(limit, 0)]
+    return _pending_read_model.list_pending_proposals(_api._get_control_plane_bridge(), limit=limit)
 
 
 def _proposal_has_decision(proposal_id: str) -> bool:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -11,8 +13,16 @@ Tags: [test, integration, p17, memory, holo]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P17 Holo Memory Integration ≡ Test
+# 内涵 ≝ {Test, P17, Holo, Memory, Integration}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestP17HoloMemoryIntegration)}
+# 功能 ⊢ {Test_P17, P17_Holo, Holo_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from organs.D_Memory.organs.holo_memory_api import HoloMemoryAPI
 

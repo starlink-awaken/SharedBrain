@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,12 +11,24 @@ Summary: Regression guard for the top-level bos_cli command contract.
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Main Command Contract ≡ Test
+# 内涵 ≝ {Test, Main, Command, Contract}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMainCommandContract)}
+# 功能 ⊢ {Test_Main, Main_Command, Command_Init}
+# =============================================================================
 
-from __future__ import annotations
+
+
+import json
+from pathlib import Path
 
 from bin.bos_cli import main as cli_main
 
 EXPECTED_TOP_LEVEL_COMMANDS = {
+    "approval",
     "ask",
     "assistant",
     "association",
@@ -26,6 +40,7 @@ EXPECTED_TOP_LEVEL_COMMANDS = {
     "dev",
     "doctor",
     "economy",
+    "ecosystem",
     "execution",
     "ext",
     "federation",
@@ -86,6 +101,7 @@ def test_build_parser_help_clarifies_command_surface_taxonomy() -> None:
     assert "Full-screen interactive operations dashboard" in help_text
     assert "Extension lifecycle across market, Git, and federation" in help_text
     assert "Local SynapsePlugin packaging and installation" in help_text
+    assert "Manifest-backed ecosystem onboarding and diagnostics" in help_text
 
 
 def test_command_descriptions_distinguish_primary_and_compatibility_surfaces() -> None:
@@ -101,3 +117,17 @@ def test_command_descriptions_distinguish_primary_and_compatibility_surfaces() -
     assert "full-screen interactive control center" in commands["dashboard"].description.lower()
     assert "market, git, and federation" in commands["ext"].description.lower()
     assert "local synapseplugin packaging and installation" in commands["plugin"].description.lower()
+    assert "manifest-backed ecosystem onboarding and diagnostics" in commands["ecosystem"].description.lower()
+
+
+def test_cli_capability_baseline_matches_command_contract() -> None:
+    baseline_path = (
+        Path(__file__).resolve().parents[3]
+        / "docs"
+        / "04-releases"
+        / "_truth"
+        / "cli-capability-baseline.json"
+    )
+    payload = json.loads(baseline_path.read_text(encoding="utf-8"))
+    baseline_commands = set(payload["command_contract"]["top_level_commands"])
+    assert baseline_commands == EXPECTED_TOP_LEVEL_COMMANDS

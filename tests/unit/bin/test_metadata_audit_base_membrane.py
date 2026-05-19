@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metadata Audit Base Membrane ≡ Test
+# 内涵 ≝ {Test, Metadata, Audit, Base, Membrane}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMetadataAuditBaseMembrane)}
+# 功能 ⊢ {Test_Metadata, Metadata_Audit, Audit_Init}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 from pathlib import Path
 
@@ -32,7 +51,7 @@ def test_metadata_audit_accepts_documented_base_membrane_aliases(tmp_path: Path)
     violations = metadata_audit.check_non_canonical_membrane_imports([str(tmp_path)])
 
     assert not any("allowed.py" in violation for violation in violations)
-    assert not any("legacy_gateways.py" in violation for violation in violations)
+    assert any("legacy_gateways.py" in violation for violation in violations)
     assert any("legacy_membrane.py" in violation for violation in violations)
 
 
@@ -172,3 +191,13 @@ def test_metadata_audit_ignores_generated_spore_unit_law_cells(tmp_path: Path) -
     assert generated.as_posix() not in missing_paths
     assert generated.as_posix() not in ok_paths
     assert regular.as_posix() in missing_paths
+
+
+def test_metadata_audit_accepts_execution_arena_frontmatter_files(monkeypatch) -> None:
+    monkeypatch.chdir(Path(metadata_audit.__file__).resolve().parents[1])
+
+    _, missing = metadata_audit.scan_files(["organs"])
+    missing_paths = {path.as_posix() for path in missing}
+
+    assert "organs/D_Execution/organs/engine/arena_protocol.py" not in missing_paths
+    assert "organs/D_Execution/organs/engine/arena_factory.py" not in missing_paths
