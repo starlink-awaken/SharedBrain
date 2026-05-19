@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,8 +9,16 @@ Authority: organs/D-Economy/AGENTS.md
 Purpose: Idempotency manager to prevent duplicate energy billing
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Idempotency Manager ≡ Manager
+# 内涵 ≝ {Idempotency, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, IdempotencyManager)}
+# 功能 ⊢ {Idempotency_Manager, Init_Idempotency, Validate_Manager}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import json

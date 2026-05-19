@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -15,8 +17,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Archetype Organs Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Archetype, Organs, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestArchetypeOrgansImportHygiene)}
+# 功能 ⊢ {Test_Archetype, Archetype_Organs, Organs_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 from pathlib import Path
@@ -108,8 +118,8 @@ def test_selected_archetype_organs_use_canonical_basemembrane_import() -> None:
             continue
 
         if rel_path.endswith("ils_engine.py"):
-            assert 'importlib.import_module("organs.D_Economy.organs.energy_ledger")' in source
-            assert 'importlib.import_module("organs.D_Economy.organs.taste_scanner")' in source
+            assert "organs.D_Economy" not in source
+            assert "importlib.import_module(" not in source
             assert "from energy_ledger import" not in source
             assert "from taste_scanner import" not in source
             assert "sys.path.append(" not in source

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Unified Monitoring Dashboard — B-OS Observability
 
 > **Sources:** D-Harvest (`observability/`) + D-Monitoring (`organs/`)
@@ -5,7 +10,23 @@
 
 ---
 
-## 1. Unified Metrics Schema
+## Observability truth vs projection boundary
+
+> **Important**: observability surfaces are projections of runtime state, not the truth source.
+
+| Surface | Role |
+|---|---|
+| `bos pulse --follow` | **Projection** — live stream of runtime events |
+| `bos dashboard` | **Projection** — full-screen TUI rendering of runtime state |
+| `bos health` / `bos status` | **Entry points** — help decide where to enter the procedure; not the truth object |
+| `docs/04-releases/_truth/continuity-observability-contract.json` | **Machine truth** — canonical vocabulary for steps, evidence, failure modes |
+| `docs/03-operations/runbook.md` | **Procedure** — operator recovery and continuity procedure |
+
+Use `pulse` and `dashboard` to observe and detect. Use the continuity contract to record what happened. Use the runbook to act.
+
+---
+
+
 
 All metrics follow the B-OS naming convention `{prefix}_{domain}_{name}_{unit}`.
 
@@ -313,6 +334,17 @@ Row 6 — D-Harvest Storage & Sync
 | `QualityPassRateLow` | `d_harvest_quality_gate_pass_rate < 50` | 30m | Warning |
 | `DomainHealthDegraded` | `bos_domain_health_status == 0` | 5m | Warning |
 | `TaskFailureRateHigh` | `rate(bos_tasks_completed_total[5m]) / rate(bos_tasks_completed_total[5m] + bos_rpc_errors_total[5m]) < 0.9` | 5m | Critical |
+
+---
+
+## Truth vs Projection boundary
+
+Observability surfaces (`bos pulse`, `bos dashboard`, Grafana dashboards) are **projections** of system state — they provide visibility but are not truth sources. The authoritative truth artifacts are:
+
+- Continuity and acceptance criteria: `docs/04-releases/_truth/continuity-observability-contract.json`
+- Operator procedures: `docs/03-operations/runbook.md`
+
+Do not treat live metric snapshots as governance truth. Use them for operational awareness; route to the contract and runbook for definitive acceptance criteria.
 
 ---
 

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Auto Patch ≡ Module
+# 内涵 ≝ {Auto, Patch}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AutoPatch)}
+# 功能 ⊢ {Auto_Patch, Init_Auto, Validate_Patch}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
 # status: active
 # ---
-from __future__ import annotations
 
 """
 CognitiveLoop 自动补丁机制
@@ -36,6 +55,7 @@ CognitiveLoop 自动补丁机制
 import logging
 import os
 import weakref
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -291,7 +311,7 @@ class AutoPatcher:
 
         return None
 
-    def _create_enhanced_think(self):
+    def _create_enhanced_think(self) -> Callable[[Any, dict[str, Any]], dict[str, Any]]:
         """
         创建增强的 _run_think 方法
 
@@ -300,7 +320,9 @@ class AutoPatcher:
         original_think = self._original_think
         provider = self._provider
 
-        def _enhanced_run_think(self, observe_outputs: dict[str, Any]) -> dict[str, Any]:
+        def _enhanced_run_think(
+            self: object, observe_outputs: dict[str, Any]
+        ) -> dict[str, Any]:
             """增强的 THINK 阶段"""
             # 准备查询上下文
             context = {
@@ -383,7 +405,9 @@ class AutoPatcher:
 
         return _enhanced_run_think
 
-    def _create_query_knowledge(self):
+    def _create_query_knowledge(
+        self,
+    ) -> Callable[[Any, str, int, float], Awaitable[list[dict[str, Any]]]]:
         """
         创建 query_knowledge 方法
 
@@ -392,7 +416,7 @@ class AutoPatcher:
         provider = self._provider
 
         async def query_knowledge(
-            self,
+            self: object,
             query: str,
             max_results: int = 10,
             min_quality: float = 0.6,

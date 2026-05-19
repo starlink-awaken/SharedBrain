@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -9,8 +11,16 @@ Layer: L3
 Summary: "Default NumPy-plus-SQLite vector storage backend."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Numpy Backend ≡ Module
+# 内涵 ≝ {Numpy, Backend}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, NumpyBackend)}
+# 功能 ⊢ {Numpy_Backend, Init_Numpy, Validate_Backend}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import json
@@ -84,7 +94,7 @@ class NumPyBackend(VectorStoreBackend):
     def add(
         self,
         entry_id: str,
-        vector: list[float] | Any,
+        vector: object,
         content: str,
         metadata: dict[str, Any] | None = None,
     ) -> None:
@@ -110,7 +120,7 @@ class NumPyBackend(VectorStoreBackend):
 
     def search(
         self,
-        query_vector: list[float] | Any,
+        query_vector: object,
         limit: int = 5,
         min_similarity: float = 0.0,
     ) -> list[VectorSearchResult]:

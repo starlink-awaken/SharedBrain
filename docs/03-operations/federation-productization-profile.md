@@ -1,11 +1,12 @@
 ---
-Type: Guide
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-05-15'
 Authority: docs/AGENTS.md
 Layer: L2
+Domain: docs/operations
 Summary: Canonical federation productization tiers with default path, risk boundary, and SLO expectations.
 Tags:
   - federation
@@ -43,9 +44,73 @@ Machine-readable contract: `docs/04-releases/_truth/ecosystem-fail-close-contrac
 
 # Federation Productization Profile
 
+## 🗺️ 位置与职责
+
+本页位于 `docs/03-operations/`，负责定义 federation growth surface 的 tier model、golden path、governance boundary 与 acceptance checks。
+它面向 operator 与 governance owner，帮助他们判断 federation 何时只能停留在 `single-node`，何时可以受控提升到更高 tier。
+
+## 📁 路由表
+
+| Route | Purpose | When to use |
+|---|---|---|
+| `federation-productization-profile.md` | federation 产品化主入口 | 需要查看 tier、golden path 与 acceptance checks 时 |
+| `ecosystem-productization-profile.md` | ecosystem 边界模型 | 需要先确认 federation 不是 runtime core 时 |
+| `ecosystem-rollback-runbook.md` | demotion / rollback 执行 | 需要从高 tier 降级回 `single-node` 时 |
+| `ecosystem-governance-readiness.md` | readiness / approval gate | 需要确认 promotion 证据与治理条件时 |
+
+## ✍️ 操作规范
+
+- 本页只定义 federation tier、promotion 与 demotion 语义，不把 federation 写成 runtime core default path。
+- tier 定义、proof artifact、acceptance checks 变化时，先更新 truth artifact，再同步本页。
+- promotion 叙事必须保持与 rollback runbook 和 governance readiness 一致。
+
+## 🔗 依赖关系
+
+- 上级入口：`README.md`
+- 边界模型：`ecosystem-productization-profile.md`
+- rollback：`ecosystem-rollback-runbook.md`
+- readiness：`ecosystem-governance-readiness.md`
+- 机读真值：`../04-releases/_truth/federation-productization-profile.json`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/03-operations/federation-productization-profile.md
+python3 -m json.tool docs/04-releases/_truth/federation-productization-profile.json
+```
+
+## 📚 文档位置
+
+- 运营入口：`docs/03-operations/README.md`
+- 边界模型：`docs/03-operations/ecosystem-productization-profile.md`
+- rollback：`docs/03-operations/ecosystem-rollback-runbook.md`
+- readiness：`docs/03-operations/ecosystem-governance-readiness.md`
+- 机读真值：`docs/04-releases/_truth/federation-productization-profile.json`
+
+## 🔄 如何更新本文件
+
+- tier、golden path 或 acceptance checks 变化时同步更新本页与 JSON truth。
+- demotion 逻辑或 proof artifact 变化时同步核对 rollback runbook 与 readiness guide。
+- 修改后运行本页列出的结构校验与 JSON 校验。
+
 This page defines the canonical federation productization tiers for operations and release governance.
 
 Machine-readable source of truth: `docs/04-releases/_truth/federation-productization-profile.json`.
+
+## Starter Pack at a Glance
+
+| Field | Value |
+|---|---|
+| **Starter mode** | `directory_sample` |
+| **Starter asset** | `demos/examples/ecosystem/federation_single_node/` |
+| **Minimal modification points** | target tier selection, proof artifact path, health / SLO command surface, promotion-review owner and approval record |
+| **Smoke validation** | `bos health` -> `bos pulse --follow --metrics --slo` -> `kubectl get pods -n sharedbrain` |
+| **Rollback ref** | `docs/03-operations/ecosystem-rollback-runbook.md` |
+| **Readiness / proof** | `docs/03-operations/ecosystem-governance-readiness.md`, `analysis/wave5_evidence/S11_federation_multinode.log` |
+
+The real starter asset lives in `demos/examples/ecosystem/federation_single_node/`; this document remains the canonical operator-facing entrypoint for promotion and demotion policy.
+
+CLI-first chain: `bos federation guide` -> `bos federation doctor`
 
 ## Tier summary
 

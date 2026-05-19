@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Possession Binding ≡ Module
+# 内涵 ≝ {Possession, Binding}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PossessionBinding)}
+# 功能 ⊢ {Possession_Binding, Init_Possession, Validate_Binding}
+# =============================================================================
+
 # ---
 # Type: Interface
 # Status: ACTIVE

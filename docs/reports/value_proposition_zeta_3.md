@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS: Value Proposition & Empirical Proof (Epoch Zeta+3)
 
 ## 🎯 Executive Summary

@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Extension
 # layer: organ
@@ -8,7 +19,6 @@
 # authority: organs/D-Extension/AGENTS.md
 # created: "2026-01-01"
 # ---
-from __future__ import annotations
 
 import logging
 from collections.abc import Callable

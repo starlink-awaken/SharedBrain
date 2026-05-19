@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Policy Registry Risk Templates ≡ Test
+# 内涵 ≝ {Test, Policy, Registry, Risk, Templates}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestPolicyRegistryRiskTemplates)}
+# 功能 ⊢ {Test_Policy, Policy_Registry, Registry_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 from organs.D_Governance.organs.policy_registry import PolicyRegistry
 

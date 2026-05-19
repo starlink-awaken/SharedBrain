@@ -191,9 +191,9 @@ readinessProbe:
 | 完整健康检查 | 每 5 分钟 | 30 秒 |
 ## 相关文档
 
-- [部署步骤](./archive/45-detailed-deployment.md)
-- [故障排查](./60-troubleshooting-guide.md)
-- [监控指标](./43-slo-baseline.md)
+- 部署步骤
+- 故障排查
+- 监控指标
 
 ---
 

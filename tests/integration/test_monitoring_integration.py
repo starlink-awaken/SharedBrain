@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Monitoring Integration ≡ Test
+# 内涵 ≝ {Test, Monitoring, Integration}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMonitoringIntegration)}
+# 功能 ⊢ {Test_Monitoring, Monitoring_Integration, Integration_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -9,7 +29,6 @@
 
 验证 EventBus 和 FactGraphSubscriber 的监控指标是否正常工作。
 """
-from __future__ import annotations
 
 import asyncio
 

@@ -4,8 +4,18 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Summary: Kademlia Routing Table for structured P2P node lookup.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Kademlia ≡ Module
+# 内涵 ≝ {Kademlia}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Kademlia)}
+# 功能 ⊢ {Init_Kademlia, Execute_Kademlia, Validate_Kademlia}
+# =============================================================================
+
 
 import hashlib
 

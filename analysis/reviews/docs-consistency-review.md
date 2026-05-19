@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Documentation Consistency & Completeness Review
 
 **Review Date:** 2026-03-26

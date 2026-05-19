@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,8 +9,16 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Agent Router Bridge ≡ Test
+# 内涵 ≝ {Test, Bos, Agent, Router, Bridge}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosAgentRouterBridge)}
+# 功能 ⊢ {Test_Bos, Bos_Agent, Agent_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import sys

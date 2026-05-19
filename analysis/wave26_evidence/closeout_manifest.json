@@ -1,0 +1,23 @@
+{
+  "wave": "wave26",
+  "lane": "closeout",
+  "generated_at": "2026-05-14T01:36:30Z",
+  "scope": [
+    "TD-002"
+  ],
+  "summary": {
+    "residual_count": 1,
+    "kpi_green": 3,
+    "kpi_total": 4,
+    "hard_gate": "PARTIAL_BLOCKED"
+  },
+  "artifacts": [
+    "analysis/wave26_evidence/ltw26_td002_execution_ann.json",
+    "analysis/wave26_evidence/ltw26_td002_gateway_ann.json",
+    "analysis/wave26_evidence/ltw26_td002_memory_ann.json",
+    "analysis/wave26_evidence/ltw26_td002_auto_annotations.json",
+    "analysis/wave26_evidence/ltw26_unified_validation.json",
+    "analysis/wave26_evidence/ltw26_residual_audit.json",
+    "docs/25-implementation/milestones/tech-debt-tracker.md"
+  ]
+}

@@ -1,16 +1,19 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import fnmatch
 import logging
-from typing import Any
+from collections.abc import Sequence
+from typing import Protocol
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -47,14 +50,35 @@ _log = logging.getLogger(__name__)
 # from organs.D_Execution.organs.intent_particle import IntentParticle
 
 
+class _IntentParticleLike(Protocol):
+    required_capabilities: list[str]
+
+
+class _RoleTypeLike(Protocol):
+    value: str
+
+
+class _RolePersonalityLike(Protocol):
+    expertise_areas: Sequence[str]
+
+
+class _RoleLike(Protocol):
+    personality: _RolePersonalityLike
+    type: _RoleTypeLike
+
+
+class _RoleManagerLike(Protocol):
+    def list_roles(self, status: str = "active") -> list[_RoleLike]: ...
+
+
 class CapabilityMatcher(BaseMembrane):
     """能力撮合器 - 智力资源的精准匹配引擎"""
 
-    def __init__(self, role_manager: Any) -> None:
+    def __init__(self, role_manager: _RoleManagerLike | None) -> None:
         super().__init__(metadata_path="nucleus/Z-Microkernel/organs/capability_matcher.py")
         self.role_manager = role_manager
 
-    def match(self, particle) -> Any | None:
+    def match(self, particle: _IntentParticleLike) -> _RoleLike | None:
         """根据意图粒子的需求，从所有活跃角色中寻找最匹配的一项。
 
         Args:
@@ -84,7 +108,7 @@ class CapabilityMatcher(BaseMembrane):
 
         return best_match
 
-    def _score_role(self, role, required: list[str]) -> float:
+    def _score_role(self, role: _RoleLike, required: list[str]) -> float:
         """为角色评分。必须满足所有 required_capabilities。
 
         评分逻辑：满足度 + 专长匹配度。
@@ -111,7 +135,7 @@ class CapabilityMatcher(BaseMembrane):
         # 额外加分：如果 expertise 包含更具体的匹配
         return 1.0
 
-    def _find_default_role(self) -> Any | None:
+    def _find_default_role(self) -> _RoleLike | None:
         """寻找默认兜底角色。
 
         Returns:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 import hashlib
 import logging
@@ -59,7 +60,7 @@ _log = logging.getLogger(__name__)
 class InformationPipeline(BaseMembrane):
     """信息流管道 - 管理信息获取、过滤和分发的全生命周期"""
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None) -> None:
         """
         初始化信息流管道
 
@@ -73,7 +74,7 @@ class InformationPipeline(BaseMembrane):
         self._db = SQLiteRelationalProvider(self.db_path)
         self.initialize()
 
-    def _ensure_db(self):
+    def _ensure_db(self) -> None:
         """Initialize DB connection and apply pragmas."""
         self._db.connect()
         self._db.execute("PRAGMA busy_timeout=30000")

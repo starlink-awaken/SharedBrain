@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -16,7 +18,6 @@ Authority: bin/bos_cli/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

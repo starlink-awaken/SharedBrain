@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ciphers ≡ Module
+# 内涵 ≝ {Ciphers}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Ciphers)}
+# 功能 ⊢ {Init_Ciphers, Execute_Ciphers, Validate_Ciphers}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: organ
@@ -10,7 +30,6 @@ Symmetric ciphers for quantum-safe cryptography.
 - TraditionalCipher: ECC-style cipher for hybrid mode.
 """
 
-from __future__ import annotations
 
 import hashlib
 import secrets

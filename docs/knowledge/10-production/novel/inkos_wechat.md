@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # InkOS：48小时500万字AI小说生产系统
 
 来源: https://mp.weixin.qq.com/s/2TB45HwcnY63WiThp6VUcA

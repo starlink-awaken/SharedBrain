@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,7 +11,15 @@ Summary: Execution-owned, in-memory queue for session-aware voice particle hando
 Authority: organs/D-Continuity/AGENTS.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Voice Session Particle Queue ≡ Module
+# 内涵 ≝ {Voice, Session, Particle, Queue}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VoiceSessionParticleQueue)}
+# 功能 ⊢ {Voice_Session, Session_Particle, Particle_Init}
+# =============================================================================
+
 
 import threading
 import time

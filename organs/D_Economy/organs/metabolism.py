@@ -54,7 +54,9 @@ class StarvationError(Exception):
 
 
 class MetabolicMonitor(BaseMembrane):
-    def __init__(self, pid: int, worker_id: str, budget_eu: float, check_interval: float = 1.0):
+    def __init__(
+        self, pid: int, worker_id: str, budget_eu: float, check_interval: float = 1.0
+    ) -> None:
         """
         Monitors an OS process. Kills it if EU budget is depleted.
         1 EU = 1 second of Wall-clock time (for simplicity in v1).
@@ -74,7 +76,7 @@ class MetabolicMonitor(BaseMembrane):
         except psutil.NoSuchProcess:
             self.process = None
 
-    def start(self):
+    def start(self) -> None:
         if not self.process:
             logger.warning(f"[{self.worker_id}] Process {self.pid} not found. Monitor not started.")
             return
@@ -94,7 +96,7 @@ class MetabolicMonitor(BaseMembrane):
         logger.info(f"[{self.worker_id}] Monitor detached. Consumed: {consumed:.2f} EU")
         return consumed
 
-    def _monitor_loop(self):
+    def _monitor_loop(self) -> None:
         start_time = time.time()
         while self._running:
             if not self.process.is_running():
@@ -112,7 +114,7 @@ class MetabolicMonitor(BaseMembrane):
 
             time.sleep(self.check_interval)
 
-    def _enforce_starvation(self):
+    def _enforce_starvation(self) -> None:
         """Physical termination of the starved process."""
         logger.critical(
             f"💀 [STARVATION] Worker {self.worker_id} (PID {self.pid}) depleted budget! Initiating SIGKILL."

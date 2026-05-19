@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS CLI 100% 覆盖率 - 最终完成报告 🎉
 
 **完成时间**: 2026-03-21

@@ -1,0 +1,23 @@
+{
+  "wave": "wave20",
+  "lane": "closeout",
+  "generated_at": "2026-05-13T22:50:39Z",
+  "scope": [
+    "TD-002"
+  ],
+  "summary": {
+    "residual_count": 1,
+    "kpi_green": 4,
+    "kpi_total": 4,
+    "hard_gate": "PASS"
+  },
+  "artifacts": [
+    "analysis/wave20_evidence/ltw20_td002_execution_ann.json",
+    "analysis/wave20_evidence/ltw20_td002_memory_ann.json",
+    "analysis/wave20_evidence/ltw20_td002_logos_ann.json",
+    "analysis/wave20_evidence/ltw20_td002_auto_annotations.json",
+    "analysis/wave20_evidence/ltw20_unified_validation.json",
+    "analysis/wave20_evidence/ltw20_residual_audit.json",
+    "docs/25-implementation/milestones/tech-debt-tracker.md"
+  ]
+}

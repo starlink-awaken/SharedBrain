@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,7 +17,6 @@ Authority: organs/D-Excretion/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -34,7 +35,6 @@ import time
 from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 
@@ -45,27 +45,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -399,7 +399,7 @@ class IncrementalGC(BaseMembrane):
                 self._stats.phase = self._phase
                 _log.info("GC resumed")
 
-    def update_config(self, **kwargs: Any) -> None:
+    def update_config(self, **kwargs: object) -> None:
         """更新GC配置参数。"""
         for key, value in kwargs.items():
             if hasattr(self.config, key):

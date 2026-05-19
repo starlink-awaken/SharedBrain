@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Distributed Tracing ≡ Module
+# 内涵 ≝ {Distributed, Tracing}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DistributedTracing)}
+# 功能 ⊢ {Distributed_Tracing, Init_Distributed, Validate_Tracing}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -19,7 +39,6 @@ Provides OpenTelemetry integration for B-OS distributed tracing:
 - Automatic instrumentation hooks for BOS-URI calls
 """
 
-from __future__ import annotations
 
 import logging
 from contextvars import ContextVar
@@ -411,7 +430,7 @@ def traced(
     """
 
     def decorator(func: Callable) -> Callable:
-        def wrapper(*args, **kwargs):  # type: ignore[no-untyped-def]
+        def wrapper(*args: object, **kwargs: object) -> object:
             tracer = _global_tracer
             if tracer is None:
                 return func(*args, **kwargs)

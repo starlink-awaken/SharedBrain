@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -43,14 +44,14 @@ except ImportError:
 
 
 @pytest.fixture
-def temp_dir():
+def temp_dir() -> object:
     """Create a temporary directory for test databases."""
     with tempfile.TemporaryDirectory() as tmpdir:
         yield tmpdir
 
 
 @pytest.fixture
-def mock_graph_store(temp_dir):
+def mock_graph_store(temp_dir: object) -> object:
     """Create a mock GraphStore for testing."""
     if not HAS_GRAPHSTORE:
         pytest.skip("GraphStore not available")
@@ -87,7 +88,7 @@ def mock_graph_store(temp_dir):
 
 
 @pytest.fixture
-def mock_query_engine(mock_graph_store):
+def mock_query_engine(mock_graph_store: object) -> object:
     """Create a mock GraphQueryEngine for testing."""
     if not HAS_GRAPHSTORE:
         pytest.skip("GraphStore not available")
@@ -96,7 +97,7 @@ def mock_query_engine(mock_graph_store):
 
 
 @pytest.fixture
-def selector(mock_graph_store, mock_query_engine, temp_dir):
+def selector(mock_graph_store: object, mock_query_engine: object, temp_dir: object) -> object:
     """Create a SmartTestSelector instance for testing."""
     if not HAS_GRAPHSTORE:
         pytest.skip("GraphStore not available")
@@ -112,14 +113,14 @@ def selector(mock_graph_store, mock_query_engine, temp_dir):
 class TestSmartTestSelectorBasics:
     """Test basic SmartTestSelector functionality."""
 
-    def test_initialization(self, selector):
+    def test_initialization(self, selector: object) -> None:
         """Test that selector initializes correctly."""
         assert selector.store is not None
         assert selector.engine is not None
         assert selector.test_history_db is not None
         assert selector.impact_analyzer is not None
 
-    def test_ping(self, selector):
+    def test_ping(self, selector: object) -> None:
         """Test health check."""
         assert selector.ping() is True
 
@@ -127,7 +128,7 @@ class TestSmartTestSelectorBasics:
 class TestTestSelection:
     """Test test selection functionality."""
 
-    def test_select_tests_with_empty_changed_files(self, selector, temp_dir):
+    def test_select_tests_with_empty_changed_files(self, selector: object, temp_dir: object) -> None:
         """Test selection with no changed files and no strategies."""
         # Ensure we use an empty test directory
         os.environ["BOS_ROOT"] = temp_dir
@@ -143,7 +144,7 @@ class TestTestSelection:
         assert report.selected_tests == []
         assert report.total_tests_in_suite == 0
 
-    def test_select_tests_with_strategies(self, selector, temp_dir):
+    def test_select_tests_with_strategies(self, selector: object, temp_dir: object) -> None:
         """Test selection with specific strategies."""
         # Create a mock test directory
         os.environ["BOS_ROOT"] = temp_dir
@@ -175,7 +176,7 @@ def test_logout():
         assert report.total_tests_in_suite >= 0
         assert len(report.selected_tests) <= 10
 
-    def test_selection_with_max_duration(self, selector, temp_dir):
+    def test_selection_with_max_duration(self, selector: object, temp_dir: object) -> None:
         """Test selection with max duration constraint."""
         os.environ["BOS_ROOT"] = temp_dir
         tests_dir = Path(temp_dir) / "tests"
@@ -202,7 +203,7 @@ def test_function_{i}():
         total_duration = sum(t.estimated_duration for t in report.selected_tests)
         assert total_duration <= 10.0
 
-    def test_selection_deduplication(self, selector):
+    def test_selection_deduplication(self, selector: object) -> None:
         """Test that duplicate selections are removed."""
         # Create selections that would duplicate
         selections = [
@@ -236,7 +237,7 @@ def test_function_{i}():
 class TestTestHistory:
     """Test test history functionality."""
 
-    def test_update_test_history(self, selector):
+    def test_update_test_history(self, selector: object) -> None:
         """Test updating test history."""
         test_results = {
             "test_auth.py": {
@@ -257,7 +258,7 @@ class TestTestHistory:
         result = selector.update_test_history(test_results)
         assert result is True
 
-    def test_select_by_history(self, selector):
+    def test_select_by_history(self, selector: object) -> None:
         """Test history-based selection."""
         # Add some history
         test_results = {
@@ -282,7 +283,7 @@ class TestTestHistory:
 class TestTestDiscovery:
     """Test test discovery functionality."""
 
-    def test_discover_tests(self, selector, temp_dir):
+    def test_discover_tests(self, selector: object, temp_dir: object) -> None:
         """Test discovering tests in a directory."""
         os.environ["BOS_ROOT"] = temp_dir
         tests_dir = Path(temp_dir) / "tests"
@@ -310,7 +311,7 @@ class TestClass:
         assert len(tests) > 0
         assert all(isinstance(t, SelectionTestInfo) for t in tests)
 
-    def test_parse_test_file(self, selector, temp_dir):
+    def test_parse_test_file(self, selector: object, temp_dir: object) -> None:
         """Test parsing a test file."""
         os.environ["BOS_ROOT"] = temp_dir
         tests_dir = Path(temp_dir) / "tests"
@@ -350,7 +351,7 @@ class TestSuite:
 class TestEntityCoverage:
     """Test entity coverage tracking."""
 
-    def test_register_test_coverage(self, selector):
+    def test_register_test_coverage(self, selector: object) -> None:
         """Test registering test coverage."""
         result = selector.register_test_coverage(
             test_file="test_auth.py",
@@ -361,7 +362,7 @@ class TestEntityCoverage:
 
         assert result is True
 
-    def test_get_test_coverage_for_entity(self, selector):
+    def test_get_test_coverage_for_entity(self, selector: object) -> None:
         """Test getting test coverage for an entity."""
         # Register coverage
         selector.register_test_coverage(
@@ -380,7 +381,7 @@ class TestEntityCoverage:
 class TestParallelGroups:
     """Test parallel execution group creation."""
 
-    def test_create_parallel_groups(self, selector):
+    def test_create_parallel_groups(self, selector: object) -> None:
         """Test creating parallel execution groups."""
         selections = [
             SelectionItem(
@@ -422,7 +423,7 @@ class TestParallelGroups:
 class TestRiskBasedSelection:
     """Test risk-based selection."""
 
-    def test_select_by_risk_critical(self, selector, mock_graph_store):
+    def test_select_by_risk_critical(self, selector: object, mock_graph_store: object) -> None:
         """Test risk-based selection for critical risk."""
         from organs.D_Memory.organs.nks.impact_analyzer import ImpactReport
 
@@ -461,7 +462,7 @@ class TestRiskBasedSelection:
 class TestReportGeneration:
     """Test report generation."""
 
-    def test_report_to_dict(self):
+    def test_report_to_dict(self) -> None:
         """Test converting report to dictionary."""
         report = SelectionReport(
             selected_tests=[
@@ -489,7 +490,7 @@ class TestReportGeneration:
         assert result["selection_ratio"] == 0.01
         assert len(result["selected_tests"]) == 1
 
-    def test_report_summary(self):
+    def test_report_summary(self) -> None:
         """Test report summary generation."""
         report = SelectionReport(
             selected_tests=[],
@@ -510,7 +511,7 @@ class TestReportGeneration:
 class TestTestInfo:
     """Test SelectionTestInfo dataclass."""
 
-    def test_test_info_creation(self):
+    def test_test_info_creation(self) -> None:
         """Test creating SelectionTestInfo objects."""
         info = SelectionTestInfo(
             test_file="test_example.py",

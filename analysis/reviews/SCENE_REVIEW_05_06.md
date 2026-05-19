@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # 场景深度 Review - 场景5 & 场景6
 
 > **Review 日期**: 2025-04-02  

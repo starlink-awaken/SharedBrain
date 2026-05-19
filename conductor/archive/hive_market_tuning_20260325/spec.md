@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Hive Market Parameter Tuning & Governance (TRK-040-EVO)
 
 ## Overview

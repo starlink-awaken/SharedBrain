@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS 架构实施路线图
 
 ## 概述

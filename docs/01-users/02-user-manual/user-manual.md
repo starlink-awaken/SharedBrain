@@ -4,6 +4,7 @@ domain: docs
 layer: documentation
 status: active
 updated: 2026-03-20
+Authority: docs/AGENTS.md
 ---
 
 # SharedBrain B-OS User Manual

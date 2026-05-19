@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
-from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 """
 ---
@@ -32,7 +31,7 @@ Summary: '能量分配器 (EnergyDistributor)：负责在意图粒子 DAG 中分
 class EnergyDistributor(BaseMembrane):
     """能量分配引擎 - 系统的资源正义与代谢平衡中心"""
 
-    def __init__(self, ledger=None):
+    def __init__(self, ledger: object | None = None) -> None:
         super().__init__(metadata_path="organs/D-Economy/organs/energy_distributor.py")
         self.ledger = ledger
 
@@ -46,8 +45,8 @@ class EnergyDistributor(BaseMembrane):
 
     def distribute(
         self,
-        parent: Any,
-        children: list[Any],
+        parent: object,
+        children: list[object],
         strategy: str = "POOLING",
         explicit_shares: dict[str, float] | None = None,
     ) -> bool:

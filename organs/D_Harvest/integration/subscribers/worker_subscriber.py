@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Worker Subscriber ≡ Worker
+# 内涵 ≝ {Worker, Subscriber}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WorkerSubscriber)}
+# 功能 ⊢ {Worker_Subscriber, Init_Worker, Validate_Subscriber}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -11,7 +31,6 @@ Worker Subscriber — 通知Workers有新知识可用
 使用防抖机制避免频繁通知。
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib
@@ -36,7 +55,7 @@ class CacheInvalidationNotifier:
     负责向所有Workers发送缓存失效信号。
     """
 
-    def __init__(self, debounce_seconds: float = 5.0):
+    def __init__(self, debounce_seconds: float = 5.0) -> None:
         """
         初始化通知器
 
@@ -129,7 +148,7 @@ class WorkerSubscriber(BaseSubscriber):
         self,
         debounce_seconds: float = 5.0,
         notify_on_batch: bool = False,
-    ):
+    ) -> None:
         """
         初始化订阅者
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,8 +10,16 @@ Layer: L3
 Summary: 'Global pytest configuration and fixtures for test isolation, singleton reset, and queue management.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Conftest ≡ Test
+# 内涵 ≝ {Conftest}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, Conftest)}
+# 功能 ⊢ {Init_Conftest, Execute_Conftest, Validate_Conftest}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import os

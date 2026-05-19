@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Basic Plugin Example
 
 A minimal B-OS plugin demonstrating the basic structure.

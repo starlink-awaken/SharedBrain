@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Benchmark Suite ≡ Module
+# 内涵 ≝ {Benchmark, Suite}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, BenchmarkSuite)}
+# 功能 ⊢ {Benchmark_Suite, Init_Benchmark, Validate_Suite}
+# =============================================================================
+
 """
 Benchmark Suite - 文档治理系统基准测试
 
@@ -15,7 +35,6 @@ Usage:
     python3 bin/devtools/governance/benchmark_suite.py --report
 """
 
-from __future__ import annotations
 
 import argparse
 import json

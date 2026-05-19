@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -42,7 +41,7 @@ Add these routes to organs/D-Gateway/organs/api_server.py
 
 
 # NKS Visualizer static file routes
-def register_nks_visualizer_routes(app: Any, nks_bridge: Any | None = None) -> None:
+def register_nks_visualizer_routes(app: object, nks_bridge: object | None = None) -> None:
     """
     Register NKS Visualizer routes with Flask app
 
@@ -55,24 +54,24 @@ def register_nks_visualizer_routes(app: Any, nks_bridge: Any | None = None) -> N
     visualizer_dir = os.path.join(os.path.dirname(__file__), "..", "web", "nks_visualizer")
 
     @app.route("/nks_visualizer/")
-    def nks_visualizer_index():
+    def nks_visualizer_index() -> object:
         """Serve the main visualizer page"""
         return send_from_directory(visualizer_dir, "index.html")
 
     @app.route("/nks_visualizer/<path:path>")
-    def nks_visualizer_static(path):
+    def nks_visualizer_static(path: str) -> object:
         """Serve static files (CSS, JS, etc.)"""
         return send_from_directory(visualizer_dir, path)
 
     @app.route("/api/nks/health")
-    def nks_health():
+    def nks_health() -> object:
         """Health check endpoint"""
         return jsonify(
             {"status": "ok", "service": "nks", "bridge_connected": nks_bridge is not None}
         )
 
     @app.route("/api/nks/call_graph", methods=["POST"])
-    def nks_call_graph():
+    def nks_call_graph() -> object:
         """
         Get call graph for a function
 
@@ -101,7 +100,7 @@ def register_nks_visualizer_routes(app: Any, nks_bridge: Any | None = None) -> N
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/search")
-    def nks_search():
+    def nks_search() -> object:
         """
         Search for entities
 
@@ -131,7 +130,7 @@ def register_nks_visualizer_routes(app: Any, nks_bridge: Any | None = None) -> N
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/entity/<entity_id>")
-    def nks_entity_details(entity_id):
+    def nks_entity_details(entity_id: str) -> object:
         """Get entity details"""
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503
@@ -143,7 +142,7 @@ def register_nks_visualizer_routes(app: Any, nks_bridge: Any | None = None) -> N
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/entity/<entity_id>/source")
-    def nks_entity_source(entity_id):
+    def nks_entity_source(entity_id: str) -> object:
         """Get entity source code"""
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503
@@ -155,7 +154,7 @@ def register_nks_visualizer_routes(app: Any, nks_bridge: Any | None = None) -> N
             return jsonify({"error": str(e)}), 500
 
     @app.route("/api/nks/stats")
-    def nks_stats():
+    def nks_stats() -> object:
         """Get NKS statistics"""
         if nks_bridge is None:
             return jsonify({"error": "NKS Bridge not available"}), 503

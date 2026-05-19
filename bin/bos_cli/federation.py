@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -10,7 +12,6 @@ Authority: bin/bos_cli/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -28,12 +29,9 @@ from pathlib import Path
 
 import click
 
-from .api_client import (
-    DaemonConnectionError,
-    get_pending_approval,
-    list_pending_approvals,
-    submit_approval,
-)
+from .approval import emit_approval_journey_hints, emit_approval_preflight
+from .doctor_presenter import build_continuation_packet, render_doctor_text
+from .federation_presenter import render_federation_guide_text
 
 # ---------------------------------------------------------------------------
 # Optional rich console (graceful fallback for bare environments)
@@ -74,17 +72,19 @@ _FEDERATION_CONFIG = _BOS_ROOT / "config" / "federation.yaml"
 _IDENTITY_PATH = _BOS_ROOT / "config" / "node_identity.json"
 
 
-def _load_federation_config() -> dict:
+def _load_federation_config(*, emit_warnings: bool = True) -> dict:
     """Load and return the federation.yaml content, or an empty dict on error."""
     try:
         import yaml  # type: ignore[import]
 
         return yaml.safe_load(_FEDERATION_CONFIG.read_text(encoding="utf-8")) or {}
     except FileNotFoundError:
-        print_warning(f"federation.yaml not found at {_FEDERATION_CONFIG}")
+        if emit_warnings:
+            print_warning(f"federation.yaml not found at {_FEDERATION_CONFIG}")
         return {}
     except (yaml.YAMLError, ValueError, ImportError) as exc:
-        print_error(f"Failed to parse federation.yaml: {exc}")
+        if emit_warnings:
+            print_error(f"Failed to parse federation.yaml: {exc}")
         return {}
 
 
@@ -133,15 +133,124 @@ def _emit_approval_required(result: dict[str, object], *, failure_message: str) 
     required_fields = result.get("required_fields", [])
     if isinstance(required_fields, list) and required_fields:
         console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
-    print_info("Inspect with `bos federation approval-show <proposal_id>`")
-    print_info(
-        "Approve with `bos federation approval-submit <proposal_id> --approver <name> --reason <text>`"
-    )
+    emit_approval_preflight(result, actor_label="approval replay")
+    emit_approval_journey_hints()
 
 
 # ---------------------------------------------------------------------------
 # Command handlers
 # ---------------------------------------------------------------------------
+
+
+def _federation_guide_payload() -> dict[str, object]:
+    return {
+        "default_tier": "single-node",
+        "choose_when": (
+            "Use federation only when the rollout question is topology expansion "
+            "rather than local packaging or a runtime-core task flow."
+        ),
+        "promotion_boundary": (
+            "promotion-review is required before trusted-cluster or "
+            "wan-federation rollout"
+        ),
+        "rollback_target": "single-node",
+        "proof_artifact": "analysis/wave5_evidence/S11_federation_multinode.log",
+        "doctor_command": "bos federation doctor",
+        "next_actions": [
+            "Run `bos health` to confirm the single-node baseline is healthy.",
+            "Run `bos federation doctor` to confirm readiness before any promotion step.",
+            "Run `bos pulse --follow --metrics --slo` to confirm the local SLO baseline before promotion.",
+            "Open `docs/03-operations/federation-productization-profile.md` before attempting promotion-review.",
+        ],
+        "health_checks": [
+            "bos health",
+            "bos pulse --follow --metrics --slo",
+            "kubectl get pods -n sharedbrain",
+        ],
+    }
+
+
+def handle_federation_guide(args: object) -> None:
+    payload = _federation_guide_payload()
+    if getattr(args, "json", False):
+        click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        return
+    click.echo(render_federation_guide_text(payload))
+
+
+def _federation_doctor_payload(*, emit_warnings: bool = True) -> dict[str, object]:
+    identity = _load_local_identity()
+    config = _load_federation_config(emit_warnings=emit_warnings)
+    fed = config.get("federation", {}) if isinstance(config, dict) else {}
+    peers = fed.get("peers", []) if isinstance(fed, dict) else []
+    checks = [
+        "Federation guide is available for the safe first hop.",
+        "single-node is still the only default rollout tier.",
+    ]
+    blockers: list[str] = []
+    status = "pass"
+    continuation = build_continuation_packet(
+        branch_id="federation.identity-missing",
+        next_suggested_command="bos health",
+        fix_hint="Initialize the local node identity and confirm the single-node baseline first.",
+    )
+    if identity is None:
+        status = "fail"
+        blockers.append("Missing node identity; federation baseline is not initialized.")
+    else:
+        checks.append(f"Local node identity loaded: {identity.get('node_id', 'unknown')}")
+    enabled = bool(fed.get("enabled", False)) if isinstance(fed, dict) else False
+    if enabled:
+        checks.append("Federation is enabled in config.")
+    else:
+        if status == "pass":
+            status = "warn"
+        blockers.append("Federation is disabled in config.")
+        continuation = build_continuation_packet(
+            branch_id="federation.disabled",
+            next_suggested_command="bos health",
+            fix_hint=(
+                "Federation remains disabled; stay on the single-node baseline until "
+                "promotion ownership is established."
+            ),
+        )
+    checks.append(f"Static peers configured: {len(peers) if isinstance(peers, list) else 0}")
+    if identity is not None and enabled:
+        if isinstance(peers, list) and len(peers) == 0:
+            status = "warn"
+            continuation = build_continuation_packet(
+                branch_id="federation.zero-peers",
+                next_suggested_command="bos federation guide",
+                fix_hint=(
+                    "No peers are configured; review the promotion path before attempting "
+                    "federation growth."
+                ),
+            )
+        else:
+            continuation = build_continuation_packet(
+                branch_id="federation.peers-configured",
+                next_suggested_command="bos federation status",
+                fix_hint=(
+                    "Inspect configured peers and confirm the topology before any promotion "
+                    "or connect action."
+                ),
+            )
+    return {
+        "journey": "federation",
+        "status": status,
+        "ready_checks": checks,
+        "blocking_findings": blockers,
+        "next_suggested_command": continuation["next_suggested_command"],
+        "fix_hint": continuation["fix_hint"],
+    }
+
+
+def handle_federation_doctor(args: object) -> None:
+    payload = _federation_doctor_payload(emit_warnings=not getattr(args, "json", False))
+    if getattr(args, "json", False):
+        click.echo(json.dumps(payload, indent=2, ensure_ascii=False))
+        return
+    click.echo(render_doctor_text(payload))
 
 
 def handle_federation_status(args: object) -> None:  # noqa: ARG001
@@ -397,155 +506,24 @@ def handle_federation_disconnect(args: object) -> None:
 
 
 def handle_federation_approval_submit(args: object) -> None:
-    """Submit an approval/denial for a pending approval proposal."""
-    proposal_id: str = getattr(args, "proposal_id", "")
-    approver: str = getattr(args, "approver", "")
-    reason: str = getattr(args, "reason", "")
-    decision: str = getattr(args, "decision", "approve")
+    """Compatibility alias for `bos approval submit`."""
+    from .approval import handle_federation_approval_submit_alias
 
-    if not proposal_id or not approver or not reason:
-        print_error(
-            "Usage: bos federation approval-submit <proposal_id> --approver <name> --reason <text>"
-        )
-        sys.exit(2)
-
-    try:
-        result = submit_approval(
-            proposal_id,
-            approver=approver,
-            reason=reason,
-            decision=decision,
-        )
-    except DaemonConnectionError:
-        print_error("Daemon unreachable")
-        print_info("Try: bos daemon start")
-        sys.exit(1)
-
-    if getattr(args, "json", False):
-        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
-        return
-
-    status = result.get("status", "unknown")
-    if status == "approval_required":
-        _emit_approval_required(
-            result,
-            failure_message="Approval replay still requires additional approval",
-        )
-        sys.exit(1)
-    if status in {"approved", "denied"}:
-        print_success(f"Proposal {result.get('proposal_id', proposal_id)} {status}")
-        if "decision_id" in result:
-            console.print(f"Decision ID: {result['decision_id']}")
-        if status == "denied":
-            if result.get("approver"):
-                console.print(f"Denied by: {result['approver']}")
-            if result.get("reason"):
-                console.print(f"Reason: {result['reason']}")
-        if isinstance(result.get("result"), dict):
-            console.print(json.dumps(result["result"], indent=2, ensure_ascii=False))
-        return
-
-    print_error(f"Approval submission failed: {result.get('message', 'Unknown error')}")
-    sys.exit(1)
+    handle_federation_approval_submit_alias(args)
 
 
 def handle_federation_approval_pending(args: object) -> None:
-    """List pending approval proposals."""
-    limit = int(getattr(args, "limit", 20))
-    try:
-        result = list_pending_approvals(limit=limit)
-    except DaemonConnectionError:
-        print_error("Daemon unreachable")
-        print_info("Try: bos daemon start")
-        sys.exit(1)
+    """Compatibility alias for `bos approval pending`."""
+    from .approval import handle_federation_approval_pending_alias
 
-    if getattr(args, "json", False):
-        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
-        return
-
-    approvals = result.get("approvals", [])
-    if result.get("status") != "success":
-        print_error(f"Approval list failed: {result.get('message', 'Unknown error')}")
-        sys.exit(1)
-    if not approvals:
-        print_info("No pending approvals.")
-        return
-
-    for approval in approvals:
-        console.print(f"Proposal ID: {approval.get('proposal_id', 'unknown')}")
-        console.print(f"Summary: {approval.get('summary', 'n/a')}")
-        if approval.get("uri"):
-            console.print(f"URI: {approval['uri']}")
-        if approval.get("requested_by"):
-            console.print(f"Requested by: {approval['requested_by']}")
-        if approval.get("approval_type"):
-            console.print(f"Approval type: {approval['approval_type']}")
-        if approval.get("governance_scope"):
-            console.print(f"Scope: {approval['governance_scope']}")
-        if approval.get("blast_radius"):
-            console.print(f"Blast radius: {approval['blast_radius']}")
-        required_fields = approval.get("required_fields", [])
-        if isinstance(required_fields, list) and required_fields:
-            console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
-        ownership = approval.get("ownership", {})
-        if isinstance(ownership, dict) and ownership.get("truth_owner"):
-            console.print(f"Decision owner: {ownership['truth_owner']}")
-        console.print("")
+    handle_federation_approval_pending_alias(args)
 
 
 def handle_federation_approval_show(args: object) -> None:
-    """Show one pending approval proposal."""
-    proposal_id: str = getattr(args, "proposal_id", "")
-    if not proposal_id:
-        print_error("Usage: bos federation approval-show <proposal_id>")
-        sys.exit(2)
+    """Compatibility alias for `bos approval show`."""
+    from .approval import handle_federation_approval_show_alias
 
-    try:
-        result = get_pending_approval(proposal_id)
-    except DaemonConnectionError:
-        print_error("Daemon unreachable")
-        print_info("Try: bos daemon start")
-        sys.exit(1)
-
-    if getattr(args, "json", False):
-        click.echo(json.dumps(result, indent=2, ensure_ascii=False))
-        return
-
-    if result.get("status") != "success":
-        print_error(f"Approval lookup failed: {result.get('message', 'Unknown error')}")
-        sys.exit(1)
-
-    proposal = result.get("proposal", {})
-    console.print(f"Proposal ID: {proposal.get('proposal_id', proposal_id)}")
-    console.print(f"Summary: {proposal.get('summary', 'n/a')}")
-    if proposal.get("work_id"):
-        console.print(f"Work ID: {proposal['work_id']}")
-    if proposal.get("created_at"):
-        console.print(f"Created at: {proposal['created_at']}")
-    if proposal.get("uri"):
-        console.print(f"URI: {proposal['uri']}")
-    if proposal.get("requested_by"):
-        console.print(f"Requested by: {proposal['requested_by']}")
-    if proposal.get("approval_type"):
-        console.print(f"Approval type: {proposal['approval_type']}")
-    if proposal.get("governance_scope"):
-        console.print(f"Scope: {proposal['governance_scope']}")
-    if proposal.get("blast_radius"):
-        console.print(f"Blast radius: {proposal['blast_radius']}")
-    required_fields = proposal.get("required_fields", [])
-    if isinstance(required_fields, list) and required_fields:
-        console.print(f"Required fields: {', '.join(str(field) for field in required_fields)}")
-    ownership = proposal.get("ownership", {})
-    if isinstance(ownership, dict):
-        truth_owner = ownership.get("truth_owner")
-        runtime_owner = ownership.get("runtime_owner")
-        ingress_surface = ownership.get("ingress_surface")
-        if truth_owner:
-            console.print(f"Truth owner: {truth_owner}")
-        if runtime_owner:
-            console.print(f"Runtime owner: {runtime_owner}")
-        if ingress_surface:
-            console.print(f"Ingress surface: {ingress_surface}")
+    handle_federation_approval_show_alias(args)
 
 
 # ---------------------------------------------------------------------------
@@ -563,6 +541,28 @@ def register_federation_parser(subparsers: object) -> None:
 
     # status
     fed_subparsers.add_parser("status", help="Show local identity and all known peer nodes")
+
+    guide_parser = fed_subparsers.add_parser(
+        "guide",
+        help="Explain the safe federation entry path before any promotion",
+    )
+    guide_parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Print the guide payload as JSON",
+    )
+
+    doctor_parser = fed_subparsers.add_parser(
+        "doctor",
+        help="Check federation readiness and suggest the next safe command",
+    )
+    doctor_parser.add_argument(
+        "--json",
+        action="store_true",
+        default=False,
+        help="Print the doctor payload as JSON",
+    )
 
     # ping
     ping_parser = fed_subparsers.add_parser(
@@ -591,7 +591,7 @@ def register_federation_parser(subparsers: object) -> None:
 
     approval_submit_parser = fed_subparsers.add_parser(
         "approval-submit",
-        help="Submit an approval decision for a pending approval proposal",
+        help="Compatibility alias for `bos approval submit`",
     )
     approval_submit_parser.add_argument("proposal_id", help="Pending proposal identifier")
     approval_submit_parser.add_argument(
@@ -619,7 +619,7 @@ def register_federation_parser(subparsers: object) -> None:
 
     approval_pending_parser = fed_subparsers.add_parser(
         "approval-pending",
-        help="List pending approval proposals",
+        help="Compatibility alias for `bos approval pending`",
     )
     approval_pending_parser.add_argument(
         "--limit",
@@ -636,7 +636,7 @@ def register_federation_parser(subparsers: object) -> None:
 
     approval_show_parser = fed_subparsers.add_parser(
         "approval-show",
-        help="Show one pending approval proposal",
+        help="Compatibility alias for `bos approval show`",
     )
     approval_show_parser.add_argument("proposal_id", help="Pending proposal identifier")
     approval_show_parser.add_argument(

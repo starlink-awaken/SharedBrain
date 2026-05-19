@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -193,9 +194,17 @@ class KnowledgeFirstOperation(ICognitiveOperation):
         import inspect
 
         try:
-            # Use D-Memory hybrid query (KV + vector + graph)
-            filters = {"sources": knowledge_sources} if knowledge_sources else None
-            knowledge = self.memory_api.query(query=query, mode="hybrid", filters=filters)
+            if hasattr(self.memory_api, "query_sync"):
+                knowledge = self.memory_api.query_sync(query)
+            elif hasattr(self.memory_api, "query"):
+                try:
+                    knowledge = self.memory_api.query(query=query)
+                except TypeError:
+                    knowledge = self.memory_api.query(query)
+            else:
+                raise KnowledgeRetrievalError(
+                    "D-Memory memory_api does not expose query_sync/query retrieval surface"
+                )
 
             # Handle async returns gracefully (when called from sync context)
             if inspect.iscoroutine(knowledge):
@@ -204,13 +213,53 @@ class KnowledgeFirstOperation(ICognitiveOperation):
                     "D-Memory returned async query result to sync op7 retrieval"
                 )
 
-            return knowledge if knowledge else []
+            normalized = self._normalize_knowledge_items(knowledge)
+            if knowledge_sources:
+                normalized = [
+                    item
+                    for item in normalized
+                    if isinstance(item.get("source"), str) and item["source"] in knowledge_sources
+                ]
+            return normalized
 
         except Exception as e:  # noqa: BLE001
             if isinstance(e, KnowledgeRetrievalError):
                 raise
 
             raise KnowledgeRetrievalError(f"Knowledge retrieval failed: {e}") from e
+
+    def _normalize_knowledge_items(self, knowledge: object) -> list[dict[str, Any]]:
+        if hasattr(knowledge, "items") and isinstance(knowledge.items, list):
+            raw_items = knowledge.items
+        elif isinstance(knowledge, list):
+            raw_items = knowledge
+        elif knowledge:
+            raw_items = [knowledge]
+        else:
+            raw_items = []
+
+        normalized: list[dict[str, Any]] = []
+        for item in raw_items:
+            if isinstance(item, dict):
+                content = item.get("content", item.get("description", "No content"))
+                source = item.get("source", "unknown")
+                relevance = item.get("relevance", item.get("score", 0.0))
+                metadata = item.get("metadata")
+            else:
+                content = getattr(item, "content", getattr(item, "description", str(item)))
+                source = getattr(item, "source", "unknown")
+                relevance = getattr(item, "relevance", getattr(item, "score", 0.0))
+                metadata = getattr(item, "metadata", None)
+
+            payload: dict[str, Any] = {
+                "content": content,
+                "source": source,
+                "relevance": relevance,
+            }
+            if metadata is not None:
+                payload["metadata"] = metadata
+            normalized.append(payload)
+        return normalized
 
     def _synthesize_with_knowledge(
         self, query: str, retrieved_knowledge: list[dict[str, Any]]

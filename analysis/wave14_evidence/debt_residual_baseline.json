@@ -1,0 +1,42 @@
+{
+  "wave": "wave14",
+  "lane": "preflight",
+  "generated_at": "2026-05-12T02:08:37Z",
+  "source": {
+    "seeded_from_wave": "wave13",
+    "seeded_from_path": "analysis/wave13_evidence/debt_residual_current.json",
+    "focus_ids": [
+      "TD-002",
+      "TD-021",
+      "TD-023",
+      "TD-024"
+    ]
+  },
+  "residual_count": 4,
+  "residuals": [
+    {
+      "id": "TD-002",
+      "status": "IN_PROGRESS",
+      "priority": "P2",
+      "residual_reason": "status_not_resolved"
+    },
+    {
+      "id": "TD-021",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_reason": "status_not_resolved"
+    },
+    {
+      "id": "TD-023",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_reason": "status_not_resolved"
+    },
+    {
+      "id": "TD-024",
+      "status": "PARTIAL",
+      "priority": "P1",
+      "residual_reason": "status_not_resolved"
+    }
+  ]
+}

@@ -1,15 +1,35 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Economy Import Fail Fast ≡ Test
+# 内涵 ≝ {Test, Economy, Import, Fail, Fast}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestEconomyImportFailFast)}
+# 功能 ⊢ {Test_Economy, Economy_Import, Import_Init}
+# =============================================================================
+
 # ---
 # domain: D-Economy
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 import sys
 from pathlib import Path
 
 import pytest
+
+from tests.unit.bootstrap import load_module_from_path
 
 
 def _assert_module_fails_fast(
@@ -30,13 +50,8 @@ def _assert_module_fails_fast(
     monkeypatch.delitem(sys.modules, module_name, raising=False)
     monkeypatch.setattr("builtins.__import__", _failing_import)
 
-    spec = importlib.util.spec_from_file_location(module_name, module_path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-
     with pytest.raises(RuntimeError, match=expected_message):
-        spec.loader.exec_module(module)  # type: ignore[union-attr]
+        load_module_from_path(module_name, module_path)
 
 
 def test_eu_visualizer_import_fails_fast_when_base_membrane_missing(

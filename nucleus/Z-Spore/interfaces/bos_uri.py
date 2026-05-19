@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: interface
@@ -9,8 +11,16 @@ Version: 2.1.0
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Uri ≡ Module
+# 内涵 ≝ {Bos, Uri}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, BosUri)}
+# 功能 ⊢ {Bos_Uri, Init_Bos, Validate_Uri}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import uuid

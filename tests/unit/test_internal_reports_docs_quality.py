@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for high-visibility internal report docs outside archive/.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Internal Reports Docs Quality ≡ Test
+# 内涵 ≝ {Test, Internal, Reports, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestInternalReportsDocsQuality)}
+# 功能 ⊢ {Test_Internal, Internal_Reports, Reports_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

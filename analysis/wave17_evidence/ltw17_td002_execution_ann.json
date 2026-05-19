@@ -1,0 +1,26 @@
+{
+  "lane": "LTW17 lane A",
+  "domain": "D_Execution",
+  "baseline_ann": 313,
+  "final_ann": 290,
+  "reduced": 23,
+  "changed_files": [
+    "organs/D_Execution/organs/engine/dispatch/handlers/agent.py",
+    "organs/D_Execution/organs/engine/dispatch/handlers/tool.py",
+    "organs/D_Execution/organs/engine/dispatch/routing.py",
+    "organs/D_Execution/organs/llm/anthropic_provider.py",
+    "organs/D_Execution/organs/llm/openai_provider.py",
+    "organs/D_Execution/organs/llm/provider_factory.py",
+    "organs/D_Execution/organs/symphony/thinking_bridge.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Execution --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Execution/organs/engine/dispatch/handlers/agent.py organs/D_Execution/organs/engine/dispatch/routing.py organs/D_Execution/organs/engine/dispatch/handlers/tool.py organs/D_Execution/organs/llm/anthropic_provider.py organs/D_Execution/organs/llm/openai_provider.py organs/D_Execution/organs/llm/provider_factory.py organs/D_Execution/organs/symphony/thinking_bridge.py --select ANN",
+    "PYTHONPATH=/Volumes/Workspace/SharedBrain .venv/bin/pytest organs/D_Execution/organs/symphony/tests/test_stage_manager.py -q"
+  ],
+  "notes": [
+    "Annotation-only edits; no runtime behavior changes intended.",
+    "Focused ANN checks on changed files passed.",
+    "Focused pytest module passed with PYTHONPATH set to repository root."
+  ]
+}

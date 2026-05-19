@@ -76,7 +76,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             "remaining_eu": self.current_eu,
         }
 
-    def _register_with_registry(self):
+    def _register_with_registry(self) -> None:
         """Register with SynapseRegistry for dynamic discovery"""
         if not HAS_SYNAPSE_REGISTRY:
             return
@@ -88,7 +88,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             _log.info(f"⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
-    def _unregister_from_registry(self):
+    def _unregister_from_registry(self) -> None:
         """Unregister from SynapseRegistry"""
         if not HAS_SYNAPSE_REGISTRY or not self.synapse_id:
             return
@@ -150,11 +150,13 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             "handover": {"content": user_input, "summary": "Human Input Provided"},
         }
 
-    def set_input_queue(self, queue):
+    def set_input_queue(self, queue: object) -> None:
         """Attach a thread-safe queue for async-compatible input delivery."""
         self._input_queue = queue
 
-    def _execute_task_in_sandbox(self, payload, msg_id, summary):
+    def _execute_task_in_sandbox(
+        self, payload: dict[str, object], msg_id: object, summary: object
+    ) -> tuple[dict[str, Any], float]:
         """Override to bypass file sandbox for HITL worker."""
         import time
 
@@ -162,7 +164,7 @@ class HitlWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
         result = self.process_task(payload)
         return result, (time.time() - start_t) * 1000
 
-    def shutdown(self):
+    def shutdown(self) -> None:
         """Override shutdown to cleanup registry"""
         self._unregister_from_registry()
         super().shutdown()

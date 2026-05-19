@@ -4,8 +4,18 @@ Type: Infrastructure
 Status: ACTIVE
 Layer: L2
 Summary: Interface contracts to decouple Microkernel from D-Execution organs.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Coordinator Contract ≡ Module
+# 内涵 ≝ {Coordinator, Contract}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, CoordinatorContract)}
+# 功能 ⊢ {Coordinator_Contract, Init_Coordinator, Validate_Contract}
+# =============================================================================
+
 
 from typing import Any, Protocol, runtime_checkable
 

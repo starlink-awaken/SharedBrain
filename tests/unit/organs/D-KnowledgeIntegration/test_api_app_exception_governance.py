@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Api App Exception Governance ≡ Test
+# 内涵 ≝ {Test, Api, App, Exception, Governance}
+# 外延 ≝ {e | e ∈ D-KnowledgeIntegration ∧ implements(e, TestApiAppExceptionGovernance)}
+# 功能 ⊢ {Test_Api, Api_App, App_Init}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Events ≡ Module
+# 内涵 ≝ {Events}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Events)}
+# 功能 ⊢ {Init_Events, Execute_Events, Validate_Events}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -11,7 +31,6 @@ Knowledge Sync Events — 知识同步事件定义
 事件继承自BOSEvent以保持与现有EventBus兼容。
 """
 
-from __future__ import annotations
 
 import importlib
 import time
@@ -85,7 +104,7 @@ class KnowledgeCreatedEvent(KnowledgeEvent):
         title: str,
         quality_score: float,
         metadata: dict[str, Any] | None = None,
-    ):
+    ) -> None:
         super().__init__(
             event_type=KnowledgeEventType.CREATED,
             payload={
@@ -111,7 +130,7 @@ class KnowledgeUpdatedEvent(KnowledgeEvent):
         quality_score: float,
         changes: dict[str, Any] | None = None,
         metadata: dict[str, Any] | None = None,
-    ):
+    ) -> None:
         super().__init__(
             event_type=KnowledgeEventType.UPDATED,
             payload={
@@ -134,7 +153,7 @@ class KnowledgeDeletedEvent(KnowledgeEvent):
         self,
         item_id: int,
         uri: str,
-    ):
+    ) -> None:
         super().__init__(
             event_type=KnowledgeEventType.DELETED,
             payload={
@@ -152,7 +171,7 @@ class KnowledgeBatchCreatedEvent(KnowledgeEvent):
     def __init__(
         self,
         items: list[dict[str, Any]],
-    ):
+    ) -> None:
         super().__init__(
             event_type=KnowledgeEventType.BATCH_CREATED,
             payload={
@@ -168,7 +187,7 @@ class KnowledgeBatchCreatedEvent(KnowledgeEvent):
 
 def create_knowledge_event(
     event_type: str,
-    **kwargs
+    **kwargs: object
 ) -> KnowledgeEvent:
     """
     工厂函数：创建知识事件

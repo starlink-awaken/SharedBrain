@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,24 +8,32 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L3
 Summary: D-Genesis owned BOS-URI registration seam.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
-from typing import Any
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
 
-def register_genesis_routes(router: Any) -> None:
+def register_genesis_routes(router: object) -> None:
     """Attach D-Genesis-owned BOS-URI handlers to a router-like object."""
 
-    async def _genesis_archetype_handler(uri: str, params: dict | None = None) -> Any:
+    async def _genesis_archetype_handler(uri: str, params: dict | None = None) -> object:
         """Lazy handler — routes to D-Genesis/EvolutionForge & EgoEngine."""
         try:
             parsed = BOSUri.parse(uri)

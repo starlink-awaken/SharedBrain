@@ -1,0 +1,29 @@
+{
+  "todo_id": "w14-e3-product-regression-shield",
+  "mission": "Easy-tier product regression shield for docs journey consistency",
+  "scope": [
+    "tests/unit/test_docs_truth_boundaries.py",
+    "tests/unit/test_public_docs_quality.py"
+  ],
+  "gaps_addressed": [
+    "Missing guard that canonical ops index (docs/03-operations/README.md) does not drift back to numbered compatibility filenames.",
+    "Missing guard that compatibility docs keep redirect-only behavior and do not duplicate executable command chains."
+  ],
+  "changes": [
+    {
+      "file": "tests/unit/test_docs_truth_boundaries.py",
+      "test": "test_operations_indexes_keep_canonical_and_compatibility_boundaries",
+      "purpose": "Locks canonical-vs-compatibility index responsibilities for operations docs."
+    },
+    {
+      "file": "tests/unit/test_public_docs_quality.py",
+      "test": "test_compatibility_docs_redirect_to_canonical_pages_without_command_duplication",
+      "purpose": "Ensures compatibility surfaces redirect to canonical pages and avoid command drift."
+    }
+  ],
+  "docs_modified": [],
+  "validation": {
+    "pytest": "pass (.venv/bin/python -m pytest tests/unit/test_docs_truth_boundaries.py tests/unit/test_public_docs_quality.py -q)",
+    "ruff": "pass (.venv/bin/ruff check tests/unit/test_docs_truth_boundaries.py tests/unit/test_public_docs_quality.py)"
+  }
+}

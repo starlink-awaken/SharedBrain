@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Integration Test ≡ Test
+# 内涵 ≝ {Integration, Test}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, IntegrationTest)}
+# 功能 ⊢ {Integration_Test, Init_Integration, Validate_Test}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Comprehensive integration test for D-Harvest components
@@ -22,7 +41,7 @@ from organs.D_Harvest.sources.priority import HarvestPriorityQueue, Priority
 from organs.D_Harvest.sources.registry import SourceRegistry
 
 
-async def test_full_workflow():
+async def test_full_workflow() -> None:
     """Test complete harvest workflow"""
     print("=" * 60)
     print("D-Harvest Integration Test")

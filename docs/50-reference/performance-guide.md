@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Performance Optimization Guide
 
 Tips and best practices for optimizing SharedBrain B-OS performance.

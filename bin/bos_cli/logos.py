@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Logos ≡ Module
+# 内涵 ≝ {Logos}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Logos)}
+# 功能 ⊢ {Init_Logos, Execute_Logos, Validate_Logos}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # B-OS Logos CLI Surface

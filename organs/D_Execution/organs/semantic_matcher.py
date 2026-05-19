@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Semantic Matcher ≡ Module
+# 内涵 ≝ {Semantic, Matcher}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SemanticMatcher)}
+# 功能 ⊢ {Semantic_Matcher, Init_Semantic, Validate_Matcher}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: deprecated-shim
 # ---
-from __future__ import annotations
 
 """Deprecated: use organs.D_Intelligence.organs.semantic_matcher directly. Compatibility facade for the migrated D-Intelligence semantic-matcher surface."""
 

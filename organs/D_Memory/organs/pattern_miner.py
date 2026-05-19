@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """Pattern mining for behavior and event sequence analysis in D-Memory.
 
 ---
@@ -31,7 +42,6 @@ Usage::
     temporals = miner.detect_temporal_patterns(events)
 """
 
-from __future__ import annotations
 
 import logging
 import math
@@ -181,7 +191,7 @@ class PatternMiner(BaseMembrane):
         self._pattern_counter += 1
         return f"pattern_{self._pattern_counter}_{int(datetime.now(UTC).timestamp())}"
 
-    def _event_key(self, event: Any) -> str:
+    def _event_key(self, event: object) -> str:
         """Extract a comparable string key from an event."""
         if isinstance(event, dict):
             return event.get("type", "") or str(event.get("action", ""))
@@ -497,7 +507,7 @@ class PatternMiner(BaseMembrane):
     # Timestamp extraction
     # -------------------------------------------------------------------------
 
-    def _extract_timestamp(self, event: Any) -> datetime | None:
+    def _extract_timestamp(self, event: object) -> datetime | None:
         """Extract a datetime from an event object."""
         if isinstance(event, dict):
             ts = event.get("timestamp") or event.get("created_at")

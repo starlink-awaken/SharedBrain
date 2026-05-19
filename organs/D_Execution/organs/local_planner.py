@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Execution
 # layer: organ
@@ -19,10 +21,19 @@ Tags:
   - local
   - task
   - orchestration
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Local Planner ≡ Module
+# 内涵 ≝ {Local, Planner}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LocalPlanner)}
+# 功能 ⊢ {Local_Planner, Init_Local, Validate_Planner}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from dataclasses import dataclass, field
@@ -34,7 +45,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 

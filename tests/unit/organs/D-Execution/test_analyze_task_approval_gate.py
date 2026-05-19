@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Analyze Task Approval Gate ≡ Test
+# 内涵 ≝ {Test, Analyze, Task, Approval, Gate}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestAnalyzeTaskApprovalGate)}
+# 功能 ⊢ {Test_Analyze, Analyze_Task, Task_Init}
+# =============================================================================
+
 """
 Unit tests for R2-D02 (extension): requires_approval enforced in analyze_task.
 
@@ -10,7 +30,6 @@ Tests:
   6. analyze_task with empty file list never requires approval
 """
 
-from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 

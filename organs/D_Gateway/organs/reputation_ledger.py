@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'ReputationLedger: Tracks node reliability and manages swarm handshakes.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Reputation Ledger ≡ Module
+# 内涵 ≝ {Reputation, Ledger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ReputationLedger)}
+# 功能 ⊢ {Reputation_Ledger, Init_Reputation, Validate_Ledger}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import sqlite3
@@ -26,7 +37,7 @@ class ReputationLedger:
     负责追踪 Swarm 节点的行为表现，管理 P2P 信任基础。
     """
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         if db_path is None:
             self.db_path = get_path_resolver().resolve_db("gateway", "reputation.db")
         else:

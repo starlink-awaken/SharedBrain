@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -36,12 +35,6 @@ Symphony Protocol 数据模型定义
 
 包含所有核心数据类、枚举和类型定义。
 """
-
-_log = logging.getLogger(__name__)
-
-
-logger = logging.getLogger(__name__)
-
 
 class SymphonyStage(Enum):
     """
@@ -83,7 +76,7 @@ class TransitionCondition:
     """
 
     name: str
-    predicate: Callable[[dict], bool]
+    predicate: Callable[[dict[str, Any]], bool]
     threshold: float = 0.95
     description: str = ""
 
@@ -97,7 +90,7 @@ class StageInvariant:
     """
 
     name: str
-    predicate: Callable[[dict], bool]
+    predicate: Callable[[dict[str, Any]], bool]
     violation_action: str = "ABORT"  # ABORT, WARN, IGNORE
 
 
@@ -256,7 +249,7 @@ class Trigger:
     id: str
     name: str
     trigger_type: TriggerType
-    condition: Callable[[dict], bool]
+    condition: Callable[[dict[str, Any]], bool]
     action: Callable[[], Any]
     priority: int = 0
     enabled: bool = True
@@ -298,3 +291,21 @@ class MatchResult:
     agent_id: str
     score: float
     score_breakdown: dict[str, float] = field(default_factory=dict)
+
+
+__all__ = [
+    "AgentCapability",
+    "AgentProfile",
+    "MatchResult",
+    "StageHistoryEntry",
+    "StageInvariant",
+    "StageOutput",
+    "StageTransition",
+    "SymphonyStage",
+    "TaskRequirement",
+    "TransitionCondition",
+    "TransitionResult",
+    "Trigger",
+    "TriggerResult",
+    "TriggerType",
+]

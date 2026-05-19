@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Family Hive ≡ Module
+# 内涵 ≝ {Family, Hive}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FamilyHive)}
+# 功能 ⊢ {Family_Hive, Init_Family, Validate_Hive}
+# =============================================================================
+
 """
 ---
 Type: FamilyHiveNetwork
@@ -15,7 +35,6 @@ FamilyHiveNetwork - 联邦网络管理器
 实现多节点P2P通信，支持节点发现、心跳维持、消息广播
 """
 
-from __future__ import annotations
 
 import asyncio
 import uuid
@@ -95,7 +114,7 @@ class FamilyHiveNetwork:
         role: NodeRole = NodeRole.SECONDARY,
         endpoint: str = "",
         public_key: str = ""
-    ):
+    ) -> None:
         """初始化FamilyHive网络
 
         Args:

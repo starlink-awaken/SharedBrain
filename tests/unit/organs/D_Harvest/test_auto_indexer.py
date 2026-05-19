@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Auto Indexer ≡ Test
+# 内涵 ≝ {Test, Auto, Indexer}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAutoIndexer)}
+# 功能 ⊢ {Test_Auto, Auto_Indexer, Indexer_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -8,7 +28,6 @@ AutoIndexManager 单元测试
 
 测试增量索引管理器的核心功能。
 """
-from __future__ import annotations
 
 import asyncio
 from unittest.mock import AsyncMock, MagicMock

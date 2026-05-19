@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Collab Protocol ≡ Module
+# 内涵 ≝ {Collab, Protocol}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CollabProtocol)}
+# 功能 ⊢ {Collab_Protocol, Init_Collab, Validate_Protocol}
+# =============================================================================
 
-from __future__ import annotations
+
 
 """Collaboration protocol standards — canonical source (nucleus/governance).
 
@@ -36,7 +47,6 @@ import uuid
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 # ─────────────────────────────────────────────────────────────────
 # Enums
@@ -348,7 +358,7 @@ class CollabArtifact:
     author: str = ""
     status: str = "draft"
     created_at: float = field(default_factory=time.time)
-    content: dict[str, Any] = field(default_factory=dict)
+    content: dict[str, object] = field(default_factory=dict)
 
     def accept(self) -> None:
         self.status = "accepted"
@@ -535,13 +545,13 @@ class CollabProtocolRegistry:
         self._artifacts: list[CollabArtifact] = []
         self._adrs: list[ADRRecord] = []
 
-    def create_gate_review(self, phase_name: str, **kwargs: Any) -> GateReviewProtocol:
+    def create_gate_review(self, phase_name: str, **kwargs: object) -> GateReviewProtocol:
         return GateReviewProtocol(phase_name=phase_name, **kwargs)
 
-    def create_retrospective(self, phase_name: str, **kwargs: Any) -> RetrospectiveProtocol:
+    def create_retrospective(self, phase_name: str, **kwargs: object) -> RetrospectiveProtocol:
         return RetrospectiveProtocol(phase_name=phase_name, **kwargs)
 
-    def create_adr(self, adr_id: str, title: str, **kwargs: Any) -> ADRRecord:
+    def create_adr(self, adr_id: str, title: str, **kwargs: object) -> ADRRecord:
         adr = ADRRecord(adr_id=adr_id, title=title, **kwargs)
         self._adrs.append(adr)
         return adr

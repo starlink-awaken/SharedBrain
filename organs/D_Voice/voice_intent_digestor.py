@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Voice Intent Digestor ≡ Module
+# 内涵 ≝ {Voice, Intent, Digestor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VoiceIntentDigestor)}
+# 功能 ⊢ {Voice_Intent, Intent_Digestor, Digestor_Init}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: intent
@@ -13,15 +33,18 @@ Transforms transcribed voice text into IntentParticle instances and routes them
 through the existing D-Execution intent digestion pipeline.
 """
 
-from __future__ import annotations
 
 import logging
 import re
-from typing import Any
+from typing import Any, Protocol
 
 from .interfaces.voice_io import VoiceResult, voice_perception_surface_contract
 
 _log = logging.getLogger(__name__)
+
+
+class _IntentDigestorProtocol(Protocol):
+    def ingest(self, text: str, context: dict[str, Any] | None = None) -> object: ...
 
 
 def _voice_context_snapshot(context: dict[str, Any] | None) -> dict[str, Any]:
@@ -64,7 +87,7 @@ class VoiceIntentDigestor:
         ("start_over", re.compile(r"^(start over|reset|begin again|from the top)[.!?]?$", re.I), "voice.reset"),
     ]
 
-    def __init__(self, intent_digestor: Any | None = None) -> None:
+    def __init__(self, intent_digestor: _IntentDigestorProtocol | None = None) -> None:
         """
         Initialize VoiceIntentDigestor.
 
@@ -197,7 +220,7 @@ class VoiceIntentDigestor:
         self,
         text: str,
         context: dict[str, Any] | None = None,
-    ) -> Any:
+    ) -> object:
         """
         Ingest plain text as voice input and return an IntentParticle.
 
@@ -226,7 +249,7 @@ class VoiceIntentDigestor:
         import uuid
 
         class FallbackParticle:
-            def __init__(self, text: str):
+            def __init__(self, text: str) -> None:
                 self.id = f"VOICE-{uuid.uuid4().hex[:8].upper()}"
                 self.intent = text
                 self.stage = "ingested"

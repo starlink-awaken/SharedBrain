@@ -5,8 +5,18 @@ from __future__ import annotations
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cycle Runner ≡ Module
+# 内涵 ≝ {Cycle, Runner}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CycleRunner)}
+# 功能 ⊢ {Cycle_Runner, Init_Cycle, Validate_Runner}
+# =============================================================================
+
 
 """CycleRunner — orchestrates a full B-OS execution cycle.
 
@@ -23,7 +33,6 @@ import subprocess
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 from .phase_manager import (
     GateCriteria,
@@ -80,7 +89,7 @@ class CycleRunner:
         base_dir: str | Path = ".",
         test_command: list[str] | None = None,
         ruff_command: list[str] | None = None,
-        cognitive_loop: Any = None,
+        cognitive_loop: object = None,
     ) -> None:
         self.base_dir = Path(base_dir)
         # Optional CognitiveLoop integration (AOP hook — never breaks if absent)
@@ -295,7 +304,7 @@ class CycleRunner:
 _runner: CycleRunner | None = None
 
 
-def get_cycle_runner(**kwargs: Any) -> CycleRunner:
+def get_cycle_runner(**kwargs: object) -> CycleRunner:
     global _runner  # noqa: PLW0603
     if _runner is None:
         _runner = CycleRunner(**kwargs)

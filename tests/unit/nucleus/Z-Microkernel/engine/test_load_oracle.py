@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -8,8 +10,16 @@ Layer: L3
 Summary: Focused regressions for load oracle sensing and fallback behavior.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Load Oracle ≡ Test
+# 内涵 ≝ {Test, Load, Oracle}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestLoadOracle)}
+# 功能 ⊢ {Test_Load, Load_Oracle, Oracle_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from types import SimpleNamespace
 

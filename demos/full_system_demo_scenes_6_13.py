@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Full System Demo Scenes 6 13 ≡ Module
+# 内涵 ≝ {Full, System, Demo, Scenes, 6, 13}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, FullSystemDemoScenes613)}
+# 功能 ⊢ {Full_System, System_Demo, Demo_Init}
+# =============================================================================
+
 # Scenes 6-13 optimized versions.
 # This file is a preserved method fragment, not an executable demo module.
 

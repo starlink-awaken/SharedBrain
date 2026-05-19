@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Governance Strategy ≡ Test
+# 内涵 ≝ {Test, M10, Governance, Strategy}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10GovernanceStrategy)}
+# 功能 ⊢ {Test_M10, M10_Governance, Governance_Init}
+# =============================================================================
+
 """Unit tests for D-Governance ExecutionStrategy and CollabProtocol.
 
 Covers 6 strategy types, StrategySelector, CollabProtocolRegistry.
 """
 
-from __future__ import annotations
 
 import pytest
 
@@ -12,12 +31,16 @@ from organs.D_Governance.organs.collab_protocol import (
     GateReviewProtocol,
     RetrospectiveProtocol,
 )
+from organs.D_Governance.organs.execution.execution_strategy import _resolve_selector_mode
 from organs.D_Governance.organs.execution_strategy import (
+    STRATEGY_TYPE_TO_MODE,
     ExecutionStrategy,
+    ExecutionStrategyLibrary,
     StrategyContext,
     StrategyMode,
     StrategyResult,
     StrategySelector,
+    StrategyType,
 )
 
 ALL_STRATEGY_MODES = [
@@ -83,6 +106,55 @@ class TestStrategyRecommend:
         for s in StrategySelector.ALL_STRATEGIES:
             result = s.execute_dry_run(ctx)
             assert isinstance(result, StrategyResult)
+
+    def test_get_for_plan_uses_plan_strategy_type(self) -> None:
+        plan = ExecutionStrategyLibrary.swarm()
+        result = StrategySelector.get_for_plan(plan)
+        assert isinstance(result, ExecutionStrategy)
+        assert result.mode == StrategyMode.SWARM
+
+    def test_get_for_type_uses_shared_mapping(self) -> None:
+        result = StrategySelector.get_for_type(StrategyType.WATERFALL)
+        assert isinstance(result, ExecutionStrategy)
+        assert result.mode == StrategyMode.WATERFALL
+
+    def test_get_for_type_matches_public_selector_mapping(self) -> None:
+        for strategy_type, expected_mode in STRATEGY_TYPE_TO_MODE.items():
+            result = StrategySelector.get_for_type(strategy_type)
+            assert result.mode == expected_mode
+
+    def test_public_selector_mapping_is_read_only(self) -> None:
+        with pytest.raises(TypeError):
+            STRATEGY_TYPE_TO_MODE[StrategyType.KANBAN] = StrategyMode.SWARM
+
+    def test_get_for_plan_rejects_unmapped_strategy_type(self) -> None:
+        plan = ExecutionStrategyLibrary.kanban()
+        with pytest.raises(ValueError, match="does not map to a concrete StrategyMode"):
+            StrategySelector.get_for_plan(plan)
+
+    def test_get_for_plan_uses_selector_mode_bridge(self) -> None:
+        class _PlanStub:
+            strategy_type = StrategyType.KANBAN
+
+            def selector_mode(self) -> StrategyMode | None:
+                return StrategyMode.SWARM
+
+        result = StrategySelector.get_for_plan(_PlanStub())
+
+        assert isinstance(result, ExecutionStrategy)
+        assert result.mode == StrategyMode.SWARM
+
+    def test_resolve_selector_mode_prefers_plan_bridge(self) -> None:
+        class _PlanStub:
+            strategy_type = StrategyType.KANBAN
+
+            def selector_mode(self) -> StrategyMode | None:
+                return StrategyMode.SWARM
+
+        assert _resolve_selector_mode(_PlanStub()) == StrategyMode.SWARM
+
+    def test_resolve_selector_mode_supports_strategy_type(self) -> None:
+        assert _resolve_selector_mode(StrategyType.WATERFALL) == StrategyMode.WATERFALL
 
 
 class TestCollabProtocolRegistry:

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M12 Calculator Fuzz ≡ Test
+# 内涵 ≝ {Test, M12, Calculator, Fuzz}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM12CalculatorFuzz)}
+# 功能 ⊢ {Test_M12, M12_Calculator, Calculator_Init}
+# =============================================================================
+
 """Fuzzing and security tests for the Calculator plugin (TD-014).
 
 The CalculatorPlugin exposes ``execute(task: dict)`` where task contains:
@@ -8,7 +28,6 @@ Security posture: ``eval()`` is called with ``__builtins__={}`` and only
 ``math`` module names exposed, so dangerous builtins should be blocked.
 """
 
-from __future__ import annotations
 
 import asyncio
 import importlib.util

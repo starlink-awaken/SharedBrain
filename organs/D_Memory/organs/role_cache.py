@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from collections import OrderedDict
@@ -53,7 +55,7 @@ class RoleCache(BaseMembrane):
     LRU Cache for Role Profiles.
     """
 
-    def __init__(self, max_size: int = 100):
+    def __init__(self, max_size: int = 100) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/role_cache.py")
         self.max_size = max_size
         self._cache: OrderedDict[str, RoleProfile] = OrderedDict()
@@ -75,7 +77,7 @@ class RoleCache(BaseMembrane):
                 self._misses += 1
                 return None
 
-    def put(self, role_id: str, profile: RoleProfile):
+    def put(self, role_id: str, profile: RoleProfile) -> None:
         """
         Add a role profile to cache.
         Evicts least recently used item if full.
@@ -89,7 +91,7 @@ class RoleCache(BaseMembrane):
 
             self._cache[role_id] = profile
 
-    def invalidate(self, role_id: str):
+    def invalidate(self, role_id: str) -> None:
         """
         Remove a role profile from cache.
         """
@@ -97,7 +99,7 @@ class RoleCache(BaseMembrane):
             if role_id in self._cache:
                 del self._cache[role_id]
 
-    def clear(self):
+    def clear(self) -> None:
         """
         Clear the entire cache.
         """

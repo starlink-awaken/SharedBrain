@@ -54,7 +54,7 @@ except (ModuleNotFoundError, ImportError):
         def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *args: Any, **kwargs: Any) -> dict[str, Any]:
+        def call(self, *args: object, **kwargs: object) -> dict[str, Any]:
             return {}
 
         @property

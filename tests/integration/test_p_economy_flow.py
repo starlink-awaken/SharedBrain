@@ -11,6 +11,15 @@ Authority: 4
 Keywords: [economy, nectar, energy, reward, ledger, market, integration]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P Economy Flow ≡ Test
+# 内涵 ≝ {Test, P, Economy, Flow}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPEconomyFlow)}
+# 功能 ⊢ {Test_P, P_Economy, Economy_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/integration/test_p_economy_flow.py

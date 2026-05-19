@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ext Cli ≡ Test
+# 内涵 ≝ {Test, Ext, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestExtCli)}
+# 功能 ⊢ {Test_Ext, Ext_Cli, Cli_Init}
+# =============================================================================
+
 # ---
 # domain: bin
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import argparse
 import json

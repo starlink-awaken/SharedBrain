@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # tests/integration/test_inference_cache.py
 # TRK-015 Federated Inference - Edge Caching Integration Tests
@@ -14,8 +16,16 @@ Authority: organs/D-Memory/AGENTS.md
 Keywords: [trk-015, edge-cache, inference, integration]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Inference Cache ≡ Test
+# 内涵 ≝ {Test, Inference, Cache}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestInferenceCache)}
+# 功能 ⊢ {Test_Inference, Inference_Cache, Cache_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 import tempfile

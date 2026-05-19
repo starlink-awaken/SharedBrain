@@ -21,7 +21,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {State_Machine, Hatch, Spawn, Reap, Callbacks}
 # =============================================================================
 
-from unittest.mock import MagicMock, patch
+import importlib
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -285,6 +287,29 @@ class TestSpawn:
         """spawn() registers the new worker in _workers dict."""
         handle = mgr.spawn("test.capability.*", 100.0, "task")
         assert handle.worker_id in mgr._workers
+
+    def test_spawn_persists_metadata_via_default_unified_memory_api(self, mgr, monkeypatch):
+        """spawn() 应通过 get_default_unified_memory_api 持久化 worker metadata。"""
+        fake_api = SimpleNamespace(store=AsyncMock())
+        memory_module = SimpleNamespace(
+            UnifiedMemoryAPI=lambda: (_ for _ in ()).throw(
+                AssertionError("spawn must not instantiate UnifiedMemoryAPI directly")
+            ),
+            get_default_unified_memory_api=lambda: fake_api,
+        )
+        original_import_module = importlib.import_module
+
+        def _fake_import_module(name: str, package: str | None = None) -> object:
+            if name == "organs.D_Memory.organs.unified_memory_api":
+                return memory_module
+            return original_import_module(name, package)
+
+        monkeypatch.setattr(importlib, "import_module", _fake_import_module)
+
+        handle = mgr.spawn("test.capability.*", 100.0, "persist metadata")
+
+        assert handle.worker_id in mgr._workers
+        fake_api.store.assert_awaited_once()
 
 
 class TestLazyOptionalIntegrations:

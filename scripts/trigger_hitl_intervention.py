@@ -1,13 +1,40 @@
-import sys
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trigger Hitl Intervention ≡ Module
+# 内涵 ≝ {Trigger, Hitl, Intervention}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, TriggerHitlIntervention)}
+# 功能 ⊢ {Trigger_Hitl, Hitl_Intervention, Intervention_Init}
+# =============================================================================
+
+import importlib.util
 from pathlib import Path
 
-# Add project root to sys.path
-sys.path.append(str(Path(__file__).parent.parent))
-
-from organs.D_Governance.organs.governance.emergency.human_in_the_loop import HumanInTheLoop
+if __package__ in {None, ""}:
+    _bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    _bootstrap_spec = importlib.util.spec_from_file_location("scripts_bootstrap", _bootstrap_path)
+    assert _bootstrap_spec is not None
+    assert _bootstrap_spec.loader is not None
+    _bootstrap_module = importlib.util.module_from_spec(_bootstrap_spec)
+    _bootstrap_spec.loader.exec_module(_bootstrap_module)
+    ensure_project_root_on_sys_path = _bootstrap_module.ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
 
 
 def main():
+    ensure_project_root_on_sys_path()
+    from organs.D_Governance.organs.governance.emergency.human_in_the_loop import HumanInTheLoop
+
     print("🚦 Triggering HITL Intervention for Critical Longevity Decision...")
 
     # Initialize HITL manager

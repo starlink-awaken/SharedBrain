@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Versioning ≡ Module
+# 内涵 ≝ {Versioning}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Versioning)}
+# 功能 ⊢ {Init_Versioning, Execute_Versioning, Validate_Versioning}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Content Versioning System
@@ -45,7 +64,7 @@ class ContentVersion:
 class ContentVersionTracker:
     """Track content evolution over time"""
 
-    def __init__(self, storage_dir: Path | None = None):
+    def __init__(self, storage_dir: Path | None = None) -> None:
         self.storage_dir = storage_dir or Path(".omc/versioning")
         self.storage_dir.mkdir(parents=True, exist_ok=True)
 
@@ -159,7 +178,7 @@ class ContentVersionTracker:
 
         return versions
 
-    async def _append_version_log(self, version: ContentVersion):
+    async def _append_version_log(self, version: ContentVersion) -> None:
         """
         Append version entry to log file
 

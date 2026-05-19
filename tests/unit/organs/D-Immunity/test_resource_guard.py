@@ -1,21 +1,32 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Immunity
 layer: tests
 status: active
 summary: 'Unit tests for ResourceGuard (MetabolicLock enhancements)'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Resource Guard ≡ Test
+# 内涵 ≝ {Test, Resource, Guard}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestResourceGuard)}
+# 功能 ⊢ {Test_Resource, Resource_Guard, Guard_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import builtins
-import importlib.util
 import sys
 from pathlib import Path
 
 import pytest
 
+from tests.unit.bootstrap import load_module_from_path
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 
 ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __package__)
@@ -59,15 +70,11 @@ class TestValidateInternalState:
         monkeypatch.delitem(sys.modules, BASE_MEMBRANE_MODULE, raising=False)
         monkeypatch.setattr(builtins, "__import__", guarded_import)
 
-        spec = importlib.util.spec_from_file_location(
-            "_metabolic_lock_failfast_probe",
-            METABOLIC_LOCK_PATH,
-        )
-        assert spec is not None and spec.loader is not None
-        module = importlib.util.module_from_spec(spec)
-
         with pytest.raises(ImportError, match="simulated missing canonical BaseMembrane"):
-            spec.loader.exec_module(module)
+            load_module_from_path(
+                "_metabolic_lock_failfast_probe",
+                METABOLIC_LOCK_PATH,
+            )
 
     def test_validate_internal_state_returns_bool(self, lock):
         """validate_internal_state() should return a bool (True under normal load)."""

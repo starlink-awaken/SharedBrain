@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: organ
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'Decentralized reputation tracking for federation nodes.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Reputation Ledger ≡ Module
+# 内涵 ≝ {Reputation, Ledger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ReputationLedger)}
+# 功能 ⊢ {Reputation_Ledger, Init_Reputation, Validate_Ledger}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import math
@@ -84,7 +94,7 @@ class ReputationLedger(BaseMembrane):
             return self._persistent_conn
         return sqlite3.connect(self.db_path)
 
-    def __del__(self):
+    def __del__(self) -> None:
         """Clean up in-memory connection on deletion."""
         if self._persistent_conn is not None:
             self._persistent_conn.close()

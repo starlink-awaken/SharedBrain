@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS v7.0.0 - System Integrity Verification Report
 
 **Generated**: 2025-03-22

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,8 +16,16 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Self Contained Cognitive Loop ≡ Module
+# 内涵 ≝ {Self, Contained, Cognitive, Loop}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SelfContainedCognitiveLoop)}
+# 功能 ⊢ {Self_Contained, Contained_Cognitive, Cognitive_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time
@@ -29,7 +39,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
 
 

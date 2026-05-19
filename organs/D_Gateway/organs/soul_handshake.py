@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Version: 1.1.0
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Soul Handshake ≡ Module
+# 内涵 ≝ {Soul, Handshake}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SoulHandshake)}
+# 功能 ⊢ {Soul_Handshake, Init_Soul, Validate_Handshake}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import hmac
@@ -30,7 +40,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -97,7 +107,7 @@ class SoulHandshake(BaseMembrane):
         node_id: str,
         cluster_key: str | None = None,
         peer_scheme: str | None = None,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/soul_handshake.py")
         self.node_id = node_id
         # 从环境变量或参数获取集群密钥

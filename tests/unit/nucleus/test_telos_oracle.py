@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Telos Oracle ≡ Test
+# 内涵 ≝ {Test, Telos, Oracle}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTelosOracle)}
+# 功能 ⊢ {Test_Telos, Telos_Oracle, Oracle_Init}
+# =============================================================================
+
 import os
 
 import pytest

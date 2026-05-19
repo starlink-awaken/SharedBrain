@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: SharedBrain B-OS Memory Evolution (Epoch Gamma)
 
 ## Phase 1: Foundation & Proxy Sifter Deployment [checkpoint: 5222633]

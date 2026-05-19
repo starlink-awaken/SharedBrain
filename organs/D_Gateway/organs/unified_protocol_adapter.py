@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Unified protocol adapter for MCP/HTTP/WebSocket protocols
 Authority: D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Unified Protocol Adapter ≡ Module
+# 内涵 ≝ {Unified, Protocol, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UnifiedProtocolAdapter)}
+# 功能 ⊢ {Unified_Protocol, Protocol_Adapter, Adapter_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import inspect
 import logging
@@ -264,7 +274,7 @@ class UnifiedProtocolAdapter:
 
         return None
 
-    def _success_response(self, data: Any, protocol: ProtocolType) -> dict[str, Any]:
+    def _success_response(self, data: object, protocol: ProtocolType) -> dict[str, Any]:
         """Build success response."""
         if protocol == ProtocolType.MCP:
             return {"jsonrpc": "2.0", "result": data, "id": 1}

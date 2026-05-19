@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,14 +11,23 @@ Domain: D-Memory
 Summary: "CRDT engine — vector clock comparison, Lamport merge, reputation-based conflict resolution, and distributed sync operations."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Crdt Engine ≡ Engine
+# 内涵 ≝ {Crdt, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CrdtEngine)}
+# 功能 ⊢ {Crdt_Engine, Init_Crdt, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
 import os
 import time
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -27,7 +38,9 @@ _log = logging.getLogger(__name__)
 # ---------------------------------------------------------------------------
 
 
-def parse_vector_clock(raw: Any, cached_loader=None) -> dict:
+def parse_vector_clock(
+    raw: object, cached_loader: Callable[[str], dict[str, object]] | None = None
+) -> dict[str, object]:
     """Parse a vector clock from metadata value (dict, JSON string, or None)."""
     if isinstance(raw, dict):
         return raw
@@ -65,7 +78,7 @@ def should_apply_update(
     ex_importance: float,
     in_node_id: str,
     ex_node_id: str | None,
-    reputation_ledger: Any = None,
+    reputation_ledger: object | None = None,
 ) -> bool:
     """CRDT conflict resolution: determine if incoming update wins."""
     in_dominates, ex_dominates = compare_clocks(in_vc, ex_vc)
@@ -113,7 +126,7 @@ def merge_clocks(in_vc: dict, ex_vc: dict) -> dict:
 class CRDTEngine:
     """CRDT sync operations for distributed FactGraph replication."""
 
-    def __init__(self, storage, vc_cache: dict, edge_cache):
+    def __init__(self, storage: object, vc_cache: dict[str, object], edge_cache: object) -> None:
         self._storage = storage
         self._vc_cache = vc_cache
         self._edge_cache = edge_cache
@@ -161,7 +174,9 @@ class CRDTEngine:
             "max_lamport": max(f["lamport_clock"] for f in facts) if facts else since_lamport,
         }
 
-    def apply_sync(self, params: dict[str, Any], add_facts_fn) -> dict[str, Any]:
+    def apply_sync(
+        self, params: dict[str, Any], add_facts_fn: Callable[..., object]
+    ) -> dict[str, Any]:
         """[RFC-015] Apply remote sync data using CRDT LWW merge."""
         remote_facts = params.get("facts", [])
         if not remote_facts:
@@ -209,7 +224,7 @@ class CRDTEngine:
         }
 
     def merge_remote_snapshot(
-        self, remote_snapshot: dict[str, Any], add_facts_fn
+        self, remote_snapshot: dict[str, Any], add_facts_fn: Callable[..., object]
     ) -> dict[str, Any]:
         """Merge a remote snapshot using CRDT conflict resolution."""
         metadata = remote_snapshot.get("snapshot_metadata", {})

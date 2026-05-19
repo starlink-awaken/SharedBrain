@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Knowledge Store Coverage ≡ Test
+# 内涵 ≝ {Test, Knowledge, Store, Coverage}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestKnowledgeStoreCoverage)}
+# 功能 ⊢ {Test_Knowledge, Knowledge_Store, Store_Init}
+# =============================================================================
+
 """
 Coverage boost for storage/knowledge_store.py - KnowledgeStore SQLite implementation.
 
 Tests KnowledgeStore initialization, CRUD operations, and utility methods.
 """
 
-from __future__ import annotations
 
 import sqlite3
 import tempfile

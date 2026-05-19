@@ -1,0 +1,43 @@
+{
+  "wave": "LTW24",
+  "generated_at": "2026-05-14T00:45:37Z",
+  "validation": [
+    {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "status": "FAIL",
+      "summary": "841 failed, 5262 passed, 46 skipped, 690 errors; environment missing dependencies (psutil/urllib3/cryptography/aiohttp/httpx) and related import errors"
+    },
+    {
+      "command": ".venv/bin/ruff check .",
+      "status": "PASS",
+      "summary": "All checks passed."
+    },
+    {
+      "command": "python3 bin/metadata_audit.py --strict",
+      "status": "PASS",
+      "summary": "Metadata Audit: 1503 files scanned, 0 missing frontmatter"
+    },
+    {
+      "command": "python3 bin/validate_layer_isolation.py",
+      "status": "PASS",
+      "summary": "No layer violations found"
+    },
+    {
+      "command": "python3 bin/check_import_topology.py",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    },
+    {
+      "command": "python3 bin/check_import_topology.py --include-organ-tests",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    },
+    {
+      "command": "python3 bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "status": "PASS",
+      "summary": "Import topology clean"
+    }
+  ],
+  "gate_state": "PARTIAL_BLOCKED",
+  "blocker": "Runtime environment dependency drift causes full unit pytest failure outside TD-002 typing scope."
+}

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Epoch Delta/Zeta: 运行时解耦、向量性能优化与本能动机闭环
 
 ## Overview

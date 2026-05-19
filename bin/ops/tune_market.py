@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Ops
 Summary: 'MarketTuner: Automated parameter search for Hive Market optimization.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tune Market ≡ Module
+# 内涵 ≝ {Tune, Market}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, TuneMarket)}
+# 功能 ⊢ {Tune_Market, Init_Tune, Validate_Market}
+# =============================================================================
+
 
 import asyncio
 import logging

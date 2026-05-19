@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # D-Harvest 嵌入模块
 
 SharedBrain D-Harvest 的文本嵌入生成模块，支持多种后端提供商。

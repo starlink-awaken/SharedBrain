@@ -115,6 +115,20 @@ jobs:
             --strict \
             --format text
 
+      - name: Growth consistency baseline gate
+        run: |
+          python3 scripts/governance/validate_growth_consistency_baseline.py \
+            --baseline docs/04-releases/_truth/growth-consistency-baseline.json \
+            --strict \
+            --format text
+
+      - name: Growth-lane truth governance gate
+        run: |
+          python3 scripts/governance/validate_growth_lane_truths.py \
+            --truth-dir docs/04-releases/_truth \
+            --strict \
+            --format text
+
       - name: Release fragment governance gate
         run: |
           python3 scripts/governance/validate_release_fragments.py \
@@ -133,6 +147,19 @@ jobs:
         run: |
           python3 scripts/governance/validate_change_slice_baseline.py \
             --baseline docs/04-releases/_truth/change-slice-baseline.json \
+            --strict \
+            --format text
+
+      - name: Product governance scorecard gate
+        run: |
+          python3 scripts/governance/product_governance_scorecard.py \
+            --strict \
+            --format text
+
+      - name: Ecosystem truth governance gate
+        run: |
+          python3 scripts/governance/validate_ecosystem_truths.py \
+            --truth-dir docs/04-releases/_truth \
             --strict \
             --format text
 

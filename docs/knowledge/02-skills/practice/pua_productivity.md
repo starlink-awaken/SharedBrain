@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # PUA Skills：让 Agent 极致工作
 
 来源: https://mp.weixin.qq.com/s/1ZNC-1P1BEKQgGTSWJoYQA

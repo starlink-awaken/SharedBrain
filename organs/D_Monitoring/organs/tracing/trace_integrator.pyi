@@ -7,7 +7,7 @@ from organs.D_Monitoring.organs.metrics_collector import MetricsCollector as Met
 from organs.D_Monitoring.organs.slo_recorder import SLORecorder as SLORecorder
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: object) -> None: ...
 
 class TraceIntegrator(BaseMembrane):
     metrics_collector: Incomplete

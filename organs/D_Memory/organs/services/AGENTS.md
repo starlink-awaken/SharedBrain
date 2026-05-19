@@ -39,3 +39,25 @@ Keywords: [services, memory, storage, search, knowledge]
 
 - `chromadb`: 向量数据库
 - `frontmatter`: Markdown 元数据管理
+
+
+## 🗺️ 位置与职责
+TBD
+
+## 📁 路由表
+TBD
+
+## ✍️ 操作规范
+TBD
+
+## 🔗 依赖关系
+TBD
+
+## ✅ 验证与测试
+TBD
+
+## 📚 文档位置
+TBD
+
+## 🔄 如何更新本文件
+TBD

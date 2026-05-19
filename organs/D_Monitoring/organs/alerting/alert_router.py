@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alert Router ≡ Router
+# 内涵 ≝ {Alert, Router}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AlertRouter)}
+# 功能 ⊢ {Alert_Router, Init_Alert, Validate_Router}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -20,7 +40,6 @@ AlertSeverity (for action handler system):
   INFO, WARNING, CRITICAL, FATAL
 """
 
-from __future__ import annotations
 
 import abc
 import enum
@@ -28,6 +47,7 @@ import logging
 import sqlite3
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -44,10 +64,14 @@ except ImportError:
     _TRACING_AVAILABLE = False
     TraceContext = None  # type: ignore[assignment,misc]
 
-    def get_current_trace():  # type: ignore[misc]
+    def get_current_trace() -> object | None:  # type: ignore[misc]
         return None
 
-    def traced(func=None, *, domain=""):  # type: ignore[misc]
+    def traced(  # type: ignore[misc]
+        func: Callable[..., object] | None = None,
+        *,
+        domain: str = "",
+    ) -> Callable[..., object]:
         if func is not None:
             return func
         return lambda f: f
@@ -376,7 +400,7 @@ class AlertRouter(BaseMembrane):
         with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
-    def _conn(self):
+    def _conn(self) -> object:
         return managed_connection(sqlite3.connect(self._db_path))
 
     # ------------------------------------------------------------------

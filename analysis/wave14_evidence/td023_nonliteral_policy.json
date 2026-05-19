@@ -1,0 +1,61 @@
+{
+  "todo_id": "w14-h1-td023-nonliteral-policy",
+  "mission": "Hard-tier TD-023 non-literal dynamic module-name governance policy",
+  "policy": {
+    "definition": "Fail-close for module-scope dynamic imports: if the module-name argument is not deterministically a literal string, report governance risk.",
+    "violation_code": "module-scope-nonliteral-dynamic-module-name",
+    "scope": [
+      "importlib.import_module(...)",
+      "from importlib import import_module aliases",
+      "__import__(...) and builtins.__import__(...)"
+    ],
+    "noise_controls": [
+      "Do not report when the module-name argument is a direct string literal.",
+      "Do not report when the module-name argument is a name bound to a module-scope string literal."
+    ]
+  },
+  "representative_nonliteral_patterns": [
+    "importlib.import_module(module_name)",
+    "importlib.import_module(f'{prefix}ys')",
+    "builtins.__import__(module_name)"
+  ],
+  "implementation_impact": {
+    "files_changed": [
+      "bin/check_import_topology.py",
+      "tests/unit/bin/test_import_topology_contract.py"
+    ],
+    "checker_changes": [
+      "Added dynamic-import module-name argument extraction for recognized dynamic import call shapes.",
+      "Added literal-resolution for module-name aliases bound to string literals.",
+      "Added module-scope governance violation emission for unresolved non-literal dynamic module names."
+    ],
+    "tests_added": [
+      "test_module_scope_nonliteral_dynamic_import_module_name_is_reported",
+      "test_module_scope_nonliteral_fstring_dynamic_import_module_name_is_reported",
+      "test_module_scope_literal_module_name_alias_is_not_reported_as_nonliteral",
+      "test_module_scope_nonliteral_builtin_dynamic_import_module_name_is_reported"
+    ]
+  },
+  "validation": {
+    "import_topology_default": {
+      "command": ".venv/bin/python bin/check_import_topology.py",
+      "status": "pass"
+    },
+    "import_topology_include_organs": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+      "status": "pass"
+    },
+    "import_topology_include_organs_env": {
+      "command": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+      "status": "pass"
+    },
+    "pytest_contract": {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_import_topology_contract.py -q",
+      "status": "pass"
+    },
+    "ruff_changed_files": {
+      "command": ".venv/bin/ruff check bin/check_import_topology.py tests/unit/bin/test_import_topology_contract.py",
+      "status": "pass"
+    }
+  }
+}

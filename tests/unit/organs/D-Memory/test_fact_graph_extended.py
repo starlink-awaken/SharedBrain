@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Fact Graph Extended ≡ Test
+# 内涵 ≝ {Test, Fact, Graph, Extended}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestFactGraphExtended)}
+# 功能 ⊢ {Test_Fact, Fact_Graph, Graph_Init}
+# =============================================================================
+
 """
 ---
 Type: Test
@@ -16,7 +36,6 @@ Keywords: [fact-graph, extended, coverage]
 # =============================================================================
 """
 
-from __future__ import annotations
 
 from datetime import UTC, datetime
 
@@ -329,6 +348,23 @@ class TestRecursiveQuery:
         """测试无匹配递归查询"""
         results = fact_graph.recursive_query(start_node="NONEXISTENT", max_depth=2)
         assert isinstance(results, list)
+
+    def test_recursive_query_rejects_invalid_direction(self, fact_graph):
+        """无效 direction 应 fail-close."""
+        with pytest.raises(ValueError, match="direction"):
+            fact_graph.recursive_query(start_node="A", max_depth=2, direction="sideways")
+
+
+class TestQueryStreamValidation:
+    """测试 query_stream 的 fail-close 入参校验"""
+
+    def test_query_stream_rejects_non_positive_batch_size(self, fact_graph):
+        with pytest.raises(ValueError, match="batch_size"):
+            list(fact_graph.query_stream(batch_size=0))
+
+    def test_query_stream_rejects_non_int_batch_size(self, fact_graph):
+        with pytest.raises(TypeError, match="batch_size"):
+            list(fact_graph.query_stream(batch_size="100"))
 
 
 # ---------------------------------------------------------------------------

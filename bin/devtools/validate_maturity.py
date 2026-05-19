@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Validate Maturity ≡ Module
+# 内涵 ≝ {Validate, Maturity}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ValidateMaturity)}
+# 功能 ⊢ {Validate_Maturity, Init_Validate, Validate_Maturity}
+# =============================================================================
+
 # ---
 # domain: devtools
 # layer: tooling
@@ -8,7 +28,6 @@
 Runs unit tests, topology audit, and lint checks, then reports a
 module-count summary.  Exit 0 = all critical gates pass.
 """
-from __future__ import annotations
 
 import glob
 import subprocess

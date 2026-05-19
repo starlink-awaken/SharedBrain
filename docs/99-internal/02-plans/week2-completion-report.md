@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Week 2 完成报告
 
 > **当前性说明**: 这是一份阶段性完成报告。文中提到的核心交付物在当前仓库仍可找到，但它不是实时进度面板。

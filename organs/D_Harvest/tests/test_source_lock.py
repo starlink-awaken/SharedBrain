@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Source Lock ≡ Test
+# 内涵 ≝ {Test, Source, Lock}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestSourceLock)}
+# 功能 ⊢ {Test_Source, Source_Lock, Lock_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Test source-level locking functionality
@@ -18,7 +37,7 @@ ensure_project_root_on_sys_path()
 from organs.D_Harvest.sources.lock import SourceLock
 
 
-async def test_source_lock():
+async def test_source_lock() -> None:
     """Test basic lock acquire and release"""
     lock = SourceLock()
 

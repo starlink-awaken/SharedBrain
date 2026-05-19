@@ -1,0 +1,87 @@
+{
+  "slice": "ltw13_td002_execution_core_ann",
+  "scope": "organs/D_Execution execution-core targets",
+  "targets": [
+    "organs/D_Execution/organs/mapping/binding_strategies.pyi",
+    "organs/D_Execution/organs/symphony/tests/test_structural_merger.py",
+    "organs/D_Execution/organs/engine/dispatch/handlers/execution.py",
+    "organs/D_Execution/organs/task_manager.pyi",
+    "organs/D_Execution/organs/engine/dispatch/coordinator.py",
+    "organs/D_Execution/organs/engine/hitl_worker.py"
+  ],
+  "before": {
+    "per_file_ann_counts": {
+      "organs/D_Execution/organs/mapping/binding_strategies.pyi": 19,
+      "organs/D_Execution/organs/symphony/tests/test_structural_merger.py": 18,
+      "organs/D_Execution/organs/engine/dispatch/handlers/execution.py": 12,
+      "organs/D_Execution/organs/task_manager.pyi": 11,
+      "organs/D_Execution/organs/engine/dispatch/coordinator.py": 9,
+      "organs/D_Execution/organs/engine/hitl_worker.py": 9
+    },
+    "total_ann": 78,
+    "by_code": {
+      "ANN001": 25,
+      "ANN201": 29,
+      "ANN202": 3,
+      "ANN401": 21
+    }
+  },
+  "after": {
+    "per_file_ann_counts": {
+      "organs/D_Execution/organs/mapping/binding_strategies.pyi": 0,
+      "organs/D_Execution/organs/symphony/tests/test_structural_merger.py": 0,
+      "organs/D_Execution/organs/engine/dispatch/handlers/execution.py": 12,
+      "organs/D_Execution/organs/task_manager.pyi": 0,
+      "organs/D_Execution/organs/engine/dispatch/coordinator.py": 9,
+      "organs/D_Execution/organs/engine/hitl_worker.py": 0
+    },
+    "total_ann": 21,
+    "by_code": {
+      "ANN401": 21
+    }
+  },
+  "delta": {
+    "total_ann_delta": -57,
+    "resolved_codes": [
+      "ANN001",
+      "ANN201",
+      "ANN202"
+    ],
+    "remaining_codes": [
+      "ANN401"
+    ]
+  },
+  "changed_files": [
+    "organs/D_Execution/organs/mapping/binding_strategies.pyi",
+    "organs/D_Execution/organs/symphony/tests/test_structural_merger.py",
+    "organs/D_Execution/organs/task_manager.pyi",
+    "organs/D_Execution/organs/engine/hitl_worker.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN --output-format json",
+      "result": "baseline collected (78 total ANN)"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN",
+      "result": "failed; 21 remaining ANN401 in coordinator.py and handlers/execution.py"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets>",
+      "result": "passed"
+    },
+    {
+      "command": ".venv/bin/pytest -q organs/D_Execution/organs/symphony/tests/test_structural_merger.py",
+      "result": "blocked (import-time failure, exit 4)"
+    }
+  ],
+  "blockers": [
+    "Focused pytest blocked by ModuleNotFoundError: No module named 'nucleus' while importing organs/D_Execution."
+  ],
+  "lsp_diagnostics": {
+    "organs/D_Execution/organs/mapping/binding_strategies.pyi": "blocked (no language server available for .pyi)",
+    "organs/D_Execution/organs/task_manager.pyi": "blocked (no language server available for .pyi)",
+    "organs/D_Execution/organs/engine/hitl_worker.py": "blocked (LSP server exited code 1)",
+    "organs/D_Execution/organs/symphony/tests/test_structural_merger.py": "blocked (LSP server exited code 1)"
+  }
+}

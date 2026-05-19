@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -14,8 +16,16 @@ Tags:
   - runtime
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Possession Binding ≡ Module
+# 内涵 ≝ {Possession, Binding}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PossessionBinding)}
+# 功能 ⊢ {Possession_Binding, Init_Possession, Validate_Binding}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import asdict, dataclass, field
 from typing import Any

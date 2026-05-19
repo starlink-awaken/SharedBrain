@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Facade ≡ Module
+# 内涵 ≝ {Governance, Facade}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, GovernanceFacade)}
+# 功能 ⊢ {Governance_Facade, Init_Governance, Validate_Facade}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -12,7 +32,6 @@ Provides a clean interface for Organs to access governance services
 without directly importing from nucleus.Z_Core.L2_Law.
 """
 
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass

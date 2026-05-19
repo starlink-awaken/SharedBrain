@@ -1,0 +1,39 @@
+{
+  "wave": "LTW26",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-14T01:35:00Z",
+  "baseline_ann_total": 158,
+  "final_ann_total": 36,
+  "reduced_total": 122,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 48,
+      "final_ann": 0,
+      "reduced": 48,
+      "evidence": "analysis/wave26_evidence/ltw26_td002_execution_ann.json"
+    },
+    {
+      "lane": "gateway",
+      "domain": "D_Gateway",
+      "baseline_ann": 40,
+      "final_ann": 0,
+      "reduced": 40,
+      "evidence": "analysis/wave26_evidence/ltw26_td002_gateway_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 34,
+      "final_ann": 0,
+      "reduced": 34,
+      "evidence": "analysis/wave26_evidence/ltw26_td002_memory_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW26 fully cleared ANN in D_Execution, D_Gateway, and D_Memory."
+  ]
+}

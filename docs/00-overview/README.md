@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS 概览文档
 
 本目录包含 SharedBrain B-OS v10.0.0 的概览文档和演示材料。
@@ -14,15 +19,15 @@
 ## 快速访问
 
 ### 新用户
-1. 阅读 [02-quick-start.md](02-quick-start.md) - 15分钟上手
-2. 运行演示: `python3 docs/archive/legacy_20260428/demos/quickstart.py`
+1. 阅读 [仓库根目录 QUICKSTART.md](../../QUICKSTART.md) - 规范上手路径
+2. 按文档执行 `bin/bos init`、`bin/bos daemon start` 与 `bin/bos pulse --follow` 完成首次启动
 
 ### 销售人员/培训师
 1. 阅读 [DEMO_GUIDE.md](../../demos/DEMO_GUIDE.md) - 演示场景指南
 2. 运行完整演示: `python3 docs/archive/legacy_20260428/demos/full_system_demo.py --fast`
 
 ### 开发者
-1. 查看 [开发文档](../30-user-guides/)
+1. 查看 [开发文档](../30-user-guides/README.md)
 2. 运行架构文档: `cat docs/20-architecture/README.md`
 
 ## 演示脚本

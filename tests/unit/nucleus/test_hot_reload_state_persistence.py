@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Hot Reload State Persistence ≡ Test
+# 内涵 ≝ {Test, Hot, Reload, State, Persistence}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHotReloadStatePersistence)}
+# 功能 ⊢ {Test_Hot, Hot_Reload, Reload_Init}
+# =============================================================================
+
 import sys
 from unittest.mock import patch
 
@@ -17,7 +26,7 @@ from nucleus.Z_Microkernel.infrastructure.instance_registry import get_instance_
 
 
 @pytest.mark.asyncio
-async def test_instance_state_persistence_during_reload(tmp_path):
+async def test_instance_state_persistence_during_reload(tmp_path, monkeypatch):
     """
     Verify that an instance's state is preserved when its module is reloaded.
     """
@@ -33,7 +42,7 @@ class StatefulAgent:
         self.counter += 1
 """
     module_file.write_text(initial_code)
-    sys.path.insert(0, str(tmp_path))
+    monkeypatch.syspath_prepend(str(tmp_path))
 
     try:
         import evolve_pkg.target_mod as target_mod
@@ -61,20 +70,18 @@ class StatefulAgent:
             assert agent.counter == 12
 
     finally:
-        if str(tmp_path) in sys.path:
-            sys.path.remove(str(tmp_path))
         if "evolve_pkg.target_mod" in sys.modules:
             del sys.modules["evolve_pkg.target_mod"]
 
 @pytest.mark.asyncio
-async def test_hot_loader_security_violation(tmp_path):
+async def test_hot_loader_security_violation(tmp_path, monkeypatch):
     """Verify that unsafe code is blocked."""
     module_dir = tmp_path / "unsafe_pkg"
     module_dir.mkdir()
     module_file = module_dir / "bad_mod.py"
     module_file.write_text("class Bad: pass")
 
-    sys.path.insert(0, str(tmp_path))
+    monkeypatch.syspath_prepend(str(tmp_path))
     try:
         loader = HotLoader()
         with patch("nucleus.Z_Microkernel.syscall.sovereign_shield.get_sovereign_shield") as mock_shield:
@@ -85,20 +92,18 @@ async def test_hot_loader_security_violation(tmp_path):
             assert res is None
             assert loader.get_security_violations().get("unsafe_pkg.bad_mod", 0) == 1
     finally:
-        if str(tmp_path) in sys.path:
-            sys.path.remove(str(tmp_path))
         if "unsafe_pkg.bad_mod" in sys.modules:
             del sys.modules["unsafe_pkg.bad_mod"]
 
 @pytest.mark.asyncio
-async def test_hot_loader_rollback_on_syntax_error(tmp_path):
+async def test_hot_loader_rollback_on_syntax_error(tmp_path, monkeypatch):
     """Verify that syntax errors trigger a rollback to the old module."""
     module_dir = tmp_path / "syntax_pkg"
     module_dir.mkdir()
     module_file = module_dir / "syntax_mod.py"
     module_file.write_text("class Old: version = 1")
 
-    sys.path.insert(0, str(tmp_path))
+    monkeypatch.syspath_prepend(str(tmp_path))
     try:
         import syntax_pkg.syntax_mod as syntax_mod  # noqa: F401 — side-effect: puts module in sys.modules
         loader = HotLoader()
@@ -109,8 +114,6 @@ async def test_hot_loader_rollback_on_syntax_error(tmp_path):
         assert res is None
         assert sys.modules["syntax_pkg.syntax_mod"].Old.version == 1
     finally:
-        if str(tmp_path) in sys.path:
-            sys.path.remove(str(tmp_path))
         if "syntax_pkg.syntax_mod" in sys.modules:
             del sys.modules["syntax_pkg.syntax_mod"]
 

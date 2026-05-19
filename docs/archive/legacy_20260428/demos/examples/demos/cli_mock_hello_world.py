@@ -23,6 +23,13 @@ def _free_port() -> int:
         return int(sock.getsockname()[1])
 
 
+def _resolve_repo_root() -> Path:
+    for parent in Path(__file__).resolve().parents:
+        if (parent / "bin" / "bos_cli" / "main.py").exists():
+            return parent
+    raise RuntimeError("Could not locate repository root for CLI demo")
+
+
 def _run_cli(repo_root: Path, env: dict[str, str], *args: str) -> str:
     env = env.copy()
     env.setdefault("BOS_NON_INTERACTIVE", "1")
@@ -106,7 +113,7 @@ def _seed_mock_result(db_path: Path, task_id: str) -> None:
 
 
 def main() -> int:
-    repo_root = Path(__file__).resolve().parents[3]
+    repo_root = _resolve_repo_root()
     api_port = _free_port()
     daemon_url = f"http://127.0.0.1:{api_port}"
 

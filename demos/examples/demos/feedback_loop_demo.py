@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Feedback Loop Demo ≡ Module
+# 内涵 ≝ {Feedback, Loop, Demo}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, FeedbackLoopDemo)}
+# 功能 ⊢ {Feedback_Loop, Loop_Demo, Demo_Init}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -13,7 +32,6 @@ Shows: Task execution → EU accounting → evolution metrics → committee sign
 Requires: Daemon running (python3 -m bin.bos_daemon.main)
 Run: python3 docs/archive/legacy_20260428/demos/examples/feedback_loop_demo.py
 """
-from __future__ import annotations
 
 import json
 import sys

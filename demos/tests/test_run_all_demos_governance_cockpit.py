@@ -1,4 +1,22 @@
 from __future__ import annotations
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Run All Demos Governance Cockpit ≡ Test
+# 内涵 ≝ {Test, Run, All, Demos, Governance, Cockpit}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRunAllDemosGovernanceCockpit)}
+# 功能 ⊢ {Test_Run, Run_All, All_Init}
+# =============================================================================
+
 
 import contextlib
 import json

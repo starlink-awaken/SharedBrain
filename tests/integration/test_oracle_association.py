@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Oracle Association ≡ Test
+# 内涵 ≝ {Test, Oracle, Association}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOracleAssociation)}
+# 功能 ⊢ {Test_Oracle, Oracle_Association, Association_Init}
+# =============================================================================
+
 
 import psutil
 import pytest

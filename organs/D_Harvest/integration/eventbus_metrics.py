@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Eventbus Metrics ≡ Module
+# 内涵 ≝ {Eventbus, Metrics}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EventbusMetrics)}
+# 功能 ⊢ {Eventbus_Metrics, Init_Eventbus, Validate_Metrics}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -10,7 +30,6 @@ EventBus 监控指标集成
 将 KnowledgeSyncEventBus 的统计信息暴露到 Prometheus监控系统。
 复用 D-Harvest observability 模块的 HarvestMetricsCollector。
 """
-from __future__ import annotations
 
 import logging
 from typing import Any
@@ -31,7 +50,7 @@ class EventBusMetrics:
     DROPPED_TOTAL = "eventbus_dropped_total"
     SUBSCRIBER_COUNT = "eventbus_subscriber_count"
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._collector = get_global_collector()
         self._last_stats = {}
 

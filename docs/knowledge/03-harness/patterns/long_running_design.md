@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 长运行Harness设计：解决Agent上下文焦虑与自我评估偏差
 
 来源: https://zhuanlan.zhihu.com/p/2020080468838627148

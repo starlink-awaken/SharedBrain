@@ -255,6 +255,12 @@ class TestPluginRegistry(TestCase):
         self.assertIn("markdown", plugins)
         self.assertIn("yaml", plugins)
 
+    def test_registry_is_plain_helper_without_membrane_attrs(self):
+        self.assertFalse(hasattr(self.registry, "organ_id"))
+        self.assertFalse(hasattr(self.registry, "organ_name"))
+        self.assertFalse(hasattr(self.registry, "status"))
+        self.assertFalse(hasattr(self.registry, "metadata_path"))
+
 
 class TestPluginPipeline(TestCase):
     """插件管道测试"""
@@ -343,6 +349,18 @@ class TestPluginManager(TestCase):
             self.assertTrue(result["success"])
         finally:
             Path(temp_path).unlink()
+
+    def test_manager_is_plain_helper_without_membrane_attrs(self):
+        self.assertFalse(hasattr(self.manager, "organ_id"))
+        self.assertFalse(hasattr(self.manager, "organ_name"))
+        self.assertFalse(hasattr(self.manager, "status"))
+        self.assertFalse(hasattr(self.manager, "metadata_path"))
+
+
+class TestPluginSystemImportHygiene(TestCase):
+    def test_plugin_system_source_no_longer_mentions_basemembrane(self):
+        source = Path(__file__).resolve().parents[4] / "organs/D_Logos/organs/plugin_system.py"
+        self.assertNotIn("BaseMembrane", source.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

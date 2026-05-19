@@ -1,0 +1,1157 @@
+{
+  "wave": "wave12.2",
+  "task_id": "w12-2-td021-import-hotspot-scan",
+  "generated_at": "2026-05-11T09:42:50Z",
+  "scope": [
+    "tests/**",
+    "scripts/**"
+  ],
+  "focus": "TD-021 legacy import/bootstrap hotspots inventory only",
+  "patterns_scanned": [
+    "spec_from_file_location",
+    "module_from_spec",
+    "sys_path_insert",
+    "sys_path_append"
+  ],
+  "summary": {
+    "hotspot_file_count": 65,
+    "severity_counts": {
+      "high": 21,
+      "medium": 24,
+      "low": 20
+    },
+    "pattern_occurrence_counts": {
+      "module_from_spec": 33,
+      "spec_from_file_location": 33,
+      "sys_path_append": 15,
+      "sys_path_insert": 29
+    }
+  },
+  "hotspots": [
+    {
+      "file": "scripts/autonomous_planner.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/collect_baseline.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            37
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/dgenesis/test_bridge.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            34
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/execute_evolved_analysis.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            39
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            38
+          ]
+        },
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate_evaluation_hub.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/generate_protocol_compatibility.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            38
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/hot_reload_telomere_scorer.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            47
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            42
+          ]
+        },
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/inject_conflicting_facts.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/inject_longevity_facts.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/robustness_regression.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/simulate_brain_failure.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/simulate_registry_failure.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/test_phase4_stress.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            27
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/trigger_hitl_intervention.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            23
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/update_coffee_consensus.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/update_source_reputation.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/verify_coffee_consensus.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/verify_dlq_routing.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/verify_eu_preallocation.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/verify_knowledge_injection.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "file": "scripts/verify_resilience_final.py",
+      "severity": "high",
+      "migration_target_helper": "scripts.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "ad-hoc runtime bootstrap/import in scripts compatibility surface",
+      "findings": [
+        {
+          "pattern": "sys_path_append",
+          "lines": [
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/chaos/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/fuzz/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/harness/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/integration/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            43
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/integration/test_retrotranscription_loop.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            149
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            147
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/performance/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/tools/devtools/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/tools/scripts/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/bin/test_bos_cli.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            44
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            41
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            96
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            93
+          ]
+        },
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            40,
+            50,
+            68
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/nucleus/Z-Microkernel/test_conftest_bootstrap_containment.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            39
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/nucleus/test_harness_metrics_fallback_typehints.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            52
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            47
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/nucleus/test_hot_loader.py",
+      "severity": "low",
+      "migration_target_helper": "tests.unit.bootstrap.ensure_project_root_on_sys_path (repo paths only)",
+      "rationale": "test-local import sandbox setup (tmp_path) rather than project bootstrap",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            56,
+            92,
+            121,
+            171
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/nucleus/test_hot_reload_state_persistence.py",
+      "severity": "low",
+      "migration_target_helper": "tests.unit.bootstrap.ensure_project_root_on_sys_path (repo paths only)",
+      "rationale": "test-local import sandbox setup (tmp_path) rather than project bootstrap",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            45,
+            86,
+            110
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/nucleus/test_instance_patching_safety.py",
+      "severity": "low",
+      "migration_target_helper": "tests.unit.bootstrap.ensure_project_root_on_sys_path (repo paths only)",
+      "rationale": "test-local import sandbox setup (tmp_path) rather than project bootstrap",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            68
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Economy/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Economy/test_economy_import_fail_fast.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            55
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Economy/test_eu_monitor.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            318
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            315
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Execution/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            43
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Execution/test_conftest_exception_governance.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            60
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Execution/test_planner_state_path_alignment.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            32
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Execution/test_universal_worker.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            119
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            118
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Gateway/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Genesis/test_archetype_writer_runtime_import.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            45
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            43
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Genesis/test_life_compiler_writeback.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            48
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            46
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Genesis/test_m10_retrotranscription.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            330
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            326
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Governance/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Immunity/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Immunity/test_behavioral_fingerprint.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            112
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            107
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Immunity/test_resource_guard.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            78
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            73
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Memory/nks/layer_m/test_agentfs_runner_exception_governance.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            42
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Memory/test_memory_crystallization_gate.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            127
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            124
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Memory/test_memory_import_fail_fast.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            61
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D-Monitoring/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            43
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            40
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/D_Harvest/test_working_test_exception_governance.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            55
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            53
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/_compat_loader.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            44,
+            61
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            40,
+            55
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/organs/d_logos/bootstrap.py",
+      "severity": "low",
+      "migration_target_helper": "centralized helper module (retain as shared migration target)",
+      "rationale": "centralized helper surface (kept as migration bridge)",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/sdk/test_bos_plugin_sdk_cli.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            40
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/test_cognitive_cell_concurrent_exception_governance.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            41
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            39
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/test_devtools_catalog.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            203,
+            215
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            201,
+            213
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/test_holographic_routing.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            42
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            41
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/test_m11c_harvest_scheduler_boundaries.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.load_module_from_path",
+      "rationale": "direct importlib path-loading in test file",
+      "findings": [
+        {
+          "pattern": "module_from_spec",
+          "lines": [
+            43
+          ]
+        },
+        {
+          "pattern": "spec_from_file_location",
+          "lines": [
+            37
+          ]
+        }
+      ]
+    },
+    {
+      "file": "tests/unit/test_script_artifact_hygiene.py",
+      "severity": "medium",
+      "migration_target_helper": "tests.unit.bootstrap.ensure_project_root_on_sys_path",
+      "rationale": "local sys.path mutation in test file",
+      "findings": [
+        {
+          "pattern": "sys_path_insert",
+          "lines": [
+            877
+          ]
+        }
+      ]
+    }
+  ]
+}

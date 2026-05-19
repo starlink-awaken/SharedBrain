@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Vector Pipeline ≡ Test
+# 内涵 ≝ {Test, Vector, Pipeline}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestVectorPipeline)}
+# 功能 ⊢ {Test_Vector, Vector_Pipeline, Pipeline_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -8,7 +28,6 @@
 
 测试向量嵌入流水线的批处理、错误处理和重试机制。
 """
-from __future__ import annotations
 
 from unittest.mock import AsyncMock, MagicMock, patch
 

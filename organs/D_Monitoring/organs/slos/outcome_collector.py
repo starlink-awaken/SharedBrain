@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Outcome Collector ≡ Module
+# 内涵 ≝ {Outcome, Collector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, OutcomeCollector)}
+# 功能 ⊢ {Outcome_Collector, Init_Outcome, Validate_Collector}
+# =============================================================================
+
 """
 ---
 Type: OutcomeCollector
@@ -15,7 +35,6 @@ Keywords: [outcome, feedback, evolution, learning]
 收集Agent执行结果、用户反馈、系统事件，为EvolutionAnalyzer提供分析数据
 """
 
-from __future__ import annotations
 
 import json
 import sqlite3
@@ -84,7 +103,7 @@ class OutcomeCollector:
     - 趋势分析
     """
 
-    def __init__(self, db_path: str = "./outcomes.db"):
+    def __init__(self, db_path: str = "./outcomes.db") -> None:
         """初始化收集器
 
         Args:
@@ -339,7 +358,7 @@ def record_task_outcome(
     agent_id: str,
     tenant_id: str,
     success: bool,
-    result: Any,
+    result: object,
     duration_ms: int,
     context: dict | None = None
 ) -> bool:

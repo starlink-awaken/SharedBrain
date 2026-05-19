@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain Cognitive Cell Architecture - Phase 3-4 Task Breakdown
 
 ## Phase 3 Tasks (Optimization Phase - Month 5-6)

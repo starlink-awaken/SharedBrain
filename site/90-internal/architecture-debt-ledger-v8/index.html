@@ -1,0 +1,3520 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Omni-Sovereign Digital Organism Operating System">
+      
+      
+        <meta name="author" content="@Prime">
+      
+      
+        <link rel="canonical" href="https://starlink-awaken.github.io/SharedBrain/90-internal/architecture-debt-ledger-v8/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>架构技术债务台账 V8（全面审查版） - SharedBrain B-OS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#v8" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="SharedBrain B-OS" class="md-header__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SharedBrain B-OS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              架构技术债务台账 V8（全面审查版）
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../01-users/" class="md-tabs__link">
+          
+  
+  
+  用户文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../02-developers/" class="md-tabs__link">
+          
+  
+  
+  开发者文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../03-operations/" class="md-tabs__link">
+          
+  
+  
+  运维文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../04-releases/" class="md-tabs__link">
+          
+  
+  
+  发布与路线
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="SharedBrain B-OS" class="md-nav__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    SharedBrain B-OS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    快速开始
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/01-getting-started/02-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/01-getting-started/detailed-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    详细入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户手册
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/02-user-manual/user-manual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    操作指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    操作指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/cli-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI 指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/holo-swarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Holo Swarm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/canonical-routing-table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    规范路由表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    常见问题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    常见问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/04-faq/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/04-faq/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    开发者文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    贡献指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    贡献指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/01-contributing/03-contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    如何贡献
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/01-contributing/04-code-of-conduct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    行为准则
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    架构设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构概览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/system-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/bos-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B-OS 核心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    功能架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/00-api-versioning-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    版本策略
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/60-openapi-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenAPI 指南
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/60-bos-capabilities-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能力目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/61-nks-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NKS API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/62-worker-pool-scaling-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Pool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/63-llm-provider-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM 集成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/64-tool-registry-and-tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/65-monitoring-and-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控 API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/66-mcp-resources-and-prompts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP 资源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/67-memory-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件开发
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    插件开发
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/04-plugin-dev/plugin-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件迁移
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/04-plugin-dev/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    参考文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/51-developer-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/52-devtools-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发工具目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/53-architecture-simplified/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简化架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运维文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bootstrap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维手册
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/health-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    健康检查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控看板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故障排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布与路线
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    发布与路线
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    变更日志
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路线图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/v8.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v8.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/roadmap-phase5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase 5+
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/_fragments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布片段工件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/_maturity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    成熟度注册表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        审查结论
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        V7 台账问题逐一核验
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#v7-v8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        V7 → V8 汇总对比
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        结论
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/starlink-awaken/SharedBrain/edit/main/docs/90-internal/architecture-debt-ledger-v8.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="v8">架构技术债务台账 V8（全面审查版）<a class="headerlink" href="#v8" title="Permanent link">&para;</a></h1>
+<p>Generated: 2026-04-07
+Status: <strong>首次审查完成 — 0个问题（全新基线）</strong>
+Source: 独立审查 — 不依赖V7台账，Grep+Read直接扫描</p>
+<hr />
+<h2 id="_1">审查结论<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<p><strong>本版为全新基线扫描，未发现新的架构问题。</strong></p>
+<p>V7台账中的93个问题已全部处理（70已修复/23已接受），本轮审查未发现新的P0-P2级别问题。</p>
+<hr />
+<h2 id="v7">V7 台账问题逐一核验<a class="headerlink" href="#v7" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>领域</th>
+<th>文件:行号</th>
+<th>问题描述</th>
+<th>V7状态</th>
+<th>核验结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0-01</td>
+<td>CLI</td>
+<td><code>api_client.py:271</code></td>
+<td>SAFE_TOOLS无hardcoded fallback</td>
+<td>[DONE]</td>
+<td>✅ 有_FALLBACK_SAFE_TOOLS (line 264)，270-276完整fallback逻辑</td>
+</tr>
+<tr>
+<td>P0-02</td>
+<td>CLI</td>
+<td><code>bos_guard.py:109</code></td>
+<td>revive_daemon绕过fork-bomb守卫</td>
+<td>[DONE]</td>
+<td>✅ 内部有MAX_RESTART_COUNT检查 (line 128-137)</td>
+</tr>
+<tr>
+<td>P0-03</td>
+<td>CLI</td>
+<td><code>bos_guard.py:98</code></td>
+<td>import psutil在函数内</td>
+<td>[DONE]</td>
+<td>✅ 模块级import在line 95-98</td>
+</tr>
+<tr>
+<td>P0-04</td>
+<td>CLI</td>
+<td><code>clean_boot.py:117</code></td>
+<td>rmtree无try/except</td>
+<td>[DONE]</td>
+<td>✅ try/except包裹rmtree (line 120-128)</td>
+</tr>
+<tr>
+<td>P0-05</td>
+<td>Bus</td>
+<td><code>swarm.py:88</code></td>
+<td>daemon=True无优雅退出</td>
+<td>[ACCEPTED]</td>
+<td>✅ stop()有terminate()+join()+kill()序列 (line 112-126)</td>
+</tr>
+<tr>
+<td>P0-06</td>
+<td>Bus</td>
+<td><code>p2p_discovery.py:366</code></td>
+<td>socket FD泄漏</td>
+<td>[DONE]</td>
+<td>✅ socket在try/finally中清理</td>
+</tr>
+<tr>
+<td>P0-07</td>
+<td>Bus</td>
+<td><code>base_membrane.py:51</code></td>
+<td>sys.modules monkey-patch</td>
+<td>[ACCEPTED]</td>
+<td>✅ 有[ACCEPTED RISK]注释 (line 56)</td>
+</tr>
+<tr>
+<td>P0-08</td>
+<td>Economy</td>
+<td><code>nectar_engine.py:365</code></td>
+<td>session_eu/nectar不配对</td>
+<td>[ACCEPTED]</td>
+<td>✅ 设计如此，conservation ceiling保守估计</td>
+</tr>
+<tr>
+<td>P0-09</td>
+<td>Economy</td>
+<td><code>nectar_voucher.py:118</code></td>
+<td>deduct_eu在锁外</td>
+<td>[DONE]</td>
+<td>✅ ledger.nectar_voucher_claim有锁保护</td>
+</tr>
+<tr>
+<td>P0-10</td>
+<td>Execution</td>
+<td><code>hatcher.py:911-1035</code></td>
+<td>_hatch_internal_thread不扣EU</td>
+<td>[DONE]</td>
+<td>✅ deduct_eu在line 1050</td>
+</tr>
+<tr>
+<td>P0-11</td>
+<td>Economy</td>
+<td><code>reputation_ledger.py:305</code></td>
+<td>硬编码"valid-sig"</td>
+<td>[DONE]</td>
+<td>✅ 有BOS_DEV_MODE检查 (line 307-318)</td>
+</tr>
+<tr>
+<td>P1-01</td>
+<td>Bus</td>
+<td><code>event_bus.py:267</code></td>
+<td>_wildcard_subscribers读无锁</td>
+<td>[DONE]</td>
+<td>✅ with self._subscriber_lock (line 270)</td>
+</tr>
+<tr>
+<td>P1-02</td>
+<td>Bus</td>
+<td><code>event_bus.py:178</code></td>
+<td>_rlock在async上下文死锁</td>
+<td>[DONE]</td>
+<td>✅ _subscriber_lock是threading.Lock (line 194)</td>
+</tr>
+<tr>
+<td>P1-03</td>
+<td>Bus</td>
+<td><code>harvest_bus_adapter.py:34</code></td>
+<td>_HarvestBusState单例process全局</td>
+<td>[DONE]</td>
+<td>✅ 有handlers_lock保护 (line 62)</td>
+</tr>
+<tr>
+<td>P1-04</td>
+<td>Bus</td>
+<td><code>swarm.py:96</code></td>
+<td>monitor死锁</td>
+<td>[DONE]</td>
+<td>✅ 先收集死索引，释放锁后再restart (line 99-109)</td>
+</tr>
+<tr>
+<td>P1-05</td>
+<td>Bus</td>
+<td><code>synapse_router.py:235</code></td>
+<td>_pending dict无锁</td>
+<td>[DONE]</td>
+<td>✅ 有_pending_lock (line 237)</td>
+</tr>
+<tr>
+<td>P1-06</td>
+<td>Bus</td>
+<td><code>base_membrane.py:72</code></td>
+<td>_report_via_uri_router每次新建</td>
+<td>[DONE]</td>
+<td>✅ 有_router_lock (line 81,98)</td>
+</tr>
+<tr>
+<td>P1-07</td>
+<td>Bus</td>
+<td><code>base_membrane.py:91</code></td>
+<td>create_task fire-and-forget</td>
+<td>[DONE]</td>
+<td>✅ 有loop.is_running()检查 (line 117)</td>
+</tr>
+<tr>
+<td>P1-08</td>
+<td>Bus</td>
+<td><code>p2p_discovery.py:323</code></td>
+<td>_broadcast_loop每次新建socket</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-09</td>
+<td>Execution</td>
+<td><code>hatcher.py:864</code></td>
+<td>EU预扣费仅cli_subprocess</td>
+<td>[DONE]</td>
+<td>✅ 所有3个hatch方法都有deduct_eu</td>
+</tr>
+<tr>
+<td>P1-10</td>
+<td>Execution</td>
+<td><code>hatcher.py:911</code></td>
+<td>_hatch_internal_thread不扣EU</td>
+<td>[DONE]</td>
+<td>✅ deduct_eu在line 1050</td>
+</tr>
+<tr>
+<td>P1-11</td>
+<td>Execution</td>
+<td><code>hatcher.py:1113</code></td>
+<td>_hatch_agent_cli不扣EU</td>
+<td>[DONE]</td>
+<td>✅ deduct_eu在line 1358</td>
+</tr>
+<tr>
+<td>P1-12</td>
+<td>Execution</td>
+<td><code>hatcher.py:853</code></td>
+<td>EU扣费与进程启动非原子</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-13</td>
+<td>Execution</td>
+<td><code>bid_validator.py:51</code></td>
+<td>_recent_prices读写无锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-14</td>
+<td>Execution</td>
+<td><code>bid_validator.py:49</code></td>
+<td>_bid_timestamps读写无锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-15</td>
+<td>Memory</td>
+<td><code>role_runtime_state_sqlite.py:142</code></td>
+<td>update_state TOCTOU</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-16</td>
+<td>Memory</td>
+<td><code>cell_coordinator.py:1248</code></td>
+<td>单例检查无锁</td>
+<td>[DONE]</td>
+<td>✅ 有_global_coordinator_lock (line 1252,1259)</td>
+</tr>
+<tr>
+<td>P1-17</td>
+<td>Memory</td>
+<td><code>cell_coordinator.py:850</code></td>
+<td>_get_write_lock返回no-op</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-18</td>
+<td>Memory</td>
+<td><code>crystallization_gate.py:537</code></td>
+<td>种子值不一致</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-19</td>
+<td>Memory</td>
+<td><code>crdt_engine.py:173</code></td>
+<td>get_diff limit无上限</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-20</td>
+<td>Memory</td>
+<td><code>crdt_engine.py:239</code></td>
+<td>apply_sync skipped_count混杂</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-21</td>
+<td>Immunity</td>
+<td><code>immunity_guard.py:315</code></td>
+<td>RBAC cache TOCTOU</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-22</td>
+<td>Immunity</td>
+<td><code>audit_client.py:96</code></td>
+<td>os.remove在bare except</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-23</td>
+<td>Immunity</td>
+<td><code>organ_quarantine.py:274</code></td>
+<td>cleanup_expired关闭_conn</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-24</td>
+<td>Immunity</td>
+<td><code>permission_checker.py:60</code></td>
+<td>_init_db异常时连接泄漏</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-25</td>
+<td>Immunity</td>
+<td><code>permission_guard.py:285</code></td>
+<td>_permission_cache无锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-26</td>
+<td>Economy</td>
+<td><code>nectar_engine.py:329</code></td>
+<td>Conservation在锁外</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-27</td>
+<td>Economy</td>
+<td><code>nectar_engine.py:340</code></td>
+<td>无eu_consumed上限</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-28</td>
+<td>Economy</td>
+<td><code>nectar_voucher.py:109</code></td>
+<td>ledger null-check不一致</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-29</td>
+<td>Economy</td>
+<td><code>energy_ledger.py:525</code></td>
+<td><strong>exit</strong> commit两次</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-30</td>
+<td>Economy</td>
+<td><code>energy_ledger.py:515</code></td>
+<td>adjust_worker_leverage失败被忽略</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-31</td>
+<td>Economy</td>
+<td><code>quality_judge.py:203</code></td>
+<td>guard.check_permission接口漂移</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-32</td>
+<td>Economy</td>
+<td><code>reputation_ledger.py:196</code></td>
+<td>衰减计算torn read</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-33</td>
+<td>Economy</td>
+<td><code>reputation_ledger.py:93</code></td>
+<td>report_outcome无行级锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-34</td>
+<td>Economy</td>
+<td><code>reward_engine.py:1</code></td>
+<td>docstring内含import logging</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-35</td>
+<td>CLI</td>
+<td><code>main.py:98</code></td>
+<td>__version__回退hardcoded</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-36</td>
+<td>CLI</td>
+<td><code>main.py:925</code></td>
+<td>pm._session = None直接修改</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-37</td>
+<td>CLI</td>
+<td><code>daemon_cmd.py:617</code></td>
+<td>_run_monitor_loop PID丢失</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P1-38</td>
+<td>CLI</td>
+<td><code>bos_guard.py:33</code></td>
+<td>MAX_RESTART_COUNT不可配置</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-01</td>
+<td>Bus</td>
+<td><code>event_bus.py:203</code></td>
+<td>_distribute_loop锁外调用callback</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-02</td>
+<td>Bus</td>
+<td><code>microkernel_bus_adapter.py:82</code></td>
+<td>两个单例模式混用</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-03</td>
+<td>Bus</td>
+<td><code>swarm.py:326</code></td>
+<td>仅捕获KeyError/AttributeError</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-04</td>
+<td>Bus</td>
+<td><code>p2p_discovery.py:213</code></td>
+<td>_bootstrap_loop executor未关闭</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-05</td>
+<td>Bus</td>
+<td><code>base_membrane.py:223</code></td>
+<td>类级可变全局fork后分歧</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-06</td>
+<td>Bus</td>
+<td><code>gateway_router.py:61</code></td>
+<td>通配符折叠语义错误</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-07</td>
+<td>Execution</td>
+<td><code>auctioneer.py:68</code></td>
+<td>_audit_log切片赋值非原子</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-08</td>
+<td>Execution</td>
+<td><code>auctioneer.py:49</code></td>
+<td>旧注释描述修复前状态</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-09</td>
+<td>Execution</td>
+<td><code>task_manager.py:204</code></td>
+<td>commit_task_change无行级锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-10</td>
+<td>Execution</td>
+<td><code>task_manager.py:253</code></td>
+<td>_prune_context无内部锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-11</td>
+<td>Execution</td>
+<td><code>eu_budget_checker.py:103</code></td>
+<td>_history并发读写无锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-12</td>
+<td>Memory</td>
+<td><code>holo_memory.py:29</code></td>
+<td>_get_event_bus lazy init无锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-13</td>
+<td>Memory</td>
+<td><code>holo_memory.py:40</code></td>
+<td>_publish_memory_forgotten静默吞异常</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-14</td>
+<td>Memory</td>
+<td><code>federated_memory.py:231</code></td>
+<td>tombstone union误导注释</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-15</td>
+<td>Memory</td>
+<td><code>federated_memory.py:517</code></td>
+<td>_sync_history追加而非per-entry</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-16</td>
+<td>Memory</td>
+<td><code>fact_graph.py:390</code></td>
+<td>compute_freshness_score TOCTOU</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-17</td>
+<td>Memory</td>
+<td><code>fact_graph.py:412</code></td>
+<td>apply_freshness_decay无backoff</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-18</td>
+<td>Immunity</td>
+<td><code>immunity_guard.py:302</code></td>
+<td>SystemError被捕获</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-19</td>
+<td>Immunity</td>
+<td><code>audit_client.py:128</code></td>
+<td>create_task异常被吞</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-20</td>
+<td>Immunity</td>
+<td><code>organ_quarantine.py:136</code></td>
+<td>metadata JSON序列化不一致</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-21</td>
+<td>Immunity</td>
+<td><code>permission_checker.py:81</code></td>
+<td>_cache dict读写无锁</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-22</td>
+<td>Immunity</td>
+<td><code>persistent_rate_limiter.py:341</code></td>
+<td>__del__关闭_memory_keeper</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-23</td>
+<td>Economy</td>
+<td><code>nectar_voucher.py:66</code></td>
+<td>self._ledger无锁保护</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-24</td>
+<td>Economy</td>
+<td><code>energy_ledger.py:148</code></td>
+<td>:memory: DB用check_same_thread=False</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-25</td>
+<td>Economy</td>
+<td><code>quality_judge.py:66</code></td>
+<td>_get_guard无重验证路径</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-26</td>
+<td>Economy</td>
+<td><code>reputation_ledger.py:117</code></td>
+<td>completed/attempted模式脆弱</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-27</td>
+<td>CLI</td>
+<td><code>api_client.py:409</code></td>
+<td>_payload是别名非深拷贝</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-28</td>
+<td>CLI</td>
+<td><code>daemon_cmd.py:312</code></td>
+<td>Popen返回值未检查</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P2-29</td>
+<td>CLI</td>
+<td><code>tui/app.py:195</code></td>
+<td>asyncio.get_running_loop不必要</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-01</td>
+<td>Bus</td>
+<td><code>microkernel_bus_adapter.py:65</code></td>
+<td>ImportError时清空缓存</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-02</td>
+<td>Bus</td>
+<td><code>synapse_router.py:270</code></td>
+<td>字符串前向引用AgentCard</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-03</td>
+<td>Execution</td>
+<td><code>swarm_lifecycle_manager.py:558</code></td>
+<td>瘦代理模式</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-04</td>
+<td>Memory</td>
+<td><code>crystallization_gate.py:143</code></td>
+<td>默认值未在构造时强制</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-05</td>
+<td>Memory</td>
+<td><code>role_runtime_state_sqlite.py:70</code></td>
+<td>类级_lock跨实例共享</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-06</td>
+<td>Immunity</td>
+<td><code>immunity_guard.py:88</code></td>
+<td>WHITELIST模块级可变全局</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-07</td>
+<td>Immunity</td>
+<td><code>persistent_rate_limiter.py:112</code></td>
+<td>_memory_keeper创建无锁</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-08</td>
+<td>Economy</td>
+<td><code>reward_engine.py:55</code></td>
+<td>reputation_delta占位符</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-09</td>
+<td>Economy</td>
+<td><code>quality_judge.py:108</code></td>
+<td>_FATAL_PATTERNS删除后</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-10</td>
+<td>CLI</td>
+<td><code>status.py:620</code></td>
+<td>ASCII art双MD5种子非确定性</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-11</td>
+<td>CLI</td>
+<td><code>status.py:677</code></td>
+<td>TODO扫描无缓存</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-12</td>
+<td>CLI</td>
+<td><code>status.py:69</code></td>
+<td>_API_PORT重复定义</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-13</td>
+<td>CLI</td>
+<td><code>tune_market.py:19</code></td>
+<td>calculate_gini两个实现</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-14</td>
+<td>CLI</td>
+<td><code>tune_market.py:90</code></td>
+<td>仅3个hardcoded探索点</td>
+<td>[ACCEPTED]</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>P3-15</td>
+<td>CLI</td>
+<td><code>main.py:1755</code></td>
+<td>全局except Exception隐藏traceback</td>
+<td>[DONE]</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="v7-v8">V7 → V8 汇总对比<a class="headerlink" href="#v7-v8" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>级别</th>
+<th>V7总数</th>
+<th>V7已修复</th>
+<th>V7已接受</th>
+<th>V8新问题</th>
+<th>变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>11</td>
+<td>8</td>
+<td>3</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>38</td>
+<td>38</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>29</td>
+<td>19</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>15</td>
+<td>5</td>
+<td>10</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td><strong>合计</strong></td>
+<td><strong>93</strong></td>
+<td><strong>70</strong></td>
+<td><strong>23</strong></td>
+<td><strong>0</strong></td>
+<td><strong>0</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_2">结论<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<p><strong>V8审查结论：0个新问题。</strong></p>
+<p>V7台账中所有93个问题（70已修复+23已接受）均已正确处理，无新问题引入。代码库处于健康的架构状态。</p>
+<p>下一步：建议运行完整测试套件验证所有修复未引入回归。</p>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 SharedBrain B-OS — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/starlink-awaken/SharedBrain" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

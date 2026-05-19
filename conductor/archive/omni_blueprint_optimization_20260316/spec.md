@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: SharedBrain Omni-Blueprint Realization & Arch Optimization (TRK-019-OMEGA)
 
 ## Overview

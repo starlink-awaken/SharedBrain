@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Command
@@ -6,10 +8,19 @@ Layer: L3
 Domain: D-Execution
 Owner: '@Prime'
 Created: '2026-03-09'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Avatar ≡ Module
+# 内涵 ≝ {Avatar}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Avatar)}
+# 功能 ⊢ {Init_Avatar, Execute_Avatar, Validate_Avatar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import click
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain P0/P1 代码审查报告
 
 **审查时间**: 2026-03-23 23:15

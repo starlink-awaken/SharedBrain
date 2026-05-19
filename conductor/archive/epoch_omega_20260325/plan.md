@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Epoch Omega Architecture & Prototype (TRK-038-OMEGA)
 
 ## Phase 1: Architectural Design & Documentation [checkpoint: 40a2690]

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 📋 Docs 文档体系审计报告
 
 **生成时间**: 2026-03-21

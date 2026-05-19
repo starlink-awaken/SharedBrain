@@ -1,0 +1,32 @@
+flowchart LR
+    subgraph "FactGraph Structure"
+        T1[Task: analyze_sales]
+        T2[Task: generate_report]
+        
+        D1[Data: sales.csv]
+        D2[Data: customers.csv]
+        
+        R1[Result: Q1_Report]
+        
+        I1[Insight: Revenue +20%]
+        I2[Insight: New Customers +15%]
+        I3[Insight: Churn -5%]
+        
+        W1[Worker: node-1]
+        W2[Worker: node-2]
+    end
+    
+    T1 -->|uses| D1
+    T1 -->|uses| D2
+    T1 -->|ran_on| W1
+    
+    T2 -->|uses| R1
+    T2 -->|ran_on| W2
+    
+    T1 -->|produces| R1
+    
+    R1 -->|contains| I1
+    R1 -->|contains| I2
+    R1 -->|contains| I3
+    
+    I1 -.->|related| I2

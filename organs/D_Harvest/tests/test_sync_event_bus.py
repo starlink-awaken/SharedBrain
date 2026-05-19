@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Sync Event Bus ≡ Test
+# 内涵 ≝ {Test, Sync, Event, Bus}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestSyncEventBus)}
+# 功能 ⊢ {Test_Sync, Sync_Event, Event_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -13,7 +33,6 @@
 - 错误处理
 """
 
-from __future__ import annotations
 
 import asyncio
 from unittest.mock import MagicMock
@@ -47,7 +66,7 @@ from organs.D_Harvest.integration.sync_event_bus import (
 class TestKnowledgeEvents:
     """测试知识事件类型"""
 
-    def test_knowledge_created_event(self):
+    def test_knowledge_created_event(self) -> None:
         """测试知识创建事件"""
         event = KnowledgeCreatedEvent(
             item_id=1,
@@ -65,7 +84,7 @@ class TestKnowledgeEvents:
         assert event.source == "knowledge_store"
         assert len(event.event_id) > 0
 
-    def test_knowledge_updated_event(self):
+    def test_knowledge_updated_event(self) -> None:
         """测试知识更新事件"""
         event = KnowledgeUpdatedEvent(
             item_id=1,
@@ -78,7 +97,7 @@ class TestKnowledgeEvents:
         assert event.event_type == KnowledgeEventType.UPDATED
         assert event.payload["changes"] == {"title": "old->new"}
 
-    def test_knowledge_deleted_event(self):
+    def test_knowledge_deleted_event(self) -> None:
         """测试知识删除事件"""
         event = KnowledgeDeletedEvent(
             item_id=1,
@@ -88,7 +107,7 @@ class TestKnowledgeEvents:
         assert event.event_type == KnowledgeEventType.DELETED
         assert event.payload["item_id"] == 1
 
-    def test_create_knowledge_event_factory(self):
+    def test_create_knowledge_event_factory(self) -> None:
         """测试事件工厂函数"""
         event = create_knowledge_event(
             KnowledgeEventType.CREATED,
@@ -109,24 +128,24 @@ class TestKnowledgeEvents:
 class MockSubscriber(BaseSubscriber):
     """测试用订阅者"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("MockSubscriber")
         self.received_events = []
 
-    async def on_knowledge_created(self, event):
+    async def on_knowledge_created(self, event: object) -> None:
         self.received_events.append(("created", event))
 
-    async def on_knowledge_updated(self, event):
+    async def on_knowledge_updated(self, event: object) -> None:
         self.received_events.append(("updated", event))
 
-    async def on_knowledge_deleted(self, event):
+    async def on_knowledge_deleted(self, event: object) -> None:
         self.received_events.append(("deleted", event))
 
 
 class TestSubscribers:
     """测试订阅者功能"""
 
-    def test_base_subscriber(self):
+    def test_base_subscriber(self) -> None:
         """测试基础订阅者"""
         subscriber = MockSubscriber()
 
@@ -134,7 +153,7 @@ class TestSubscribers:
         assert len(subscriber.received_events) == 0
 
     @pytest.mark.asyncio
-    async def test_subscriber_registry(self):
+    async def test_subscriber_registry(self) -> None:
         """测试订阅者注册表"""
         registry = SubscriberRegistry()
         subscriber = MockSubscriber()
@@ -149,7 +168,7 @@ class TestSubscribers:
             registry.register(subscriber)
 
     @pytest.mark.asyncio
-    async def test_subscriber_registry_unregister(self):
+    async def test_subscriber_registry_unregister(self) -> None:
         """测试订阅者注销"""
         registry = SubscriberRegistry()
         subscriber = MockSubscriber()
@@ -162,7 +181,7 @@ class TestSubscribers:
         assert registry.count == 0
 
     @pytest.mark.asyncio
-    async def test_factgraph_subscriber_init(self):
+    async def test_factgraph_subscriber_init(self) -> None:
         """测试FactGraph订阅者初始化"""
         subscriber = FactGraphSubscriber()
 
@@ -171,7 +190,7 @@ class TestSubscribers:
         assert subscriber._fg is None
 
     @pytest.mark.asyncio
-    async def test_worker_subscriber_init(self):
+    async def test_worker_subscriber_init(self) -> None:
         """测试Worker订阅者初始化"""
         subscriber = WorkerSubscriber()
 
@@ -187,22 +206,22 @@ class TestSubscribers:
 class TestKnowledgeSyncEventBus:
     """测试知识同步事件总线"""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         """每个测试前重置单例"""
         KnowledgeSyncEventBus.reset_instance()
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         """每个测试后清理"""
         KnowledgeSyncEventBus.reset_instance()
 
-    def test_singleton(self):
+    def test_singleton(self) -> None:
         """测试单例模式"""
         bus1 = KnowledgeSyncEventBus.get_instance()
         bus2 = KnowledgeSyncEventBus.get_instance()
 
         assert bus1 is bus2
 
-    def test_get_stats_initial(self):
+    def test_get_stats_initial(self) -> None:
         """测试初始统计信息"""
         bus = KnowledgeSyncEventBus.get_instance()
         stats = bus.get_stats()
@@ -213,7 +232,7 @@ class TestKnowledgeSyncEventBus:
         assert stats["published"] == 0
 
     @pytest.mark.asyncio
-    async def test_start_and_shutdown(self):
+    async def test_start_and_shutdown(self) -> None:
         """测试启动和关闭"""
         bus = KnowledgeSyncEventBus.get_instance()
 
@@ -228,7 +247,7 @@ class TestKnowledgeSyncEventBus:
         assert stats["running"] is False
 
     @pytest.mark.asyncio
-    async def test_subscribe_unsubscribe(self):
+    async def test_subscribe_unsubscribe(self) -> None:
         """测试订阅和注销"""
         bus = KnowledgeSyncEventBus.get_instance()
         bus.start()
@@ -246,7 +265,7 @@ class TestKnowledgeSyncEventBus:
         assert stats["subscriber_count"] == 0
 
     @pytest.mark.asyncio
-    async def test_max_subscribers_limit(self):
+    async def test_max_subscribers_limit(self) -> None:
         """测试最大订阅者数量限制"""
         bus = KnowledgeSyncEventBus.get_instance()
         bus.start()
@@ -264,7 +283,7 @@ class TestKnowledgeSyncEventBus:
             bus.subscribe(extra_sub)
 
     @pytest.mark.asyncio
-    async def test_publish_and_notify(self):
+    async def test_publish_and_notify(self) -> None:
         """测试发布和通知"""
         bus = KnowledgeSyncEventBus.get_instance()
         bus.start()
@@ -290,7 +309,7 @@ class TestKnowledgeSyncEventBus:
         assert event.payload["item_id"] == 1
 
     @pytest.mark.asyncio
-    async def test_multiple_subscribers(self):
+    async def test_multiple_subscribers(self) -> None:
         """测试多个订阅者"""
         bus = KnowledgeSyncEventBus.get_instance()
         bus.start()
@@ -325,16 +344,16 @@ class TestKnowledgeSyncEventBus:
 class TestFactGraphSubscriber:
     """测试FactGraph订阅者"""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         """每个测试前重置单例"""
         KnowledgeSyncEventBus.reset_instance()
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         """每个测试后清理"""
         KnowledgeSyncEventBus.reset_instance()
 
     @pytest.mark.asyncio
-    async def test_on_knowledge_created_buffering(self):
+    async def test_on_knowledge_created_buffering(self) -> None:
         """测试知识创建事件的缓冲"""
         # 不提供FactGraph，测试纯缓冲逻辑
         subscriber = FactGraphSubscriber(factgraph=None, batch_size=10)
@@ -357,14 +376,14 @@ class TestFactGraphSubscriber:
         assert subscriber._total_errors > 0 or len(subscriber._buffer) >= 0
 
     @pytest.mark.asyncio
-    async def test_flush_buffer(self):
+    async def test_flush_buffer(self) -> None:
         """测试手动刷新缓冲区"""
         # 使用一个简单的同步mock
         class SimpleMockFG:
-            def __init__(self):
+            def __init__(self) -> None:
                 self.calls = []
 
-            def add_facts(self, facts, _remote_sync=False):
+            def add_facts(self, facts: list[object], _remote_sync: bool = False) -> None:
                 self.calls.append(facts)
                 return None
 
@@ -391,7 +410,7 @@ class TestFactGraphSubscriber:
         assert subscriber._total_imported >= 0  # 导入可能成功或失败
 
     @pytest.mark.asyncio
-    async def test_get_stats(self):
+    async def test_get_stats(self) -> None:
         """测试统计信息"""
         mock_fg = MagicMock()
         subscriber = FactGraphSubscriber(factgraph=mock_fg)
@@ -411,16 +430,16 @@ class TestFactGraphSubscriber:
 class TestWorkerSubscriber:
     """测试Worker订阅者"""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         """每个测试前重置单例"""
         KnowledgeSyncEventBus.reset_instance()
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         """每个测试后清理"""
         KnowledgeSyncEventBus.reset_instance()
 
     @pytest.mark.asyncio
-    async def test_on_knowledge_created_debouncing(self):
+    async def test_on_knowledge_created_debouncing(self) -> None:
         """测试知识创建事件的防抖"""
         subscriber = WorkerSubscriber(debounce_seconds=1.0)
 
@@ -441,7 +460,7 @@ class TestWorkerSubscriber:
         assert subscriber._notifier._pending is True
 
     @pytest.mark.asyncio
-    async def test_flush(self):
+    async def test_flush(self) -> None:
         """测试刷新待处理通知"""
         subscriber = WorkerSubscriber(debounce_seconds=1.0)
 
@@ -458,7 +477,7 @@ class TestWorkerSubscriber:
         assert subscriber._notifications_sent == 1
 
     @pytest.mark.asyncio
-    async def test_get_stats(self):
+    async def test_get_stats(self) -> None:
         """测试统计信息"""
         subscriber = WorkerSubscriber()
 
@@ -477,15 +496,15 @@ class TestWorkerSubscriber:
 class TestConvenienceFunctions:
     """测试便捷函数"""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         """每个测试前重置单例"""
         KnowledgeSyncEventBus.reset_instance()
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         """每个测试后清理"""
         KnowledgeSyncEventBus.reset_instance()
 
-    def test_get_knowledge_sync_bus(self):
+    def test_get_knowledge_sync_bus(self) -> None:
         """测试获取事件总线单例"""
         bus = get_knowledge_sync_bus()
 

@@ -1,0 +1,89 @@
+{
+  "lane": "TD-002",
+  "scope": [
+    "organs/D_Continuity",
+    "organs/D_Voice"
+  ],
+  "task": "Clear remaining Ruff ANN violations with behavior-preserving type annotations",
+  "ann_counts": {
+    "before": 34,
+    "after": 0
+  },
+  "before_violations": [
+    "organs/D_Continuity/organs/continuity/conflict_resolver.py:290:23: ANN401",
+    "organs/D_Continuity/organs/continuity/handover_log.py:49:9: ANN204",
+    "organs/D_Continuity/organs/continuity/transfer_orchestrator.py:72:9: ANN204",
+    "organs/D_Continuity/organs/continuity/transfer_orchestrator.py:92:9: ANN202",
+    "organs/D_Continuity/organs/continuity/transfer_orchestrator.py:293:9: ANN202",
+    "organs/D_Continuity/organs/continuity/transfer_orchestrator.py:317:9: ANN202",
+    "organs/D_Continuity/organs/continuity/transfer_orchestrator.py:352:9: ANN202",
+    "organs/D_Continuity/organs/continuity/transfer_orchestrator.py:385:9: ANN202",
+    "organs/D_Continuity/organs/session/session_sync.py:117:28: ANN401",
+    "organs/D_Continuity/organs/session/session_sync.py:448:47: ANN401",
+    "organs/D_Continuity/organs/session/session_sync.py:454:51: ANN401",
+    "organs/D_Continuity/organs/session/session_sync.py:596:31: ANN401",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:116:9: ANN204",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:118:29: ANN401",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:119:26: ANN401",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:120:26: ANN401",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:373:9: ANN202",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:438:9: ANN204",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:492:9: ANN202",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py:532:9: ANN204",
+    "organs/D_Continuity/organs/uri_registrar.py:45:40: ANN401",
+    "organs/D_Voice/stt/whisper_adapter.py:72:16: ANN401",
+    "organs/D_Voice/stt/whisper_adapter.py:81:16: ANN401",
+    "organs/D_Voice/stt/whisper_adapter.py:272:45: ANN401",
+    "organs/D_Voice/tts/tts_adapter.py:147:9: ANN202",
+    "organs/D_Voice/voice_intent_digestor.py:86:41: ANN401",
+    "organs/D_Voice/voice_intent_digestor.py:219:10: ANN401",
+    "organs/D_Voice/voice_intent_digestor.py:248:17: ANN204",
+    "organs/D_Voice/voice_session_manager.py:103:23: ANN401",
+    "organs/D_Voice/voice_session_manager.py:104:23: ANN401",
+    "organs/D_Voice/voice_session_manager.py:105:26: ANN401",
+    "organs/D_Voice/voice_session_manager.py:242:28: ANN401",
+    "organs/D_Voice/voice_session_manager.py:244:37: ANN401",
+    "organs/D_Voice/voice_session_manager.py:394:17: ANN401"
+  ],
+  "changed_files": [
+    "organs/D_Continuity/organs/continuity/conflict_resolver.py",
+    "organs/D_Continuity/organs/continuity/handover_log.py",
+    "organs/D_Continuity/organs/continuity/transfer_orchestrator.py",
+    "organs/D_Continuity/organs/session/session_sync.py",
+    "organs/D_Continuity/organs/state/atomic_state_manager.py",
+    "organs/D_Continuity/organs/uri_registrar.py",
+    "organs/D_Voice/stt/whisper_adapter.py",
+    "organs/D_Voice/tts/tts_adapter.py",
+    "organs/D_Voice/voice_intent_digestor.py",
+    "organs/D_Voice/voice_session_manager.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Continuity organs/D_Voice --select ANN --output-format concise",
+      "phase": "before",
+      "result": "failed",
+      "summary": "Found 34 ANN violations."
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Continuity organs/D_Voice --select ANN",
+      "phase": "after",
+      "result": "passed",
+      "summary": "All checks passed."
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Continuity organs/D_Voice",
+      "phase": "after",
+      "result": "passed",
+      "summary": "All checks passed."
+    },
+    {
+      "command": ".venv/bin/pytest tests/unit/organs/D-Continuity/test_continuity_smoke.py tests/unit/organs/D-Continuity/test_continuity_uri_registrar.py tests/unit/organs/D-Continuity/test_continuity_units.py tests/unit/organs/D-Voice/test_voice_smoke.py tests/unit/test_voice_session_manager_context_projection.py tests/unit/test_voice_public_seams.py",
+      "phase": "after",
+      "result": "passed",
+      "summary": "57 passed in 1.85s."
+    }
+  ],
+  "notes": [
+    "Edits are restricted to type annotations and protocol typing; runtime behavior unchanged."
+  ]
+}

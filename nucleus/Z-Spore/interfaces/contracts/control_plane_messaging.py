@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Control Plane Messaging ≡ Module
+# 内涵 ≝ {Control, Plane, Messaging}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ControlPlaneMessaging)}
+# 功能 ⊢ {Control_Plane, Plane_Messaging, Messaging_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: interface
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Durable messaging contracts for inbox/outbox, retry, and dead-letter semantics.

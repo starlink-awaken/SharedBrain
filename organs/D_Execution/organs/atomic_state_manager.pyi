@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
-from typing import Any
 
 from _typeshed import Incomplete
 
@@ -41,9 +40,9 @@ class AtomicStateManager(BaseMembrane):
     worker_registry: Incomplete
     def __init__(
         self,
-        role_state_storage: Any | None = None,
-        session_storage: Any | None = None,
-        worker_registry: Any | None = None,
+        role_state_storage: object | None = None,
+        session_storage: object | None = None,
+        worker_registry: object | None = None,
     ) -> None: ...
     def assume_role_atomic(
         self, role_id: str, worker_id: str, task_context: dict
@@ -62,7 +61,7 @@ class _SQLiteRoleStateStorage(BaseMembrane):
     def __init__(self, db_path: str) -> None: ...
     def get_version(self, role_id: str) -> int: ...
     def save(self, state: dict) -> bool: ...
-    def atomic_save(self, role_id: str, state: dict, expected_version: int): ...
+    def atomic_save(self, role_id: str, state: dict, expected_version: int) -> bool: ...
 
 class _SQLiteAtomicStateManager(AtomicStateManager, BaseMembrane):
     def __init__(self, db_path: str = ".bos_atomic_states.db") -> None: ...

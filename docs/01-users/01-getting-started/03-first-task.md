@@ -1,11 +1,12 @@
 ---
-Type: Tutorial
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-21'
 Authority: docs/AGENTS.md
 Layer: L1
+Domain: docs/01-users/01-getting-started
 Summary: Step-by-step tutorial for running your first task in SharedBrain B-OS, from starting the daemon to retrieving results.
 Tags:
   - tutorial
@@ -49,104 +50,75 @@ Constraint: "[!!] All commands verified on clean installation"
 ## Overview
 
 In this tutorial, you'll:
-1. Start the B-OS daemon
-2. Submit a simple echo task
-3. Monitor task execution
-4. View the results
+1. Bootstrap the workspace with `init` + `doctor`
+2. Start the B-OS daemon
+3. Submit a simple task and capture the task ID
+4. Check `task list`, `task status`, `results show`, and `pulse`
+5. Use the approval surface only if the CLI asks for it
 
 ```mermaid
 flowchart LR
-    A[Start Daemon] --> B[Submit Task]
-    B --> C[Monitor Status]
-    C --> D[View Results]
-    D --> E[Explore Memory]
+    A[Init + Doctor] --> B[Start Daemon]
+    B --> C[Submit Task]
+    C --> D[Task List / Status / Pulse]
+    D --> E[Approval if Prompted]
+    E --> F[Explore Memory]
 ```
 
 ---
 
-## Step 1: Start the Daemon
+## Step 1: Bootstrap and start the daemon
 
-The B-OS daemon is the brain of the system. It manages tasks, memory, and coordination.
-
-### Check Current Status
+Start with the offline-safe setup commands, then cross into the daemon-backed task path.
 
 ```bash
-# Check if daemon is already running
+bos init
+bos doctor
 bos health
 ```
 
-If you see:
-```
-✓ Daemon healthy at http://127.0.0.1:7420
-```
-Skip to Step 2.
+The B-OS daemon manages task orchestration, approvals, and live observability.
 
-If you see:
-```
-⚠ Daemon not running
-```
-Continue below.
-
-### Start the Daemon
+### Start the daemon
 
 ```bash
-# Start daemon in foreground (good for first time)
 bos daemon start
-
-# You should see:
-# [INFO] Starting B-OS daemon...
-# [INFO] API server listening on :7420
-# [INFO] Health server listening on :8080
-```
-
-> 💡 **Tip**: Keep this terminal open. The daemon needs to run continuously.
-
-### Alternative: Background Mode
-
-In a new terminal:
-
-```bash
-# Start daemon in background
-bos daemon start --detach
-
-# Check status
 bos health
 ```
+
+> 💡 **Tip**: `bos daemon start` launches the daemon process and returns. Logs are written to
+> `analysis/logs/bos_daemon.log`, and `bos health` confirms reachability.
 
 ---
 
 ## Step 2: Submit Your First Task
 
-Open a **new terminal** (keep daemon running in the first one).
+Use the same terminal or open a new one with the same virtual environment activated.
 
 ### Simple Echo Task
 
 ```bash
-# Submit a simple echo task
-bos task submit --intent "echo Hello, SharedBrain!"
+# Submit a simple task and skip the confirmation prompt
+bos task submit --intent "echo Hello, SharedBrain!" --yes
 ```
 
-Expected output:
-```
-✓ Task submitted successfully
-Task ID: task_abc123xyz
-Status: PENDING
+Expected result: the CLI accepts the intent and returns a `Task ID` you will reuse below.
 
-View task: bos task status task_abc123xyz
-```
-
-> 📝 **Note**: The `Task ID` is important. Save it for the next steps.
+> 📝 **Note**: Omit `--yes` if you want the interactive confirmation prompt. `--headless`
+> exists for daemon-free execution, but this tutorial follows the canonical daemon-backed path.
 
 ### Understanding the Command
 
 ```bash
 bos task submit \
-  --intent "echo Hello, SharedBrain!"  # The task description
+  --intent "echo Hello, SharedBrain!" \
+  --yes
 ```
 
 - `bos task submit` - The CLI command
 - `--intent` - What you want to accomplish
 - `"echo Hello, SharedBrain!"` - A simple shell command
+- `--yes` - Skip the confirmation prompt for copy/paste onboarding
 
 ---
 
@@ -155,8 +127,8 @@ bos task submit \
 ### Check Task Status
 
 ```bash
-# Replace task_abc123xyz with your actual Task ID
-bos task status task_abc123xyz
+# Replace <task_id> with your actual Task ID
+bos task status <task_id>
 ```
 
 You'll see the task progress through these states:
@@ -169,63 +141,61 @@ You'll see the task progress through these states:
 | `COMPLETED` | Done! | View results |
 | `FAILED` | Error occurred | Check logs |
 
-### Watch Task Progress
-
-```bash
-# Watch status in real-time (refreshes every 2 seconds)
-watch bos task status task_abc123xyz
-
-# Press Ctrl+C to stop watching
-```
-
 ### List All Tasks
 
 ```bash
 # See all recent tasks
 bos task list
-
-# Limit to last 5 tasks
-bos task list --limit 5
 ```
 
 ---
 
-## Step 4: View Results
+## Step 4: Observe the run with pulse
 
-### Get Task Output
+### View task output
 
 Once status shows `COMPLETED`:
 
 ```bash
-# View task details and output
-bos task status task_abc123xyz
+# Re-check the latest task details
+bos task status <task_id>
+
+# Show the final aggregated result payload
+bos results show <task_id>
 ```
 
-Expected output:
-```
-Task: task_abc123xyz
-Status: COMPLETED
-Created: 2026-03-21 10:30:00
-Completed: 2026-03-21 10:30:05
-Duration: 5s
-
-Output:
-Hello, SharedBrain!
-```
-
-### View System Logs (Optional)
+### Inspect the live pulse stream
 
 ```bash
-# View daemon logs
-bos logs --tail 50
+# Recent events
+bos pulse --limit 20
 
-# Follow logs in real-time
-bos logs --follow
+# Live follow mode
+bos pulse --follow
 ```
 
 ---
 
-## Step 5: Explore Memory
+## Step 5: Handle approval only if prompted
+
+If `bos task submit` or `bos task status <task_id>` reports `approval required`, stay on the
+dedicated approval journey instead of retrying the task blindly. This is the canonical
+task → approval handoff for the runtime core path:
+
+```bash
+bos approval guide
+bos approval doctor
+bos approval pending --limit 10
+bos approval show <proposal_id>
+bos approval submit <proposal_id> --approver you --reason "looks good"
+```
+
+`bos approval guide` explains the control-plane path, and `bos approval doctor` tells you the
+next safe review command before you inspect or submit a decision.
+
+---
+
+## Step 6: Explore Memory
 
 B-OS automatically stores task results in its knowledge graph.
 
@@ -234,9 +204,6 @@ B-OS automatically stores task results in its knowledge graph.
 ```bash
 # Search for your task in memory
 bos memory query "Hello SharedBrain"
-
-# Or list recent memories
-bos memory list --limit 10
 ```
 
 You should see your task result indexed and available for future queries.
@@ -316,8 +283,9 @@ bos daemon start
 
 **Solution**:
 ```bash
-# Check daemon logs
-bos logs --tail 20
+# Re-check task and pulse state
+bos task list
+bos pulse --limit 20
 
 # Restart daemon if needed
 bos daemon restart
@@ -345,7 +313,7 @@ Congratulations! You've successfully run your first B-OS task. 🎉
 Now explore:
 
 1. **[CLI Guide](../03-guides/cli-guide.md)** - Learn all available commands
-2. **[Tutorial 2: Using Swarm](../03-docs/archive/root_cleanup_20260428/tutorials/tutorial-02-swarm.md)** - Distributed task execution
+2. **Tutorial 2: Using Swarm** - Distributed task execution
 3. **[User Manual](../02-user-manual/user-manual.md)** - Comprehensive feature guide
 4. **[Core Concepts](../02-core-concepts/key-concepts.md)** - Understand B-OS architecture
 
@@ -362,11 +330,15 @@ bos daemon stop
 bos daemon restart
 
 # Submit tasks
-bos task submit --intent "your command here"
+bos task submit --intent "your command here" --yes
 
 # Check status
 bos task status <task-id>
 bos task list
+
+# Approval workflow (when prompted)
+bos approval pending --limit 10
+bos approval show <proposal-id>
 
 # Query results
 bos memory query "search term"
@@ -382,14 +354,57 @@ bos <command> --help
 
 | Step | Command | Purpose |
 |------|---------|---------|
-| 1 | `bos daemon start` | Start the system |
-| 2 | `bos task submit --intent "..."` | Submit work |
-| 3 | `bos task status <id>` | Monitor progress |
-| 4 | View output | Get results |
-| 5 | `bos memory query` | Explore knowledge |
+| 1 | `bos init` + `bos doctor` | Prepare the workspace |
+| 2 | `bos daemon start` | Start the daemon-backed workflow |
+| 3 | `bos task submit --intent "..." --yes` | Submit work |
+| 4 | `bos task list` + `bos task status <id>` | Monitor progress |
+| 5 | `bos pulse --follow` | Observe live system activity |
+| 6 | `bos approval ...` (if prompted) | Complete approval-required flows |
 
 ---
 
 *Last Updated: 2026-03-21*  
 *Previous: [Installation](01-installation.md)*  
 *Next: [CLI Guide](../03-guides/cli-guide.md)*
+
+## 🗺️ 位置与职责
+
+本页是首任务 tutorial，负责把 `submit -> list/status -> results/pulse` 跑通。  
+它比 quickstart 更详细，但仍只覆盖 first-success，不承担完整命令参考职责。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|---|---|---|
+| `docs/01-users/01-getting-started/03-first-task.md` | 首任务 tutorial | 已完成安装、准备跑第一个任务时 |
+| `docs/01-users/01-getting-started/02-quick-start.md` | 更短 quickstart | 只想看最短路径时 |
+| `docs/01-users/03-guides/cli-guide.md` | CLI 命令真值 | 需要更完整 task/results 语义时 |
+
+## ✍️ 操作规范
+
+- 示例命令必须能直接复制
+- 占位 task id 统一使用 `<task_id>`
+- 结果查看路径统一写成 `bos results show <task_id>`
+
+## 🔗 依赖关系
+
+- 依赖于：`bin/bos_cli/task_cmd.py`、`bin/bos_cli/main.py`、`docs/01-users/03-guides/cli-guide.md`
+- 被依赖于：新用户 onboarding、公共 docs 质量门
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/01-users/01-getting-started/03-first-task.md
+python3 -m pytest tests/unit/test_public_docs_quality.py -q --override-ini="addopts=" --tb=no
+```
+
+## 📚 文档位置
+
+- quickstart：`02-quick-start.md`
+- CLI Guide：`../03-guides/cli-guide.md`
+- 用户入口：`../README.md`
+
+## 🔄 如何更新本文件
+
+- 当首任务命令链变化时同步 Overview、步骤和 Quick Reference Card
+- 修改后重新运行本页验证命令

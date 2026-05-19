@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,8 +16,16 @@ Tags:
 - ast
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Code Quality Checker ≡ Module
+# 内涵 ≝ {Code, Quality, Checker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CodeQualityChecker)}
+# 功能 ⊢ {Code_Quality, Quality_Checker, Checker_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 from dataclasses import dataclass

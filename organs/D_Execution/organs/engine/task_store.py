@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Execution
 layer: organ
 status: active
 Version: 1.1.0 (Aligned)
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Task Store ≡ Module
+# 内涵 ≝ {Task, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TaskStore)}
+# 功能 ⊢ {Task_Store, Init_Task, Validate_Store}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import json
@@ -15,6 +26,7 @@ import logging
 import sqlite3
 import threading
 import time
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from pathlib import Path
@@ -100,6 +112,31 @@ class TaskRecord:
         )
 
 
+LEGACY_VISION_STATUS_MAP: dict[str, TaskState] = {
+    "PENDING": TaskState.pending,
+    "ACTIVE": TaskState.running,
+    "DECOMPOSED": TaskState.decomposed,
+}
+
+LEGACY_TASK_STATUS_MAP: dict[str, TaskState] = {
+    "PENDING": TaskState.pending,
+    "ACTIVE": TaskState.running,
+    "DISPATCHED": TaskState.running,
+}
+
+
+def _legacy_status_case(column_name: str, status_map: dict[str, TaskState]) -> str:
+    cases = " ".join(
+        f"WHEN '{legacy_state}' THEN '{normalized_state.value}'"
+        for legacy_state, normalized_state in status_map.items()
+    )
+    return f"CASE {column_name} {cases} END"
+
+
+def _legacy_status_filter(status_map: dict[str, TaskState]) -> str:
+    return ", ".join(f"'{legacy_state}'" for legacy_state in status_map)
+
+
 _CREATE_TABLE_SQL = """\
 CREATE TABLE IF NOT EXISTS task_records (
     task_id        TEXT PRIMARY KEY,
@@ -140,6 +177,42 @@ _MIGRATE_COLUMNS = [
     ("metadata", "TEXT NOT NULL DEFAULT '{}'"),
 ]
 
+_TERMINAL_TASK_STATES = frozenset(
+    {
+        TaskState.completed,
+        TaskState.failed,
+        TaskState.dead_letter,
+        TaskState.cancelled,
+    }
+)
+_TRANSITION_UPDATE_FIELDS = ("result", "error", "retry_count", "next_retry_at", "worker_id")
+
+
+def _existing_columns(conn: sqlite3.Connection, table_name: str) -> set[str]:
+    rows = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+    return {row[1] for row in rows}
+
+
+def _apply_transition_updates(record: TaskRecord, updates: Mapping[str, object]) -> None:
+    for key in _TRANSITION_UPDATE_FIELDS:
+        if key in updates:
+            setattr(record, key, updates[key])
+
+
+def _migrate_legacy_rows(
+    conn: sqlite3.Connection,
+    *,
+    source_table: str,
+    insert_sql: str,
+    success_message: str,
+) -> None:
+    try:
+        conn.execute(insert_sql)
+        conn.execute(f"DROP TABLE {source_table}")
+        _log.info(success_message)
+    except sqlite3.OperationalError:
+        pass
+
 
 class TaskStore:
     """SQLite-backed persistent store for task lifecycle records."""
@@ -159,41 +232,35 @@ class TaskStore:
 
     def _auto_migrate_from_legacy(self) -> None:
         """[RFC-026] 自动检测旧表并迁移 pending/queued 任务，完成后销毁旧表。"""
-        # 1. 检测 visions 表
-        try:
-            # 迁移 visions (父任务)
-            self._conn.execute(
-                """
-                INSERT OR IGNORE INTO task_records (task_id, intent, state, task_type, created_at, updated_at)
-                SELECT id, content, lower(status), 'vision', created_at, created_at FROM visions
-                WHERE status IN ('PENDING', 'ACTIVE', 'DECOMPOSED')
-                """
-            )
-            # [RFC-026 Hard Cutover] 销毁旧表
-            self._conn.execute("DROP TABLE visions")
-            _log.info("[TaskStore] Migrated and DROPPED legacy 'visions' table.")
-        except sqlite3.OperationalError:
-            pass  # 表不存在，跳过
+        vision_state_case = _legacy_status_case("status", LEGACY_VISION_STATUS_MAP)
+        vision_status_filter = _legacy_status_filter(LEGACY_VISION_STATUS_MAP)
+        task_state_case = _legacy_status_case("status", LEGACY_TASK_STATUS_MAP)
+        task_status_filter = _legacy_status_filter(LEGACY_TASK_STATUS_MAP)
 
-        # 2. 检测 tasks 表
-        try:
-            self._conn.execute(
-                """
+        _migrate_legacy_rows(
+            self._conn,
+            source_table="visions",
+            insert_sql=f"""
+                INSERT OR IGNORE INTO task_records (task_id, intent, state, task_type, created_at, updated_at)
+                SELECT id, content, {vision_state_case}, 'vision', created_at, created_at FROM visions
+                WHERE status IN ({vision_status_filter})
+                """,
+            success_message="[TaskStore] Migrated and DROPPED legacy 'visions' table.",
+        )
+        _migrate_legacy_rows(
+            self._conn,
+            source_table="tasks",
+            insert_sql=f"""
                 INSERT OR IGNORE INTO task_records (task_id, parent_id, intent, state, task_type, created_at, updated_at)
-                SELECT id, parent_id, summary, lower(status), 'task', created_at, updated_at FROM tasks
-                WHERE status IN ('PENDING', 'ACTIVE', 'DISPATCHED')
-                """
-            )
-            # [RFC-026 Hard Cutover] 销毁旧表
-            self._conn.execute("DROP TABLE tasks")
-            _log.info("[TaskStore] Migrated and DROPPED legacy 'tasks' table.")
-        except sqlite3.OperationalError:
-            pass  # 表不存在，跳过
+                SELECT id, parent_id, summary, {task_state_case}, 'task', created_at, updated_at FROM tasks
+                WHERE status IN ({task_status_filter})
+                """,
+            success_message="[TaskStore] Migrated and DROPPED legacy 'tasks' table.",
+        )
 
     def _migrate_schema(self) -> None:
         """Add missing columns to an existing table (idempotent)."""
-        cur = self._conn.execute("PRAGMA table_info(task_records)")
-        existing = {row[1] for row in cur.fetchall()}
+        existing = _existing_columns(self._conn, "task_records")
         for col_name, col_def in _MIGRATE_COLUMNS:
             if col_name not in existing:
                 self._conn.execute(f"ALTER TABLE task_records ADD COLUMN {col_name} {col_def}")
@@ -278,7 +345,7 @@ class TaskStore:
 
     # ── State machine helpers ─────────────────────────────────────────────────
 
-    def transition(self, task_id: str, new_state: TaskState, **kwargs: Any) -> None:
+    def transition(self, task_id: str, new_state: TaskState, **kwargs: object) -> None:
         """Atomically move a task to *new_state* and apply extra field updates. (RFC-028 Guarded)
 
         Accepted keyword arguments: ``result``, ``error``, ``retry_count``,
@@ -291,13 +358,7 @@ class TaskStore:
             raise KeyError(f"TaskStore: unknown task_id={task_id!r}")
 
         # [RFC-028] Invariant Guard: Prevent movement out of terminal states
-        terminal_states = {
-            TaskState.completed,
-            TaskState.failed,
-            TaskState.dead_letter,
-            TaskState.cancelled,
-        }
-        if record.state in terminal_states and new_state not in terminal_states:
+        if record.state in _TERMINAL_TASK_STATES and new_state not in _TERMINAL_TASK_STATES:
             _log.warning(
                 f"🛑 [TaskStore] Illegal transition attempt: {task_id} {record.state.value} -> {new_state.value}"
             )
@@ -307,9 +368,7 @@ class TaskStore:
 
         record.state = new_state
         record.updated_at = time.time()
-        for key in ("result", "error", "retry_count", "next_retry_at", "worker_id"):
-            if key in kwargs:
-                setattr(record, key, kwargs[key])
+        _apply_transition_updates(record, kwargs)
         self.save(record)
         _log.debug("[TaskStore] %s → %s %s", task_id, new_state.value, kwargs or "")
 

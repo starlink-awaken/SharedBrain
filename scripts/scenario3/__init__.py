@@ -1,7 +1,8 @@
+from __future__ import annotations
+
 # ---
 # domain: scripts
 # layer: tool
 # status: compatibility
 # ---
 """Compatibility facade package for :mod:`workflows.scenario3`."""
-from __future__ import annotations

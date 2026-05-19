@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vector Pipeline ≡ Pipeline
+# 内涵 ≝ {Vector, Pipeline}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VectorPipeline)}
+# 功能 ⊢ {Vector_Pipeline, Init_Vector, Validate_Pipeline}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: index
@@ -8,7 +28,6 @@
 
 提供高性能、容错的向量嵌入生成和索引服务。
 """
-from __future__ import annotations
 
 import asyncio
 import importlib
@@ -77,7 +96,7 @@ class VectorEmbeddingPipeline:
         retry_delay_ms: int = 100,
         timeout_ms: int = 30000,
         enable_fallback: bool = True,
-    ):
+    ) -> None:
         """
         初始化向量嵌入流水线
 
@@ -103,7 +122,7 @@ class VectorEmbeddingPipeline:
         self._stats = PipelineStats()
         self._failed_items: dict[int, dict] = {}
 
-    def _get_adapter(self):
+    def _get_adapter(self) -> object:
         """延迟初始化向量适配器"""
         if self._adapter is None:
             try:

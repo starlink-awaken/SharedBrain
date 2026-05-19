@@ -11,6 +11,15 @@ Authority: 4
 Keywords: [retrospective, unit-test, governance, lessons, sqlite]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10b Retrospective ≡ Test
+# 内涵 ≝ {Test, M10b, Retrospective}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10bRetrospective)}
+# 功能 ⊢ {Test_M10b, M10b_Retrospective, Retrospective_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/unit/test_m10b_retrospective.py

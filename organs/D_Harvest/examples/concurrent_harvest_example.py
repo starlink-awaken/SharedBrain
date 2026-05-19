@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Concurrent Harvest Example ≡ Module
+# 内涵 ≝ {Concurrent, Harvest, Example}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ConcurrentHarvestExample)}
+# 功能 ⊢ {Concurrent_Harvest, Harvest_Example, Example_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: example
@@ -13,12 +31,12 @@ import asyncio
 from pathlib import Path
 
 from organs.D_Harvest.extractors.base import IContentExtractor
-from organs.D_Harvest.orchestrator import HarvestOrchestrator
+from organs.D_Harvest.orchestrator import HarvestOrchestrator, HarvestResult
 from organs.D_Harvest.quality.gate import QualityGate
 from organs.D_Harvest.sources.registry import DataSource, SourceRegistry
 
 
-async def main():
+async def main() -> None:
     """并行收割示例"""
 
     # 1. 初始化组件
@@ -47,7 +65,9 @@ async def main():
     )
 
     # 3. 定义进度回调
-    def on_progress(completed: int, total: int, source_id: str, result):
+    def on_progress(
+        completed: int, total: int, source_id: str, result: HarvestResult
+    ) -> None:
         status = "✅" if result.success else "❌"
         print(
             f"{status} [{completed}/{total}] {source_id}: "

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS 数字生命愿景 - 深度分析最终报告
 
 **日期**: 2026-03-20

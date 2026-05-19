@@ -1,0 +1,47 @@
+{
+  "todo_id": "ltw5-lane-td021",
+  "migration_wave": "TD-021 bounded batch E",
+  "migrated_files": [
+    "tests/unit/organs/D-Execution/bootstrap.py",
+    "tests/unit/organs/D-Monitoring/bootstrap.py"
+  ],
+  "shared_helper_pattern": "fallback uses tests.unit.bootstrap.load_module_from_path via runpy namespace",
+  "pattern_counts": {
+    "tests/unit/organs/D-Execution/bootstrap.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      }
+    },
+    "tests/unit/organs/D-Monitoring/bootstrap.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      }
+    }
+  },
+  "focused_tests": {
+    "command": ".venv/bin/python -m pytest tests/unit/bin/test_import_topology_contract.py tests/unit/test_execution_unit_bootstrap_hygiene.py tests/unit/test_monitoring_import_hygiene.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no",
+    "result": "75 passed"
+  },
+  "full_unit_tests": {
+    "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+    "result": "14327 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed"
+  },
+  "residual_search": {
+    "command": "rg \"spec_from_file_location\\(|module_from_spec\\(\" tests/unit/organs --glob \"**/bootstrap.py\" -n",
+    "result": "No matches found"
+  }
+}

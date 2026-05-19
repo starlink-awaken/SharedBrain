@@ -1,0 +1,33 @@
+{
+  "wave": "wave13",
+  "todo_id": "w13-kpi-burndown-gate",
+  "generated_at": "2026-05-12T02:12:10Z",
+  "gate_rule": "PASS if residual movement exists OR explicit waiver with owner/date exists; otherwise FAIL and blocked.",
+  "inputs": {
+    "debt_residual_baseline": "analysis/wave13_evidence/debt_residual_baseline.json",
+    "debt_residual_current": "analysis/wave13_evidence/debt_residual_current.json",
+    "debt_residual_delta": "analysis/wave13_evidence/debt_residual_delta.json",
+    "debt_audit_summary": "analysis/wave13_evidence/debt_audit_summary.json",
+    "product_kpi_review": "analysis/wave13_evidence/product_kpi_review.json"
+  },
+  "assessment": {
+    "residual_movement_exists": false,
+    "resolved_since_baseline_count": 0,
+    "new_since_baseline_count": 0,
+    "status_changed_count": 0,
+    "residual_count_baseline": 4,
+    "residual_count_current": 4
+  },
+  "waiver": {
+    "exists": true,
+    "owner": "wave13-debt-lane-owner",
+    "next_target_date": "2026-05-26",
+    "evidence": "analysis/wave13_evidence/w13_kpi_burndown_waiver.json"
+  },
+  "gate_result": "PASS",
+  "status": "pass",
+  "reasons": [
+    "No residual movement detected (resolved_since_baseline_count=0, status_changed_count=0).",
+    "Explicit waiver with owner and next target date exists."
+  ]
+}

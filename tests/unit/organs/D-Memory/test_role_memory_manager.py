@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -64,6 +65,15 @@ class TestRoleMemoryManager(unittest.TestCase):
 
         context = self.manager.load_context(self.role_id)
         self.assertEqual(len(context.working_memory), 0)
+
+    def test_add_working_memory_preserves_structured_metadata(self):
+        metadata = {"scope": "runtime", "flags": {"safe": True}, "tags": ["a", "b"]}
+        self.manager.add_working_memory(self.role_id, {"step": 1}, metadata=metadata)
+
+        context = self.manager.load_context(self.role_id)
+        self.assertEqual(context.working_memory[0].metadata["scope"], "runtime")
+        self.assertEqual(context.working_memory[0].metadata["flags"]["safe"], True)
+        self.assertEqual(context.working_memory[0].metadata["tags"], ["a", "b"])
 
 
 if __name__ == "__main__":

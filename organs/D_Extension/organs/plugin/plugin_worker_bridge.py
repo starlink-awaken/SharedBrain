@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Extension/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -58,7 +59,7 @@ class PluginWorkerAdapter(UnifiedExtension):
         adapter.handle_task(envelope)
     """
 
-    def __init__(self, plugin: BosPlugin):
+    def __init__(self, plugin: BosPlugin) -> None:
         # Don't call BosPlugin.__init__ - we wrap the existing instance
         self._plugin = plugin
         self._extension_id = getattr(plugin, 'plugin_id', 'unknown-plugin')
@@ -125,7 +126,7 @@ class PluginWorkerAdapter(UnifiedExtension):
         return self._plugin.is_active
 
     @property
-    def state(self) -> Any:
+    def state(self) -> object:
         """Return plugin state."""
         return self._plugin.state
 
@@ -136,7 +137,7 @@ class PluginWorkerAdapter(UnifiedExtension):
         base["unified_extension"] = True
         return base
 
-    def describe(self) -> Any:
+    def describe(self) -> object:
         """Return AgentCard for the plugin."""
         from nucleus.Z_Spore.interfaces.synapse import AgentCard
 
@@ -151,7 +152,7 @@ class PluginWorkerAdapter(UnifiedExtension):
     # ISynapseWorker Methods
     # =====================================================================
 
-    def accept(self, envelope: MessageEnvelope) -> Any:
+    def accept(self, envelope: MessageEnvelope) -> object:
         """
         Accept a task envelope.
 
@@ -362,7 +363,7 @@ class PluginRegistryBridge:
     This ensures backward compatibility while enabling unified discovery.
     """
 
-    def __init__(self, plugin_registry: Any):
+    def __init__(self, plugin_registry: object) -> None:
         self._plugin_registry = plugin_registry
         self._adapters: dict[str, PluginWorkerAdapter] = {}
 

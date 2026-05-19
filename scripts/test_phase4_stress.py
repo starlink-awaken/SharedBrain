@@ -1,12 +1,26 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Phase4 Stress ≡ Test
+# 内涵 ≝ {Test, Phase4, Stress}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, TestPhase4Stress)}
+# 功能 ⊢ {Test_Phase4, Phase4_Stress, Stress_Init}
+# =============================================================================
+
 import os
 import sqlite3
-import sys
 import time
 import uuid
-from pathlib import Path
 
-# Add project root to sys.path
-sys.path.append(str(Path(__file__).parent.parent))
 
 def simulate_oom_and_dlq():
     print("🔥 Phase 4: Stress Testing & Resilience...")

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Copilot'
 Layer: L3
 Summary: Unit tests for ExponentialBackoff LLM retry strategy.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Llm Retry ≡ Test
+# 内涵 ≝ {Test, Llm, Retry}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestLlmRetry)}
+# 功能 ⊢ {Test_Llm, Llm_Retry, Retry_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from unittest.mock import patch
 

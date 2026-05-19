@@ -1,0 +1,33 @@
+flowchart TD
+    A[Problem?] --> B{Daemon Running?}
+    
+    B -->|No| C[Start Daemon<br/>bos daemon start]
+    B -->|Yes| D{Health OK?}
+    
+    D -->|No| E[Check Logs<br/>bos logs]
+    D -->|Yes| F{Task Failing?}
+    
+    F -->|No| G[Check Memory<br/>bos memory query]
+    F -->|Yes| H{Error Type?}
+    
+    H -->|Permission| I[Check Role<br/>bos whoami]
+    H -->|Resource| J[Check EU<br/>bos economy balance]
+    H -->|Timeout| K[Check Workers<br/>bos swarm radar]
+    H -->|Code Error| L[Fix Code]
+    
+    E --> M[Resolve Issue]
+    C --> N[Retry]
+    G --> O[Done]
+    I --> P[Grant Permission]
+    J --> Q[Earn EU]
+    K --> R[Scale Workers]
+    L --> S[Test Fix]
+    
+    M --> N
+    P --> N
+    Q --> N
+    R --> N
+    S --> N
+    
+    style A fill:#E3F2FD
+    style O fill:#C8E6C9

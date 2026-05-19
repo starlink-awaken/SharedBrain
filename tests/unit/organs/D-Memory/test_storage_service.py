@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Storage Service ≡ Test
+# 内涵 ≝ {Test, Storage, Service}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestStorageService)}
+# 功能 ⊢ {Test_Storage, Storage_Service, Service_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 

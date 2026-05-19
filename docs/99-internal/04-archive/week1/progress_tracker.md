@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Week 1 执行总结报告
 
 > **文档状态说明**: 这是 2026-04-01 至 2026-04-04 的阶段性交付记录。高层完成结论与当前仓库状态一致，但它不是当前实施面的活跃任务清单。

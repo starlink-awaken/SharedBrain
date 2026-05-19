@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Z-Microkernel
 Summary: 'SecuritySanitizer: AST-based static analysis to prevent ACE during hot-reloads.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Security Sanitizer ≡ Module
+# 内涵 ≝ {Security, Sanitizer}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SecuritySanitizer)}
+# 功能 ⊢ {Security_Sanitizer, Init_Security, Validate_Sanitizer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 import logging

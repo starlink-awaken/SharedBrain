@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Kiro'
 Layer: L0
 Summary: LegacyBridge — Compatibility bridge for distributed core migration with fail-soft support.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Legacy Bridge ≡ Module
+# 内涵 ≝ {Legacy, Bridge}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LegacyBridge)}
+# 功能 ⊢ {Legacy_Bridge, Init_Legacy, Validate_Bridge}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging

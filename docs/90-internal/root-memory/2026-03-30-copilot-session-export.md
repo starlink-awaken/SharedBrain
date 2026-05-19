@@ -4,6 +4,7 @@ status: active
 owner: "@Copilot"
 updated: "2026-03-30"
 summary: "Session memory export covering HIVE-CONTINUUM runtime closure, governance hive routes, legacy docs compatibility, and final verification."
+Authority: docs/AGENTS.md
 ---
 
 # Copilot Session Export — 2026-03-30

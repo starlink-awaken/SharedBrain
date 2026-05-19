@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Epoch Delta Core Evolution (Distributed Autonomy)
 
 ## Overview

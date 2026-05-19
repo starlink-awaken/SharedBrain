@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="860" viewBox="0 0 1260 860">
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif;fill:#111827}
+.small{font-size:12px;fill:#4b5563}
+.label{font-size:14px;font-weight:600}
+.title{font-size:24px;font-weight:700}
+.subtitle{font-size:13px;fill:#6b7280}
+.ring{fill:none;stroke:#d1d5db;stroke-width:1}
+.axis{stroke:#9ca3af;stroke-width:1}
+.legend text{font-size:13px}
+</style>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="32" y="40" class="title">SharedBrain 场景雷达（2026-05-17）</text>
+<text x="32" y="64" class="subtitle">纳入 plugin / MCP / federation onboarding 与 runtime 主链关键场景</text>
+<polygon class="ring" points="330.0,346.0 368.1,368.0 368.1,412.0 330.0,434.0 291.9,412.0 291.9,368.0"/>
+<polygon class="ring" points="330.0,302.0 406.2,346.0 406.2,434.0 330.0,478.0 253.8,434.0 253.8,346.0"/>
+<polygon class="ring" points="330.0,258.0 444.3,324.0 444.3,456.0 330.0,522.0 215.7,456.0 215.7,324.0"/>
+<polygon class="ring" points="330.0,214.0 482.4,302.0 482.4,478.0 330.0,566.0 177.6,478.0 177.6,302.0"/>
+<polygon class="ring" points="330.0,170.0 520.5,280.0 520.5,500.0 330.0,610.0 139.5,500.0 139.5,280.0"/>
+<line class="axis" x1="330" y1="390" x2="330.0" y2="170.0"/>
+<line class="axis" x1="330" y1="390" x2="520.5" y2="280.0"/>
+<line class="axis" x1="330" y1="390" x2="520.5" y2="500.0"/>
+<line class="axis" x1="330" y1="390" x2="330.0" y2="610.0"/>
+<line class="axis" x1="330" y1="390" x2="139.5" y2="500.0"/>
+<line class="axis" x1="330" y1="390" x2="139.5" y2="280.0"/>
+<text x="336" y="350.0" class="small">1</text>
+<text x="336" y="306.0" class="small">2</text>
+<text x="336" y="262.0" class="small">3</text>
+<text x="336" y="218.0" class="small">4</text>
+<text x="336" y="174.0" class="small">5</text>
+<text x="330.0" y="136.0" text-anchor="middle" class="label">产品价值</text>
+<text x="550.0" y="263.0" text-anchor="start" class="label">成熟度</text>
+<text x="550.0" y="517.0" text-anchor="start" class="label">可用性</text>
+<text x="330.0" y="644.0" text-anchor="middle" class="label">可运维性</text>
+<text x="110.0" y="517.0" text-anchor="end" class="label">治理可控性</text>
+<text x="110.0" y="263.0" text-anchor="end" class="label">生态扩展性</text>
+<polygon points="330.0,170.0 520.5,280.0 512.9,495.6 330.0,570.4 173.8,480.2 230.9,332.8" fill="#2563eb" fill-opacity="0.11" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="330.0" cy="170.0" r="3.0" fill="#2563eb"/>
+<circle cx="520.5" cy="280.0" r="3.0" fill="#2563eb"/>
+<circle cx="512.9" cy="495.6" r="3.0" fill="#2563eb"/>
+<circle cx="330.0" cy="570.4" r="3.0" fill="#2563eb"/>
+<circle cx="173.8" cy="480.2" r="3.0" fill="#2563eb"/>
+<circle cx="230.9" cy="332.8" r="3.0" fill="#2563eb"/>
+<polygon points="330.0,170.0 520.5,280.0 490.0,482.4 330.0,574.8 170.0,482.4 211.9,321.8" fill="#dc2626" fill-opacity="0.11" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="330.0" cy="170.0" r="3.0" fill="#dc2626"/>
+<circle cx="520.5" cy="280.0" r="3.0" fill="#dc2626"/>
+<circle cx="490.0" cy="482.4" r="3.0" fill="#dc2626"/>
+<circle cx="330.0" cy="574.8" r="3.0" fill="#dc2626"/>
+<circle cx="170.0" cy="482.4" r="3.0" fill="#dc2626"/>
+<circle cx="211.9" cy="321.8" r="3.0" fill="#dc2626"/>
+<polygon points="330.0,170.0 490.0,297.6 459.6,464.8 330.0,544.0 170.0,482.4 204.3,317.4" fill="#16a34a" fill-opacity="0.11" stroke="#16a34a" stroke-width="2.2"/>
+<circle cx="330.0" cy="170.0" r="3.0" fill="#16a34a"/>
+<circle cx="490.0" cy="297.6" r="3.0" fill="#16a34a"/>
+<circle cx="459.6" cy="464.8" r="3.0" fill="#16a34a"/>
+<circle cx="330.0" cy="544.0" r="3.0" fill="#16a34a"/>
+<circle cx="170.0" cy="482.4" r="3.0" fill="#16a34a"/>
+<circle cx="204.3" cy="317.4" r="3.0" fill="#16a34a"/>
+<polygon points="330.0,205.2 467.2,310.8 463.4,467.0 330.0,566.0 139.5,500.0 238.5,337.2" fill="#7c3aed" fill-opacity="0.11" stroke="#7c3aed" stroke-width="2.2"/>
+<circle cx="330.0" cy="205.2" r="3.0" fill="#7c3aed"/>
+<circle cx="467.2" cy="310.8" r="3.0" fill="#7c3aed"/>
+<circle cx="463.4" cy="467.0" r="3.0" fill="#7c3aed"/>
+<circle cx="330.0" cy="566.0" r="3.0" fill="#7c3aed"/>
+<circle cx="139.5" cy="500.0" r="3.0" fill="#7c3aed"/>
+<circle cx="238.5" cy="337.2" r="3.0" fill="#7c3aed"/>
+<polygon points="330.0,170.0 467.2,310.8 490.0,482.4 330.0,610.0 170.0,482.4 234.7,335.0" fill="#ea580c" fill-opacity="0.11" stroke="#ea580c" stroke-width="2.2"/>
+<circle cx="330.0" cy="170.0" r="3.0" fill="#ea580c"/>
+<circle cx="467.2" cy="310.8" r="3.0" fill="#ea580c"/>
+<circle cx="490.0" cy="482.4" r="3.0" fill="#ea580c"/>
+<circle cx="330.0" cy="610.0" r="3.0" fill="#ea580c"/>
+<circle cx="170.0" cy="482.4" r="3.0" fill="#ea580c"/>
+<circle cx="234.7" cy="335.0" r="3.0" fill="#ea580c"/>
+<polygon points="330.0,196.4 474.8,306.4 497.7,486.8 330.0,557.2 166.1,484.6 147.1,284.4" fill="#0891b2" fill-opacity="0.11" stroke="#0891b2" stroke-width="2.2"/>
+<circle cx="330.0" cy="196.4" r="3.0" fill="#0891b2"/>
+<circle cx="474.8" cy="306.4" r="3.0" fill="#0891b2"/>
+<circle cx="497.7" cy="486.8" r="3.0" fill="#0891b2"/>
+<circle cx="330.0" cy="557.2" r="3.0" fill="#0891b2"/>
+<circle cx="166.1" cy="484.6" r="3.0" fill="#0891b2"/>
+<circle cx="147.1" cy="284.4" r="3.0" fill="#0891b2"/>
+<polygon points="330.0,196.4 467.2,310.8 486.2,480.2 330.0,561.6 170.0,482.4 147.1,284.4" fill="#65a30d" fill-opacity="0.11" stroke="#65a30d" stroke-width="2.2"/>
+<circle cx="330.0" cy="196.4" r="3.0" fill="#65a30d"/>
+<circle cx="467.2" cy="310.8" r="3.0" fill="#65a30d"/>
+<circle cx="486.2" cy="480.2" r="3.0" fill="#65a30d"/>
+<circle cx="330.0" cy="561.6" r="3.0" fill="#65a30d"/>
+<circle cx="170.0" cy="482.4" r="3.0" fill="#65a30d"/>
+<circle cx="147.1" cy="284.4" r="3.0" fill="#65a30d"/>
+<polygon points="330.0,187.6 451.9,319.6 444.3,456.0 330.0,579.2 147.1,495.6 143.3,282.2" fill="#db2777" fill-opacity="0.11" stroke="#db2777" stroke-width="2.2"/>
+<circle cx="330.0" cy="187.6" r="3.0" fill="#db2777"/>
+<circle cx="451.9" cy="319.6" r="3.0" fill="#db2777"/>
+<circle cx="444.3" cy="456.0" r="3.0" fill="#db2777"/>
+<circle cx="330.0" cy="579.2" r="3.0" fill="#db2777"/>
+<circle cx="147.1" cy="495.6" r="3.0" fill="#db2777"/>
+<circle cx="143.3" cy="282.2" r="3.0" fill="#db2777"/>
+<g class="legend">
+<rect x="690" y="129" width="14" height="14" rx="3" fill="#2563eb" opacity="0.85"/>
+<text x="712" y="140">首次接入 / First Success</text>
+<rect x="690" y="153" width="14" height="14" rx="3" fill="#dc2626" opacity="0.85"/>
+<text x="712" y="164">AI 任务编排 / Task Orchestration</text>
+<rect x="690" y="177" width="14" height="14" rx="3" fill="#16a34a" opacity="0.85"/>
+<text x="712" y="188">知识沉淀与复用 / Knowledge Reuse</text>
+<rect x="690" y="201" width="14" height="14" rx="3" fill="#7c3aed" opacity="0.85"/>
+<text x="712" y="212">治理与审批 / Governance Approval</text>
+<rect x="690" y="225" width="14" height="14" rx="3" fill="#ea580c" opacity="0.85"/>
+<text x="712" y="236">运行监控与恢复 / Runtime Ops</text>
+<rect x="690" y="249" width="14" height="14" rx="3" fill="#0891b2" opacity="0.85"/>
+<text x="712" y="260">插件接入 / Plugin Onboarding</text>
+<rect x="690" y="273" width="14" height="14" rx="3" fill="#65a30d" opacity="0.85"/>
+<text x="712" y="284">外部桥接 / MCP Bridge</text>
+<rect x="690" y="297" width="14" height="14" rx="3" fill="#db2777" opacity="0.85"/>
+<text x="712" y="308">联邦拓扑扩展 / Federation Rollout</text>
+</g>
+</svg>

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'TaskBidder: Evaluates RFPs and submits competitive bids for swarm tasks.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bidder ≡ Module
+# 内涵 ≝ {Bidder}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Bidder)}
+# 功能 ⊢ {Init_Bidder, Execute_Bidder, Validate_Bidder}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
@@ -18,7 +29,7 @@ from typing import Any
 _log = logging.getLogger(__name__)
 
 
-def _get_ledger() -> Any | None:
+def _get_ledger() -> object | None:
     try:
         energy_module = importlib.import_module("organs.D_Economy.organs.energy_ledger")
     except (ImportError, ModuleNotFoundError, AttributeError) as exc:

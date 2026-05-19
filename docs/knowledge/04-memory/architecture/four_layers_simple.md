@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 理解 Agent 记忆：从无状态模型到持久化记忆架构
 
 来源: https://zhuanlan.zhihu.com/p/2018054452918121356

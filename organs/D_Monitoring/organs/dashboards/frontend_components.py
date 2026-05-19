@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Dashboard 2.0 frontend HTML/JS components
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Frontend Components ≡ Module
+# 内涵 ≝ {Frontend, Components}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FrontendComponents)}
+# 功能 ⊢ {Frontend_Components, Init_Frontend, Validate_Components}
+# =============================================================================
 
-from __future__ import annotations
+
 
 
 class DashboardFrontend:

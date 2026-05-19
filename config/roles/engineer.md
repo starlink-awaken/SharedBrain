@@ -19,6 +19,7 @@ success_criteria:
   - "0 linting errors"
   - "Code follows existing style"
 eu_budget: 200.0
+Authority: config/AGENTS.md
 ---
 
 # Engineer

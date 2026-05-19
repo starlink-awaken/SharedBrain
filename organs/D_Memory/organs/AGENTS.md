@@ -55,10 +55,10 @@ SharedBrain/
 | 统一记忆 API | `unified_memory_api.py` | **入口文件**，并行查询，Agentic 记忆管理 (forget, store) |
 | URI 注册接缝 | `uri_registrar.py` | `bos://memory/*` 路由由 D-Memory 自己注册 |
 | 记忆网关 | `memory_gateway.py` | 内部路由分发 |
-| 记忆管理器 | `memory_manager.py` | 生命周期管理（创建/读/写/过期） |
+| 记忆管理器 | `memory_manager.py` | 主权/挂载视图与 Layer 0-4 读写；不拥有 HoloMemory / FactGraph / NKS 的内部存储实现 |
 | 向量记忆 | `vector_memory_gateway.py` | 向量相似度检索 |
-| 全息记忆 | `holo_memory.py` | 跨维度记忆融合 |
-| 知识图谱 | `knowledge_graph_engine.py`, `fact_graph.py` | 图谱引擎 + 事实图 |
+| 全息记忆 | `holo_memory.py` | WM/LTM 生命周期；图谱辅助方法仅委托给 `FactGraph`，不拥有结构化事实存储 |
+| 知识图谱 | `knowledge_graph_engine.py`, `fact_graph.py` | 图谱引擎 + 结构化事实的存储/查询所有权 |
 | 知识蒸馏 | `knowledge_distiller.py` | 长期记忆压缩 |
 | 嵌入引擎 | `embedding_engine.py` | 向量嵌入生成 |
 | 信息流水线 | `information_pipeline.py` | 记忆写入流水线 |
@@ -80,7 +80,7 @@ SharedBrain/
 | 记忆适配器 | `memory_synapse_adapter.py` | Synapse↔Memory 桥接 |
 | 认知管家 | `services/memory_sifter.py` | 执行 Think-and-Rank 过滤，提升上下文效用 |
 | 上下文沙箱 | `services/context_sandbox.py` | 存放大型轨迹/日志，支持片段级召回 |
-| NKS 子系统 | `nks/` | 神经知识存储（如 `tree_sitter_extractor.py`） |
+| NKS 子系统 | `nks/` | 神经知识存储与索引/查询引擎；不替代 `HoloMemory` 的 WM/LTM 或 `FactGraph` 的事实图所有权 |
 
 ### 按子目录路由
 

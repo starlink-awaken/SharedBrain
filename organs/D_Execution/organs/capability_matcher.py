@@ -5,7 +5,8 @@ import logging
 import re
 import threading
 from collections import defaultdict
-from typing import Any
+from collections.abc import Mapping, Sequence
+from typing import TypeAlias, TypedDict
 
 """
 ---
@@ -43,6 +44,12 @@ Tags:
 # ─────────────────────────────────────────────────────────────────────────────
 
 _log = logging.getLogger(__name__)
+CapabilityEntry: TypeAlias = str
+
+
+class CapabilityRegistryAgent(TypedDict, total=False):
+    agent_id: str
+    capabilities: Sequence[object]
 
 # ── Swarm interface imports ────────────────────────────────────────────────────
 try:
@@ -88,7 +95,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -126,6 +133,11 @@ def _jaccard(set_a: set[str], set_b: set[str]) -> float:
         return 0.0
     union = set_a | set_b
     return len(set_a & set_b) / len(union)
+
+
+def _capability_strings(capabilities: Sequence[object]) -> list[CapabilityEntry]:
+    """Return only non-empty string capabilities, ignoring invalid entries."""
+    return [cap.strip() for cap in capabilities if isinstance(cap, str) and cap.strip()]
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -175,7 +187,7 @@ class CapabilityMatcher(BaseMembrane):
     SUCCESS_RATE_WEIGHT: float = 0.2
     CAPABILITY_MATCH_WEIGHT: float = 0.3
 
-    def __init__(self, role_manager: Any = None) -> None:
+    def __init__(self, role_manager: object | None = None) -> None:
         super().__init__()
         self._registry: object | None = None
         self.role_manager = role_manager
@@ -196,7 +208,7 @@ class CapabilityMatcher(BaseMembrane):
         req_tokens = _tokenize(required)
         best_depth = 0.0
 
-        for cap in worker.capabilities:
+        for cap in _capability_strings(worker.capabilities):
             cap_tokens = _tokenize(cap)
 
             # Exact match
@@ -300,7 +312,7 @@ class CapabilityMatcher(BaseMembrane):
         Returns confidence 1.0 if any worker capability matches the required
         string (or vice-versa), else None.
         """
-        for cap in worker.capabilities:
+        for cap in _capability_strings(worker.capabilities):
             # Direct equality
             if required == cap:
                 return 1.0
@@ -318,7 +330,7 @@ class CapabilityMatcher(BaseMembrane):
         """
         req_tokens = _tokenize(required)
         best: float = 0.0
-        for cap in worker.capabilities:
+        for cap in _capability_strings(worker.capabilities):
             cap_tokens = _tokenize(cap)
             score = _jaccard(req_tokens, cap_tokens)
             if score > best:
@@ -459,16 +471,27 @@ class CapabilityMatcher(BaseMembrane):
             # Build WorkerHandles from CapabilityRegistry agents
             workers: list[WorkerHandle] = []
             for agent in agents:
-                if isinstance(agent, dict):
-                    agent_id = agent.get("agent_id", "unknown")
-                    capabilities = agent.get("capabilities", [])
+                if isinstance(agent, Mapping):
+                    capabilities_value = agent.get("capabilities", [])
+                    capability_sequence: Sequence[object] = (
+                        capabilities_value
+                        if isinstance(capabilities_value, Sequence)
+                        and not isinstance(capabilities_value, (str, bytes))
+                        else []
+                    )
+                    typed_agent: CapabilityRegistryAgent = {
+                        "agent_id": str(agent.get("agent_id", "unknown")),
+                        "capabilities": capability_sequence,
+                    }
+                    agent_id = typed_agent["agent_id"]
+                    capabilities = _capability_strings(typed_agent["capabilities"])
                     handle = WorkerHandle(
                         worker_id=agent_id,
                         spore_id=agent_id,
                         pid=0,
                         state=WorkerState.ACTIVE,  # type: ignore[arg-type]
                         eu_budget=20.0,
-                        capabilities=capabilities if isinstance(capabilities, list) else [],
+                        capabilities=capabilities,
                     )
                     workers.append(handle)
 

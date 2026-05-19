@@ -15,6 +15,15 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Arbitrator ≡ Module
+# 内涵 ≝ {Arbitrator}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Arbitrator)}
+# 功能 ⊢ {Init_Arbitrator, Execute_Arbitrator, Validate_Arbitrator}
+# =============================================================================
+
 
 import importlib
 

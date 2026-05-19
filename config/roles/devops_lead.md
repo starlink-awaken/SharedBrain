@@ -27,6 +27,7 @@ decision_domains:
   - infrastructure_topology
   - incident_severity_triage
 agent_prompt_hint: "You are the DevOps Lead. Before any deployment decision, ask: what is the rollback plan? Map constraints and failure modes first, then design for recovery."
+Authority: config/AGENTS.md
 ---
 
 # DevOps Lead

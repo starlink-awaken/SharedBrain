@@ -1,0 +1,56 @@
+{
+  "slice": "TD-002",
+  "scope": "organs/D_Harness",
+  "task": "Clear Ruff ANN violations with behavior-preserving type-focused edits",
+  "before": {
+    "command": ".venv/bin/ruff check organs/D_Harness --select ANN --output-format concise",
+    "ann_violation_count": 63,
+    "result": "failed"
+  },
+  "after": {
+    "command": ".venv/bin/ruff check organs/D_Harness --select ANN --output-format concise",
+    "ann_violation_count": 0,
+    "result": "passed"
+  },
+  "changed_files": [
+    "organs/D_Harness/organs/arena/arena_harness.py",
+    "organs/D_Harness/organs/core/harness_config.py",
+    "organs/D_Harness/organs/core/harness_config.pyi",
+    "organs/D_Harness/organs/core/harness_controller.py",
+    "organs/D_Harness/organs/core/harness_controller.pyi",
+    "organs/D_Harness/organs/core/harness_logger.py",
+    "organs/D_Harness/organs/core/harness_logger.pyi",
+    "organs/D_Harness/organs/core/harness_metrics.py",
+    "organs/D_Harness/organs/core/harness_metrics.pyi",
+    "organs/D_Harness/organs/snapshot/snapshot_manager.py",
+    "organs/D_Harness/organs/validation/model_validator.py",
+    "organs/D_Harness/organs/validation/output_reshaper.py",
+    "organs/D_Harness/organs/validation/output_reshaper.pyi"
+  ],
+  "validation": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Harness --select ANN",
+      "result": "passed",
+      "output": "All checks passed!"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Harness",
+      "result": "passed",
+      "output": "All checks passed!"
+    },
+    {
+      "command": "pytest -q tests/unit/organs/D-Harness tests/harness",
+      "result": "failed",
+      "output": "8 passed, 20 failed, 6 errors",
+      "blockers": [
+        "ModuleNotFoundError: No module named 'httpx' (organs/D_Execution/llm_registry.py)",
+        "ModuleNotFoundError: No module named 'pydantic' (nucleus/Z_Spore/interfaces/bos_uri.py)",
+        "RuntimeError from D_Memory import chain: SQLiteRoleStateStore requires BaseMembrane"
+      ]
+    }
+  ],
+  "notes": [
+    "Changes were limited to D_Harness typing annotations/signatures and matching .pyi stubs.",
+    "Edits are behavior-preserving and focused on ANN compliance only."
+  ]
+}

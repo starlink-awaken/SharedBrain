@@ -5,7 +5,7 @@ from organs.D_Memory.organs.role_profile import RoleProfile as RoleProfile
 from organs.D_Memory.organs.role_profile import RoleType as RoleType
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: object) -> None: ...
 
 logger: Incomplete
 

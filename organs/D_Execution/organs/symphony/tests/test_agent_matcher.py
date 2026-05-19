@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
@@ -10,7 +12,6 @@ Authority: organs/D-Execution/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -41,7 +42,7 @@ _log = logging.getLogger(__name__)
 class TestAgentMatcherInitialization:
     """测试 AgentMatcher 初始化"""
 
-    def test_initial_state(self):
+    def test_initial_state(self) -> None:
         """测试初始状态"""
         matcher = AgentMatcher()
         assert matcher._score_weights["capability"] == 0.42
@@ -54,7 +55,7 @@ class TestAgentMatcherInitialization:
 class TestAgentMatcherMatch:
     """测试 Agent 匹配"""
 
-    def test_match_single_agent(self):
+    def test_match_single_agent(self) -> None:
         """测试单个 Agent 匹配"""
         matcher = AgentMatcher()
 
@@ -75,7 +76,7 @@ class TestAgentMatcherMatch:
         assert result.agent_id == "agent_001"
         assert isinstance(result.score, float)
 
-    def test_match_best_agent(self):
+    def test_match_best_agent(self) -> None:
         """测试匹配最佳 Agent"""
         matcher = AgentMatcher()
 
@@ -101,7 +102,7 @@ class TestAgentMatcherMatch:
         assert matched_agent.agent_id == "agent_high"
         assert result.score > 0.5
 
-    def test_match_empty_agents(self):
+    def test_match_empty_agents(self) -> None:
         """测试空 Agent 池"""
         matcher = AgentMatcher()
 
@@ -112,7 +113,7 @@ class TestAgentMatcherMatch:
         with pytest.raises(ValueError, match="Agent 池为空"):
             matcher.match(task, [])
 
-    def test_match_with_specialization(self):
+    def test_match_with_specialization(self) -> None:
         """测试专业领域匹配"""
         matcher = AgentMatcher()
 
@@ -142,7 +143,7 @@ class TestAgentMatcherMatch:
 class TestAgentMatcherScoreCalculation:
     """测试评分计算"""
 
-    def test_capability_score(self):
+    def test_capability_score(self) -> None:
         """测试能力评分"""
         matcher = AgentMatcher()
 
@@ -164,7 +165,7 @@ class TestAgentMatcherScoreCalculation:
         assert "specialization" in breakdown
         assert breakdown["capability"] == 0.8  # (0.9 + 0.7) / 2
 
-    def test_capability_score_empty_requirements(self):
+    def test_capability_score_empty_requirements(self) -> None:
         """测试空需求的能力评分"""
         matcher = AgentMatcher()
 
@@ -178,7 +179,7 @@ class TestAgentMatcherScoreCalculation:
 
         assert breakdown["capability"] == 0.5  # 默认中等评分
 
-    def test_performance_score(self):
+    def test_performance_score(self) -> None:
         """测试绩效评分"""
         matcher = AgentMatcher()
 
@@ -194,7 +195,7 @@ class TestAgentMatcherScoreCalculation:
 
         assert breakdown["performance"] > 0.8
 
-    def test_performance_score_empty(self):
+    def test_performance_score_empty(self) -> None:
         """测试空绩效的评分"""
         matcher = AgentMatcher()
 
@@ -206,7 +207,7 @@ class TestAgentMatcherScoreCalculation:
 
         assert breakdown["performance"] == 0.5  # 默认中等评分
 
-    def test_load_score(self):
+    def test_load_score(self) -> None:
         """测试负载评分"""
         matcher = AgentMatcher()
 
@@ -224,7 +225,7 @@ class TestAgentMatcherScoreCalculation:
         assert low_breakdown["load"] == 0.9  # 1.0 - 0.1
         assert abs(high_breakdown["load"] - 0.1) < 1e-9  # 1.0 - 0.9
 
-    def test_specialization_score_perfect_match(self):
+    def test_specialization_score_perfect_match(self) -> None:
         """测试专业完全匹配"""
         matcher = AgentMatcher()
 
@@ -236,7 +237,7 @@ class TestAgentMatcherScoreCalculation:
 
         assert breakdown["specialization"] == 1.0
 
-    def test_specialization_score_partial_match(self):
+    def test_specialization_score_partial_match(self) -> None:
         """测试专业部分匹配"""
         matcher = AgentMatcher()
 
@@ -251,7 +252,7 @@ class TestAgentMatcherScoreCalculation:
         # 部分相关
         assert breakdown["specialization"] == 0.7
 
-    def test_specialization_score_no_match(self):
+    def test_specialization_score_no_match(self) -> None:
         """测试专业不匹配"""
         matcher = AgentMatcher()
 
@@ -263,7 +264,7 @@ class TestAgentMatcherScoreCalculation:
 
         assert breakdown["specialization"] == 0.3
 
-    def test_specialization_score_empty(self):
+    def test_specialization_score_empty(self) -> None:
         """测试无专业领域的评分"""
         matcher = AgentMatcher()
 
@@ -279,7 +280,7 @@ class TestAgentMatcherScoreCalculation:
 class TestAgentMatcherMultipleTasks:
     """测试多任务匹配"""
 
-    def test_match_multiple_tasks(self):
+    def test_match_multiple_tasks(self) -> None:
         """测试多个任务匹配"""
         matcher = AgentMatcher()
 
@@ -321,7 +322,7 @@ class TestAgentMatcherMultipleTasks:
         assert "task_002" in assignments
         assert "task_003" in assignments
 
-    def test_match_multiple_with_limit(self):
+    def test_match_multiple_with_limit(self) -> None:
         """测试带限制的匹配"""
         matcher = AgentMatcher()
 
@@ -354,7 +355,7 @@ class TestAgentMatcherMultipleTasks:
 class TestAgentMatcherRanking:
     """测试 Agent 排名"""
 
-    def test_get_agent_ranking(self):
+    def test_get_agent_ranking(self) -> None:
         """测试获取 Agent 排名"""
         matcher = AgentMatcher()
 
@@ -389,7 +390,7 @@ class TestAgentMatcherRanking:
 class TestAgentMatcherGapAnalysis:
     """测试能力差距分析"""
 
-    def test_get_capability_gap(self):
+    def test_get_capability_gap(self) -> None:
         """测试获取能力差距"""
         matcher = AgentMatcher()
 
@@ -414,7 +415,7 @@ class TestAgentMatcherGapAnalysis:
         # 差距 = 1 - 最高水平 = 1 - 0.7 = 0.3
         assert abs(gaps[AgentCapability.CODE_GENERATION] - 0.3) < 1e-9
 
-    def test_get_capability_gap_empty_agents(self):
+    def test_get_capability_gap_empty_agents(self) -> None:
         """测试空 Agent 池的差距"""
         matcher = AgentMatcher()
 
@@ -430,7 +431,7 @@ class TestAgentMatcherGapAnalysis:
 class TestUtilityFunctions:
     """测试工具函数"""
 
-    def test_create_agent_profile(self):
+    def test_create_agent_profile(self) -> None:
         """测试创建 Agent 画像"""
         profile = create_agent_profile(
             agent_id="agent_001",
@@ -443,7 +444,7 @@ class TestUtilityFunctions:
         assert profile.capabilities[AgentCapability.CODE_GENERATION] == 0.9
         assert profile.specialization == "backend"
 
-    def test_create_agent_profile_invalid_capability(self):
+    def test_create_agent_profile_invalid_capability(self) -> None:
         """测试创建 Agent 画像（含无效能力）"""
         profile = create_agent_profile(
             agent_id="agent_001",
@@ -457,7 +458,7 @@ class TestUtilityFunctions:
         assert AgentCapability.CODE_GENERATION in profile.capabilities
         assert "invalid_capability" not in profile.capabilities
 
-    def test_create_task_requirement(self):
+    def test_create_task_requirement(self) -> None:
         """测试创建任务需求"""
         task = create_task_requirement(
             task_id="task_001",
@@ -472,7 +473,7 @@ class TestUtilityFunctions:
         assert task.complexity == 7
         assert task.priority == 8
 
-    def test_create_task_requirement_invalid_capability(self):
+    def test_create_task_requirement_invalid_capability(self) -> None:
         """测试创建任务需求（含无效能力）"""
         task = create_task_requirement(
             task_id="task_001", required_capabilities=["code_generation", "invalid_capability"]

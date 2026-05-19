@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution ≡ Module
+# 内涵 ≝ {Execution}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Execution)}
+# 功能 ⊢ {Init_Execution, Execute_Execution, Validate_Execution}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -10,10 +30,9 @@ Execution domain handler extracted from ExecutionCoordinator.
 Uses Command pattern internally to replace the if-elif chain.
 """
 
-from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 from ..command import Command, get_registry
 
@@ -23,10 +42,31 @@ if TYPE_CHECKING:
     pass
 
 
+class _AgentOrchestratorProtocol(Protocol):
+    def receive_vision(self, goal: str) -> str: ...
+    async def _handle_spawn(self, params: dict[str, Any]) -> dict[str, Any]: ...
+    async def _handle_rollback(self, params: dict[str, Any]) -> dict[str, Any]: ...
+    def get_status(self) -> dict[str, Any]: ...
+
+
+class _ToolDispatcherProtocol(Protocol):
+    def list_tools(self) -> list[str]: ...
+
+
+class _ExecutionCompatProtocol(Protocol):
+    def task_list(self) -> dict[str, Any]: ...
+    def task_status(self, params: dict[str, Any] | None) -> dict[str, Any]: ...
+    def results_list(self) -> dict[str, Any]: ...
+    def swarm_radar(self) -> dict[str, Any]: ...
+    def swarm_governance_action(self, params: dict[str, Any] | None) -> dict[str, Any]: ...
+    def log_tail(self, limit: int = 100) -> list[dict[str, Any]]: ...
+    def log_size(self) -> int: ...
+
+
 class _IntentDigestCommand(Command):
     """Handles bos://execution/intent/digest."""
 
-    def __init__(self, agent_orchestrator: Any) -> None:
+    def __init__(self, agent_orchestrator: _AgentOrchestratorProtocol) -> None:
         self._orchestrator = agent_orchestrator
 
     async def execute(
@@ -38,13 +78,6 @@ class _IntentDigestCommand(Command):
             return {"status": "error", "message": "Intent goal is required"}
         try:
             task_id = self._orchestrator.receive_vision(goal)
-            execute_symphony = getattr(self._orchestrator, "execute_symphony", None)
-            if callable(execute_symphony):
-                # [FIX] Trigger symphony orchestration immediately (fire-and-forget task)
-                import asyncio
-
-                _log.info("🚀 [RPC] Triggering symphony for %s", task_id)
-                asyncio.create_task(execute_symphony(task_id))
         except (AttributeError, OSError, ValueError, RuntimeError) as exc:
             return {"status": "error", "message": f"Intent digest failed: {exc}"}
         return {
@@ -61,7 +94,7 @@ class _IntentDigestCommand(Command):
 class _VisionSubmitCommand(Command):
     """Handles bos://execution/vision/submit."""
 
-    def __init__(self, agent_orchestrator: Any) -> None:
+    def __init__(self, agent_orchestrator: _AgentOrchestratorProtocol) -> None:
         self._orchestrator = agent_orchestrator
 
     async def execute(
@@ -77,7 +110,7 @@ class _VisionSubmitCommand(Command):
 class _TaskSpawnCommand(Command):
     """Handles bos://execution/task/spawn."""
 
-    def __init__(self, agent_orchestrator: Any) -> None:
+    def __init__(self, agent_orchestrator: _AgentOrchestratorProtocol) -> None:
         self._orchestrator = agent_orchestrator
 
     async def execute(
@@ -89,7 +122,7 @@ class _TaskSpawnCommand(Command):
 class _TaskRollbackCommand(Command):
     """Handles bos://execution/task/rollback."""
 
-    def __init__(self, agent_orchestrator: Any) -> None:
+    def __init__(self, agent_orchestrator: _AgentOrchestratorProtocol) -> None:
         self._orchestrator = agent_orchestrator
 
     async def execute(
@@ -101,61 +134,61 @@ class _TaskRollbackCommand(Command):
 class _TaskListCommand(Command):
     """Handles bos://execution/task/list."""
 
-    def __init__(self, coordinator_ref: Any) -> None:
-        self._coordinator_ref = coordinator_ref
+    def __init__(self, compat_helper: _ExecutionCompatProtocol) -> None:
+        self._compat_helper = compat_helper
 
     async def execute(
         self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
-        return self._coordinator_ref._compat_task_list()
+        return self._compat_helper.task_list()
 
 
 class _TaskStatusCommand(Command):
     """Handles bos://execution/task/status."""
 
-    def __init__(self, coordinator_ref: Any) -> None:
-        self._coordinator_ref = coordinator_ref
+    def __init__(self, compat_helper: _ExecutionCompatProtocol) -> None:
+        self._compat_helper = compat_helper
 
     async def execute(
         self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
-        return self._coordinator_ref._compat_task_status(params)
+        return self._compat_helper.task_status(params)
 
 
 class _ResultsListCommand(Command):
     """Handles bos://execution/results/list."""
 
-    def __init__(self, coordinator_ref: Any) -> None:
-        self._coordinator_ref = coordinator_ref
+    def __init__(self, compat_helper: _ExecutionCompatProtocol) -> None:
+        self._compat_helper = compat_helper
 
     async def execute(
         self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
-        return self._coordinator_ref._compat_results_list()
+        return self._compat_helper.results_list()
 
 
 class _SwarmRadarCommand(Command):
     """Handles bos://execution/swarm/radar."""
 
-    def __init__(self, coordinator_ref: Any) -> None:
-        self._coordinator_ref = coordinator_ref
+    def __init__(self, compat_helper: _ExecutionCompatProtocol) -> None:
+        self._compat_helper = compat_helper
 
     async def execute(
         self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
-        return self._coordinator_ref._compat_swarm_radar()
+        return self._compat_helper.swarm_radar()
 
 
 class _SwarmGovernanceCommand(Command):
     """Handles bos://execution/swarm/governance_action."""
 
-    def __init__(self, coordinator_ref: Any) -> None:
-        self._coordinator_ref = coordinator_ref
+    def __init__(self, compat_helper: _ExecutionCompatProtocol) -> None:
+        self._compat_helper = compat_helper
 
     async def execute(
         self, resource: str, action: str, params: dict[str, Any] | None
     ) -> dict[str, Any]:
-        return self._coordinator_ref._compat_swarm_governance_action(params)
+        return self._compat_helper.swarm_governance_action(params)
 
 
 class _AssociationTriggerCommand(Command):
@@ -189,13 +222,13 @@ class ExecutionCallHandler:
 
     def __init__(
         self,
-        agent_orchestrator: Any,
-        tool_dispatcher: Any,
-        coordinator_ref: Any,
+        agent_orchestrator: _AgentOrchestratorProtocol,
+        tool_dispatcher: _ToolDispatcherProtocol,
+        compat_helper: _ExecutionCompatProtocol,
     ) -> None:
         self._agent_orchestrator = agent_orchestrator
         self._tool_dispatcher = tool_dispatcher
-        self._coordinator_ref = coordinator_ref
+        self._compat_helper = compat_helper
         self._registry = get_registry()
         self._register_commands()
 
@@ -222,27 +255,27 @@ class ExecutionCallHandler:
         )
         self._registry.register(
             "execution", "task", "list",
-            _TaskListCommand(self._coordinator_ref),
+            _TaskListCommand(self._compat_helper),
         )
         self._registry.register(
             "execution", "task", "status",
-            _TaskStatusCommand(self._coordinator_ref),
+            _TaskStatusCommand(self._compat_helper),
         )
 
         # Results
         self._registry.register(
             "execution", "results", "list",
-            _ResultsListCommand(self._coordinator_ref),
+            _ResultsListCommand(self._compat_helper),
         )
 
         # Swarm
         self._registry.register(
             "execution", "swarm", "radar",
-            _SwarmRadarCommand(self._coordinator_ref),
+            _SwarmRadarCommand(self._compat_helper),
         )
         self._registry.register(
             "execution", "swarm", "governance_action",
-            _SwarmGovernanceCommand(self._coordinator_ref),
+            _SwarmGovernanceCommand(self._compat_helper),
         )
 
         # Association
@@ -260,7 +293,7 @@ class ExecutionCallHandler:
             return self._handle_status()
         if resource == "log":
             limit = params.get("limit", 100) if params else 100
-            return {"status": "success", "logs": self._coordinator_ref.execution_log[-limit:]}
+            return {"status": "success", "logs": self._compat_helper.log_tail(limit)}
 
         # All other resource/action combos go through the registry
         command = self._registry.get("execution", resource, action)
@@ -275,5 +308,5 @@ class ExecutionCallHandler:
             "status": "success",
             "agents": agent_status,
             "tools": {"total": len(tool_list), "list": tool_list},
-            "execution_log_size": len(self._coordinator_ref.execution_log),
+            "execution_log_size": self._compat_helper.log_size(),
         }

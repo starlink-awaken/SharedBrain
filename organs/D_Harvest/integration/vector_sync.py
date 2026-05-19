@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vector Sync ≡ Module
+# 内涵 ≝ {Vector, Sync}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VectorSync)}
+# 功能 ⊢ {Vector_Sync, Init_Vector, Validate_Sync}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
 # status: active
 # ---
-from __future__ import annotations
 
 """
 向量嵌入同步管理器
@@ -70,7 +89,7 @@ class VectorSyncResult:
     errors: list[str] = None
     duration_ms: float = 0.0
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.errors is None:
             self.errors = []
 
@@ -90,11 +109,11 @@ class VectorSyncManager:
         self,
         knowledge_store: KnowledgeStore | None = None,
         embedding_provider: EmbeddingProvider | None = None,
-        vector_db: Any | None = None,
+        vector_db: object | None = None,
         batch_size: int = DEFAULT_BATCH_SIZE,
         provider_type: str | None = None,
         provider_config: dict[str, Any] | None = None,
-    ):
+    ) -> None:
         """
         初始化向量同步管理器
 
@@ -446,7 +465,7 @@ class VectorSyncManager:
 class MockEmbeddingProvider:
     """向后兼容的 MockEmbeddingProvider 别名，实际实现已移至 embeddings 模块"""
 
-    def __init__(self, dimension: int = 1536):
+    def __init__(self, dimension: int = 1536) -> None:
         self.dimension = dimension
         self._provider = None
 

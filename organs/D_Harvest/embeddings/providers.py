@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Providers ≡ Module
+# 内涵 ≝ {Providers}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Providers)}
+# 功能 ⊢ {Init_Providers, Execute_Providers, Validate_Providers}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: embeddings
 # status: active
 # ---
-from __future__ import annotations
 
 """
 嵌入提供商实现
@@ -52,7 +71,7 @@ class EmbeddingProvider(Protocol):
 class BaseEmbeddingProvider(ABC):
     """嵌入提供商基类"""
 
-    def __init__(self, dimension: int = 1536):
+    def __init__(self, dimension: int = 1536) -> None:
         self._dimension = dimension
 
     @property
@@ -81,7 +100,7 @@ class MockEmbeddingProvider(BaseEmbeddingProvider):
     相同文本始终产生相同向量，适合测试和演示。
     """
 
-    def __init__(self, dimension: int = 1536, seed_prefix: str = "mock"):
+    def __init__(self, dimension: int = 1536, seed_prefix: str = "mock") -> None:
         _log.warning("Using MockEmbeddingProvider — embeddings will be deterministic fakes")
         super().__init__(dimension)
         self._seed_prefix = seed_prefix
@@ -142,7 +161,7 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
         dimension: int | None = None,
         base_url: str | None = None,
         timeout: float = 60.0,
-    ):
+    ) -> None:
         """
         初始化 OpenAI 嵌入提供商
 
@@ -171,7 +190,7 @@ class OpenAIEmbeddingProvider(BaseEmbeddingProvider):
         self._timeout = timeout
         self._client: Any = None
 
-    def _get_client(self) -> Any:
+    def _get_client(self) -> object:
         """延迟初始化 OpenAI 客户端"""
         if self._client is None:
             try:
@@ -278,7 +297,7 @@ class LocalEmbeddingProvider(BaseEmbeddingProvider):
         dimension: int | None = None,
         device: str | None = None,
         cache_dir: str | None = None,
-    ):
+    ) -> None:
         """
         初始化本地嵌入提供商
 
@@ -308,7 +327,7 @@ class LocalEmbeddingProvider(BaseEmbeddingProvider):
         # 维度将在首次 embed 调用时确定
         super().__init__(dimension or 384)  # 默认 384 (all-MiniLM-L6-v2)
 
-    def _get_model(self) -> Any:
+    def _get_model(self) -> object:
         """延迟初始化模型"""
         if self._model is None:
             from sentence_transformers import SentenceTransformer
@@ -385,7 +404,7 @@ class FallbackEmbeddingProvider(BaseEmbeddingProvider):
     3. MockEmbeddingProvider (始终可用)
     """
 
-    def __init__(self, dimension: int = 1536):
+    def __init__(self, dimension: int = 1536) -> None:
         super().__init__(dimension)
         self._primary: EmbeddingProvider | None = None
         self._fallback: MockEmbeddingProvider = MockEmbeddingProvider(dimension)

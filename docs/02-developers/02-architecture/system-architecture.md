@@ -435,7 +435,7 @@ Membrane:
 
 - [核心层详解](./bos-core.md) - 深入了解核心层
 - [功能域详解](./functional.md) - 深入了解功能域
-- [API 参考](../03-api/) - 接口文档
+- [API 参考](../03-api/README.md) - 接口文档
 
 ---
 

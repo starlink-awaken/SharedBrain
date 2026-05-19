@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: HotLoader Security Hardening (AST Analysis)
 
 ## Overview

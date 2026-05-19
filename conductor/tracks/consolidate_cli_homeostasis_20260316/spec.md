@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: B-OS CLI Consolidation & Homeostasis (TRK-018-EVO)
 
 ## Overview

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # D_KnowledgeIntegration
 
 知识架构集成模块 - 将D_Harvest收割的外部知识集成到SharedBrain系统中。

@@ -7,6 +7,7 @@ progress: 16/16
 mode: interactive
 started: 2026-03-20T00:16:24Z
 updated: 2026-03-20T00:33:00Z
+Authority: docs/AGENTS.md
 ---
 
 ### Plan

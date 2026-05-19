@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Hive Lead Agent ≡ Test
+# 内涵 ≝ {Test, Hive, Lead, Agent}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestHiveLeadAgent)}
+# 功能 ⊢ {Test_Hive, Hive_Lead, Lead_Init}
+# =============================================================================
+
 from unittest.mock import AsyncMock, patch
 
 import pytest

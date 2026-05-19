@@ -1,17 +1,37 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Conftest Exception Governance ≡ Test
+# 内涵 ≝ {Test, Conftest, Exception, Governance}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestConftestExceptionGovernance)}
+# 功能 ⊢ {Test_Conftest, Conftest_Exception, Exception_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 import os
 import sys
 import types
 from pathlib import Path
 
 import pytest
+
+from tests.unit.bootstrap import ensure_project_root_on_sys_path, load_module_from_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 CONFTST_PATH = PROJECT_ROOT / "tests/unit/organs/D-Execution/conftest.py"
@@ -33,14 +53,11 @@ _EXECUTION_CONFTST_KEYS = (
     "nucleus.Z_Microkernel.organs.synapse_registry",
     "nucleus.Z_Microkernel.organs.metabolic_watchdog",
 )
+ensure_project_root_on_sys_path(PROJECT_ROOT)
 
 
 def _load_execution_conftest_module():
-    spec = importlib.util.spec_from_file_location("execution_conftest_target", CONFTST_PATH)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return load_module_from_path("execution_conftest_target", CONFTST_PATH)
 
 
 def _clear_execution_conftest_modules(monkeypatch: pytest.MonkeyPatch) -> None:

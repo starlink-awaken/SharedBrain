@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Query Optimizer ≡ Module
+# 内涵 ≝ {Query, Optimizer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, QueryOptimizer)}
+# 功能 ⊢ {Query_Optimizer, Init_Query, Validate_Optimizer}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -9,7 +29,6 @@ Summary: 'QueryOptimizer: Cost estimation and parallel query execution for feder
 Authority: organs/D-Memory/AGENTS.md
 """
 
-from __future__ import annotations
 
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -28,7 +47,7 @@ class QueryOptimizer(BaseMembrane):
     and intelligent result aggregation.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize QueryOptimizer."""
         metadata_path = "organs/D-Memory/organs/query_optimizer.py"
         super().__init__(metadata_path=metadata_path)
@@ -136,7 +155,7 @@ class QueryOptimizer(BaseMembrane):
                 aggregated.append(item)
 
         # Score-based ranking: sort by 'score' descending when available
-        def _sort_key(item: Any) -> float:
+        def _sort_key(item: object) -> float:
             if isinstance(item, dict):
                 return -(item.get("score", 0.0))
             return 0.0

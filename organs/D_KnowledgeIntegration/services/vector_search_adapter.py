@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vector Search Adapter ≡ Module
+# 内涵 ≝ {Vector, Search, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VectorSearchAdapter)}
+# 功能 ⊢ {Vector_Search, Search_Adapter, Adapter_Init}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: service
@@ -16,7 +36,6 @@
 - 降级保护机制
 """
 
-from __future__ import annotations
 
 import hashlib
 import importlib
@@ -53,7 +72,7 @@ class EmbeddingProviderFactory(Protocol):
 class EmbeddingCache:
     """内存嵌入缓存，使用 TTL + LRU 策略"""
 
-    def __init__(self, ttl_seconds: int = CACHE_TTL_SECONDS, max_size: int = MAX_CACHE_SIZE):
+    def __init__(self, ttl_seconds: int = CACHE_TTL_SECONDS, max_size: int = MAX_CACHE_SIZE) -> None:
         self.ttl_seconds = ttl_seconds
         self.max_size = max_size
         self._cache: dict[str, tuple[Float32Array, float]] = {}
@@ -135,7 +154,7 @@ class VectorSearchAdapter:
         provider_type: str | None = None,
         enable_cache: bool = True,
         cache_ttl: int = CACHE_TTL_SECONDS,
-    ):
+    ) -> None:
         """
         初始化向量搜索适配器
 

@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Priority Learning ≡ Module
+# 内涵 ≝ {Demo, Priority, Learning}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DemoPriorityLearning)}
+# 功能 ⊢ {Demo_Priority, Priority_Learning, Learning_Init}
+# =============================================================================
+
 """邮件优先级学习系统演示。
 
 ---
@@ -16,7 +34,7 @@ from organs.D_Memory.organs.growth.priority_learner import (
 )
 
 
-def demo_basic_classification():
+def demo_basic_classification() -> None:
     """演示基本分类功能。"""
     print("=" * 60)
     print("演示1: 基本邮件分类")
@@ -54,7 +72,7 @@ def demo_basic_classification():
         print(f"  预测优先级: {priority.value} (置信度: {confidence:.2%})")
 
 
-def demo_feedback_loop():
+def demo_feedback_loop() -> None:
     """演示反馈循环提升准确率。"""
     print("\n" + "=" * 60)
     print("演示2: 通过反馈循环提升准确率")
@@ -121,7 +139,7 @@ def demo_feedback_loop():
     print(f"\n准确率: {accuracy:.1%}")
 
 
-def demo_sender_reputation():
+def demo_sender_reputation() -> None:
     """演示发件人信誉系统。"""
     print("\n" + "=" * 60)
     print("演示3: 发件人信誉评分系统")
@@ -156,7 +174,7 @@ def demo_sender_reputation():
     print("  → 高信誉发件人即使中性主题也倾向高优先级")
 
 
-def demo_learning_report():
+def demo_learning_report() -> None:
     """演示学习报告。"""
     print("\n" + "=" * 60)
     print("演示4: 学习报告与统计")

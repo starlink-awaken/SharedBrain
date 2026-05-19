@@ -26,7 +26,12 @@ class _SubsystemProtocol(Protocol):
 
 class UnifiedMemoryAPI(BaseMembrane):
     DEFAULT_LIMIT: int
-    def __init__(self, holo_memory=None, fact_graph=None, nks_query_engine=None) -> None: ...
+    def __init__(
+        self,
+        holo_memory: _SubsystemProtocol | None = None,
+        fact_graph: _SubsystemProtocol | None = None,
+        nks_query_engine: _SubsystemProtocol | None = None,
+    ) -> None: ...
     async def query(
         self, q: str, memory_types: list[str] | None = None, limit: int = ...
     ) -> QueryResult: ...

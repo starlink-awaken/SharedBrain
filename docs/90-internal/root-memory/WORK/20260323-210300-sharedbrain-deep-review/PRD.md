@@ -9,6 +9,7 @@ started: 2026-03-23T21:03:00+08:00
 updated: 2026-03-23T21:11:00+08:00
 phase: complete
 progress: 105/105
+Authority: docs/AGENTS.md
 ---
 
 ## Context

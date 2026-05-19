@@ -1,0 +1,37 @@
+{
+  "lane": "LTW23-B",
+  "domain": "D_Memory",
+  "baseline_ann": 104,
+  "final_ann": 70,
+  "reduced": 34,
+  "changed_files": [
+    "organs/D_Memory/organs/cell_coordinator/lesson_cache.py",
+    "organs/D_Memory/organs/cross_domain_analyzer.py",
+    "organs/D_Memory/organs/embedding_engine.py",
+    "organs/D_Memory/organs/fact_graph_index.pyi",
+    "organs/D_Memory/organs/fact_query_engine.py",
+    "organs/D_Memory/organs/graph/closure_table_index.pyi",
+    "organs/D_Memory/organs/graph/fact_index.pyi",
+    "organs/D_Memory/organs/information_pipeline.py",
+    "organs/D_Memory/organs/knowledge_graph_engine.py",
+    "organs/D_Memory/organs/nks/tree_sitter_extractor.pyi",
+    "organs/D_Memory/organs/role_storage.py",
+    "organs/D_Memory/organs/role_storage.pyi",
+    "organs/D_Memory/organs/services/context_sandbox.pyi",
+    "organs/D_Memory/organs/services/memory_sifter.pyi",
+    "organs/D_Memory/organs/services/search_service.py",
+    "organs/D_Memory/organs/services/storage_service.py",
+    "organs/D_Memory/organs/session_adapter.pyi"
+  ],
+  "commands": [
+    "python3 -m ruff check organs/D_Memory --select ANN",
+    "python3 -m ruff check organs/D_Memory --select ANN --output-format json",
+    "python3 -m ruff check --select ANN organs/D_Memory/organs/cell_coordinator/lesson_cache.py organs/D_Memory/organs/cross_domain_analyzer.py organs/D_Memory/organs/information_pipeline.py organs/D_Memory/organs/knowledge_graph_engine.py organs/D_Memory/organs/role_storage.py organs/D_Memory/organs/services/search_service.py organs/D_Memory/organs/services/storage_service.py organs/D_Memory/organs/embedding_engine.py organs/D_Memory/organs/fact_query_engine.py organs/D_Memory/organs/fact_graph_index.pyi organs/D_Memory/organs/graph/closure_table_index.pyi organs/D_Memory/organs/graph/fact_index.pyi organs/D_Memory/organs/role_storage.pyi organs/D_Memory/organs/services/context_sandbox.pyi organs/D_Memory/organs/services/memory_sifter.pyi organs/D_Memory/organs/session_adapter.pyi organs/D_Memory/organs/nks/tree_sitter_extractor.pyi",
+    "PYTHONPATH=/Volumes/Workspace/SharedBrain pytest -q organs/D_Memory/organs/nks/tests/test_query_cache.py"
+  ],
+  "notes": [
+    "Edits are annotation-only in organs/D_Memory scope.",
+    "No direct sqlite3 import was introduced.",
+    "Focused pytest command failed during collection because dependency 'pydantic' is missing in the current environment."
+  ]
+}

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # QMD：本地优先的 RAG 引擎实战
 
 来源: https://zhuanlan.zhihu.com/p/2016471943256254194

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -15,8 +17,16 @@ Tags:
   - queen-system
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Template Contracts ≡ Module
+# 内涵 ≝ {Template, Contracts}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TemplateContracts)}
+# 功能 ⊢ {Template_Contracts, Init_Template, Validate_Contracts}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import dataclass, field
 from typing import Any

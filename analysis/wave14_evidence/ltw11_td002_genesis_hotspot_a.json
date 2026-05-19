@@ -1,0 +1,29 @@
+{
+  "scope": "organs/D_Genesis/organs/primordial_toolkit.py",
+  "before_count": 26,
+  "after_count": 0,
+  "changed_files": [
+    "organs/D_Genesis/organs/primordial_toolkit.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis/organs/primordial_toolkit.py --select ANN --output-format json",
+      "result": "26 ANN issues before (computed from JSON output)"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis/organs/primordial_toolkit.py --select ANN",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis/organs/primordial_toolkit.py",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/pytest tests/unit/organs/D-Genesis/test_runtime_differentiator.py tests/unit/organs/D-Genesis/test_exploration_engine.py tests/unit/organs/D-Genesis/test_meta_learning_engine.py -ra",
+      "result": "76 passed in 0.29s"
+    }
+  ],
+  "blockers": [
+    "t-lsp_diagnostics unavailable in this environment (LSP server exited with code 1)."
+  ]
+}

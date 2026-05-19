@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Google Always-On Memory Agent: 解决AI Agent"健忘"问题
 
 链接: https://zhuanlan.zhihu.com/p/2014105980577817185

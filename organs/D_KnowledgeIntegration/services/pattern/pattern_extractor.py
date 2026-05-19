@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Pattern Extractor ≡ Module
+# 内涵 ≝ {Pattern, Extractor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PatternExtractor)}
+# 功能 ⊢ {Pattern_Extractor, Init_Pattern, Validate_Extractor}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -9,7 +29,6 @@
 从FactGraph中提取进化模式。
 """
 
-from __future__ import annotations
 
 import logging
 import uuid
@@ -33,7 +52,9 @@ class PatternExtractor(IPatternExtractor):
     - 因果关系推断
     """
 
-    def __init__(self, fact_graph: FactGraph, min_confidence: float = 0.7, min_frequency: int = 3):
+    def __init__(
+        self, fact_graph: FactGraph, min_confidence: float = 0.7, min_frequency: int = 3
+    ) -> None:
         """
         初始化模式提取器
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Auto Patch ≡ Test
+# 内涵 ≝ {Test, Auto, Patch}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestAutoPatch)}
+# 功能 ⊢ {Test_Auto, Auto_Patch, Patch_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -15,11 +35,11 @@ CognitiveLoop 自动补丁测试
 6. weakref 避免循环引用
 """
 
-from __future__ import annotations
 
 import os
 import sys
 import weakref
+from collections.abc import Iterator
 from unittest.mock import patch
 
 import pytest
@@ -66,7 +86,7 @@ pytestmark = [
 
 
 @pytest.fixture(autouse=True)
-def reset_patcher_state():
+def reset_patcher_state() -> Iterator[None]:
     """每个测试前重置补丁状态"""
     # 重置单例状态
     if HAS_DEPS:

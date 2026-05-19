@@ -1,11 +1,12 @@
 ---
-Type: Reference
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
 Layer: L3
+Domain: docs/01-users/03-guides
 Summary: Canonical CLI command reference for SharedBrain B-OS.
 Tags:
 - cli
@@ -52,6 +53,11 @@ not running, those commands fail with a structured connection error and a startu
 | `pulse` | Primary live observability stream |
 | `monitor` | Compatibility alias for `bos pulse --follow` |
 | `dashboard` | Full-screen interactive operations dashboard |
+| `approval` | Preferred approval journey surface (`guide`, `doctor`, `pending`, `show`, `submit`) |
+| `federation guide` | Explain the safe federation entry path before topology promotion |
+| `federation doctor` | Check federation readiness and get the next safe command |
+| `knowledge guide` | Route users to the right memory/knowledge first hop |
+| `knowledge doctor` | Check knowledge readiness before the first query or health check |
 | `ext` | Extension lifecycle across market, Git, and federation |
 | `plugin` | Local SynapsePlugin packaging and installation |
 | `possess` | Load an agent soul and attach a role |
@@ -83,6 +89,7 @@ not running, those commands fail with a structured connection error and a startu
 | `call` | No | Yes |
 | `task submit` | No | Yes |
 | `task status` | No | Yes |
+| `approval pending/show/submit` | No | Yes |
 | `swarm radar` | No | Yes |
 | `swarm nodes` | No | Yes |
 
@@ -95,6 +102,17 @@ not running, those commands fail with a structured connection error and a startu
 | `dashboard` | Full-screen interactive operations dashboard | Open the multi-view control center when you want a richer TUI. |
 | `ext` | Extension lifecycle across market, Git, and federation | Install, discover, activate, and sign distributed extensions. |
 | `plugin` | Local SynapsePlugin packaging and installation | Manage local `.bosplug` packages, demos, and packaging flows. |
+| `approval` | Neutral approval journey surface | Review pending proposals or submit approval decisions; start with `bos approval guide` for the non-expert path, then `bos approval doctor` when you need readiness and next-step output. |
+| `federation guide` | Federation onboarding entry | Learn the `single-node` default route, promotion boundary, and trust checks before you touch peer topology changes. |
+| `federation doctor` | Federation readiness check | Confirm whether federation baseline prerequisites are satisfied and which command to run next. |
+| `knowledge guide` | Knowledge route chooser | Decide whether to start with `bos memory query`, `bos knowledge health`, `bos knowledge stats`, or `bos knowledge history`. |
+| `knowledge doctor` | Knowledge readiness check | Confirm the current first-hop path and the next command to run for fact lookup. |
+
+### Guided entry helpers
+
+- `bos federation guide` -> `bos federation doctor` -> `bos federation status`
+- `bos approval guide` -> `bos approval doctor` -> `bos approval pending --limit 10`
+- `bos knowledge guide --goal find-facts` -> `bos knowledge doctor --goal find-facts` -> `bos memory query "D-Execution"`
 
 ## bos dashboard
 
@@ -131,7 +149,7 @@ going through a higher-level subcommand.
 
 **Usage**:
 ```
-bin/bos call <uri> [--payload <json_string>]
+bin/bos call <uri> [--payload <json_string>] [--control-plane <json_string>]
 ```
 
 **Arguments**:
@@ -140,6 +158,14 @@ bin/bos call <uri> [--payload <json_string>]
 |---|---|---|
 | `uri` | Yes | The BOS-URI to call (see URI patterns below) |
 | `--payload` | No | JSON string to send as the request body |
+| `--control-plane` | No | Explicit JSON `_control_plane` envelope forwarded for execution RPCs |
+
+**Wave 1 execution contract**:
+
+- `bos://execution/*` calls auto-attach the active possession session as `_control_plane`.
+- other BOS URIs only forward an explicit `--control-plane` envelope unchanged.
+- Only `bos://execution/swarm/governance_action` is allowlisted for unresolved execution fallback.
+- See `docs/60-api/68-bos-execution-contract-matrix.md` for the frozen matrix.
 
 **BOS-URI patterns**:
 
@@ -169,6 +195,10 @@ bin/bos call bos://memory/fact_graph/query \
 bin/bos call bos://execution/intent/digest \
   --payload '{"goal": "Write unit tests for the URI router"}'
 
+# Override the execution envelope explicitly
+bin/bos call bos://execution/status \
+  --control-plane '{"role_state":{"role_id":"operator"},"policies":[]}'
+
 # Start a specific agent
 bin/bos call bos://agent/@Sisyphus/start
 ```
@@ -192,7 +222,7 @@ prompts for confirmation before sending.
 
 **Usage**:
 ```
-bin/bos task submit [--intent <text>] [--file <path>]
+bin/bos task submit [--intent <text> | --file <path>] [--yes] [--json] [--headless] [--param KEY=VALUE]
 ```
 
 **Options**:
@@ -201,19 +231,26 @@ bin/bos task submit [--intent <text>] [--file <path>]
 |---|---|---|
 | `--intent` | `-i` | Natural language intent string |
 | `--file` | `-f` | Path to YAML or JSON intent file |
+| `--yes` | `-y` | Skip the confirmation prompt |
+| `--json` |  | Output machine-readable JSON |
+| `--headless` |  | Execute without the daemon (fast path for simple tasks) |
+| `--param` |  | Add extra key/value parameters |
 
 *Exactly one of `--intent` or `--file` must be provided.*
+
+> **Daemon boundary**: the canonical onboarding path uses a running daemon. `--headless` is an
+> explicit alternative when you want task execution without `bos daemon start`.
 
 **Examples**:
 ```bash
 # Inline text intent
-bin/bos task submit --intent "Refactor the URI router for better error handling"
+bin/bos task submit --intent "Refactor the URI router for better error handling" --yes
 
 # From a YAML intent file
 bin/bos task submit --file docs/archive/legacy_20260428/examples/intent_refactor.yaml
 
-# Short form
-bin/bos task submit -i "Add docstrings to all public functions in organs/"
+# Headless fast path (no daemon)
+bin/bos task submit --intent "Summarise this repository" --headless --yes
 ```
 
 **Intent YAML file format**:
@@ -235,7 +272,44 @@ goal: Refactor the URI router for better error handling
 
 ? Do you want to submit this intent to the Swarm? [y/N]: y
 ✅ Intent accepted! Task ID: task_b8e3a1f2
+Next: run bos task status <task_id>.
 ```
+
+**Guided task journey**:
+
+1. `bin/bos task submit --intent "Summarise the current repository status" --yes`
+2. `bin/bos task status <task_id>`
+3. `bin/bos results show <task_id>`
+
+### bos task list
+
+**Description**: Lists recent BOS tasks. This command is offline-capable, so it remains useful
+even before the daemon is started.
+
+**Usage**:
+```
+bin/bos task list [--all] [--json]
+```
+
+**Options**:
+
+| Option | Description |
+|---|---|
+| `--all` | Include private tasks |
+| `--json` | Output as machine-readable JSON |
+
+**Examples**:
+```bash
+bin/bos task list
+bin/bos task list --json
+```
+
+If the list is empty, the CLI points you back to:
+
+```bash
+bin/bos task submit --intent "..." --yes
+```
+
 ### bos task status
 
 **Description**: Shows the detailed status of a specific task, including its assigned worker,
@@ -243,7 +317,7 @@ current phase, progress bar, and any error messages.
 
 **Usage**:
 ```
-bin/bos task status <task_id>
+bin/bos task status <task_id> [--json]
 ```
 
 **Arguments**:
@@ -251,6 +325,12 @@ bin/bos task status <task_id>
 | Argument | Required | Description |
 |---|---|---|
 | `task_id` | Yes | The task ID (from `task list` or `task submit` output) |
+
+**Options**:
+
+| Option | Description |
+|---|---|
+| `--json` | Output as machine-readable JSON |
 
 **Example**:
 ```bash
@@ -266,6 +346,12 @@ Worker:   @Sisyphus
 Progress: [████████████████░░░░░░░░░░░░░░░░░░░░░░░░] 45%
 ```
 
+When the task reaches a terminal state, the CLI points you to:
+
+```bash
+bin/bos results show <task_id>
+```
+
 **Symphony Protocol phases**:
 
 | Phase | Description |
@@ -275,6 +361,29 @@ Progress: [████████████████░░░░░░░
 | `Implementation` | Workers executing — writing code/data |
 | `Polishing` | Self-review, tests, final convergence |
 | `COMPLETED` | Deliverable committed to D-Memory |
+### bos approval
+
+**Description**: Preferred approval journey surface. Use this when a daemon-backed command
+returns `approval required`, or when you want to review and complete pending proposals directly.
+
+**Usage**:
+```
+bin/bos approval pending [--limit <n>] [--json]
+bin/bos approval show <proposal_id> [--json]
+bin/bos approval submit <proposal_id> --approver <name> --reason <text> [--decision approve|deny] [--json]
+```
+
+**Examples**:
+```bash
+bin/bos approval pending --limit 10
+bin/bos approval show proposal_123
+bin/bos approval submit proposal_123 --approver ops-oncall --reason "Reviewed and approved"
+```
+
+**Notes**:
+
+- Prefer `bos approval ...` over the legacy `bos federation approval-*` compatibility aliases.
+- Approval commands are daemon-backed.
 ### bos memory query
 
 **Description**: Traverses the FactGraph starting from a named entity and returns related
@@ -815,4 +924,50 @@ The B-OS CLI now provides complete coverage across all 13 domain organs:
 - **Monitoring** (D-Monitoring): Topology, metrics, alerts
 - **Gateway** (D-Gateway): P2P, federation, swarm, healing
 
-For complete reference, see: [BOS_CLI_REFERENCE.md](../90-internal/BOS_CLI_REFERENCE.md)
+For complete reference, see: BOS_CLI_REFERENCE.md
+
+## 🗺️ 位置与职责
+
+本页是 canonical CLI command reference，负责解释 `bos` 命令面的真实行为与边界。  
+它不承担 quickstart 叙事，first-success 旅程应回到 getting-started 文档。
+
+## 📁 路由表
+
+| 路径 | 职责 | 何时进入 |
+|---|---|---|
+| `docs/01-users/03-guides/cli-guide.md` | CLI 真值参考 | 需要确认命令、参数、边界时 |
+| `docs/01-users/01-getting-started/02-quick-start.md` | 最短路径 | 需要 first-success 时 |
+| `docs/01-users/01-getting-started/03-first-task.md` | 首任务 tutorial | 需要更强 task journey 时 |
+| `bin/bos_cli/help_cmd.py` | help surface | 需要同步 discoverability 时 |
+| `bin/bos_cli/task_cmd.py` | task surface | 需要同步 task submit/list/status 文案时 |
+| `bin/bos_cli/main.py` | results surface | 需要同步 results list/show 文案时 |
+
+## ✍️ 操作规范
+
+- 命令示例优先使用 `bin/bos`
+- 只记录已验证的命令行为
+- 当 CLI 文案改变时，task journey 示例必须同步更新
+
+## 🔗 依赖关系
+
+- 依赖于：`bin/bos_cli/help_cmd.py`、`bin/bos_cli/task_cmd.py`、`bin/bos_cli/main.py`
+- 被依赖于：用户指南、公共 docs 质量门、帮助文案 discoverability
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/01-users/03-guides/cli-guide.md
+python3 -m pytest tests/unit/test_public_docs_quality.py -q --override-ini="addopts=" --tb=no
+```
+
+## 📚 文档位置
+
+- getting started：`../01-getting-started/02-quick-start.md`
+- first task：`../01-getting-started/03-first-task.md`
+- comprehensive guide：`comprehensive-user-guide.md`
+
+## 🔄 如何更新本文件
+
+- 新增或修改 CLI surface 时同步更新对应章节
+- 修改 task journey 文案时同步更新 quickstart / first-task / help surface
+- 修改后运行本页验证命令

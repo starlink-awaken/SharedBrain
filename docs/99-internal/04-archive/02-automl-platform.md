@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代2: AutoML平台详细设计
 
 ## 🎯 目标

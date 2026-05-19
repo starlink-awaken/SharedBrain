@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,10 +9,10 @@ Owner: "@CloudArchitect"
 Layer: L3
 Domain: D-Cloud
 Summary: "TenantMiddleware — Extracts and validates tenant context from requests."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -21,7 +23,7 @@ from __future__ import annotations
 # 功能 ⊢ {Extract_Tenant, Validate_Tenant, Attach_Context, Enforce_Isolation}
 # =============================================================================
 import logging
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -44,7 +46,7 @@ __all__ = [
 class TenantNotFoundError(ValueError):
     """租户未找到错误"""
 
-    def __init__(self, tenant_id: str):
+    def __init__(self, tenant_id: str) -> None:
         self.tenant_id = tenant_id
         super().__init__(f"Tenant not found: {tenant_id}")
 
@@ -52,7 +54,7 @@ class TenantNotFoundError(ValueError):
 class TenantInactiveError(PermissionError):
     """租户未激活错误"""
 
-    def __init__(self, tenant_id: str):
+    def __init__(self, tenant_id: str) -> None:
         self.tenant_id = tenant_id
         super().__init__(f"Tenant is inactive: {tenant_id}")
 
@@ -139,7 +141,7 @@ class TenantMiddleware(BaseMembrane):
         query_param_name: str = DEFAULT_QUERY_PARAM,
         api_key_header: str = DEFAULT_API_KEY_HEADER,
         require_tenant: bool = True,
-    ):
+    ) -> None:
         """初始化租户中间件
 
         Args:
@@ -178,7 +180,7 @@ class TenantMiddleware(BaseMembrane):
         self._initialized = True
         _log.info("✅ [TenantMiddleware] Initialized")
 
-    async def extract_tenant_id(self, request: Any) -> str | None:
+    async def extract_tenant_id(self, request: object) -> str | None:
         """从请求中提取租户ID
 
         尝试按以下顺序提取：
@@ -215,7 +217,7 @@ class TenantMiddleware(BaseMembrane):
 
         return None
 
-    def _get_header(self, request: Any, name: str) -> str | None:
+    def _get_header(self, request: object, name: str) -> str | None:
         """获取请求头值"""
         # 支持多种请求对象格式
         headers = getattr(request, "headers", None)
@@ -235,7 +237,7 @@ class TenantMiddleware(BaseMembrane):
         # 类字典格式（如FastAPI的Headers）
         return headers.get(name) or headers.get(name.lower())
 
-    def _get_query_param(self, request: Any, name: str) -> str | None:
+    def _get_query_param(self, request: object, name: str) -> str | None:
         """获取查询参数值"""
         # 尝试query_params
         params = getattr(request, "query_params", None)
@@ -258,7 +260,7 @@ class TenantMiddleware(BaseMembrane):
 
         return None
 
-    def _get_path_param(self, request: Any, name: str) -> str | None:
+    def _get_path_param(self, request: object, name: str) -> str | None:
         """获取路径参数值"""
         params = getattr(request, "path_params", None)
         if params:
@@ -303,7 +305,7 @@ class TenantMiddleware(BaseMembrane):
 
     async def process_request(
         self,
-        request: Any,
+        request: object,
         request_id: str | None = None,
     ) -> TenantContext:
         """处理请求，提取并验证租户上下文
@@ -365,7 +367,7 @@ class TenantMiddleware(BaseMembrane):
         import uuid
         return str(uuid.uuid4())
 
-    def _get_extraction_source(self, request: Any, tenant_id: str) -> str:
+    def _get_extraction_source(self, request: object, tenant_id: str) -> str:
         """确定租户ID是从哪里提取的"""
         if self._get_header(request, self._header_name) == tenant_id:
             return f"header:{self._header_name}"
@@ -377,7 +379,11 @@ class TenantMiddleware(BaseMembrane):
 
     # FastAPI 集成
 
-    async def fastapi_middleware(self, request: Any, call_next: Callable) -> Any:
+    async def fastapi_middleware(
+        self,
+        request: object,
+        call_next: Callable[[object], Awaitable[object]],
+    ) -> object:
         """FastAPI中间件处理器
 
         Args:

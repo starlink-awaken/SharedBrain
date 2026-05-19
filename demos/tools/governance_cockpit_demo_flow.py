@@ -1,3 +1,4 @@
+from __future__ import annotations
 #!/usr/bin/env python3
 """
 ---
@@ -9,7 +10,15 @@ Layer: L3
 Summary: Governance cockpit demo flow runner — bridges generated bundle output into manifest consumer views.
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Cockpit Demo Flow ≡ Module
+# 内涵 ≝ {Governance, Cockpit, Demo, Flow}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, GovernanceCockpitDemoFlow)}
+# 功能 ⊢ {Governance_Cockpit, Cockpit_Demo, Demo_Init}
+# =============================================================================
+
 
 import json
 import sys

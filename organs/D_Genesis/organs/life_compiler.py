@@ -77,7 +77,7 @@ class UpdateResult:
 
 
 class LifeCompiler(BaseMembrane):
-    def __init__(self, workspace_root, agent_id="@Sage"):
+    def __init__(self, workspace_root: str | Path, agent_id: str = "@Sage") -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/life_compiler.py")
         self.workspace = Path(workspace_root)
         self.agent_id = agent_id
@@ -88,7 +88,7 @@ class LifeCompiler(BaseMembrane):
         self.l1_rules = self.workspace / "Z-Core/L1-Intent/rules"
         self.l2_rules = self.workspace / "Z-Core/L2-Law/rules"
 
-    def transcribe_genome(self):
+    def transcribe_genome(self) -> None:
         """[Phase 1] 基因转录"""
         _log.info("🧬 [Compiler] 执行基因转录 (Transcription)...")
         self.l0_rules.mkdir(parents=True, exist_ok=True)
@@ -97,7 +97,7 @@ class LifeCompiler(BaseMembrane):
             shutil.copy(dna_file, self.l0_rules / dna_file.name)
             _log.info("  └─ 已注入基因片段: {dna_file.name}")
 
-    def express_intent(self):
+    def express_intent(self) -> None:
         """[Phase 2] 意图表达"""
         _log.info("🎯 [Compiler] 执行意图表达 (Expression L0 -> L1)...")
         self.l1_rules.mkdir(parents=True, exist_ok=True)
@@ -115,7 +115,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
             target.write_text(content, encoding="utf-8")
             _log.info("  └─ 已分化愿景: {target.name}")
 
-    def legislate_laws(self):
+    def legislate_laws(self) -> None:
         """[Phase 3] 法则立法：基于 Blueprint 模板分化 L2 宪法"""
         _log.info("⚖️ [Compiler] 执行法则立法 (Legislation L1 -> L2)...")
         self.l2_rules.mkdir(parents=True, exist_ok=True)
@@ -134,7 +134,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
             if not target.exists():
                 target.write_text(f"# Protocol: {law}", encoding="utf-8")
 
-    def differentiate_domain(self, domain_name):
+    def differentiate_domain(self, domain_name: str) -> None:
         """[Phase 4] 领域分化"""
         _log.info("🌱 [Compiler] 执行领域分化 (Differentiation -> D-{domain_name})...")
         domain_root = self.workspace / f"D-{domain_name}"
@@ -142,7 +142,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
             (domain_root / sub).mkdir(parents=True, exist_ok=True)
         self.incubate_organ(domain_name, "main_controller", f"{domain_name} 域的主控器官")
 
-    def incubate_organ(self, domain, organ_name, purpose):
+    def incubate_organ(self, domain: str, organ_name: str, purpose: str) -> None:
         path = self.workspace / f"D-{domain}/organs/{organ_name}.py"
         code = f"""# Differentiated by LifeCompiler\nclass {organ_name.capitalize()}: pass"""
         path.write_text(code, encoding="utf-8")
@@ -356,5 +356,5 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
         return merged
 
 
-def get_compiler(root):
+def get_compiler(root: str | Path) -> LifeCompiler:
     return LifeCompiler(root)

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代1: LLM集成详细设计
 
 ## 🎯 目标

@@ -5,6 +5,7 @@ Domain: D-Gateway
 Feature: DHT Federation
 Status: STABLE
 Version: 1.0.0
+Authority: docs/AGENTS.md
 ---
 
 # DHT Federation API Reference
@@ -398,7 +399,7 @@ router2.register_node(node1_info)
 
 ## See Also
 
-- [DHT Federation Implementation](../../organs/D_Gateway/organs/dht_federation_router.py)
-- [Chaos Tests](../../tests/chaos/test_dht_federation_chaos.py)
-- [Integration Tests](../../tests/integration/test_dht_federation.py)
-- [Federation Deployment Guide](../../40-operations/federation-deployment.md)
+- DHT Federation Implementation
+- Chaos Tests
+- Integration Tests
+- Federation Deployment Guide

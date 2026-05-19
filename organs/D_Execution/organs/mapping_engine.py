@@ -5,7 +5,7 @@ import logging
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict, cast
 
 import numpy as np
 
@@ -52,6 +52,52 @@ Tags:
 - semantic
 """
 _log = logging.getLogger(__name__)
+
+
+class KnowledgeEntity(TypedDict, total=False):
+    entity_id: str
+    entity_type: str
+    name: str
+    properties: dict[str, Any]
+
+
+class KnowledgeRelation(TypedDict, total=False):
+    relation_id: str
+    relation_type: str
+    source_entity: str
+    target_entity: str
+    properties: dict[str, Any]
+    weight: float
+
+
+class KnowledgePayload(TypedDict, total=False):
+    entities: list[KnowledgeEntity]
+    relations: list[KnowledgeRelation]
+
+
+class MappingContext(TypedDict, total=False):
+    confidence_boost: float
+    domain_similarity: float
+
+
+def _require_payload(payload: object, field_name: str) -> KnowledgePayload:
+    if not isinstance(payload, dict):
+        raise TypeError(f"{field_name} must be dict")
+    entities = payload.get("entities", [])
+    relations = payload.get("relations", [])
+    if not isinstance(entities, list) or not all(isinstance(item, dict) for item in entities):
+        raise TypeError(f"{field_name}.entities must be list[dict]")
+    if not isinstance(relations, list) or not all(isinstance(item, dict) for item in relations):
+        raise TypeError(f"{field_name}.relations must be list[dict]")
+    return cast(KnowledgePayload, payload)
+
+
+def _require_context(context: object) -> MappingContext | None:
+    if context is None:
+        return None
+    if not isinstance(context, dict):
+        raise TypeError("context must be dict or None")
+    return cast(MappingContext, context)
 
 
 @dataclass
@@ -118,7 +164,7 @@ class MappingEngine(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         import sqlite3
 
@@ -196,10 +242,10 @@ class MappingEngine(BaseMembrane):
         self,
         source_domain: str,
         target_domain: str,
-        source_knowledge: dict[str, Any],
-        target_knowledge: dict[str, Any],
+        source_knowledge: KnowledgePayload,
+        target_knowledge: KnowledgePayload,
         mapping_type: str = "semantic",
-        context: dict[str, Any] | None = None,
+        context: MappingContext | None = None,
     ) -> MappingResult:
         """
         创建域之间的知识映射（支持上下文感知）
@@ -216,6 +262,10 @@ class MappingEngine(BaseMembrane):
             映射结果
         """
         import uuid
+
+        source_knowledge = _require_payload(source_knowledge, "source_knowledge")
+        target_knowledge = _require_payload(target_knowledge, "target_knowledge")
+        context = _require_context(context)
 
         mapping_id = str(uuid.uuid4())
 
@@ -283,10 +333,10 @@ class MappingEngine(BaseMembrane):
 
     def _map_entities_context_aware(
         self,
-        source_entities: list[dict[str, Any]],
-        target_entities: list[dict[str, Any]],
+        source_entities: list[KnowledgeEntity],
+        target_entities: list[KnowledgeEntity],
         mapping_type: str,
-        context: dict[str, Any] | None,
+        context: MappingContext | None,
     ) -> list[EntityMapping]:
         """上下文感知的实体映射"""
         import uuid
@@ -339,10 +389,10 @@ class MappingEngine(BaseMembrane):
 
     def _calculate_entity_similarity_context_aware(
         self,
-        source_entity: dict[str, Any],
-        target_entity: dict[str, Any],
+        source_entity: KnowledgeEntity,
+        target_entity: KnowledgeEntity,
         mapping_type: str,
-        context: dict[str, Any] | None,
+        context: MappingContext | None,
     ) -> float:
         """计算实体相似度（上下文感知）"""
         base_similarity = self._calculate_entity_similarity(
@@ -358,11 +408,11 @@ class MappingEngine(BaseMembrane):
 
     def _map_relations_context_aware(
         self,
-        source_relations: list[dict[str, Any]],
-        target_relations: list[dict[str, Any]],
+        source_relations: list[KnowledgeRelation],
+        target_relations: list[KnowledgeRelation],
         mapping_type: str,
         entity_mappings: list[EntityMapping],
-        context: dict[str, Any] | None,
+        context: MappingContext | None,
     ) -> list[RelationMapping]:
         """上下文感知的关系映射"""
         import uuid
@@ -433,10 +483,10 @@ class MappingEngine(BaseMembrane):
 
     def _calculate_relation_similarity_context_aware(
         self,
-        source_relation: dict[str, Any],
-        target_relation: dict[str, Any],
+        source_relation: KnowledgeRelation,
+        target_relation: KnowledgeRelation,
         mapping_type: str,
-        context: dict[str, Any] | None,
+        context: MappingContext | None,
     ) -> float:
         """计算关系相似度（上下文感知）"""
         base_similarity = self._calculate_relation_similarity(
@@ -452,8 +502,8 @@ class MappingEngine(BaseMembrane):
 
     def _map_entities(
         self,
-        source_entities: list[dict[str, Any]],
-        target_entities: list[dict[str, Any]],
+        source_entities: list[KnowledgeEntity],
+        target_entities: list[KnowledgeEntity],
         mapping_type: str,
     ) -> list[EntityMapping]:
         """映射实体"""
@@ -506,8 +556,8 @@ class MappingEngine(BaseMembrane):
 
     def _map_relations(
         self,
-        source_relations: list[dict[str, Any]],
-        target_relations: list[dict[str, Any]],
+        source_relations: list[KnowledgeRelation],
+        target_relations: list[KnowledgeRelation],
         mapping_type: str,
         entity_mappings: list[EntityMapping],
     ) -> list[RelationMapping]:
@@ -578,7 +628,7 @@ class MappingEngine(BaseMembrane):
         return mappings
 
     def _calculate_entity_similarity(
-        self, source_entity: dict[str, Any], target_entity: dict[str, Any], mapping_type: str
+        self, source_entity: KnowledgeEntity, target_entity: KnowledgeEntity, mapping_type: str
     ) -> float:
         """计算实体相似度 (Phase 3: Vector-based Similarity)"""
         if mapping_type == "semantic":
@@ -634,7 +684,7 @@ class MappingEngine(BaseMembrane):
         return 0.0
 
     def _calculate_relation_similarity(
-        self, source_relation: dict[str, Any], target_relation: dict[str, Any], mapping_type: str
+        self, source_relation: KnowledgeRelation, target_relation: KnowledgeRelation, mapping_type: str
     ) -> float:
         """计算关系相似度"""
         if mapping_type == "semantic":
@@ -682,7 +732,7 @@ class MappingEngine(BaseMembrane):
             else 0,
         }
 
-    def _save_entity_mapping(self, mapping: EntityMapping):
+    def _save_entity_mapping(self, mapping: EntityMapping) -> None:
         """保存实体映射到数据库"""
         import sqlite3
 
@@ -716,7 +766,7 @@ class MappingEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_relation_mapping(self, mapping: RelationMapping):
+    def _save_relation_mapping(self, mapping: RelationMapping) -> None:
         """保存关系映射到数据库"""
         import sqlite3
 
@@ -750,7 +800,7 @@ class MappingEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_mapping_result(self, result: MappingResult):
+    def _save_mapping_result(self, result: MappingResult) -> None:
         """保存映射结果到数据库"""
         import sqlite3
 
@@ -782,7 +832,7 @@ class MappingEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[MappingEngine] {message}")
 

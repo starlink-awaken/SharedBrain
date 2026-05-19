@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -16,7 +18,7 @@ import time
 from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Protocol, TypeAlias
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane as _BaseMembrane
 from nucleus.Z_Spore.interfaces.memory_mount import MemoryMount
@@ -65,6 +67,24 @@ _BASE_DIR = Path(os.environ.get("BOS_MEMORY_DIR", "/tmp/sharedbrain/memory"))
 # SQLite 连接池最大连接数
 _MAX_POOL_SIZE = 10
 
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | dict[str, "JSONValue"]
+SovereignView: TypeAlias = dict[str, object]
+
+
+class SecurityManagerProtocol(Protocol):
+    def check_permission(self, agent_id: str, resource: str, action: str) -> None: ...
+
+    def filter_sensitive_info(self, value: JSONValue) -> JSONValue: ...
+
+
+class SQLiteConnectionProtocol(Protocol):
+    def execute(self, statement: str, parameters: tuple[object, ...] = ()) -> object: ...
+
+    def commit(self) -> None: ...
+
+    def rollback(self) -> None: ...
+
 
 class _ConnectionPool(_BaseMembrane):
     """
@@ -72,7 +92,7 @@ class _ConnectionPool(_BaseMembrane):
     使用上下文管理器获取连接，自动提交/回滚，用完归还池中。
     """
 
-    def __init__(self, db_path: str, max_size: int = _MAX_POOL_SIZE):
+    def __init__(self, db_path: str, max_size: int = _MAX_POOL_SIZE) -> None:
         super().__init__()
         self._db_path = db_path
         self._max_size = max_size
@@ -80,7 +100,7 @@ class _ConnectionPool(_BaseMembrane):
         self._lock = threading.RLock()
 
     @contextmanager
-    def get(self) -> Generator[Any]:
+    def get(self) -> Generator[SQLiteConnectionProtocol]:
         with self._lock:
             self._provider.connect()
             conn = self._provider._conn
@@ -104,7 +124,7 @@ class _ConnectionPool(_BaseMembrane):
                 _log.warning("db connection close failed: %s", e)
 
 
-def _init_private_schema(conn: Any) -> None:
+def _init_private_schema(conn: SQLiteConnectionProtocol) -> None:
     """初始化 Layer 2 私有记忆 Schema"""
     conn.execute(
         """
@@ -120,7 +140,7 @@ def _init_private_schema(conn: Any) -> None:
     conn.commit()
 
 
-def _init_shared_schema(conn: Any) -> None:
+def _init_shared_schema(conn: SQLiteConnectionProtocol) -> None:
     """初始化 Layer 3 共享记忆 Schema"""
     conn.execute(
         """
@@ -159,8 +179,8 @@ class MemoryManager(_BaseMembrane):
         task_id: str,
         archetype_loader: ArchetypeLoader | None = None,
         base_dir: Path | None = None,
-        security_manager: Any | None = None,
-    ):
+        security_manager: SecurityManagerProtocol | None = None,
+    ) -> None:
         self.agent_id = agent_id
         self.task_id = task_id
         super().__init__(metadata_path="organs/D-Memory/organs/memory_manager.py")
@@ -170,7 +190,7 @@ class MemoryManager(_BaseMembrane):
         self._base_dir.mkdir(parents=True, exist_ok=True)
 
         # Layer 1: 临时记忆（进程内 dict）
-        self._transient: dict[str, Any] = {}
+        self._transient: dict[str, JSONValue] = {}
         self._transient_lock = threading.Lock()
 
         # Layer 2: 私有记忆（SQLite per-agent）
@@ -189,7 +209,7 @@ class MemoryManager(_BaseMembrane):
         self._consensus_dir = self._base_dir / "consensus"
         self._consensus_dir.mkdir(parents=True, exist_ok=True)
 
-    def _pre_write(self, value: Any) -> Any:
+    def _pre_write(self, value: JSONValue) -> JSONValue:
         if self._security is None:
             return value
         self._security.check_permission(self.agent_id, "memory", "write")
@@ -197,7 +217,7 @@ class MemoryManager(_BaseMembrane):
 
     # ── Layer 0: 基因记忆（只读）────────────────────────────────
 
-    def read_genetic(self, category: str, key: str | None = None) -> Any:
+    def read_genetic(self, category: str, key: str | None = None) -> dict[str, object] | object | None:
         """
         读取基因记忆（只读，来自 Z-Spore/archetypes/）。
 
@@ -222,13 +242,13 @@ class MemoryManager(_BaseMembrane):
 
     # ── Layer 1: 临时记忆────────────────────────────────────────
 
-    def write_transient(self, key: str, value: Any) -> None:
+    def write_transient(self, key: str, value: JSONValue) -> None:
         """写入临时记忆（线程安全，任务完成后需调用 clear_transient）"""
         value = self._pre_write(value)
         with self._transient_lock:
             self._transient[key] = value
 
-    def read_transient(self, key: str, default: Any = None) -> Any:
+    def read_transient(self, key: str, default: JSONValue | None = None) -> JSONValue | None:
         """读取临时记忆，未找到返回 default"""
         with self._transient_lock:
             return self._transient.get(key, default)
@@ -240,7 +260,7 @@ class MemoryManager(_BaseMembrane):
 
     # ── Layer 2: 私有记忆────────────────────────────────────────
 
-    def write_private(self, key: str, value: Any) -> None:
+    def write_private(self, key: str, value: JSONValue) -> None:
         """写入私有记忆（SQLite per-agent，持久化）"""
         now = time.time()
         value = self._pre_write(value)
@@ -257,7 +277,7 @@ class MemoryManager(_BaseMembrane):
                 (key, serialized, now, now),
             )
 
-    def read_private(self, key: str, default: Any = None) -> Any:
+    def read_private(self, key: str, default: JSONValue | None = None) -> JSONValue | None:
         """读取私有记忆，同时更新访问时间和计数"""
         now = time.time()
         with self._private_pool.get() as conn:
@@ -282,7 +302,7 @@ class MemoryManager(_BaseMembrane):
 
     # ── Layer 3: 共享记忆────────────────────────────────────────
 
-    def write_shared(self, key: str, value: Any) -> None:
+    def write_shared(self, key: str, value: JSONValue) -> None:
         """写入共享记忆（SQLite per-task，任务完成后清理）"""
         now = time.time()
         value = self._pre_write(value)
@@ -300,7 +320,7 @@ class MemoryManager(_BaseMembrane):
                 (key, serialized, self.agent_id, now, now),
             )
 
-    def read_shared(self, key: str, default: Any = None) -> Any:
+    def read_shared(self, key: str, default: JSONValue | None = None) -> JSONValue | None:
         """读取共享记忆"""
         with self._shared_pool.get() as conn:
             row = conn.execute("SELECT value FROM shared_memory WHERE key = ?", (key,)).fetchone()
@@ -315,7 +335,7 @@ class MemoryManager(_BaseMembrane):
 
     # ── Layer 4: 共识记忆（Alpha 简化实现）──────────────────────
 
-    def write_consensus(self, key: str, value: Any) -> None:
+    def write_consensus(self, key: str, value: JSONValue) -> None:
         """
         写入共识记忆（Alpha 阶段：JSON 文件存储）。
         Beta 阶段将集成知识图谱同步。
@@ -331,7 +351,7 @@ class MemoryManager(_BaseMembrane):
         }
         file_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    def read_consensus(self, key: str, default: Any = None) -> Any:
+    def read_consensus(self, key: str, default: JSONValue | None = None) -> JSONValue | None:
         """读取共识记忆"""
         file_path = self._consensus_dir / f"{key}.json"
         if not file_path.exists():
@@ -344,7 +364,7 @@ class MemoryManager(_BaseMembrane):
 
     # ── Layer 5: 集体记忆（只读，Alpha 预留接口）────────────────
 
-    def read_collective(self, category: str = "laws") -> dict[str, Any]:
+    def read_collective(self, category: str = "laws") -> dict[str, object]:
         """
         读取集体记忆（只读）。
         Alpha 阶段：复用 ArchetypeLoader 的 law 读取能力。
@@ -354,7 +374,7 @@ class MemoryManager(_BaseMembrane):
 
     # ── 统一读取接口（自动查找合适层级）────────────────────────
 
-    def read_memory(self, key: str, default: Any = None) -> tuple[Any, int]:
+    def read_memory(self, key: str, default: JSONValue | None = None) -> tuple[JSONValue | None, int]:
         """
         统一读取接口，按优先级从低层到高层查找：
         L1(临时) → L2(私有) → L3(共享) → L4(共识)
@@ -521,7 +541,7 @@ class MemoryManager(_BaseMembrane):
         domain_id: str = "",
         include_root: bool = False,
         include_federated: bool = False,
-    ) -> dict[str, Any]:
+    ) -> dict[str, SovereignView]:
         """Return the node's sovereign memory views as grouped mount projections."""
         mounts = self.describe_mounts(
             domain_id=domain_id,
@@ -578,9 +598,9 @@ class MemoryManager(_BaseMembrane):
     def read_unified(
         self,
         key: str,
-        default: Any = None,
+        default: JSONValue | None = None,
         context: MemorySovereigntyContext | None = None,
-    ) -> tuple[Any, int]:
+    ) -> tuple[JSONValue | None, int]:
         """Compatibility alias for the unified read contract."""
         # The lower-layer memory store already enforces the canonical layer order.
         # The sovereignty context is used by service-facing read models.
@@ -650,7 +670,7 @@ class MemoryManager(_BaseMembrane):
     def __enter__(self) -> MemoryManager:
         return self
 
-    def __exit__(self, *args: Any) -> None:
+    def __exit__(self, *_: object) -> None:
         self.close()
 
     def __del__(self) -> None:

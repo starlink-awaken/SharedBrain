@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federation Ledger ≡ Module
+# 内涵 ≝ {Federation, Ledger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FederationLedger)}
+# 功能 ⊢ {Federation_Ledger, Init_Federation, Validate_Ledger}
+# =============================================================================
+
 # ---
 # domain: D-Economy
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import sqlite3
 import threading
@@ -39,7 +58,7 @@ class FederationTransfer:
 class FederationLedger(BaseMembrane):
     """Cross-node economic ledger for federation EU transfers."""
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         super().__init__(metadata_path="D-Economy/organs/federation_ledger.py")
         self._db_path = db_path or ":memory:"
         self._explicit_db_path = db_path is not None

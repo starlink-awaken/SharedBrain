@@ -93,7 +93,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             "worker_type": "SensorWorker",
         }
 
-    def _sensor_loop(self):
+    def _sensor_loop(self) -> None:
         """Background loop to monitor the watch_dir for new files."""
         _log.info("👁️ [{self.agent_id}] Monitoring directory: {self.watch_dir}")
         os.makedirs(self.watch_dir, exist_ok=True)
@@ -130,7 +130,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
 
             time.sleep(2.0)
 
-    def _register_with_registry(self):
+    def _register_with_registry(self) -> None:
         """Register with SynapseRegistry for dynamic discovery"""
         if not HAS_SYNAPSE_REGISTRY:
             return
@@ -142,7 +142,7 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             _log.info("⚠️ Failed to register with SynapseRegistry: {e}")
             self.synapse_id = None
 
-    def _unregister_from_registry(self):
+    def _unregister_from_registry(self) -> None:
         """Unregister from SynapseRegistry"""
         if not HAS_SYNAPSE_REGISTRY or not self.synapse_id:
             return
@@ -153,14 +153,14 @@ class SensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
         except (TypeError, ValueError, AttributeError):
             _log.info("⚠️ Failed to unregister from SynapseRegistry: {e}")
 
-    def run(self):
+    def run(self) -> None:
         """Override run to start the sensor loop."""
         self._sensor_thread = threading.Thread(target=self._sensor_loop, daemon=True)
         self.running = True
         self._sensor_thread.start()
         super().run()
 
-    def shutdown(self):
+    def shutdown(self) -> None:
         """Override shutdown to cleanup registry"""
         self._unregister_from_registry()
         super().shutdown()

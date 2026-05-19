@@ -15,6 +15,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 # =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Core Cli Contracts ≡ Test
+# 内涵 ≝ {Test, Core, Cli, Contracts}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCoreCliContracts)}
+# 功能 ⊢ {Test_Core, Core_Cli, Cli_Init}
+# =============================================================================
+
+# =============================================================================
 # Core CLI Contract Regression Tests
 # Validates that core 'bos' commands maintain stable interface contracts.
 #

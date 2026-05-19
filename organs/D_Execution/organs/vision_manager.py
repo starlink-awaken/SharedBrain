@@ -1,14 +1,34 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vision Manager ≡ Manager
+# 内涵 ≝ {Vision, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VisionManager)}
+# 功能 ⊢ {Vision_Manager, Init_Vision, Validate_Manager}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import sqlite3
 import time
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -18,7 +38,7 @@ logger = logging.getLogger("bos.arterial_orchestrator")
 class VisionManager:
     """Vision lifecycle: creation, checkpointing, status, rollback, and handover."""
 
-    def __init__(self, store, db_path: str) -> None:
+    def __init__(self, store: object, db_path: str) -> None:
         self._store = store
         self.db_path = db_path
 
@@ -181,7 +201,7 @@ class VisionManager:
         }
 
     async def handover_baton(
-        self, vision_id: str, target_node_id: str | None, get_trace_id_fn
+        self, vision_id: str, target_node_id: str | None, get_trace_id_fn: Callable[[], str]
     ) -> bool:
         from organs.D_Execution.organs.engine.task_store import TaskState
 

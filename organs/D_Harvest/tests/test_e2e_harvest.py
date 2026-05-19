@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test E2e Harvest ≡ Test
+# 内涵 ≝ {Test, E2e, Harvest}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestE2eHarvest)}
+# 功能 ⊢ {Test_E2e, E2e_Harvest, Harvest_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 端到端集成测试 - 完整的D-Harvest数据流测试
@@ -22,6 +41,7 @@ import asyncio
 import shutil
 import tempfile
 from datetime import datetime
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -39,7 +59,7 @@ from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 
 
 # 清理全局的.omc目录，避免测试间的干扰
-def cleanup_global_omc():
+def cleanup_global_omc() -> None:
     """清理全局.omc目录"""
     omc_path = Path(".omc")
     if omc_path.exists():
@@ -98,7 +118,7 @@ MOCK_HTML_SUCCESS_2 = """
 
 
 @pytest.mark.xfail(reason="检查点功能未在harvest_cycle中实现", strict=False)
-async def test_successful_harvest_cycle():
+async def test_successful_harvest_cycle() -> None:
     """测试成功的完整收割周期"""
     print("=" * 60)
     print("测试1: 成功的完整收割周期")
@@ -140,7 +160,7 @@ async def test_successful_harvest_cycle():
         connector = orchestrator._get_connector(source)
 
         # Mock fetch方法返回模拟内容
-        async def mock_fetch():
+        async def mock_fetch() -> RawContent:
             return RawContent(
                 uri="https://example.com/test",
                 data=MOCK_HTML_SUCCESS.encode("utf-8"),
@@ -181,7 +201,7 @@ async def test_successful_harvest_cycle():
         knowledge_store.close()
 
 
-async def test_quality_gate_rejection():
+async def test_quality_gate_rejection() -> None:
     """测试质量门控拒绝低质量内容"""
     print("\n" + "=" * 60)
     print("测试2: 质量门控拒绝低质量内容")
@@ -221,7 +241,7 @@ async def test_quality_gate_rejection():
         source = source_registry.get_source("test-low-quality")
         connector = orchestrator._get_connector(source)
 
-        async def mock_fetch_short():
+        async def mock_fetch_short() -> RawContent:
             return RawContent(
                 uri="https://example.com/short",
                 data=MOCK_HTML_SHORT.encode("utf-8"),
@@ -250,7 +270,7 @@ async def test_quality_gate_rejection():
 
 
 @pytest.mark.xfail(reason="错误处理逻辑与测试期望不一致", strict=False)
-async def test_http_error_handling():
+async def test_http_error_handling() -> None:
     """测试HTTP错误处理"""
     print("\n" + "=" * 60)
     print("测试3: HTTP错误处理")
@@ -290,7 +310,7 @@ async def test_http_error_handling():
         source = source_registry.get_source("test-http-error")
         connector = orchestrator._get_connector(source)
 
-        async def mock_fetch_error():
+        async def mock_fetch_error() -> RawContent:
             import httpx
 
             raise httpx.HTTPStatusError(
@@ -312,7 +332,7 @@ async def test_http_error_handling():
 
 
 @pytest.mark.xfail(reason="去重逻辑和存储未完全实现", strict=False)
-async def test_content_deduplication():
+async def test_content_deduplication() -> None:
     """测试内容去重"""
     print("\n" + "=" * 60)
     print("测试4: 内容去重")
@@ -352,7 +372,7 @@ async def test_content_deduplication():
         source = source_registry.get_source("test-dedup")
         connector = orchestrator._get_connector(source)
 
-        async def mock_fetch():
+        async def mock_fetch() -> RawContent:
             return RawContent(
                 uri="https://example.com/dedup",
                 data=MOCK_HTML_SUCCESS.encode("utf-8"),
@@ -388,7 +408,7 @@ async def test_content_deduplication():
 
 
 @pytest.mark.xfail(reason="多数据源收割和存储未完全实现", strict=False)
-async def test_multiple_sources():
+async def test_multiple_sources() -> None:
     """测试多个数据源的收割"""
     print("\n" + "=" * 60)
     print("测试5: 多个数据源的收割")
@@ -447,7 +467,7 @@ async def test_multiple_sources():
             source = source_registry.get_source(source_id)
             connector = orchestrator._get_connector(source)
 
-            async def mock_fetch(content=html_content, _i=i):
+            async def mock_fetch(content: str = html_content, _i: int = i) -> RawContent:
                 return RawContent(
                     uri=f"https://example.com/{_i}",
                     data=content.encode("utf-8"),
@@ -472,7 +492,7 @@ async def test_multiple_sources():
 
 
 @pytest.mark.xfail(reason="版本追踪检查点未实现", strict=False)
-async def test_version_tracking():
+async def test_version_tracking() -> None:
     """测试版本追踪"""
     print("\n" + "=" * 60)
     print("测试6: 版本追踪")
@@ -514,7 +534,7 @@ async def test_version_tracking():
         source = source_registry.get_source("test-version")
         connector = orchestrator._get_connector(source)
 
-        async def mock_fetch():
+        async def mock_fetch() -> RawContent:
             return RawContent(
                 uri="https://example.com/version",
                 data=MOCK_HTML_SUCCESS.encode("utf-8"),
@@ -546,7 +566,7 @@ async def test_version_tracking():
         knowledge_store.close()
 
 
-async def main():
+async def main() -> None:
     """运行所有端到端测试"""
     print("\n🧪 开始D-Harvest端到端集成测试\n")
 

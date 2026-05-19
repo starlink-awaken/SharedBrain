@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,8 +9,16 @@ Authority: organs/D-Execution/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metabolic Shield ≡ Test
+# 内涵 ≝ {Test, Metabolic, Shield}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestMetabolicShield)}
+# 功能 ⊢ {Test_Metabolic, Metabolic_Shield, Shield_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 from unittest.mock import MagicMock

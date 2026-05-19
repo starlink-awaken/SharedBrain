@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fractal Engine ≡ Engine
+# 内涵 ≝ {Fractal, Engine}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, FractalEngine)}
+# 功能 ⊢ {Fractal_Engine, Init_Fractal, Validate_Engine}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: nucleus
 # status: active
 # ---
-from __future__ import annotations
 
 import threading
 import time

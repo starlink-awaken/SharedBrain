@@ -8,6 +8,7 @@ mode: interactive
 started: 2026-03-24T22:00:20Z
 updated: 2026-03-24T22:04:45Z
 phase: complete
+Authority: docs/AGENTS.md
 ---
 
 ## Context

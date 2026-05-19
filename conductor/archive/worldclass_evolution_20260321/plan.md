@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: World-Class Open Source Evolution (TRK-028-WORLDCLASS)
 
 ## Phase 1: 开发者体验与自举集成 (Developer Experience)

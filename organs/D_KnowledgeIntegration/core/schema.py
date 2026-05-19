@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Schema ≡ Module
+# 内涵 ≝ {Schema}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Schema)}
+# 功能 ⊢ {Init_Schema, Execute_Schema, Validate_Schema}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -10,7 +30,6 @@
 遵循KISS原则 - 简单的表结构，清晰的字段定义。
 """
 
-from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
@@ -19,7 +38,7 @@ from pathlib import Path
 class SchemaManager:
     """数据库Schema管理器 - 负责创建和管理所有表结构"""
 
-    def __init__(self, db_path: str | Path):
+    def __init__(self, db_path: str | Path) -> None:
         """
         初始化Schema管理器
 

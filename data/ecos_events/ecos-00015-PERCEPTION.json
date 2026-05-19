@@ -1,0 +1,13 @@
+{
+  "id": "ecos-perception-204aad90a09e",
+  "topic": "state.changed",
+  "publisher": "CAPTURE_WATCHER",
+  "payload": "{\"summary\": \"NEW: report - 20260511-093447_google-and-openai-transformer-innovation.md\", \"detail\": \"{\\\"path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260511-093447_google-and-openai-transformer-innovation.md\\\", \\\"sha256\\\": \\\"204aad90a09ed262551c1ea75d7835ae4889e2991ce17bd4ad218b2d0c0f25fe\\\", \\\"size\\\": 4681, \\\"mtime\\\": \\\"2026-05-11T09:34:47.743754+08:00\\\", \\\"detected_at\\\": \\\"2026-05-14T00:27:10.133538+08:00\\\", \\\"classification\\\": \\\"report\\\", \\\"readability\\\": {\\\"size\\\": 4681, \\\"approx_lines\\\": 14, \\\"has_structure\\\": true, \\\"is_readable\\\": true}, \\\"full_path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260511-093447_google-and-openai-transformer-innovation.md\\\"}\", \"payload\": \"{\\\"summary\\\": \\\"NEW: report - 20260511-093447_google-and-openai-transformer-innovation.md\\\", \\\"detail\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260511-093447_google-and-openai-transformer-innovation.md\\\\\\\", \\\\\\\"sha256\\\\\\\": \\\\\\\"204aad90a09ed262551c1ea75d7835ae4889e2991ce17bd4ad218b2d0c0f25fe\\\\\\\", \\\\\\\"size\\\\\\\": 4681, \\\\\\\"mtime\\\\\\\": \\\\\\\"2026-05-11T09:34:47.743754+08:00\\\\\\\", \\\\\\\"detected_at\\\\\\\": \\\\\\\"2026-05-14T00:27:10.133538+08:00\\\\\\\", \\\\\\\"classification\\\\\\\": \\\\\\\"report\\\\\\\", \\\\\\\"readability\\\\\\\": {\\\\\\\"size\\\\\\\": 4681, \\\\\\\"approx_lines\\\\\\\": 14, \\\\\\\"has_structure\\\\\\\": true, \\\\\\\"is_readable\\\\\\\": true}, \\\\\\\"full_path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260511-093447_google-and-openai-transformer-innovation.md\\\\\\\"}\\\", \\\"action_required\\\": \\\"EXECUTE\\\", \\\"confidence\\\": 0.9, \\\"risk_level\\\": \\\"LOW\\\", \\\"priority\\\": \\\"P2\\\"}\", \"ecos_seq\": 15, \"ecos_timestamp\": \"2026-05-14T00:27:10.133538+08:00\"}",
+  "published_at": "2026-05-14T00:27:10.133538+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "perception-204aad90a09e"
+  }
+}

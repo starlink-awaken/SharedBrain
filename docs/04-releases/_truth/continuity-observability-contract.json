@@ -1,0 +1,83 @@
+{
+  "artifact": "continuity-observability-contract",
+  "version": 1,
+  "updated": "2026-05-16",
+  "steps": [
+    "store",
+    "sync",
+    "restore",
+    "recover"
+  ],
+  "observability": {
+    "primary_cli_stream": "bos pulse --follow",
+    "compatibility_alias": "bos monitor",
+    "required_evidence_fields": [
+      "step",
+      "status",
+      "proof",
+      "timestamp"
+    ]
+  },
+  "entrypoints": {
+    "health": "readiness/probe view — answers: is the CLI/runtime reachable and basically healthy?",
+    "status": "snapshot/summary view — answers: what is the current overall state right now?",
+    "daemon_status": "daemon lifecycle view — answers: is the daemon process up and responding?",
+    "pulse": "primary live observability stream — answers: what is happening right now over time?",
+    "monitor": "compatibility alias for bos pulse --follow — for legacy scripts and older habits",
+    "dashboard": "richer TUI projection — full-screen control center instead of a stream",
+    "runbook": "operator procedure — what exact recovery path should I follow?"
+  },
+  "acceptance": {
+    "store": {
+      "status": "pass",
+      "proof": "backup file listed under /backup/"
+    },
+    "sync": {
+      "status": "pass",
+      "proof": "manual backup job succeeded and latest archive visible"
+    },
+    "restore": {
+      "status": "pass",
+      "proof": "restore command completed and discovery snapshot is readable"
+    },
+    "recover": {
+      "status": "pass",
+      "proof": "daemon rollout healthy and live events visible from pulse stream"
+    }
+  },
+  "failure_modes": {
+    "store": {
+      "failure_class": "backup artifact missing or unreadable",
+      "operator_decision": "stop and re-establish backup existence before proceeding"
+    },
+    "sync": {
+      "failure_class": "scheduled or manual backup job failed, or latest archive is stale",
+      "operator_decision": "re-run or repair sync before making restore claims"
+    },
+    "restore": {
+      "failure_class": "restore command failed or integrity probe returned unreadable result",
+      "operator_decision": "treat state as untrusted; do not promote to recovery step"
+    },
+    "recover": {
+      "failure_class": "rollout unhealthy or live pulse absent after restart",
+      "operator_decision": "treat service as not recovered; continue incident flow per runbook"
+    }
+  },
+  "recovery_links": {
+    "store": "docs/03-operations/runbook.md#backup-restore-procedure",
+    "sync": "docs/03-operations/runbook.md#backup-failure-response",
+    "restore": "docs/03-operations/runbook.md#backup-restore-procedure",
+    "recover": "docs/03-operations/runbook.md#live-cli-observability-surfaces"
+  },
+  "truth_vs_projection": {
+    "projections": ["bos pulse --follow", "bos dashboard"],
+    "truth_source": "docs/04-releases/_truth/continuity-observability-contract.json",
+    "procedure_source": "docs/03-operations/runbook.md",
+    "note": "health and status surfaces help decide where to enter the procedure but are not themselves the continuity truth object"
+  },
+  "machine_contracts": {
+    "operations_runbook": "docs/03-operations/runbook.md",
+    "governance_baseline": "docs/04-releases/_truth/growth-consistency-baseline.json",
+    "evidence_gate": "tests/unit/test_public_docs_quality.py"
+  }
+}

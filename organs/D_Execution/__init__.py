@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """
 ---
 Type: Module
@@ -21,16 +32,24 @@ Key exports:
 - MessageBroker                     — 消息代理
 """
 
-from __future__ import annotations
 
 # ─── Interfaces / Adapters ──────────────────────────────────────────────────
 from organs.D_Execution.interfaces.cli_adapter import ICliAdapter as IClientAdapter
 
 # ─── LLM Provider Registry ───────────────────────────────────────────────────
-from organs.D_Execution.llm_registry import (
-    LLMProviderRegistry,
-    get_registry,
-)
+try:
+    from organs.D_Execution.llm_registry import (
+        LLMProviderRegistry,
+        get_registry,
+    )
+except ImportError:  # optional runtime dependency (e.g. httpx) may be absent in unit env
+    LLMProviderRegistry = None
+
+    def get_registry():
+        raise ImportError(
+            "organs.D_Execution.llm_registry is unavailable because optional "
+            "dependencies are not installed"
+        )
 
 # ─── Orchestrator ────────────────────────────────────────────────────────────
 from organs.D_Execution.organs.agent_orchestrator import ArterialOrchestrator
@@ -109,10 +128,14 @@ from organs.D_Execution.organs.tool_registry import (
 )
 
 # ─── Universal Worker ─────────────────────────────────────────────────────────
-from organs.D_Execution.organs.universal_worker import (
-    UniversalWorker,
-    WorkerManager,
-)
+try:
+    from organs.D_Execution.organs.universal_worker import (
+        UniversalWorker,
+        WorkerManager,
+    )
+except ImportError:  # optional dependency (e.g. yaml) may be absent in unit env
+    UniversalWorker = None
+    WorkerManager = None
 
 # ─── Worker Abstraction ──────────────────────────────────────────────────────
 from organs.D_Execution.organs.worker_abstraction import (
@@ -124,15 +147,29 @@ from organs.D_Execution.organs.worker_abstraction import (
 )
 
 # ─── Worker Profiles ─────────────────────────────────────────────────────────
-from organs.D_Execution.organs.worker_profile import (
-    BaseWorkerProfile,
-    ClaudeWorkerProfile,
-    GeminiWorkerProfile,
-    GenericWorkerProfile,
-    KiroWorkerProfile,
-    OpenCodeWorkerProfile,
-    get_worker_profile,
-)
+try:
+    from organs.D_Execution.organs.worker_profile import (
+        BaseWorkerProfile,
+        ClaudeWorkerProfile,
+        GeminiWorkerProfile,
+        GenericWorkerProfile,
+        KiroWorkerProfile,
+        OpenCodeWorkerProfile,
+        get_worker_profile,
+    )
+except ImportError:  # optional dependency (e.g. pydantic) may be absent in unit env
+    BaseWorkerProfile = None
+    ClaudeWorkerProfile = None
+    GeminiWorkerProfile = None
+    GenericWorkerProfile = None
+    KiroWorkerProfile = None
+    OpenCodeWorkerProfile = None
+
+    def get_worker_profile(*_args, **_kwargs):
+        raise ImportError(
+            "organs.D_Execution.organs.worker_profile is unavailable because optional "
+            "dependencies are not installed"
+        )
 
 __all__: list[str] = [
     # Intent Particle (core domain model)

@@ -11,6 +11,15 @@ Authority: 5
 Keywords: [role, runtime, state, sqlite, unit-test]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Role Runtime State ≡ Test
+# 内涵 ≝ {Test, M10, Role, Runtime, State}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10RoleRuntimeState)}
+# 功能 ⊢ {Test_M10, M10_Role, Role_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/unit/test_m10_role_runtime_state.py
@@ -19,6 +28,7 @@ Keywords: [role, runtime, state, sqlite, unit-test]
 
 
 from datetime import UTC
+from pathlib import Path
 
 import pytest
 
@@ -31,7 +41,7 @@ from organs.D_Memory.organs.role_runtime_state_sqlite import SQLiteRoleStateStor
 
 
 @pytest.fixture()
-def store(tmp_path) -> SQLiteRoleStateStore:  # type: ignore[type-arg]
+def store(tmp_path: Path) -> SQLiteRoleStateStore:
     """Return a fresh SQLiteRoleStateStore backed by a temp database."""
     db = str(tmp_path / "test_role_state.db")
     return SQLiteRoleStateStore(db_path=db)
@@ -156,6 +166,21 @@ class TestInterfaceCompat:
 
     def test_get_version_missing_returns_zero(self, store: SQLiteRoleStateStore) -> None:
         assert store.get_version("never-saved") == 0
+
+
+class TestRoleRuntimeStatePayloadValidation:
+    def test_from_dict_accepts_datetime_last_active(self) -> None:
+        from datetime import datetime
+
+        state = RoleRuntimeState.from_dict(
+            {"role_id": "role-a", "last_active": datetime.now(UTC), "version": 2}
+        )
+        assert state.role_id == "role-a"
+        assert state.version == 2
+
+    def test_from_dict_rejects_non_string_role_id(self) -> None:
+        with pytest.raises(TypeError):
+            RoleRuntimeState.from_dict({"role_id": 123, "last_active": "2025-01-01T00:00:00+00:00"})
 
 
 # ---------------------------------------------------------------------------

@@ -1,5 +1,24 @@
 from __future__ import annotations
 
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M8 Observability ≡ Test
+# 内涵 ≝ {Test, M8, Observability}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM8Observability)}
+# 功能 ⊢ {Test_M8, M8_Observability, Observability_Init}
+# =============================================================================
+
+
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()

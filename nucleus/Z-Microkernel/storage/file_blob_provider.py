@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# File Blob Provider ≡ Module
+# 内涵 ≝ {File, Blob, Provider}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, FileBlobProvider)}
+# 功能 ⊢ {File_Blob, Blob_Provider, Provider_Init}
+# =============================================================================
+
 """
 File-based Blob Storage Provider.
 
@@ -12,7 +32,6 @@ Authority: conductor/tracks/next_phase_technical_plan_20260317/TECHNICAL_PLAN.md
 ---
 """
 
-from __future__ import annotations
 
 import hashlib
 import json

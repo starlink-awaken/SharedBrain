@@ -1,0 +1,17 @@
+{
+  "wave": "wave13",
+  "lane": "preflight",
+  "created_at": "2026-05-12T01:39:27Z",
+  "metadata": {
+    "horizon": "12_weeks",
+    "cadence": "continuous_wave",
+    "lanes": 6,
+    "primary_objective": "balanced"
+  },
+  "artifacts": [
+    "analysis/wave13_evidence/debt_residual_baseline.json",
+    "analysis/wave13_evidence/debt_priority_baseline.json",
+    "analysis/wave13_evidence/product_debt_baseline.json",
+    "analysis/wave13_evidence/preflight_manifest.json"
+  ]
+}

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 全域架构治理、Mock 清理与资产同步 (Grand Cleanup)
 
 ## 1. Overview

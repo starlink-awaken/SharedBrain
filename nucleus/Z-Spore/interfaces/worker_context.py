@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
 """
 ---
 Type: Interface
@@ -20,7 +31,6 @@ External agents (Claude Code, CLI tools) discover their identity and MCP endpoin
 by reading a ``.bos_worker_context.json`` file written to their working directory.
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

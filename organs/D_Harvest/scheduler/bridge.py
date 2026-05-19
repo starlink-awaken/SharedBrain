@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bridge ≡ Module
+# 内涵 ≝ {Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Bridge)}
+# 功能 ⊢ {Init_Bridge, Execute_Bridge, Validate_Bridge}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 HarvestScheduler集成桥接层
@@ -52,7 +71,7 @@ class HarvestSchedulerBridge:
         d_harvest_orchestrator: HarvestOrchestrator,
         enable_governance_sync: bool = True,
         enable_memory_sync: bool = True,
-    ):
+    ) -> None:
         """
         初始化桥接器
 

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Journey R4 Mega Exception Governance ≡ Test
+# 内涵 ≝ {Test, Journey, R4, Mega, Exception, Governance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestJourneyR4MegaExceptionGovernance)}
+# 功能 ⊢ {Test_Journey, Journey_R4, R4_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: unit
 # status: active
 # ---
-from __future__ import annotations
 
 import io
 import runpy

@@ -1,0 +1,13 @@
+{
+  "id": "ecos-perception-09de72de445b",
+  "topic": "state.changed",
+  "publisher": "CAPTURE_WATCHER",
+  "payload": "{\"summary\": \"NEW: report - 20260513-105432_æ·±åº¦å­¦ä¹ ææ°è¿å±_EN.md\", \"detail\": \"{\\\"path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-105432_æ·±åº¦å­¦ä¹ ææ°è¿å±_EN.md\\\", \\\"sha256\\\": \\\"09de72de445bda1cbe0bcbe0a34bbb661f1823b5f1b25a4ab8a0c8f2fd7c631a\\\", \\\"size\\\": 2841, \\\"mtime\\\": \\\"2026-05-13T10:54:32.395209+08:00\\\", \\\"detected_at\\\": \\\"2026-05-14T00:27:13.312679+08:00\\\", \\\"classification\\\": \\\"report\\\", \\\"readability\\\": {\\\"size\\\": 2841, \\\"approx_lines\\\": 39, \\\"has_structure\\\": true, \\\"is_readable\\\": true}, \\\"full_path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-105432_æ·±åº¦å­¦ä¹ ææ°è¿å±_EN.md\\\"}\", \"payload\": \"{\\\"summary\\\": \\\"NEW: report - 20260513-105432_æ·±åº¦å­¦ä¹ ææ°è¿å±_EN.md\\\", \\\"detail\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-105432_æ·±åº¦å­¦ä¹ ææ°è¿å±_EN.md\\\\\\\", \\\\\\\"sha256\\\\\\\": \\\\\\\"09de72de445bda1cbe0bcbe0a34bbb661f1823b5f1b25a4ab8a0c8f2fd7c631a\\\\\\\", \\\\\\\"size\\\\\\\": 2841, \\\\\\\"mtime\\\\\\\": \\\\\\\"2026-05-13T10:54:32.395209+08:00\\\\\\\", \\\\\\\"detected_at\\\\\\\": \\\\\\\"2026-05-14T00:27:13.312679+08:00\\\\\\\", \\\\\\\"classification\\\\\\\": \\\\\\\"report\\\\\\\", \\\\\\\"readability\\\\\\\": {\\\\\\\"size\\\\\\\": 2841, \\\\\\\"approx_lines\\\\\\\": 39, \\\\\\\"has_structure\\\\\\\": true, \\\\\\\"is_readable\\\\\\\": true}, \\\\\\\"full_path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-105432_æ·±åº¦å­¦ä¹ ææ°è¿å±_EN.md\\\\\\\"}\\\", \\\"action_required\\\": \\\"EXECUTE\\\", \\\"confidence\\\": 0.9, \\\"risk_level\\\": \\\"LOW\\\", \\\"priority\\\": \\\"P2\\\"}\", \"ecos_seq\": 38, \"ecos_timestamp\": \"2026-05-14T00:27:13.312679+08:00\"}",
+  "published_at": "2026-05-14T00:27:13.312679+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "perception-09de72de445b"
+  }
+}

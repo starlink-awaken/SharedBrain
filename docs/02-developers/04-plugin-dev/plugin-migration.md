@@ -1,16 +1,67 @@
 ---
-Type: Documentation
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.2.0
 Owner: "@Prime"
+Updated: '2026-05-16'
 Layer: L3
-Domain: Developer-Guide
+Domain: docs/developers
 Summary: Migration Guide - Convert BosPlugin/ISynapseWorker to UnifiedExtension with productized lifecycle controls
 Tags: [migration, extension, plugin, worker, upgrade, cli]
 Authority: docs/AGENTS.md
 ---
 
 # Extension Migration Guide
+
+## 🗺️ 位置与职责
+
+本页位于 `docs/02-developers/04-plugin-dev/`，负责把 legacy plugin / worker 迁移到 `UnifiedExtension` 的开发者路径讲清楚。
+它既是 plugin growth surface 的 canonical entrypoint，也是 builder-facing 的迁移与 smoke validation 参考页。
+
+## 📁 路由表
+
+| Route | Purpose | When to use |
+|---|---|---|
+| `plugin-migration.md` | 插件迁移主入口 | 需要从旧接口迁移到 `UnifiedExtension` 时 |
+| `extension-dev.md` | extension 开发补充 | 需要查看扩展开发细节时 |
+| `../../03-operations/ecosystem-productization-profile.md` | ecosystem 边界模型 | 需要确认 plugin 只是增长面而非 core path 时 |
+| `../../03-operations/ecosystem-rollback-runbook.md` | rollback / fail-close 执行 | 需要回滚到 core task/call route 时 |
+| `../../03-operations/ecosystem-governance-readiness.md` | readiness / approval | 需要查看放行条件与证据门时 |
+
+## ✍️ 操作规范
+
+- 本页保留迁移步骤与示例代码，不把 plugin/extension 描述成 runtime core default path。
+- lifecycle、smoke validation、rollback 路径变化时，先核对 truth artifact 与 ops 文档，再同步本页。
+- 示例代码以迁移思路为主，不替代真实运行时 contract。
+
+## 🔗 依赖关系
+
+- 上级入口：`../README.md`
+- 同目录补充：`extension-dev.md`
+- 回滚与放行：`../../03-operations/ecosystem-rollback-runbook.md`、`../../03-operations/ecosystem-governance-readiness.md`
+- 机读真值：`../../04-releases/_truth/plugin-lifecycle-productization.json`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/02-developers/04-plugin-dev/plugin-migration.md
+bos ext validate ./my-extension
+bos ext install ./my-extension --no-activate
+bos ext info my-extension
+```
+
+## 📚 文档位置
+
+- 开发者入口：`docs/02-developers/README.md`
+- extension 开发：`docs/02-developers/04-plugin-dev/extension-dev.md`
+- rollback：`docs/03-operations/ecosystem-rollback-runbook.md`
+- readiness：`docs/03-operations/ecosystem-governance-readiness.md`
+
+## 🔄 如何更新本文件
+
+- migration API、manifest 或 smoke command 变化时同步更新对应段落。
+- plugin lifecycle truth artifact 或 rollback 路径变化时同步核对本页表格与命令。
+- 修改后运行本页列出的结构校验与 smoke validation。
 
 ## Ecosystem boundary notice
 
@@ -41,6 +92,17 @@ Authority: docs/AGENTS.md
 | **Readiness / governance cues** | `docs/03-operations/ecosystem-governance-readiness.md` |
 | **Proof artifact** | `docs/04-releases/_truth/plugin-lifecycle-productization.json` |
 | **Ecosystem boundary** | Plugin is bounded ecosystem growth (`emerging`), **not** baseline runtime core. Core path: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`. |
+
+### Starter Pack at a Glance
+
+| Field | Value |
+|---|---|
+| **Starter mode** | `directory_sample` |
+| **Starter asset** | `config/plugins/examples/file_reader/` |
+| **Minimal modification points** | `plugin.yaml` metadata, `__init__.py` behavior entry, install target path / plugin id |
+| **Smoke validation** | `bos ext validate` -> `bos ext install --no-activate` -> `bos ext info` -> `bos ext activate` |
+| **Rollback ref** | `docs/03-operations/ecosystem-rollback-runbook.md` |
+| **Readiness / proof** | `docs/03-operations/ecosystem-governance-readiness.md`, `docs/04-releases/_truth/plugin-lifecycle-productization.json` |
 
 ### Smoke validation commands
 
@@ -142,8 +204,8 @@ Machine-readable source of truth:
 
 **Before:**
 ```python
-from nucleus.interfaces.plugin import BosPlugin
-from nucleus.interfaces.worker import ISynapseWorker, MessageEnvelope, Receipt
+from organs.D_Execution.organs.extension_interface import UnifiedExtension
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 ```
 
 **After:**
@@ -249,7 +311,7 @@ class MyExtension(UnifiedExtension):
 
 **Before:**
 ```python
-from nucleus.interfaces.worker import ISynapseWorker, MessageEnvelope, Receipt
+from nucleus.Z_Spore.interfaces.synapse import ISynapseWorker, MessageEnvelope, Receipt
 
 class MyWorker(ISynapseWorker):
     worker_id = "my-worker"

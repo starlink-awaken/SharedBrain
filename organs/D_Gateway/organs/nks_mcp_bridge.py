@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,10 +13,19 @@ Tags:
 - nks
 - mcp
 - gateway
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nks Mcp Bridge ≡ Module
+# 内涵 ≝ {Nks, Mcp, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, NksMcpBridge)}
+# 功能 ⊢ {Nks_Mcp, Mcp_Bridge, Bridge_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
@@ -30,7 +41,7 @@ except ImportError:
     class BaseMembrane:  # type: ignore[no-redef]
         """Stub for environments without base_membrane installed."""
 
-        def __init__(self, *args: Any, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -78,7 +89,7 @@ class NKSMCPBridge(BaseMembrane):
         graph_store: GraphStore | None = None,
         query_engine: GraphQueryEngine | None = None,
         impact_analyzer: ImpactAnalyzer | None = None,
-    ):
+    ) -> None:
         """
         Initialize NKSMCPBridge.
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Natural language command parser with intent recognition
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Command Parser ≡ Parser
+# 内涵 ≝ {Command, Parser}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CommandParser)}
+# 功能 ⊢ {Command_Parser, Init_Command, Validate_Parser}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import re

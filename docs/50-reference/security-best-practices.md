@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Security Best Practices
 
 Comprehensive security guidelines for SharedBrain B-OS.

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federation ≡ Module
+# 内涵 ≝ {Federation}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, Federation)}
+# 功能 ⊢ {Init_Federation, Execute_Federation, Validate_Federation}
+# =============================================================================
+
 """Mock two-node federation for integration tests.
 
 Provides deterministic fake node identities and a lightweight handshake
@@ -5,7 +25,6 @@ simulation that exercises :class:`~organs.D_Gateway.organs.synapse_link.SynapseL
 without requiring a real HTTP server.
 """
 
-from __future__ import annotations
 
 import base64
 from dataclasses import dataclass

@@ -1,0 +1,144 @@
+{
+  "artifact": "role-federation-plugin-mapping",
+  "version": 1,
+  "updated": "2026-05-15",
+  "schema": {
+    "role_key": "operator|builder|governance|knowledge",
+    "federation_productization": {
+      "preferred_tiers": [
+        "single-node|trusted-cluster|wan-federation"
+      ],
+      "conditional_tiers": [
+        "single-node|trusted-cluster|wan-federation"
+      ],
+      "promotion_reference": "federation promotion path reference"
+    },
+    "plugin_productization": {
+      "lifecycle_sequence": [
+        "discover|install|verify|activate|rollback"
+      ],
+      "max_risk_level": "low|medium|high|critical",
+      "required_hooks": [
+        "governance hook names from plugin lifecycle productization artifact"
+      ]
+    }
+  },
+  "source_artifacts": {
+    "federation_profile": "docs/04-releases/_truth/federation-productization-profile.json",
+    "plugin_lifecycle": "docs/04-releases/_truth/plugin-lifecycle-productization.json",
+    "role_packages": "docs/04-releases/_truth/role-ecosystem-packaging.json",
+    "routing_table": "docs/01-users/03-guides/canonical-routing-table.md"
+  },
+  "role_mappings": {
+    "operator": {
+      "role_package_ref": "roles.operator",
+      "federation_productization": {
+        "preferred_tiers": [
+          "single-node",
+          "trusted-cluster"
+        ],
+        "conditional_tiers": [
+          "wan-federation"
+        ],
+        "promotion_reference": "single-node -> trusted-cluster -> wan-federation"
+      },
+      "plugin_productization": {
+        "lifecycle_sequence": [
+          "verify",
+          "activate",
+          "rollback"
+        ],
+        "max_risk_level": "critical",
+        "required_hooks": [
+          "governance scorecard strict pass",
+          "runtime monitoring + alert hooks",
+          "incident acknowledgment and command trace"
+        ]
+      }
+    },
+    "builder": {
+      "role_package_ref": "roles.builder",
+      "federation_productization": {
+        "preferred_tiers": [
+          "single-node",
+          "trusted-cluster"
+        ],
+        "conditional_tiers": [
+          "wan-federation"
+        ],
+        "promotion_reference": "single-node -> trusted-cluster -> wan-federation"
+      },
+      "plugin_productization": {
+        "lifecycle_sequence": [
+          "discover",
+          "install",
+          "verify"
+        ],
+        "max_risk_level": "high",
+        "required_hooks": [
+          "plugin inventory registration",
+          "signature/integrity verification",
+          "governance scorecard strict pass"
+        ]
+      }
+    },
+    "governance": {
+      "role_package_ref": "roles.governance",
+      "federation_productization": {
+        "preferred_tiers": [
+          "single-node",
+          "trusted-cluster",
+          "wan-federation"
+        ],
+        "conditional_tiers": [],
+        "promotion_reference": "single-node -> trusted-cluster -> wan-federation"
+      },
+      "plugin_productization": {
+        "lifecycle_sequence": [
+          "discover",
+          "install",
+          "verify",
+          "activate",
+          "rollback"
+        ],
+        "max_risk_level": "critical",
+        "required_hooks": [
+          "initial risk declaration",
+          "change approval record",
+          "post-rollback verification evidence"
+        ]
+      }
+    },
+    "knowledge": {
+      "role_package_ref": "roles.knowledge",
+      "federation_productization": {
+        "preferred_tiers": [
+          "single-node",
+          "trusted-cluster",
+          "wan-federation"
+        ],
+        "conditional_tiers": [],
+        "promotion_reference": "single-node -> trusted-cluster -> wan-federation"
+      },
+      "plugin_productization": {
+        "lifecycle_sequence": [
+          "discover",
+          "verify",
+          "rollback"
+        ],
+        "max_risk_level": "high",
+        "required_hooks": [
+          "plugin inventory registration",
+          "plugin health and smoke test verification",
+          "post-rollback verification evidence"
+        ]
+      }
+    }
+  },
+  "machine_contracts": {
+    "human_guide": "docs/01-users/03-guides/role-ecosystem-packaging.md",
+    "canonical_routing_table": "docs/01-users/03-guides/canonical-routing-table.md",
+    "federation_profile": "docs/04-releases/_truth/federation-productization-profile.json",
+    "plugin_lifecycle_profile": "docs/04-releases/_truth/plugin-lifecycle-productization.json"
+  }
+}

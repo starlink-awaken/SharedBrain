@@ -1,0 +1,39 @@
+{
+  "wave": "LTW22",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-13T23:42:31Z",
+  "baseline_ann_total": 501,
+  "final_ann_total": 442,
+  "reduced_total": 59,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 162,
+      "final_ann": 138,
+      "reduced": 24,
+      "evidence": "analysis/wave22_evidence/ltw22_td002_execution_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 119,
+      "final_ann": 104,
+      "reduced": 15,
+      "evidence": "analysis/wave22_evidence/ltw22_td002_memory_ann.json"
+    },
+    {
+      "lane": "gateway",
+      "domain": "D_Gateway",
+      "baseline_ann": 84,
+      "final_ann": 64,
+      "reduced": 20,
+      "evidence": "analysis/wave22_evidence/ltw22_td002_gateway_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW22 further reduced top residual domains while keeping hard-gate checks green."
+  ]
+}

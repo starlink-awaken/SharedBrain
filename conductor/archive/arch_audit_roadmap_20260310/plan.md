@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Architectural Audit and Roadmap
 
 ## Phase 1: Data Gathering and Comprehensive Audit [checkpoint: abc08c4]

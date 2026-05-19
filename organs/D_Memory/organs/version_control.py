@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -13,7 +15,6 @@ Authority: organs/D-Memory/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -110,7 +111,7 @@ class VersionControl(BaseMembrane):
     简化说明：此类管理内存与 sqlite 中的版本化记录。
     """
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 版本索引
@@ -131,7 +132,7 @@ class VersionControl(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         db_path = str(
             Path(self.metadata_path).parent.parent
@@ -380,7 +381,7 @@ class VersionControl(BaseMembrane):
                 diff["modified"].append({"key": key, "old": dict_a[key], "new": dict_b[key]})
         return diff
 
-    def _save_version(self, version: KnowledgeVersion):
+    def _save_version(self, version: KnowledgeVersion) -> None:
         """保存版本到数据库并更新内存"""
         # 更新内存
         if version.entity_id not in self.versions:
@@ -406,7 +407,7 @@ class VersionControl(BaseMembrane):
             ),
         )
 
-    def _update_current_version(self, entity_id: str, version: int):
+    def _update_current_version(self, entity_id: str, version: int) -> None:
         """更新当前版本指针"""
         # 更新内存
         self.current_versions[entity_id] = version
@@ -421,7 +422,7 @@ class VersionControl(BaseMembrane):
             (entity_id, version, time.time()),
         )
 
-    def _save_branch(self, branch: Branch):
+    def _save_branch(self, branch: Branch) -> None:
         """保存分支到数据库"""
         self._db.execute(
             """
@@ -450,7 +451,7 @@ class VersionControl(BaseMembrane):
         )
         return [v["version_id"] for v in rows]
 
-    def _save_merge_result(self, result: MergeResult):
+    def _save_merge_result(self, result: MergeResult) -> None:
         """保存合并结果到数据库"""
         self._db.execute(
             """
@@ -470,7 +471,7 @@ class VersionControl(BaseMembrane):
             ),
         )
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[VersionControl] {message}")
 

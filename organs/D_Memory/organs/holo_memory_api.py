@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,8 +13,16 @@ Tags: [memory, holo, api, tiered, p17]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Holo Memory Api ≡ API
+# 内涵 ≝ {Holo, Memory, Api}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HoloMemoryApi)}
+# 功能 ⊢ {Holo_Memory, Memory_Api, Api_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 from pathlib import Path

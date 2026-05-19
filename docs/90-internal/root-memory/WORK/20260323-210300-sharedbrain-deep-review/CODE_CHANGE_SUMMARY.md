@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain P0/P1 代码变更摘要
 
 **变更时间**: 2026-03-23 21:30 - 22:30

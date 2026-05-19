@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -13,8 +15,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Cmd ≡ Module
+# 内涵 ≝ {Mcp, Cmd}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, McpCmd)}
+# 功能 ⊢ {Mcp_Cmd, Init_Mcp, Validate_Cmd}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import json

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
@@ -10,7 +12,6 @@ Authority: organs/D-Execution/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -33,12 +34,12 @@ _log = logging.getLogger(__name__)
 class TestSymphonyStateMachineInitialization:
     """测试状态机初始化"""
 
-    def test_initial_state(self):
+    def test_initial_state(self) -> None:
         """测试初始状态"""
         machine = SymphonyStateMachine()
         assert machine.get_current_stage() is None
 
-    def test_initial_state_with_context(self):
+    def test_initial_state_with_context(self) -> None:
         """测试带初始上下文的状态机"""
         initial_context = {"task": "test_task", "value": 42}
         machine = SymphonyStateMachine(initial_context=initial_context)
@@ -52,7 +53,7 @@ class TestSymphonyStateMachineInitialization:
 class TestSymphonyStateMachineTransitions:
     """测试状态机转换"""
 
-    def test_initial_to_anchoring(self):
+    def test_initial_to_anchoring(self) -> None:
         """测试初始状态到 ANCHORING"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -62,7 +63,7 @@ class TestSymphonyStateMachineTransitions:
         assert result.success is True
         assert machine.get_current_stage() == SymphonyStage.ANCHORING
 
-    def test_invalid_initial_to_scaffolding(self):
+    def test_invalid_initial_to_scaffolding(self) -> None:
         """测试初始状态直接到 SCAFFOLDING（非法）"""
         machine = SymphonyStateMachine()
 
@@ -71,7 +72,7 @@ class TestSymphonyStateMachineTransitions:
         assert result.success is False
         assert "非法" in result.message or "invalid" in result.message.lower()
 
-    def test_anchoring_to_scaffolding_success(self):
+    def test_anchoring_to_scaffolding_success(self) -> None:
         """测试 ANCHORING 到 SCAFFOLDING（成功）"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -88,7 +89,7 @@ class TestSymphonyStateMachineTransitions:
         assert machine.get_current_stage() == SymphonyStage.SCAFFOLDING
         assert "context_completeness" in result.conditions_met
 
-    def test_anchoring_to_scaffolding_failure(self):
+    def test_anchoring_to_scaffolding_failure(self) -> None:
         """测试 ANCHORING 到 SCAFFOLDING（失败）"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -108,7 +109,7 @@ class TestSymphonyStateMachineTransitions:
         assert result.success is False
         assert len(result.conditions_failed) > 0
 
-    def test_full_lifecycle(self):
+    def test_full_lifecycle(self) -> None:
         """测试完整生命周期"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -158,7 +159,7 @@ class TestSymphonyStateMachineTransitions:
 class TestSymphonyStateMachineCanTransition:
     """测试 can_transition 方法"""
 
-    def test_can_transition_initial(self):
+    def test_can_transition_initial(self) -> None:
         """测试初始状态的合法转换"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -166,7 +167,7 @@ class TestSymphonyStateMachineCanTransition:
         assert machine.can_transition(SymphonyStage.ANCHORING) is True
         assert machine.can_transition(SymphonyStage.SCAFFOLDING) is False
 
-    def test_can_transition_anchoring(self):
+    def test_can_transition_anchoring(self) -> None:
         """测试 ANCHORING 状态的合法转换"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -185,7 +186,7 @@ class TestSymphonyStateMachineCanTransition:
 class TestSymphonyStateMachineInvariants:
     """测试不变量验证"""
 
-    def test_validate_invariants_no_violations(self):
+    def test_validate_invariants_no_violations(self) -> None:
         """测试不变量验证（无违反）"""
         machine = SymphonyStateMachine()
         machine.update_context(
@@ -196,7 +197,7 @@ class TestSymphonyStateMachineInvariants:
         violations = machine.validate_invariants()
         assert len(violations) == 0
 
-    def test_validate_invariants_with_violations(self):
+    def test_validate_invariants_with_violations(self) -> None:
         """测试不变量验证（有违反）"""
         machine = SymphonyStateMachine()
         machine.update_context(
@@ -217,7 +218,7 @@ class TestSymphonyStateMachineInvariants:
 class TestSymphonyStateMachineHistory:
     """测试历史记录"""
 
-    def test_transition_history(self):
+    def test_transition_history(self) -> None:
         """测试转换历史"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -234,7 +235,7 @@ class TestSymphonyStateMachineHistory:
         assert history[0].to_stage == SymphonyStage.ANCHORING
         assert history[1].to_stage == SymphonyStage.SCAFFOLDING
 
-    def test_stage_history(self):
+    def test_stage_history(self) -> None:
         """测试阶段历史"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -255,7 +256,7 @@ class TestSymphonyStateMachineHistory:
 class TestSymphonyStateMachineValidTransitions:
     """测试合法转换查询"""
 
-    def test_get_valid_transitions_initial(self):
+    def test_get_valid_transitions_initial(self) -> None:
         """测试初始状态的合法转换"""
         machine = SymphonyStateMachine()
 
@@ -264,7 +265,7 @@ class TestSymphonyStateMachineValidTransitions:
         assert len(valid) == 1
         assert SymphonyStage.ANCHORING in valid
 
-    def test_get_valid_transitions_anchoring(self):
+    def test_get_valid_transitions_anchoring(self) -> None:
         """测试 ANCHORING 状态的合法转换"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -279,7 +280,7 @@ class TestSymphonyStateMachineValidTransitions:
 class TestSymphonyStateMachineReset:
     """测试重置功能"""
 
-    def test_reset(self):
+    def test_reset(self) -> None:
         """测试重置"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})
@@ -291,7 +292,7 @@ class TestSymphonyStateMachineReset:
         assert len(machine.get_history()) == 0
         assert len(machine.get_context()) == 0
 
-    def test_reset_with_new_context(self):
+    def test_reset_with_new_context(self) -> None:
         """测试带新上下文的重置"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "old_task"})
@@ -308,7 +309,7 @@ class TestSymphonyStateMachineReset:
 class TestSymphonyStateMachineContext:
     """测试上下文操作"""
 
-    def test_update_context(self):
+    def test_update_context(self) -> None:
         """测试上下文更新"""
         machine = SymphonyStateMachine()
 
@@ -319,7 +320,7 @@ class TestSymphonyStateMachineContext:
         assert context["key1"] == "value1"
         assert context["key2"] == "value2"
 
-    def test_update_context_overwrite(self):
+    def test_update_context_overwrite(self) -> None:
         """测试上下文覆盖"""
         machine = SymphonyStateMachine()
 
@@ -333,12 +334,12 @@ class TestSymphonyStateMachineContext:
 class TestSymphonyStateMachineComplete:
     """测试完成状态"""
 
-    def test_is_complete_false(self):
+    def test_is_complete_false(self) -> None:
         """测试未完成状态"""
         machine = SymphonyStateMachine()
         assert machine.is_complete() is False
 
-    def test_is_complete_true(self):
+    def test_is_complete_true(self) -> None:
         """测试完成状态"""
         machine = SymphonyStateMachine()
         machine.update_context({"task": "test_task"})

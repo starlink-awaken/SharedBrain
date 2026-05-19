@@ -30,7 +30,7 @@ import sqlite3
 _log = logging.getLogger(__name__)
 
 
-def migrate():
+def migrate() -> None:
     """Renames required_caps to required_capabilities."""
     db_path = "data/db/organs/execution/tasks.db"
 

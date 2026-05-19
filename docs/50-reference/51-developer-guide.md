@@ -346,7 +346,7 @@ class TestQuery:
 import asyncio
 import uuid
 import pytest
-from nucleus.interfaces.synapse import MessageEnvelope
+from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from organs.D-Logging.organs.log_collector import LogCollector
 from workers.log_query_worker import LogQueryWorker
 
@@ -495,7 +495,7 @@ safe_mode_auto_enter_threat_level = 5
 `response`, `broadcast`, `heartbeat`.
 
 ```python
-from nucleus.interfaces.synapse import VALID_TYPES
+from nucleus.Z_Spore.interfaces.synapse import VALID_TYPES
 print(VALID_TYPES)  # see all valid values
 ```
 ### Circuit breaker tripped — router skips my worker
@@ -574,6 +574,6 @@ Every `.py` file in this repo must begin with:
 
 ### See also
 
-- [`CONTRIBUTING.md`](CONTRIBUTING.md) — full contributor guidelines, PR checklist, and governance rules
-- [`docs/20-architecture/`](20-architecture/) — architectural decision records
-- [`docs/archive/root_cleanup_20260428/SOUL.md`](../docs/archive/root_cleanup_20260428/SOUL.md) — guiding principles and vision
+- `CONTRIBUTING.md` — full contributor guidelines, PR checklist, and governance rules
+- `docs/20-architecture/` — architectural decision records
+- `docs/archive/root_cleanup_20260428/SOUL.md` — guiding principles and vision

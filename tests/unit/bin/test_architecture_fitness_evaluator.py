@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
 Status: ACTIVE
 Layer: L0
 Summary: 'Unit tests for Architecture Fitness Evaluator'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Architecture Fitness Evaluator ≡ Test
+# 内涵 ≝ {Test, Architecture, Fitness, Evaluator}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestArchitectureFitnessEvaluator)}
+# 功能 ⊢ {Test_Architecture, Architecture_Fitness, Fitness_Init}
+# =============================================================================
+
 
 import pytest
 

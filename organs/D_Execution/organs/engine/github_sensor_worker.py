@@ -48,8 +48,13 @@ _log = logging.getLogger(__name__)
 
 class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
     def __init__(
-        self, agent_id: str, persona: str, capabilities: list[str], repo: str, token: str = None
-    ):
+        self,
+        agent_id: str,
+        persona: str,
+        capabilities: list[str],
+        repo: str,
+        token: str = None,
+    ) -> None:
         super().__init__(
             agent_id=agent_id,
             persona=persona,
@@ -99,7 +104,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             "worker_type": "GitHubSensorWorker",
         }
 
-    def _fetch_github_events(self):
+    def _fetch_github_events(self) -> list[dict[str, Any]]:
         url = f"https://api.github.com/repos/{self.repo}/events"
         headers = {"Accept": "application/vnd.github.v3+json"}
         if self.token:
@@ -115,7 +120,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
             _log.info("⚠️ [{self.agent_id}] GitHub API Error: {e}")
         return []
 
-    def _sensor_loop(self):
+    def _sensor_loop(self) -> None:
         """Background loop to monitor GitHub events."""
         _log.info("👁️ [{self.agent_id}] Monitoring GitHub Repo: {self.repo}")
 
@@ -160,7 +165,7 @@ class GitHubSensorWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
 
             time.sleep(60.0)  # Poll every 60 seconds to avoid rate limits
 
-    def run(self):
+    def run(self) -> None:
         self.running = True
         self._sensor_thread = threading.Thread(target=self._sensor_loop, daemon=True)
         self._sensor_thread.start()

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Unit tests for API Gateway components.
 Authority: tests/unit/cloud/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Gateway ≡ Test
+# 内涵 ≝ {Test, Gateway}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestGateway)}
+# 功能 ⊢ {Test_Gateway, Init_Test, Validate_Gateway}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import builtins
 import importlib

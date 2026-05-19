@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Spore Gateway ≡ Module
+# 内涵 ≝ {Spore, Gateway}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, SporeGateway)}
+# 功能 ⊢ {Spore_Gateway, Init_Spore, Validate_Gateway}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -12,7 +32,6 @@ Provides a clean interface for Organs to access Z_Spore components
 without direct imports that violate layer boundaries.
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Any

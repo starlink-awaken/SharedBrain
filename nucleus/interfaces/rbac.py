@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rbac ≡ Module
+# 内涵 ≝ {Rbac}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Rbac)}
+# 功能 ⊢ {Init_Rbac, Execute_Rbac, Validate_Rbac}
+# =============================================================================
+
 # ---
 # Type: Interface
 # Status: ACTIVE

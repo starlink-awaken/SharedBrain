@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: "Unit tests for NodeIdentityManager, SynapseLink, federation config, an
 Authority: tests/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Synapse Link ≡ Test
+# 内涵 ≝ {Test, Synapse, Link}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSynapseLink)}
+# 功能 ⊢ {Test_Synapse, Synapse_Link, Link_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

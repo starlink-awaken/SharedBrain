@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Runtime Call Tracker ≡ Tracker
+# 内涵 ≝ {Runtime, Call, Tracker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RuntimeCallTracker)}
+# 功能 ⊢ {Runtime_Call, Call_Tracker, Tracker_Init}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 # RuntimeCallTracker: per-agent sliding-window call frequency tracker.
 # Provides the "Membrane Hook" layer of D-Immunity runtime defense.

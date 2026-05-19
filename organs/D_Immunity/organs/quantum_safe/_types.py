@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#  Types ≡ Module
+# 内涵 ≝ {, Types}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Types)}
+# 功能 ⊢ {Init_ Types, Execute_ Types, Validate_ Types}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: organ
@@ -10,7 +30,6 @@ Defines enums, dataclasses, feature flags, and pycryptodome availability
 used across all quantum_safe submodules.
 """
 
-from __future__ import annotations
 
 import importlib
 import os

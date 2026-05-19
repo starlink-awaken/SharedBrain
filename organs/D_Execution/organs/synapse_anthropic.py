@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -52,7 +54,7 @@ class AnthropicSynapse(BaseMembrane):
         self,
         api_key: str = os.environ.get("BOS_ANTHROPIC_KEY", ""),
         base_url: str = os.environ.get("BOS_ANTHROPIC_URL", "https://api.anthropic.com"),
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/synapse_anthropic.py")
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
@@ -112,7 +114,7 @@ class AnthropicSynapse(BaseMembrane):
             "message": res.get("message", "Unknown error or invalid response format"),
         }
 
-    def sync_to_gateway(self, model_list: list[str] = None):
+    def sync_to_gateway(self, model_list: list[str] | None = None) -> None:
         """将可用模型同步至 CognitiveGateway"""
         if not model_list:
             model_list = ["claude-3-5-sonnet-20240620", "claude-3-opus-20240229"]

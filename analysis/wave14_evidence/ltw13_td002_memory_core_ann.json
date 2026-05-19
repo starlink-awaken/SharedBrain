@@ -1,0 +1,77 @@
+{
+  "slice": "ltw13_td002_memory_core_ann",
+  "scope": "organs/D_Memory memory-core targets",
+  "targets": [
+    "organs/D_Memory/organs/nks/semantic_search.py",
+    "organs/D_Memory/organs/nks/semantic_search.pyi",
+    "organs/D_Memory/organs/memory_manager.pyi",
+    "organs/D_Memory/organs/triple_store.py",
+    "organs/D_Memory/organs/uri_registrar.py",
+    "organs/D_Memory/organs/cell_coordinator/coordinator.py"
+  ],
+  "before": {
+    "per_file_ann_counts": {
+      "organs/D_Memory/organs/nks/semantic_search.py": 17,
+      "organs/D_Memory/organs/nks/semantic_search.pyi": 17,
+      "organs/D_Memory/organs/memory_manager.pyi": 16,
+      "organs/D_Memory/organs/triple_store.py": 13,
+      "organs/D_Memory/organs/uri_registrar.py": 13,
+      "organs/D_Memory/organs/cell_coordinator/coordinator.py": 12
+    },
+    "total_ann": 88
+  },
+  "after": {
+    "per_file_ann_counts": {
+      "organs/D_Memory/organs/nks/semantic_search.py": 0,
+      "organs/D_Memory/organs/nks/semantic_search.pyi": 0,
+      "organs/D_Memory/organs/memory_manager.pyi": 0,
+      "organs/D_Memory/organs/triple_store.py": 0,
+      "organs/D_Memory/organs/uri_registrar.py": 0,
+      "organs/D_Memory/organs/cell_coordinator/coordinator.py": 0
+    },
+    "total_ann": 0
+  },
+  "delta": {
+    "total_ann_delta": -88
+  },
+  "changed_files": [
+    "organs/D_Memory/organs/nks/semantic_search.py",
+    "organs/D_Memory/organs/nks/semantic_search.pyi",
+    "organs/D_Memory/organs/memory_manager.pyi",
+    "organs/D_Memory/organs/triple_store.py",
+    "organs/D_Memory/organs/uri_registrar.py",
+    "organs/D_Memory/organs/cell_coordinator/coordinator.py"
+  ],
+  "commands": [
+    {
+      "command": "python3 -m ruff check --select ANN --output-format json <targets>",
+      "result": "baseline collected (88 ANN total)"
+    },
+    {
+      "command": "python3 -m ruff check --select ANN <targets>",
+      "result": "passed (0 ANN remaining)"
+    },
+    {
+      "command": "python3 -m ruff check <targets>",
+      "result": "passed"
+    },
+    {
+      "command": "pytest -q tests/unit/organs/D-Memory/test_memory_uri_registrar.py tests/unit/organs/D-Memory/test_role_memory_manager.py tests/unit/organs/D-Memory/test_cell_coordinator_governance_debt.py tests/unit/organs/D-Memory/test_fact_graph_contract.py",
+      "result": "blocked during collection (missing dependencies and import-time runtime guard)"
+    }
+  ],
+  "blockers": [
+    "Focused pytest blocked by ModuleNotFoundError: No module named 'pydantic'.",
+    "Focused pytest blocked by ModuleNotFoundError: No module named 'click'.",
+    "Focused pytest blocked by ModuleNotFoundError: No module named 'httpx'.",
+    "Focused pytest blocked by RuntimeError from organs/D_Memory/organs/role_runtime_state_sqlite.py requiring BaseMembrane import path."
+  ],
+  "lsp_diagnostics": {
+    "organs/D_Memory/organs/nks/semantic_search.py": "blocked (LSP server exited code 1)",
+    "organs/D_Memory/organs/nks/semantic_search.pyi": "blocked (no language server available for .pyi)",
+    "organs/D_Memory/organs/memory_manager.pyi": "blocked (no language server available for .pyi)",
+    "organs/D_Memory/organs/triple_store.py": "blocked (LSP server exited code 1)",
+    "organs/D_Memory/organs/uri_registrar.py": "blocked (LSP server exited code 1)",
+    "organs/D_Memory/organs/cell_coordinator/coordinator.py": "blocked (LSP server exited code 1)"
+  }
+}

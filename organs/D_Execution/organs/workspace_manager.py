@@ -99,7 +99,7 @@ class WorkspaceManager(BaseMembrane):
         base_staging_dir: Path | None = None,
         quota_bytes: int = _AGENT_DISK_QUOTA_BYTES,
         max_concurrent: int = _MAX_CONCURRENT_SANDBOXES,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/workspace_manager.py")
         self.master_path = master_path.resolve()
         self._ws_dir = base_workspace_dir or _BASE_WORKSPACE_DIR

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -10,8 +12,16 @@ Summary: 'Coverage boost — MemoryHarvestScheduler lifecycle + undertested orga
 Tags: [test, coverage, harvest-scheduler, role-cache, archetype-loader, session-storage]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Coverage Boost ≡ Test
+# 内涵 ≝ {Test, Memory, Coverage, Boost}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemoryCoverageBoost)}
+# 功能 ⊢ {Test_Memory, Memory_Coverage, Coverage_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # D-Memory Coverage Boost — 20+ tests

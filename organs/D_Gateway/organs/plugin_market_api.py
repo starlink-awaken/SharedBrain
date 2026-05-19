@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: API
@@ -15,7 +17,6 @@ Authority: nucleus/Z-Core/L2-Law/plugin-spec.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -36,7 +37,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 

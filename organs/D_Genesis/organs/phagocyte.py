@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from pathlib import Path
@@ -50,7 +52,7 @@ except ImportError:
 
 
 class Phagocyte(BaseMembrane if BaseMembrane is not object else object):
-    def __init__(self, agent_id="@Sage"):
+    def __init__(self, agent_id: str = "@Sage") -> None:
         if BaseMembrane is not object:
             super().__init__(metadata_path="organs/D-Genesis/organs/phagocyte.py")
         self.agent_id = agent_id
@@ -68,14 +70,14 @@ class Phagocyte(BaseMembrane if BaseMembrane is not object else object):
 
         return Path(self._path_resolver.get_root())
 
-    def ingest_legacy_dir(self, legacy_dir_rel):
+    def ingest_legacy_dir(self, legacy_dir_rel: str) -> None:
         legacy_path = self._get_root() / legacy_dir_rel
         all_files = [f for f in legacy_path.rglob("*.md") if not f.name.endswith(".bak")]
         _log.info("🦠 [Phagocyte] 开始深度同化任务。资产总数: {len(all_files)}")
         for f in all_files:
             self.digest_file(f)
 
-    def digest_file(self, file_path):
+    def digest_file(self, file_path: Path) -> None:
         root = self._get_root()
         rel_to_root = str(file_path.relative_to(root))
         target_rel = rel_to_root.replace("Z-Core.bak/", "Z-Core/")

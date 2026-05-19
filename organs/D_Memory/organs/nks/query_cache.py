@@ -1,3 +1,8 @@
+# ---
+# domain: D-Memory
+# layer: organ
+# status: active
+# ---
 from __future__ import annotations
 
 import hashlib
@@ -9,9 +14,27 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
 
-from .query_engine import CallGraphNode, PathResult
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            self.logger = logging.getLogger(__name__)
+
+        def _deduct_metabolic_tax(self, amount: float) -> None:
+            _ = amount
+
+
+try:
+    from .query_engine import CallGraphNode, PathResult
+except (ImportError, ModuleNotFoundError):
+
+    class PathResult:  # type: ignore[no-redef]
+        nodes: list[object]
+
+    class CallGraphNode:  # type: ignore[no-redef]
+        entity: object
 
 """
 ---
@@ -108,7 +131,7 @@ class QueryCache(BaseMembrane):
         default_ttl: float = 300.0,
         max_size: int = 1000,
         cleanup_interval: float = 60.0,
-    ):
+    ) -> None:
         """
         Initialize QueryCache.
 
@@ -166,7 +189,7 @@ class QueryCache(BaseMembrane):
         key_data = f"{query_type}:{normalized}"
         return hashlib.md5(key_data.encode()).hexdigest()
 
-    def _estimate_size(self, obj: Any) -> int:
+    def _estimate_size(self, obj: object) -> int:
         """
         Estimate memory size of cached object in bytes.
 
@@ -184,7 +207,7 @@ class QueryCache(BaseMembrane):
             # Fallback: rough estimate based on object representation
             return len(str(obj).encode("utf-8"))
 
-    def _extract_dependencies(self, result: Any) -> tuple[set[str], set[str]]:
+    def _extract_dependencies(self, result: object) -> tuple[set[str], set[str]]:
         """
         Extract entity and relation IDs from query result for tagging.
 
@@ -358,7 +381,7 @@ class QueryCache(BaseMembrane):
             self._cleanup_expired()
             self._last_cleanup = now
 
-    def get(self, key: str) -> Any | None:
+    def get(self, key: str) -> object | None:
         """
         Get value from cache if not expired.
 
@@ -395,7 +418,7 @@ class QueryCache(BaseMembrane):
     def set(
         self,
         key: str,
-        result: Any,
+        result: object,
         ttl: float | None = None,
         entity_tags: set[str] | None = None,
         relation_tags: set[str] | None = None,
@@ -589,7 +612,7 @@ class QueryCache(BaseMembrane):
     def generate_cache_key(
         self,
         query_type: str,
-        **kwargs: Any,
+        **kwargs: object,
     ) -> str:
         """
         Public method to generate cache key for query parameters.
@@ -609,8 +632,14 @@ class QueryCache(BaseMembrane):
 # own module for maintainability.  All existing imports continue to work.
 # We use __getattr__ (PEP 562) to avoid a circular import when
 # caching_query_engine is imported before query_cache has finished loading.
-def __getattr__(name: str):
+def __getattr__(name: str) -> object:
     if name == "CachingQueryEngine":
-        from .caching_query_engine import CachingQueryEngine
+        try:
+            from .caching_query_engine import CachingQueryEngine
+        except (ImportError, ModuleNotFoundError):
+
+            class CachingQueryEngine(BaseMembrane):  # type: ignore[no-redef]
+                pass
+
         return CachingQueryEngine
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

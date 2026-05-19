@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Core
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: Advanced CRDT (Observed-Remove Set) for FactGraph synchronization.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Crdt Engine ≡ Engine
+# 内涵 ≝ {Crdt, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CrdtEngine)}
+# 功能 ⊢ {Crdt_Engine, Init_Crdt, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import uuid
 from typing import Any
@@ -20,12 +31,12 @@ class ORSet:
     支持分布式环境下的最终一致性集合操作。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         # 存储格式: { element: set(tags) }
         self.add_set: dict[Any, set[str]] = {}
         self.remove_set: dict[Any, set[str]] = {}
 
-    def add(self, sub: str, pred: str, obj: str, tag: str = None):
+    def add(self, sub: str, pred: str, obj: str, tag: str | None = None) -> None:
         """添加一个三元组。"""
         element = (sub, pred, obj)
         t = tag or str(uuid.uuid4())
@@ -33,7 +44,7 @@ class ORSet:
             self.add_set[element] = set()
         self.add_set[element].add(t)
 
-    def remove(self, sub: str, pred: str, obj: str):
+    def remove(self, sub: str, pred: str, obj: str) -> None:
         """移除一个三元组（移除当前观察到的所有标签）。"""
         element = (sub, pred, obj)
         if element in self.add_set:
@@ -55,7 +66,7 @@ class ORSet:
         remaining_tags = self.add_set[element] - self.remove_set[element]
         return len(remaining_tags) > 0
 
-    def merge(self, other: ORSet):
+    def merge(self, other: ORSet) -> None:
         """合并另一个 OR-Set。"""
         # 合并 add_sets
         for element, tags in other.add_set.items():

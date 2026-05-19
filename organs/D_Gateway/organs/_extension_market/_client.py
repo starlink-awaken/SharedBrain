@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -133,7 +134,7 @@ class ExtensionMarketClient(BaseMembrane):
         market_url: str | None = None,
         api_key: str | None = None,
         cache_dir: Path | None = None,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/extension_market_client.py")
 
         self.market_url = market_url or os.environ.get(
@@ -154,7 +155,7 @@ class ExtensionMarketClient(BaseMembrane):
         )
 
         # Signature verifier (lazy loaded)
-        self._signature_verifier: Any | None = None
+        self._signature_verifier: object | None = None
 
         _log.info("ExtensionMarketClient initialized: %s", self.market_url)
 
@@ -168,7 +169,7 @@ class ExtensionMarketClient(BaseMembrane):
             headers["Authorization"] = f"Bearer {self.api_key}"
         return headers
 
-    def _get_signature_verifier(self) -> Any:
+    def _get_signature_verifier(self) -> object | None:
         """Lazy load signature verifier."""
         if self._signature_verifier is None:
             try:

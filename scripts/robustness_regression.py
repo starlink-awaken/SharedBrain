@@ -1,24 +1,51 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Robustness Regression ≡ Module
+# 内涵 ≝ {Robustness, Regression}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, RobustnessRegression)}
+# 功能 ⊢ {Robustness_Regression, Init_Robustness, Validate_Regression}
+# =============================================================================
+
 import asyncio
-import os
-import sys
+import importlib.util
+from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-# Ensure BOS_ROOT is set
-BOS_ROOT = os.getcwd()
-sys.path.insert(0, BOS_ROOT)
+if __package__ in {None, ""}:
+    _bootstrap_path = Path(__file__).with_name("bootstrap.py")
+    _bootstrap_spec = importlib.util.spec_from_file_location("scripts_bootstrap", _bootstrap_path)
+    assert _bootstrap_spec is not None
+    assert _bootstrap_spec.loader is not None
+    _bootstrap_module = importlib.util.module_from_spec(_bootstrap_spec)
+    _bootstrap_spec.loader.exec_module(_bootstrap_module)
+    ensure_project_root_on_sys_path = _bootstrap_module.ensure_project_root_on_sys_path
+else:
+    from .bootstrap import ensure_project_root_on_sys_path
 
-from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import KnowledgeEnhancementMixin
-from organs.D_Execution.organs.llm.provider import LLMRequest, LLMResponse
-from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
 
+def _load_dependencies():
+    ensure_project_root_on_sys_path()
+    from organs.D_Execution.organs.engine.knowledge_enhancement_mixin import (
+        KnowledgeEnhancementMixin,
+    )
+    from organs.D_Execution.organs.llm.provider import LLMRequest, LLMResponse
+    from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
 
-class MockWorker(KnowledgeEnhancementMixin):
-    def __init__(self):
-        self.agent_id = "Regression-Worker"
-        self.persona = "Stability Tester"
+    return KnowledgeEnhancementMixin, LLMRequest, LLMResponse, LLMProviderFactory
 
 async def test_llm_fallback_chain():
     print("--- 1. Testing LLM Fallback Chain ---")
+    _, LLMRequest, LLMResponse, LLMProviderFactory = _load_dependencies()
     factory = LLMProviderFactory()
 
     # Mock Primary: Total failure
@@ -43,6 +70,13 @@ async def test_llm_fallback_chain():
 
 def test_knowledge_degradation():
     print("\n--- 2. Testing Knowledge Degradation ---")
+    KnowledgeEnhancementMixin, _, _, _ = _load_dependencies()
+
+    class MockWorker(KnowledgeEnhancementMixin):
+        def __init__(self):
+            self.agent_id = "Regression-Worker"
+            self.persona = "Stability Tester"
+
     worker = MockWorker()
     task = {"summary": "Audit Task", "content": "Code content"}
 

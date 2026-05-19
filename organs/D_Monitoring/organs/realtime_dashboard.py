@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Realtime Dashboard ≡ Dashboard
+# 内涵 ≝ {Realtime, Dashboard}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RealtimeDashboard)}
+# 功能 ⊢ {Realtime_Dashboard, Init_Realtime, Validate_Dashboard}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -19,7 +39,6 @@ Provides real-time monitoring capabilities:
 - Configurable refresh rates and data resolution
 """
 
-from __future__ import annotations
 
 import asyncio
 import json
@@ -159,7 +178,7 @@ class RealtimeDashboard(BaseMembrane):
         with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
-    def _conn(self):
+    def _conn(self) -> object:
         """Get a managed database connection."""
         return managed_connection(sqlite3.connect(self._db_path))
 
@@ -363,7 +382,7 @@ class RealtimeDashboard(BaseMembrane):
             logger.warning("websockets not available — WebSocket server disabled")
             return
 
-        async def handler(websocket: Any) -> None:
+        async def handler(websocket: object) -> None:
             """Handle WebSocket client connection."""
             client_id = f"ws_{id(websocket)}"
             logger.info("WebSocket client connected: %s", client_id)
@@ -391,7 +410,7 @@ class RealtimeDashboard(BaseMembrane):
             self._config.ws_port,
         )
 
-    async def _send_initial_data(self, websocket: Any, client_id: str) -> None:
+    async def _send_initial_data(self, websocket: object, client_id: str) -> None:
         """Send initial metric data to a newly connected client."""
         endpoints = self._clients.get(client_id, set())
 

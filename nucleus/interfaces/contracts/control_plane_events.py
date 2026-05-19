@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Control Plane Events ≡ Module
+# 内涵 ≝ {Control, Plane, Events}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ControlPlaneEvents)}
+# 功能 ⊢ {Control_Plane, Plane_Events, Events_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: interface
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Control-plane event contracts for runtime correlation and orchestration.
@@ -13,7 +32,12 @@ without replacing existing EventBus payload shapes. It is intentionally a
 contract-only module: TypedDicts, constants, and compatibility hints.
 """
 
-from typing import Any, NotRequired, TypedDict
+from collections.abc import Mapping
+from typing import NotRequired, TypeAlias, TypedDict
+
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | Mapping[str, "JSONValue"]
+JSONPayload: TypeAlias = Mapping[str, JSONValue]
 
 
 class EventEnvelopeRequired(TypedDict):
@@ -23,7 +47,7 @@ class EventEnvelopeRequired(TypedDict):
     topic: str
     source: str
     occurred_at: str | float
-    payload: dict[str, Any]
+    payload: JSONPayload
 
 
 class EventEnvelope(EventEnvelopeRequired, total=False):

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -8,8 +10,16 @@ Layer: L3
 Summary: Focused regressions for bos_daemon swarm bootstrap and passive worker processing.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Swarm Bootstrap ≡ Test
+# 内涵 ≝ {Test, Swarm, Bootstrap}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSwarmBootstrap)}
+# 功能 ⊢ {Test_Swarm, Swarm_Bootstrap, Bootstrap_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import sys

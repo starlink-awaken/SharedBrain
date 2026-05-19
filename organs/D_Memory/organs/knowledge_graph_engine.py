@@ -6,7 +6,7 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TypeAlias
 
 import numpy as np
 
@@ -55,6 +55,10 @@ Tags:
 """
 _log = logging.getLogger(__name__)
 
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | dict[str, "JSONValue"]
+PropertiesMap: TypeAlias = dict[str, JSONValue]
+
 
 @dataclass
 class Entity:
@@ -63,11 +67,11 @@ class Entity:
     entity_id: str
     entity_type: str
     name: str
-    properties: dict[str, Any]
+    properties: PropertiesMap
     embedding: np.ndarray | None = None
     domain: str = "unknown"
-    created_at: float = None
-    updated_at: float = None
+    created_at: float | None = None
+    updated_at: float | None = None
 
 
 @dataclass
@@ -78,11 +82,11 @@ class Relation:
     source_entity: str
     target_entity: str
     relation_type: str
-    properties: dict[str, Any]
+    properties: PropertiesMap
     weight: float = 1.0
     confidence: float = 1.0
-    created_at: float = None
-    updated_at: float = None
+    created_at: float | None = None
+    updated_at: float | None = None
 
 
 @dataclass
@@ -98,7 +102,7 @@ class Triple:
 class KnowledgeGraphEngine(BaseMembrane):
     """知识图谱引擎"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 实体索引
@@ -129,7 +133,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         self._db = SQLiteRelationalProvider(db_path)
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         self._db.execute("PRAGMA journal_mode=WAL")
 
@@ -186,7 +190,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         entity_id: str,
         entity_type: str,
         name: str,
-        properties: dict[str, Any],
+        properties: PropertiesMap,
         embedding: np.ndarray | None = None,
         domain: str = "unknown",
     ) -> str:
@@ -233,7 +237,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         source_entity: str,
         target_entity: str,
         relation_type: str,
-        properties: dict[str, Any],
+        properties: PropertiesMap,
         weight: float = 1.0,
         confidence: float = 1.0,
     ) -> str:
@@ -303,9 +307,9 @@ class KnowledgeGraphEngine(BaseMembrane):
 
     def query_entities(
         self,
-        entity_type: str = None,
-        domain: str = None,
-        properties: dict[str, Any] = None,
+        entity_type: str | None = None,
+        domain: str | None = None,
+        properties: PropertiesMap | None = None,
         limit: int = 100,
     ) -> list[Entity]:
         """
@@ -350,9 +354,9 @@ class KnowledgeGraphEngine(BaseMembrane):
 
     def query_relations(
         self,
-        source_entity: str = None,
-        target_entity: str = None,
-        relation_type: str = None,
+        source_entity: str | None = None,
+        target_entity: str | None = None,
+        relation_type: str | None = None,
         min_confidence: float = 0.0,
         limit: int = 100,
     ) -> list[Relation]:
@@ -400,7 +404,7 @@ class KnowledgeGraphEngine(BaseMembrane):
         source_entity: str,
         target_entity: str,
         max_depth: int = 3,
-        relation_types: list[str] = None,
+        relation_types: list[str] | None = None,
     ) -> list[list[str]]:
         """
         查找两个实体之间的路径（BFS）
@@ -453,7 +457,7 @@ class KnowledgeGraphEngine(BaseMembrane):
 
         return paths
 
-    def get_statistics(self) -> dict[str, Any]:
+    def get_statistics(self) -> dict[str, int]:
         """获取统计信息"""
         return {
             "total_entities": self.total_entities,
@@ -463,7 +467,7 @@ class KnowledgeGraphEngine(BaseMembrane):
             "domains": len(self.entities_by_domain),
         }
 
-    def _save_entity(self, entity: Entity):
+    def _save_entity(self, entity: Entity) -> None:
         """保存实体到数据库"""
         # 序列化嵌入
         embedding_blob = None
@@ -489,7 +493,7 @@ class KnowledgeGraphEngine(BaseMembrane):
             ),
         )
 
-    def _save_relation(self, relation: Relation):
+    def _save_relation(self, relation: Relation) -> None:
         """保存关系到数据库"""
         self._db.execute_write(
             """
@@ -511,7 +515,7 @@ class KnowledgeGraphEngine(BaseMembrane):
             ),
         )
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[KnowledgeGraphEngine] %s", message)
 

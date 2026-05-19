@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,8 +12,16 @@ Summary: 'StateMgmt — Centralized state management for Z-Microkernel component
 Authority: nucleus/Z-Core/L1-Intent/
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# State Mgmt ≡ Module
+# 内涵 ≝ {State, Mgmt}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, StateMgmt)}
+# 功能 ⊢ {State_Mgmt, Init_State, Validate_Mgmt}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging

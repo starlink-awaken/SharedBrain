@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mail Tool ≡ Tool
+# 内涵 ≝ {Mail, Tool}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MailTool)}
+# 功能 ⊢ {Mail_Tool, Init_Mail, Validate_Tool}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: tools
@@ -14,7 +34,6 @@ and SMTP (send), with OAuth2 support for Gmail and Outlook.
 Extracted metadata is injected into FactGraph as subject-predicate-object triples.
 """
 
-from __future__ import annotations
 
 import email
 import imaplib

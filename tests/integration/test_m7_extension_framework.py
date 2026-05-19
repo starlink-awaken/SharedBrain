@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -8,10 +10,19 @@ Layer: L3
 Domain: Integration-Test
 Summary: Integration tests for Extension Framework (Phases 1-4)
 Tags: [test, extension, integration, framework]
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M7 Extension Framework ≡ Test
+# 内涵 ≝ {Test, M7, Extension, Framework}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM7ExtensionFramework)}
+# 功能 ⊢ {Test_M7, M7_Extension, Extension_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import tempfile
 from pathlib import Path

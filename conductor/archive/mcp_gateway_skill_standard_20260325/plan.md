@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: MCP Gateway & Skill Standard (TRK-029-SYS)
 
 ## Phase 1: Skill Standard & Registry [checkpoint: b5f343e]

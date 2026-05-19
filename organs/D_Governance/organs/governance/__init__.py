@@ -1,5 +1,6 @@
-"""Governance core module - SOLID-refactored URI routing."""
 from __future__ import annotations
+
+"""Governance core module - SOLID-refactored URI routing."""
 
 from .routes import register_governance_routes
 

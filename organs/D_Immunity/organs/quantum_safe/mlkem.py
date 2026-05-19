@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mlkem ≡ Module
+# 内涵 ≝ {Mlkem}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Mlkem)}
+# 功能 ⊢ {Init_Mlkem, Execute_Mlkem, Validate_Mlkem}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: organ
@@ -10,7 +30,6 @@ Uses pycryptodome when available with EXPERIMENTAL_PQC flag,
 otherwise falls back to simulation mode with security warning.
 """
 
-from __future__ import annotations
 
 import hashlib
 import secrets

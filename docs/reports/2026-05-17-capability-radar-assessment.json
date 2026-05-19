@@ -1,0 +1,142 @@
+{
+  "dimensions": [
+    "产品价值",
+    "成熟度",
+    "可用性",
+    "可运维性",
+    "治理可控性",
+    "生态扩展性"
+  ],
+  "scale": {
+    "min": 1,
+    "max": 5
+  },
+  "overall": {
+    "label": "SharedBrain Overall (2026-05-17)",
+    "scores": [4.7, 3.9, 4.0, 4.1, 4.4, 3.9],
+    "average": 4.17
+  },
+  "evidence_sources": [
+    "docs/reports/2026-05-16-capability-radar-assessment.md",
+    "docs/01-users/02-core-concepts/product-capability-map.md",
+    "docs/01-users/03-guides/comprehensive-user-guide.md",
+    "docs/01-users/03-guides/role-ecosystem-packaging.md",
+    "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+    "docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
+    "docs/04-releases/_truth/ecosystem-decision-rubric.json",
+    "docs/04-releases/_truth/ecosystem-adoption-gate.json",
+    "docs/04-releases/_truth/ecosystem-operator-readiness.json",
+    "docs/03-operations/ecosystem-productization-profile.md"
+  ],
+  "scenarios": [
+    {
+      "name": "首次接入 / First Success",
+      "scores": [5.0, 5.0, 4.8, 4.1, 4.1, 2.6],
+      "average": 4.27,
+      "evidence_summary": "CLI-first onboarding、quick start、first task 路径已经稳定，但仍主要落在 runtime core 主链。"
+    },
+    {
+      "name": "AI 任务编排 / Task Orchestration",
+      "scores": [5.0, 5.0, 4.2, 4.2, 4.2, 3.1],
+      "average": 4.28,
+      "evidence_summary": "task submit/list/status、daemon 控制面和 routed execution 依旧是最成熟主链。"
+    },
+    {
+      "name": "知识沉淀与复用 / Knowledge Reuse",
+      "scores": [5.0, 4.2, 3.4, 3.5, 4.2, 3.3],
+      "average": 3.93,
+      "evidence_summary": "memory/query 与 knowledge routing 已成形，但用户侧默认入口仍不如 task/mainline 清晰。"
+    },
+    {
+      "name": "治理与审批 / Governance Approval",
+      "scores": [4.2, 3.6, 3.5, 4.0, 5.0, 2.4],
+      "average": 3.78,
+      "evidence_summary": "审批与 governance gate 很强，但用户体验和默认入口仍偏专业化。"
+    },
+    {
+      "name": "运行监控与恢复 / Runtime Ops",
+      "scores": [5.0, 3.6, 4.2, 5.0, 4.2, 2.5],
+      "average": 4.08,
+      "evidence_summary": "pulse/health/runbook 形成了较强 CLI-first 运维面，生态联动仍相对较弱。"
+    },
+    {
+      "name": "插件接入 / Plugin Onboarding",
+      "scores": [4.4, 3.8, 4.4, 3.8, 4.3, 4.8],
+      "average": 4.25,
+      "evidence_summary": "manifest、starter-kit、guided show 与 recommend 已让 plugin onboarding 更接近产品级入口。"
+    },
+    {
+      "name": "外部桥接 / MCP Bridge",
+      "scores": [4.4, 3.6, 4.1, 3.9, 4.2, 4.8],
+      "average": 4.17,
+      "evidence_summary": "MCP 作为 bounded bridge 的定位更清晰，但默认上手仍受运行条件与边界理解影响。"
+    },
+    {
+      "name": "联邦拓扑扩展 / Federation Rollout",
+      "scores": [4.6, 3.2, 3.0, 4.3, 4.8, 4.9],
+      "average": 4.13,
+      "evidence_summary": "federation 的治理和拓扑价值很高，但成熟度与日常可用性仍明显低于 runtime 主链。"
+    }
+  ],
+  "functions": [
+    {
+      "name": "任务与编排",
+      "scores": [5.0, 5.0, 4.3, 4.2, 4.2, 3.1],
+      "average": 4.3,
+      "evidence_summary": "核心任务主链仍是最稳定、最容易交付的功能族。"
+    },
+    {
+      "name": "路由与控制面",
+      "scores": [5.0, 5.0, 3.7, 4.2, 4.4, 4.1],
+      "average": 4.4,
+      "evidence_summary": "BOS-URI、daemon/control plane 和命令路由一致性很强。"
+    },
+    {
+      "name": "记忆与知识",
+      "scores": [5.0, 4.2, 3.4, 3.5, 4.2, 3.3],
+      "average": 3.93,
+      "evidence_summary": "能力存在感高，但用户默认发现路径仍有继续产品化空间。"
+    },
+    {
+      "name": "观测与运维",
+      "scores": [4.4, 3.7, 4.2, 5.0, 4.2, 2.5],
+      "average": 4.0,
+      "evidence_summary": "运维证据链强，拓扑/生态面的联动展示仍可继续加强。"
+    },
+    {
+      "name": "治理与审批",
+      "scores": [4.2, 3.6, 3.5, 4.0, 5.0, 2.4],
+      "average": 3.78,
+      "evidence_summary": "治理强，但用户侧表达和普适性仍偏窄。"
+    },
+    {
+      "name": "CLI 与上手体验",
+      "scores": [4.7, 4.0, 4.6, 3.8, 4.3, 3.9],
+      "average": 4.22,
+      "evidence_summary": "recent quickstart、guided show、recommend 让第一跳体验显著改善。"
+    },
+    {
+      "name": "生态包装与扩展",
+      "scores": [4.5, 3.8, 4.2, 3.8, 4.3, 4.9],
+      "average": 4.25,
+      "evidence_summary": "plugin/MCP/federation 的 source-map、starter-kit、adoption gate 已形成体系化骨架。"
+    },
+    {
+      "name": "联邦与网关",
+      "scores": [4.6, 3.5, 3.4, 4.3, 4.7, 4.9],
+      "average": 4.23,
+      "evidence_summary": "联邦是高价值增长面，但仍需要更强的易用性和产品包装。"
+    }
+  ],
+  "delta_from_2026_05_16": {
+    "overall": {
+      "产品价值": 0.1,
+      "成熟度": 0.2,
+      "可用性": 0.6,
+      "可运维性": 0.3,
+      "治理可控性": 0.2,
+      "生态扩展性": 0.9
+    },
+    "summary": "delta 主要来自 ecosystem onboarding、guided next-step UX、surface recommendation、decision rubric 与相关治理真值的落地。"
+  }
+}

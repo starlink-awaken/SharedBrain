@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Personal Research Assistant — 场景设计规范
 
 > **分布式个人知识闭环系统** — 从多源数据采集、知识图谱构建、跨会话回忆到自主进化的完整闭环

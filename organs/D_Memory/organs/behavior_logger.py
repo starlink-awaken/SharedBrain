@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -13,8 +15,16 @@ BOS-URI:
   - bos://memory/behavior/summary → get_user_activity_summary
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Behavior Logger ≡ Module
+# 内涵 ≝ {Behavior, Logger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, BehaviorLogger)}
+# 功能 ⊢ {Behavior_Logger, Init_Behavior, Validate_Logger}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging

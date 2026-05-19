@@ -30,6 +30,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install pyyaml
 
+      - name: Enforce Wave-B gate (audit mode)
+        run: |
+          python3 scripts/governance/enforce_wave_b_gate.py --mode audit --format text
+
       - name: 运行扫描
         run: |
           python -m docs.tools.cli scan \

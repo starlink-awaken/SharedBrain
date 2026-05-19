@@ -7,7 +7,7 @@ from organs.D_Memory.organs.session_storage import RoleWorkerSession as RoleWork
 from organs.D_Memory.organs.session_storage import SessionStorage as SessionStorage
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: object) -> None: ...
 
 class EnhancedSessionAdapter(BaseMembrane):
     @staticmethod

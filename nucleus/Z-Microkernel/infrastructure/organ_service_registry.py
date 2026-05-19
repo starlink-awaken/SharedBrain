@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Z-Microkernel
 Summary: 'OrganServiceRegistry: Decoupled service discovery for B-OS organs.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Organ Service Registry ≡ Service
+# 内涵 ≝ {Organ, Service, Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, OrganServiceRegistry)}
+# 功能 ⊢ {Organ_Service, Service_Registry, Registry_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from collections.abc import Callable

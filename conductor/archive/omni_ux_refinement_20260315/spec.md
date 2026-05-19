@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 全域体验升维与架构淬炼 (Omni-UX & Architecture Refinement)
 
 ## 1. Overview

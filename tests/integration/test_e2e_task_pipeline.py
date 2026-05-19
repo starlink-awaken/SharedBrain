@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test E2e Task Pipeline ≡ Test
+# 内涵 ≝ {Test, E2e, Task, Pipeline}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestE2eTaskPipeline)}
+# 功能 ⊢ {Test_E2e, E2e_Task, Task_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: integration-test
@@ -9,7 +29,6 @@ Verifies the full lifecycle: submit → worker picks up → executes → result
 stored → retrievable.
 """
 
-from __future__ import annotations
 
 import asyncio
 import json

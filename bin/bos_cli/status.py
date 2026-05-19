@@ -1,5 +1,24 @@
 from __future__ import annotations
 
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Status ≡ Module
+# 内涵 ≝ {Status}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Status)}
+# 功能 ⊢ {Init_Status, Execute_Status, Validate_Status}
+# =============================================================================
+
+
 # ---
 # Type: Tool
 # Status: ACTIVE
@@ -32,6 +51,10 @@ from datetime import date
 from pathlib import Path
 from types import ModuleType
 from typing import Protocol, cast
+
+from organs.D_Monitoring.organs.system_status import (
+    collect_system_status as _collect_system_status,
+)
 
 from .bootstrap import PROJECT_ROOT
 
@@ -470,145 +493,8 @@ def _probe_federation() -> dict[str, object]:
 
 
 def collect_system_status(verbose: bool = False) -> dict[str, object]:
-    """Collect all system health data (always returns a dict, never raises).
-
-    UX-03: When the daemon is online, uses real /health data rather than
-    filesystem estimates.  When offline, labels estimated values clearly.
-    """
-    metrics = _probe_metrics()
-    alerts = _probe_alerts()
-    workers = _probe_workers()
-    gate = _probe_last_gate_review()
-    evolution = _probe_evolution()
-    discovered_tests = _discover_test_inventory()
-    federation = _probe_federation()
-
-    # UX-03: quick daemon probe (non-blocking, 1.5 s timeout)
-    daemon_probe = _probe_daemon_health()
-    daemon_online: bool = bool(daemon_probe.get("online", False))
-    raw_daemon_data = daemon_probe.get("data", {})
-    daemon_data: dict[str, object] = raw_daemon_data if isinstance(raw_daemon_data, dict) else {}
-
-    # UX-03: real port status (socket-level, not HTTP)
-    port_status = _probe_ports()
-
-    live_domain_maturity = _compute_domain_maturity()
-    # UX-03: domain count from actual filesystem, not hardcoded constant
-    configured_domains = _count_configured_domains()
-    active_domains = sum(
-        1 for d in live_domain_maturity.values() if _coerce_int(d["maturity_pct"]) > 0
-    )
-    avg_maturity = round(
-        sum(_coerce_int(d["maturity_pct"]) for d in live_domain_maturity.values())
-        / max(len(live_domain_maturity), 1)
-    )
-    daemon_status = str(daemon_data.get("status", "")).upper()
-    if daemon_online:
-        overall_health = (
-            daemon_status if daemon_status in {"HEALTHY", "DEGRADED", "UNHEALTHY"} else "HEALTHY"
-        )
-    else:
-        # Runtime health should reflect the live system, not repository file counts.
-        overall_health = "DEGRADED"
-
-    domains_detail: list[dict[str, object]] = [
-        {
-            "name": k,
-            "maturity_pct": _coerce_int(v["maturity_pct"]),
-            "phase": v["phase"],
-            "note": v["note"],
-            "bar": _progress_bar(_coerce_int(v["maturity_pct"])),
-        }
-        for k, v in live_domain_maturity.items()
-    ]
-
-    # UX-03: label tests_status honestly based on daemon availability
-    if daemon_online:
-        # Prefer daemon-reported test status when available
-        tests_status: str = str(daemon_data.get("tests_status", "unverified"))
-        uptime: object = daemon_data.get("uptime_seconds", "online")
-    else:
-        tests_status = "unverified"
-        uptime = "offline"
-
-    # Read version from version.json at project root
-    import json as _json
-
-    _version_str = "?"
-    try:
-        _vpath = PROJECT_ROOT / "version.json"
-        _version_str = _json.loads(_vpath.read_text()).get("version", "?")
-    except (json.JSONDecodeError, ValueError, OSError):
-        pass
-
-    # Load real system metrics from MetricsOracle
-    health_score = 0.0
-    api_success_rate = 1.0
-    try:
-        from nucleus.Z_Microkernel.engine.metrics_oracle import MetricsOracle
-
-        oracle = MetricsOracle()
-        health_score = oracle.get_system_health_score()
-        api_success_rate = oracle.get_api_success_rate()
-    except (ImportError, AttributeError):
-        pass
-
-    status: dict[str, object] = {
-        "health": overall_health,
-        "health_score": health_score,
-        "api_success_rate": api_success_rate,
-        "daemon_online": daemon_online,
-        "version": {"version": _version_str},
-        "domains_configured": configured_domains,
-        "domains_active": active_domains,
-        "domains_total": configured_domains,  # truth from filesystem
-        "uptime": uptime,
-        "tests_status": tests_status,
-        "tests_discovered": discovered_tests,
-        "tests_note": "" if daemon_online else "[daemon offline — run count unavailable]",
-        "avg_maturity_pct": avg_maturity,
-        "domains": domains_detail,
-        "ports": {
-            "api": {"port": _API_PORT, "listening": port_status.get(_API_PORT, False)},
-            "mcp": {"port": _MCP_PORT, "listening": port_status.get(_MCP_PORT, False)},
-            "health": {
-                "port": _HEALTH_PORT,
-                "listening": port_status.get(_HEALTH_PORT, False),
-            },
-        },
-        "alerts": {
-            "active": alerts.get("active_count", 0),
-            "subsystem_available": alerts.get("available", False),
-        },
-        "workers": {
-            "count": workers.get("count", 0),
-            "subsystem_available": workers.get("available", False),
-        },
-        "metrics": {
-            "subsystem_available": metrics.get("available", False),
-        },
-        "last_gate_review": gate.get("last_file"),
-        "evolution": {
-            "available": evolution.get("available", False),
-            "archetypes": evolution.get("archetypes", 0),
-            "adrs": evolution.get("adrs", 0),
-            "success_rate_pct": evolution.get("success_rate_pct", 0.0),
-            "knowledge_entries": evolution.get("knowledge_entries", 0),
-        },
-        "federation": federation,
-    }
-
-    if verbose:
-        status["probes"] = {
-            "metrics": metrics,
-            "alerts": alerts,
-            "workers": workers,
-            "gate_review": gate,
-            "evolution": evolution,
-            "daemon": daemon_probe,
-        }
-
-    return status
+    """Collect all system health data via the shared monitoring seam."""
+    return _collect_system_status(verbose=verbose)
 
 
 # ---------------------------------------------------------------------------

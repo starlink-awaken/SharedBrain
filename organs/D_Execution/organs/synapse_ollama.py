@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -127,7 +129,7 @@ class OllamaSynapse(BaseMembrane):
             }
         return {"status": "error", "message": res.get("message", "Unknown error")}
 
-    def sync_to_gateway(self):
+    def sync_to_gateway(self) -> None:
         """将本地发现的模型同步至 CognitiveGateway"""
         models = self.discover_models()
         if not models:

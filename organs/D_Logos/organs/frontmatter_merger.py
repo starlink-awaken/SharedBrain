@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Frontmatter Merger ≡ Module
+# 内涵 ≝ {Frontmatter, Merger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FrontmatterMerger)}
+# 功能 ⊢ {Frontmatter_Merger, Init_Frontmatter, Validate_Merger}
+# =============================================================================
+
 # ---
 # Type: Module
 # Status: ACTIVE
@@ -18,7 +38,6 @@ Usage:
     python3 organs/D_Logos/organs/frontmatter_merger.py --batch docs/20-architecture/ --dry-run
 """
 
-from __future__ import annotations
 
 import argparse
 import json

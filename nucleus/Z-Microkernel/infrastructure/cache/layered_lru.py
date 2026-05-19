@@ -4,8 +4,18 @@ Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Summary: Layered LRU Cache with memory bounds protection.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Layered Lru ≡ Module
+# 内涵 ≝ {Layered, Lru}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LayeredLru)}
+# 功能 ⊢ {Layered_Lru, Init_Layered, Validate_Lru}
+# =============================================================================
+
 
 import collections
 import logging

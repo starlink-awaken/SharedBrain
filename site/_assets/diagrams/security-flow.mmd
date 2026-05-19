@@ -1,0 +1,29 @@
+flowchart TB
+    A[Incoming Request] --> B{Authentication}
+    B -->|Invalid| C[Reject 401]
+    B -->|Valid| D{Authorization}
+    
+    D -->|Forbidden| E[Reject 403]
+    D -->|Allowed| F{Input Validation}
+    
+    F -->|Invalid| G[Reject 400]
+    F -->|Valid| H{Rate Limit}
+    
+    H -->|Exceeded| I[Reject 429]
+    H -->|OK| J{Threat Check}
+    
+    J -->|Threat| K[Quarantine]
+    J -->|Safe| L[Execute]
+    
+    L --> M{Output Validation}
+    M -->|Invalid| N[Sanitize]
+    M -->|Valid| O[Return Response]
+    
+    N --> O
+    
+    style C fill:#FFCDD2
+    style E fill:#FFCDD2
+    style G fill:#FFCDD2
+    style I fill:#FFCDD2
+    style K fill:#FFE082
+    style O fill:#C8E6C9

@@ -1,0 +1,13 @@
+{
+  "id": "ecos-perception-b73bd751ca21",
+  "topic": "state.changed",
+  "publisher": "CAPTURE_WATCHER",
+  "payload": "{\"summary\": \"NEW: report - 20260513-105611_三医_ZH.md\", \"detail\": \"{\\\"path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-105611_三医_ZH.md\\\", \\\"sha256\\\": \\\"b73bd751ca212318f355e5248d1a0713c898c5952e0b18aca2f0f7e1e61f426a\\\", \\\"size\\\": 4583, \\\"mtime\\\": \\\"2026-05-13T10:57:00.132539+08:00\\\", \\\"detected_at\\\": \\\"2026-05-14T00:27:13.361664+08:00\\\", \\\"classification\\\": \\\"report\\\", \\\"readability\\\": {\\\"size\\\": 4583, \\\"approx_lines\\\": 16, \\\"has_structure\\\": true, \\\"is_readable\\\": true}, \\\"full_path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-105611_三医_ZH.md\\\"}\", \"payload\": \"{\\\"summary\\\": \\\"NEW: report - 20260513-105611_三医_ZH.md\\\", \\\"detail\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-105611_三医_ZH.md\\\\\\\", \\\\\\\"sha256\\\\\\\": \\\\\\\"b73bd751ca212318f355e5248d1a0713c898c5952e0b18aca2f0f7e1e61f426a\\\\\\\", \\\\\\\"size\\\\\\\": 4583, \\\\\\\"mtime\\\\\\\": \\\\\\\"2026-05-13T10:57:00.132539+08:00\\\\\\\", \\\\\\\"detected_at\\\\\\\": \\\\\\\"2026-05-14T00:27:13.361664+08:00\\\\\\\", \\\\\\\"classification\\\\\\\": \\\\\\\"report\\\\\\\", \\\\\\\"readability\\\\\\\": {\\\\\\\"size\\\\\\\": 4583, \\\\\\\"approx_lines\\\\\\\": 16, \\\\\\\"has_structure\\\\\\\": true, \\\\\\\"is_readable\\\\\\\": true}, \\\\\\\"full_path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-105611_三医_ZH.md\\\\\\\"}\\\", \\\"action_required\\\": \\\"EXECUTE\\\", \\\"confidence\\\": 0.9, \\\"risk_level\\\": \\\"LOW\\\", \\\"priority\\\": \\\"P2\\\"}\", \"ecos_seq\": 40, \"ecos_timestamp\": \"2026-05-14T00:27:13.361664+08:00\"}",
+  "published_at": "2026-05-14T00:27:13.361664+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "perception-b73bd751ca21"
+  }
+}

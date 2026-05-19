@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Async Utils Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Async, Utils, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAsyncUtilsImportHygiene)}
+# 功能 ⊢ {Test_Async, Async_Utils, Utils_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import re
 from pathlib import Path

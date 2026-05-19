@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -16,13 +18,12 @@ Tags:
 ---
 """
 
-from __future__ import annotations
 
 import ast
 import logging
 import math
 import time
-from typing import Any
+from typing import Any, Protocol
 
 _log = logging.getLogger(__name__)
 
@@ -63,6 +64,10 @@ _RECENCY_HALF_LIFE = 3600.0
 #: Escalation threshold — if top-two scores are within this ratio, escalate.
 _ESCALATION_THRESHOLD_NORMAL = 0.10  # 10 % relative gap
 _ESCALATION_THRESHOLD_CRITICAL = 0.20  # 20 % for nucleus / rules files
+
+
+class _LLMProvider(Protocol):
+    def generate(self, prompt: str) -> object: ...
 
 
 class DeterministicConflictResolver:
@@ -286,7 +291,7 @@ class DeterministicConflictResolver:
         self,
         vision_id: str,
         tasks: list[dict[str, Any]],
-        llm_provider: Any | None = None,
+        llm_provider: _LLMProvider | None = None,
     ) -> dict[str, Any]:
         """Attempt LLM-based review, fall back to deterministic rules.
 

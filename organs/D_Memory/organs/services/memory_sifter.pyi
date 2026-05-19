@@ -11,7 +11,7 @@ from organs.D_Memory.organs.services.prompts import (
 )
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: object) -> None: ...
 
 class MemorySifter(BaseMembrane):
     proxy_model: Incomplete

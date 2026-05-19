@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Agent 知识与记忆系统设计
 
 来源: https://zhuanlan.zhihu.com/p/2016902755738992997

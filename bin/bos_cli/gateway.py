@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gateway ≡ Module
+# 内涵 ≝ {Gateway}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Gateway)}
+# 功能 ⊢ {Init_Gateway, Execute_Gateway, Validate_Gateway}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # B-OS Gateway CLI Surface

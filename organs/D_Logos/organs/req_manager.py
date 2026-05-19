@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -23,27 +25,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -149,7 +151,7 @@ class TraceabilityMatrix:
 class RequirementManager(BaseMembrane):
     """需求管理器"""
 
-    def __init__(self, root: Path):
+    def __init__(self, root: Path) -> None:
         super().__init__(metadata_path="organs/D-Logos/organs/req_manager.py")
         self.root = root
         self.requirements: dict[str, Requirement] = {}
@@ -235,7 +237,7 @@ class RequirementManager(BaseMembrane):
         _log.info("✅ 需求已创建: {req_id} - {title}")
         return req
 
-    def update_requirement(self, req_id: str, **kwargs) -> Requirement | None:
+    def update_requirement(self, req_id: str, **kwargs: object) -> Requirement | None:
         """更新需求"""
         if req_id not in self.requirements:
             _log.info("❌ 需求不存在: {req_id}")
@@ -381,7 +383,7 @@ class RequirementManager(BaseMembrane):
         _log.info("✅ 从 {md_file.name} 提取了 {len(reqs)} 个需求")
         return reqs
 
-    def export_json(self, output_path: Path):
+    def export_json(self, output_path: Path) -> None:
         """导出需求到 JSON"""
         data = {
             "requirements": [
@@ -433,7 +435,7 @@ class RequirementManager(BaseMembrane):
         next_num = max(existing_ids) + 1 if existing_ids else 1
         return f"REQ-{next_num:03d}"
 
-    def load_requirements(self):
+    def load_requirements(self) -> None:
         """加载需求"""
         req_file = self.requirements_dir / "requirements.json"
         if req_file.exists():
@@ -460,6 +462,6 @@ class RequirementManager(BaseMembrane):
                     self.requirements[req.id] = req
                 _log.info("✅ 已加载 {len(req_list)} 个需求")
 
-    def save_requirements(self):
+    def save_requirements(self) -> None:
         """保存需求"""
         self.export_json(self.requirements_dir / "requirements.json")

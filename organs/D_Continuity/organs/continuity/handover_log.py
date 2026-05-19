@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: 'Handover logging for federated node transitions.'
 Authority: organs/D-Continuity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Handover Log ≡ Module
+# 内涵 ≝ {Handover, Log}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HandoverLog)}
+# 功能 ⊢ {Handover_Log, Init_Handover, Validate_Log}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -36,7 +46,7 @@ class HandoverLog(BaseMembrane):
     记录节点间的 Baton（交接棒）传递事件，用于追踪任务在手写节点间的流转。
     """
 
-    def __init__(self, db_path: str = "data/db/core/handover.db"):
+    def __init__(self, db_path: str = "data/db/core/handover.db") -> None:
         """初始化交接日志
 
         Args:

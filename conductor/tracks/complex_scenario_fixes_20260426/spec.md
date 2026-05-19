@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Remediation of Complex Execution Scenario Bugs
 
 ## Overview

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Unified Metrics Facade ≡ Module
+# 内涵 ≝ {Unified, Metrics, Facade}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UnifiedMetricsFacade)}
+# 功能 ⊢ {Unified_Metrics, Metrics_Facade, Facade_Init}
+# =============================================================================
+
 """
 ---
 domain: D-Monitoring
@@ -12,7 +32,6 @@ Summary: UnifiedMetricsFacade - bridges D-Harvest and D-Monitoring observability
 MetricsCollector/GrafanaExporter 的指标输出，对外提供单一 /metrics HTTP 端点。
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -166,7 +185,7 @@ class UnifiedMetricsFacade(BaseMembrane):
             except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
                 _log.debug("[UnifiedMetricsFacade] record_harvest failed: %s", e)
 
-    def get_stats(self, endpoint: str, window_minutes: int = 5) -> Any:
+    def get_stats(self, endpoint: str, window_minutes: int = 5) -> object:
         """代理 D-Monitoring MetricsCollector.get_stats()。"""
         self._ensure_init()
         if self._monitoring_metrics is not None:

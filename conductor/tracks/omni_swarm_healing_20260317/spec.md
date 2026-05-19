@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)
 
 ## Overview

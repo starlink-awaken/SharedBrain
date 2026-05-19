@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,8 +10,16 @@ Layer: L3
 Summary: 'Unit tests for ClosureTableIndex – O(1) FactGraph ancestor/descendant queries'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Fact Graph Index ≡ Test
+# 内涵 ≝ {Test, Fact, Graph, Index}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestFactGraphIndex)}
+# 功能 ⊢ {Test_Fact, Fact_Graph, Graph_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Tests: ClosureTableIndex

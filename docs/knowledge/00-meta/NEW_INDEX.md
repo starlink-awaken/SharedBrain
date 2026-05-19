@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain 知识库索引
 
 **最后更新**: 2026-03-25 | **版本**: 2.0 | **总计**: 40+ 篇
@@ -32,7 +37,7 @@
 - [长运行设计](../03-harness/patterns/long_running_design.md)
 
 ### Memory 必读
-- [四层架构](../04-memory/architecture/four_layer_arch.md)
+- 四层架构
 - [Zettelkasten](../04-memory/implementations/zettelkasten_a_mem.md)
 - [Self-RAG](../03-harness/systems/self_rag.md)
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # D-Memory Code Map
 
 > Knowledge storage, RAG, and retrieval system
@@ -212,7 +217,7 @@ memory.cache.max_size = 50000
 
 ## Related Architecture
 
-- [Knowledge Harvest](../25-implementation/knowledge-harvest-architecture-2026.md)
+- Knowledge Harvest
 - [Universal Synapse](../20-architecture/29-universal-synapse-architecture.md)
 
 ---

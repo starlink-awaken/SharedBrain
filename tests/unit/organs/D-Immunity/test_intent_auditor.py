@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Copilot'
 Layer: L3
 Summary: 'Focused unit coverage for IntentAuditor drift-score parsing and blocking.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Intent Auditor ≡ Test
+# 内涵 ≝ {Test, Intent, Auditor}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestIntentAuditor)}
+# 功能 ⊢ {Test_Intent, Intent_Auditor, Auditor_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 

@@ -6,8 +6,18 @@ Type: test
 Status: active
 Layer: D-Execution
 Summary: Unit tests for TaskStore persistence and Hatcher cancel/drain integration.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Task Store ≡ Test
+# 内涵 ≝ {Test, Task, Store}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestTaskStore)}
+# 功能 ⊢ {Test_Task, Task_Store, Store_Init}
+# =============================================================================
+
 
 import threading
 from unittest.mock import MagicMock, patch
@@ -15,7 +25,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
-from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState, TaskStore
+from organs.D_Execution.organs.engine.task_store import (
+    TaskRecord,
+    TaskState,
+    TaskStore,
+    _apply_transition_updates,
+)
 
 # ═════════════════════════════════════════════════════════════════════════════
 # TaskStore CRUD
@@ -135,6 +150,24 @@ class TestTaskStoreTransitions:
         rec = self.store.get("t-r")
         assert rec is not None
         assert rec.result == "ok"
+
+
+class TestTaskStoreTransitionHelpers:
+    def test_apply_transition_updates_limits_mutated_fields(self) -> None:
+        record = TaskRecord(task_id="t-helper", intent="helper")
+
+        _apply_transition_updates(
+            record,
+            {
+                "result": "ok",
+                "worker_id": "worker-1",
+                "metadata": {"ignored": True},
+            },
+        )
+
+        assert record.result == "ok"
+        assert record.worker_id == "worker-1"
+        assert record.metadata == {}
 
 
 # ═════════════════════════════════════════════════════════════════════════════

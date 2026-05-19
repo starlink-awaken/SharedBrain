@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -64,3 +65,28 @@ def test_mapping_semantic_similarity(mapper):
         assert mappings[0].confidence > 0.8
         assert mappings[0].source_entity_id == "U1"
         assert mappings[0].target_entity_id == "A1"
+
+
+def test_create_mapping_rejects_invalid_entities_contract(mapper):
+    with pytest.raises(TypeError):
+        mapper.create_mapping(
+            source_domain="A",
+            target_domain="B",
+            source_knowledge={"entities": "not-a-list"},
+            target_knowledge={"entities": []},
+            mapping_type="structural",
+            context={},
+        )
+
+
+def test_create_mapping_accepts_empty_knowledge_payloads(mapper):
+    result = mapper.create_mapping(
+        source_domain="A",
+        target_domain="B",
+        source_knowledge={"entities": [], "relations": []},
+        target_knowledge={"entities": [], "relations": []},
+        mapping_type="structural",
+        context={},
+    )
+    assert result.entity_mappings == 0
+    assert result.relation_mappings == 0

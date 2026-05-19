@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alert Aggregator ≡ Module
+# 内涵 ≝ {Alert, Aggregator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AlertAggregator)}
+# 功能 ⊢ {Alert_Aggregator, Init_Alert, Validate_Aggregator}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -19,7 +39,6 @@ Provides intelligent alert management:
 - Multi-channel notification routing
 """
 
-from __future__ import annotations
 
 import hashlib
 import logging
@@ -277,7 +296,7 @@ class AlertAggregator(BaseMembrane):
         with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
-    def _conn(self):
+    def _conn(self) -> object:
         """Get a managed database connection."""
         return managed_connection(sqlite3.connect(self._db_path))
 

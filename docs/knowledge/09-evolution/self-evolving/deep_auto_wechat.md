@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 别神化AutoResearch：真正的科研藏在另一条路上
 
 **标签**: deep, agent, research

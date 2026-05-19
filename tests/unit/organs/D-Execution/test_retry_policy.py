@@ -9,8 +9,18 @@ Summary: Unit tests for RetryPolicy, RetryState, RetryExhaustedError and
   hatcher retry integration.
 Owner: SharedBrain
 Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Retry Policy ≡ Test
+# 内涵 ≝ {Test, Retry, Policy}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestRetryPolicy)}
+# 功能 ⊢ {Test_Retry, Retry_Policy, Policy_Init}
+# =============================================================================
+
 
 import time
 from unittest.mock import MagicMock, patch

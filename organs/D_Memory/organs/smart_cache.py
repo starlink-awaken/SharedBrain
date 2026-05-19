@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -92,7 +93,7 @@ class CacheEntry:
 class SmartCacheManager(BaseMembrane):
     """智能缓存管理器 - 基于使用频率和数据大小的自适应缓存"""
 
-    def __init__(self, db_path: str = None, max_size_mb: int = 100):
+    def __init__(self, db_path: str | None = None, max_size_mb: int = 100) -> None:
         """
         初始化智能缓存管理器
 
@@ -110,7 +111,7 @@ class SmartCacheManager(BaseMembrane):
         self._db = SQLiteRelationalProvider(self.db_path)
         self.initialize()
 
-    def _ensure_db(self):
+    def _ensure_db(self) -> None:
         """Initialize DB connection and apply pragmas."""
         self._db.connect()
         self._db.execute("PRAGMA busy_timeout=30000")
@@ -184,7 +185,7 @@ class SmartCacheManager(BaseMembrane):
         except SQLiteError:
             _log.info("⚠️ [Cache] Failed to load cache: {e}")
 
-    def get(self, key: str) -> Any | None:
+    def get(self, key: str) -> object | None:
         """
         获取缓存值
 
@@ -209,7 +210,7 @@ class SmartCacheManager(BaseMembrane):
 
         return entry.value
 
-    def set(self, key: str, value: Any, ttl: int = 600) -> bool:
+    def set(self, key: str, value: object, ttl: int = 600) -> bool:
         """
         设置缓存值
 

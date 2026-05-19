@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Storage ≡ Module
+# 内涵 ≝ {Storage}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Storage)}
+# 功能 ⊢ {Init_Storage, Execute_Storage, Validate_Storage}
+# =============================================================================
+
 """
 ---
 Type: Interface
@@ -11,7 +31,6 @@ Keywords: [storage, contract, protocol]
 B-OS Storage Layer Contract — defines standard interface all storage organs must follow.
 """
 
-from __future__ import annotations
 
 from typing import Any, Protocol, runtime_checkable
 

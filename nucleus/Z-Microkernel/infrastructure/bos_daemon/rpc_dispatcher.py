@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rpc Dispatcher ≡ Module
+# 内涵 ≝ {Rpc, Dispatcher}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, RpcDispatcher)}
+# 功能 ⊢ {Rpc_Dispatcher, Init_Rpc, Validate_Dispatcher}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: infrastructure
 # status: active
 # ---
-from __future__ import annotations
 
 """JSON-RPC dispatch logic, request routing, and method resolution.
 
@@ -12,8 +31,6 @@ functions are mounted on an :class:`~fastapi.APIRouter` that the thin
 ``api.py`` orchestrator includes into the main FastAPI application.
 """
 
-import importlib
-import inspect
 import sqlite3
 from typing import Any, cast
 
@@ -23,16 +40,13 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
+from .execution_fallback_facade import dispatch_execution_coordinator_fallback
+from .rpc_dispatch_result import finalize_dispatch_result
 
 router = APIRouter()
 
 # HTTPBearer security scheme for /bos/rpc endpoint
 security = HTTPBearer(auto_error=False)
-_EXECUTION_FALLBACK_ALLOWLIST = frozenset(
-    {
-        "bos://execution/swarm/governance_action",
-    }
-)
 
 
 def verify_api_key(
@@ -84,63 +98,8 @@ class SessionCreateRequest(BaseModel):
 
 
 async def _fallback_execution_dispatch(uri: str, params: dict[str, Any]) -> dict[str, Any] | None:
-    """Call ExecutionCoordinator directly when execution route registration is degraded."""
-    try:
-        coordinator = importlib.import_module(
-            "organs.D_Execution.organs.execution_coordinator"
-        ).Coordinator
-        result = coordinator.call(uri, params)
-        if inspect.isawaitable(result):
-            result = await result
-        if isinstance(result, dict):
-            return cast(dict[str, Any], result)
-        return None
-    except (ImportError, AttributeError, TypeError, ValueError, RuntimeError):
-        return None
-
-
-def _is_explicit_execution_fallback_candidate(result: Any, uri: str) -> bool:
-    """Return True only for explicitly allowlisted unresolved execution URIs."""
-    if uri not in _EXECUTION_FALLBACK_ALLOWLIST:
-        return False
-    if not isinstance(result, dict) or result.get("status") != "error":
-        return False
-    if str(result.get("code", "")).strip() != "uri_unresolved":
-        return False
-    detail = result.get("detail")
-    if not isinstance(detail, dict):
-        return False
-    if str(detail.get("reason", "")).strip() != "route_unresolved":
-        return False
-    unresolved_uri = str(detail.get("uri", "")).strip()
-    return unresolved_uri == uri
-
-
-def _annotate_execution_fallback(result: dict[str, Any]) -> dict[str, Any]:
-    """Attach explicit metadata when execution coordinator fallback is used."""
-    annotated = dict(result)
-    existing_meta = annotated.get("meta")
-    meta = dict(existing_meta) if isinstance(existing_meta, dict) else {}
-    meta["dispatch_path"] = "execution_coordinator_fallback"
-    annotated["meta"] = meta
-    return annotated
-
-
-def _execution_fallback_unavailable_error(uri: str, result: dict[str, Any]) -> dict[str, Any]:
-    """Return an explicit error when an allowlisted fallback attempt produces no result."""
-    return _api._error_response(
-        "rpc_dispatch_error",
-        "Execution fallback unavailable for allowlisted URI",
-        component="bos_daemon.rpc",
-        hint="Restore execution route registration or execution coordinator fallback wiring.",
-        detail={
-            "uri": uri,
-            "fallback_allowed": True,
-            "fallback_attempted": True,
-            "dispatch_path": "execution_coordinator_fallback_unavailable",
-            "raw_result": result,
-        },
-    )
+    """Route degraded execution fallback through the local facade boundary."""
+    return await dispatch_execution_coordinator_fallback(uri, params)
 
 
 async def _dispatch_rpc(req: RpcRequest) -> Any:
@@ -166,34 +125,15 @@ async def _dispatch_rpc(req: RpcRequest) -> Any:
             dispatch_path = "control_plane_gate"
             dispatch_outcome = "gated"
             return gate_error
-        dispatch_result = router_inst.call(req.uri, params)
-        result: Any
-        if inspect.isawaitable(dispatch_result):
-            result = await dispatch_result
-        else:
-            result = dispatch_result
-        if _is_explicit_execution_fallback_candidate(result, req.uri):
-            fallback = await _fallback_execution_dispatch(req.uri, params)
-            if fallback is not None:
-                _api._log.warning(
-                    "Execution RPC fallback engaged for allowlisted URI %s",
-                    req.uri,
-                )
-                dispatch_path = "execution_coordinator_fallback"
-                result = _annotate_execution_fallback(fallback)
-            else:
-                _api._log.warning(
-                    "Execution RPC fallback unavailable for allowlisted URI %s",
-                    req.uri,
-                )
-                dispatch_path = "execution_coordinator_fallback_unavailable"
-                dispatch_outcome = "error"
-                result = _execution_fallback_unavailable_error(req.uri, result)
-        if isinstance(result, dict) and result.get("status") == "approval_required":
-            dispatch_outcome = "approval_required"
-            stage_router_approval_proposal(uri=req.uri, params=params, approval_result=result)
-        if isinstance(result, dict) and result.get("status") == "error":
-            dispatch_outcome = "error"
+        result, dispatch_path, dispatch_outcome = await finalize_dispatch_result(
+            uri=req.uri,
+            params=params,
+            dispatch_result=router_inst.call(req.uri, params),
+            fallback_execution_dispatch=_fallback_execution_dispatch,
+            stage_router_approval_proposal=stage_router_approval_proposal,
+            log_warning=_api._log.warning,
+            error_response=_api._error_response,
+        )
         if isinstance(result, dict):
             return _api._normalize_error_result(result, component="bos_daemon.rpc")
         return result

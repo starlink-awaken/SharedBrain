@@ -1,7 +1,6 @@
 import time
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
 
 from _typeshed import Incomplete
 
@@ -19,7 +18,7 @@ class ValidationResult:
     is_valid: bool = ...
     score: float = ...
     issues: list[str] = field(default_factory=list)
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
     status: ValidationStatus = ...
     model_id: str = ...
     computed_hash: str = ...
@@ -27,7 +26,7 @@ class ValidationResult:
     signature_valid: bool = ...
     message: str = ...
     timestamp: float = field(default_factory=time.time)
-    def to_dict(self) -> dict[str, Any]: ...
+    def to_dict(self) -> dict[str, object]: ...
 
 class ModelValidator(BaseMembrane):
     mode: Incomplete
@@ -39,8 +38,8 @@ class ModelValidator(BaseMembrane):
         cache_dir: str | None = None,
         signature_verification: str | None = None,
         trusted_registry_url: str | None = None,
-        **_: Any,
+        **_: object,
     ) -> None: ...
     def validate(
-        self, model_path: str, model_id: str, expected_hash: str | None = None, **_: Any
+        self, model_path: str, model_id: str, expected_hash: str | None = None, **_: object
     ) -> ValidationResult: ...

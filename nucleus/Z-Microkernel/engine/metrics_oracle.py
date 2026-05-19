@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Kiro"
 Layer: L1
 Summary: MetricsOracle — Unified gateway for system-wide SLO and health metrics.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metrics Oracle ≡ Module
+# 内涵 ≝ {Metrics, Oracle}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MetricsOracle)}
+# 功能 ⊢ {Metrics_Oracle, Init_Metrics, Validate_Oracle}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os

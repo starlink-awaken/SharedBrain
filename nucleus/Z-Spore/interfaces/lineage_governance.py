@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -15,8 +17,16 @@ Tags:
   - reclaim
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lineage Governance ≡ Module
+# 内涵 ≝ {Lineage, Governance}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LineageGovernance)}
+# 功能 ⊢ {Lineage_Governance, Init_Lineage, Validate_Governance}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime

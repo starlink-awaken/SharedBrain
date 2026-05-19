@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 知识流转架构可视化
 
 ## 当前架构 (3 条并行路径)

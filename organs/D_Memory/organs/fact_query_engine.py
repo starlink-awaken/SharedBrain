@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,28 +11,76 @@ Domain: D-Memory
 Summary: "Fact query engine — pattern matching, recursive CTE traversal, causal queries, freshness scoring."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fact Query Engine ≡ Engine
+# 内涵 ≝ {Fact, Query, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FactQueryEngine)}
+# 功能 ⊢ {Fact_Query, Query_Engine, Engine_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time
-from typing import Any
+from collections.abc import Iterator
+from typing import Protocol, TypedDict
 
 from .storage_dal import SQLiteError
 
 _log = logging.getLogger(__name__)
 
 
+class FactRecord(TypedDict):
+    id: str
+    sub: str
+    pred: str
+    obj: str
+    metadata: object
+    timestamp: float
+    importance: float
+    vector_clock: str
+    lamport_clock: int
+    source_node_id: str
+
+
+class _StorageProtocol(Protocol):
+    def execute(
+        self, query: str, params: tuple[object, ...] | None = None
+    ) -> object: ...
+
+
+class _EdgeCacheProtocol(Protocol):
+    def get(self, key: str) -> list[FactRecord] | None: ...
+
+    def set(self, key: str, value: list[FactRecord], ttl: float = 300.0) -> None: ...
+
+    def get_stats(self) -> dict[str, object]: ...
+
+
 class FactQueryEngine:
     """Read-only query operations over the fact triple store."""
 
-    def __init__(self, storage, edge_cache):
+    def __init__(self, storage: _StorageProtocol, edge_cache: _EdgeCacheProtocol) -> None:
         self._storage = storage
         self._edge_cache = edge_cache
 
+    @staticmethod
+    def _validate_batch_size(batch_size: int) -> None:
+        if not isinstance(batch_size, int):
+            raise TypeError("batch_size must be an integer")
+        if batch_size < 1:
+            raise ValueError("batch_size must be >= 1")
+
+    @staticmethod
+    def _validate_direction(direction: str) -> None:
+        if direction not in {"forward", "backward"}:
+            raise ValueError("direction must be 'forward' or 'backward'")
+
     def query(
         self, sub: str | None = None, pred: str | None = None, obj: str | None = None
-    ) -> list[dict[str, Any]]:
+    ) -> list[FactRecord]:
         """[TRK-015] Pattern-matching query with edge caching."""
         cache_key = f"fact:{sub}:{pred}:{obj}"
         cached_result = self._edge_cache.get(cache_key)
@@ -58,7 +108,7 @@ class FactQueryEngine:
 
         with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(sql, params)
-            result = [
+            result: list[FactRecord] = [
                 {
                     "id": row["id"],
                     "sub": row["sub"],
@@ -83,8 +133,9 @@ class FactQueryEngine:
         pred: str | None = None,
         obj: str | None = None,
         batch_size: int = 1000,
-    ):
+    ) -> Iterator[FactRecord]:
         """[RFC-030] Memory-safe streaming query via generator."""
+        self._validate_batch_size(batch_size)
         conditions: list[str] = []
         params: list[str] = []
         if sub:
@@ -127,8 +178,9 @@ class FactQueryEngine:
 
     def recursive_query(
         self, start_node: str, max_depth: int = 5, direction: str = "forward"
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, object]]:
         """深度递归查询：追踪关联链路 (CTE 实现)"""
+        self._validate_direction(direction)
         if direction == "backward":
             anchor_col = "obj"
             join_clause = "ft.obj = gs.sub"
@@ -161,7 +213,7 @@ class FactQueryEngine:
             cursor = conn.execute(sql, (start_node, max_depth))
             return [dict(row) for row in cursor.fetchall()]
 
-    def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, Any]]:
+    def causal_query(self, start_node: str, max_depth: int = 5) -> list[dict[str, object]]:
         """[REQ-L1] Causal chain recursive query prioritizing causal predicates."""
         causal_preds = "('results_in', 'caused_by', 'leads_to', 'produces', 'triggers')"
         sql = f"""
@@ -238,7 +290,7 @@ class FactQueryEngine:
 
     def query_by_freshness(
         self, min_freshness: float = 0.5, limit: int = 100
-    ) -> list[dict[str, Any]]:
+    ) -> list[dict[str, object]]:
         """按新鲜度查询事实, 返回新鲜度高于阈值的事实."""
         with self._storage.execute("SELECT 1").connection as conn:
             cursor = conn.execute(
@@ -270,7 +322,7 @@ class FactQueryEngine:
         results.sort(key=lambda x: x["freshness_score"], reverse=True)
         return results
 
-    def get_knowledge_digest(self) -> dict[str, Any]:
+    def get_knowledge_digest(self) -> dict[str, object]:
         """[RFC-015] Return a vector-fingerprint knowledge digest."""
         import os
 
@@ -300,6 +352,6 @@ class FactQueryEngine:
             },
         }
 
-    def get_cache_stats(self) -> dict[str, Any]:
+    def get_cache_stats(self) -> dict[str, object]:
         """[TRK-015] Return edge cache statistics."""
         return self._edge_cache.get_stats()

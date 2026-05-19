@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,8 +14,16 @@ Summary: >
   B-OS Economy domain.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federated Amm ≡ Module
+# 内涵 ≝ {Federated, Amm}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FederatedAmm)}
+# 功能 ⊢ {Federated_Amm, Init_Federated, Validate_Amm}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import math

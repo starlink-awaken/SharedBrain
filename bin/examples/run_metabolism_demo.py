@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Script
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
 if __name__ == "__main__" and __package__ is None:
     import runpy as _runpy
@@ -46,12 +47,14 @@ from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Spore.interfaces.synapse import MessageEnvelope
 from organs.D_Execution.organs.engine.internal_llm_worker import InternalLlmWorker
 
-BOS_ROOT = str(ensure_project_root_on_sys_path())
 
-os.environ["BOS_ROOT"] = BOS_ROOT
-os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
-os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
-os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
+def _configure_runtime_env() -> str:
+    bos_root = str(ensure_project_root_on_sys_path())
+    os.environ["BOS_ROOT"] = bos_root
+    os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
+    os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
+    os.environ["BOS_AGENT_QUOTA_BYTES"] = str(100 * 1024 * 1024 * 1024)
+    return bos_root
 
 
 # ---------------------------------------------------------------------------
@@ -65,7 +68,7 @@ def _safe_import(dotted_path: str, attr: str):
 # ---------------------------------------------------------------------------
 # 4-Phase Metabolic Lifecycle Demo
 # ---------------------------------------------------------------------------
-def run_metabolic_lifecycle():
+def run_metabolic_lifecycle(bos_root: str):
     from pathlib import Path
 
     ProjectPaths = _safe_import("nucleus.Z_Microkernel.organs.paths", "ProjectPaths")
@@ -78,7 +81,7 @@ def run_metabolic_lifecycle():
     CapabilityMatcher = _safe_import("organs.D_Execution.organs.role_matcher", "CapabilityMatcher")
     RoleManager = _safe_import("organs.D_Memory.organs.role_manager", "RoleManager")
 
-    bos_root = Path(BOS_ROOT)
+    bos_root = Path(bos_root)
 
     print("\n" + "=" * 60)
     print("🧬 [Leviathan Awakening] SharedBrain 全生命周期代谢演示")
@@ -146,8 +149,9 @@ def start_worker():
 
 
 if __name__ == "__main__":
+    configured_bos_root = _configure_runtime_env()
     # --- Part 1: 4-Phase Metabolic Lifecycle ---
-    run_metabolic_lifecycle()
+    run_metabolic_lifecycle(configured_bos_root)
 
     # --- Part 2: EU Budget Exhaustion Test ---
     print("Initializing DBs...")

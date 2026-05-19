@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Epoch Zeta+3: Multi-Domain Refactor & Swarm Sync (TRK-034-EVO)
 
 ## Overview

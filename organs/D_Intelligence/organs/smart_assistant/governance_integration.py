@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: D-Governance integration for role-based access control
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Integration ≡ Module
+# 内涵 ≝ {Governance, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GovernanceIntegration)}
+# 功能 ⊢ {Governance_Integration, Init_Governance, Validate_Integration}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
@@ -24,7 +34,7 @@ from .types import CommandType
 logger = logging.getLogger(__name__)
 
 
-def _default_role_manager_factory() -> Any:
+def _default_role_manager_factory() -> object:
     """Load the governance role manager through a dynamic boundary-safe seam."""
     try:
         module = importlib.import_module("organs.D_Governance.organs.role_manager")
@@ -71,7 +81,7 @@ class GovernanceIntegration:
     def __init__(
         self,
         enabled: bool = True,
-        role_manager_factory: Callable[[], Any] | None = None,
+        role_manager_factory: Callable[[], object] | None = None,
     ) -> None:
         self.enabled = enabled
         self._role_manager_factory = role_manager_factory or _default_role_manager_factory

@@ -1,0 +1,47 @@
+{
+  "artifact": "ecosystem-decision-rubric",
+  "version": 1,
+  "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+  "use_cases": {
+    "local_extension": {
+      "recommended_target": "plugin",
+      "rationale": "Use plugin for local package-style extension flows with explicit lifecycle control.",
+      "why_not": [
+        "mcp is a bounded bridge, not the fastest local packaging path",
+        "federation is about topology promotion, not local extension packaging"
+      ],
+      "rollout_posture": "Start with a bounded pilot and keep fallback to the core task/call route.",
+      "next_suggested_command": "bos ecosystem show plugin"
+    },
+    "external_bridge": {
+      "recommended_target": "mcp",
+      "rationale": "Use mcp for a bounded external tool or prompt bridge.",
+      "why_not": [
+        "plugin assumes local package lifecycle rather than external bridge semantics",
+        "federation is about topology trust expansion, not request bridging"
+      ],
+      "rollout_posture": "Keep CLI or API fallback reachable while the bridge is piloted.",
+      "next_suggested_command": "bos ecosystem show mcp"
+    },
+    "topology_rollout": {
+      "recommended_target": "federation",
+      "rationale": "Use federation when the decision is about operator-controlled topology promotion.",
+      "why_not": [
+        "plugin does not solve multi-tier rollout governance",
+        "mcp is a bridge surface, not a topology promotion surface"
+      ],
+      "rollout_posture": "Start from single-node and promote only with approval and rollback evidence.",
+      "next_suggested_command": "bos ecosystem show federation"
+    },
+    "stay_core": {
+      "recommended_target": "runtime_core",
+      "rationale": "Stay on the runtime core path when the workflow does not need packaging, bridge, or topology-specific semantics.",
+      "why_not": [
+        "plugin adds lifecycle packaging you do not need",
+        "mcp and federation add bounded surfaces you do not need for a core workflow"
+      ],
+      "rollout_posture": "Use the default runtime path as the primary route.",
+      "next_suggested_command": "bos task <task>"
+    }
+  }
+}

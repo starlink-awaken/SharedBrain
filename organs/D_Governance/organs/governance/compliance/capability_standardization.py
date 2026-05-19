@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Capability Standardization ≡ Module
+# 内涵 ≝ {Capability, Standardization}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CapabilityStandardization)}
+# 功能 ⊢ {Capability_Standardization, Init_Capability, Validate_Standardization}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Capability Standardization — interface compliance enforcement.
 

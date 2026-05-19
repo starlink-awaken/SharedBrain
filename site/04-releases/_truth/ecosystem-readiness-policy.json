@@ -1,0 +1,64 @@
+{
+  "artifact": "ecosystem-readiness-policy",
+  "version": 1,
+  "updated": "2026-05-15",
+  "scope": [
+    "extension",
+    "mcp"
+  ],
+  "default_fail_close_mode": "conditional",
+  "readiness_levels": {
+    "r0-experimental": {
+      "intent": "Exploration only, no production commitment.",
+      "compatibility_expectation": "No compatibility guarantee across releases.",
+      "release_expectation": "Explicitly marked experimental; not a default route."
+    },
+    "r1-pilot": {
+      "intent": "Controlled pilot with bounded user/workflow scope.",
+      "compatibility_expectation": "Best-effort compatibility for the active pilot window.",
+      "release_expectation": "Owner review, rollback tested, and core fallback kept available."
+    },
+    "r2-production-candidate": {
+      "intent": "Broad pre-production readiness with explicit guardrails.",
+      "compatibility_expectation": "Backward-compatible changes expected unless explicitly waived with migration notes.",
+      "release_expectation": "Compatibility evidence, runbook coverage, and rollback rehearsal required."
+    },
+    "r3-production": {
+      "intent": "Approved for production-critical routes.",
+      "compatibility_expectation": "Stable compatibility contract; breaking changes require migration plan and approval.",
+      "release_expectation": "Operational owner, alerting, rollback path, and continuous governance checks."
+    }
+  },
+  "rollback_path": {
+    "principle": "Every production-facing extension/MCP rollout must have a pre-declared rollback to a known-good core path.",
+    "required_elements": [
+      "known-good previous version or disable switch",
+      "documented fallback command/workflow path",
+      "owner and on-call acknowledgment",
+      "verification steps after rollback"
+    ]
+  },
+  "fail_close_conditions": {
+    "policy": "conditional",
+    "production_critical": [
+      "readiness level is below r3-production",
+      "compatibility checks fail or are missing",
+      "rollback path is undefined or unverified",
+      "security/compliance review is required but absent",
+      "runtime health indicates sustained critical degradation"
+    ],
+    "non_critical": {
+      "degrade_allowed": true,
+      "requirements": [
+        "explicit risk label in user-facing route",
+        "documented fallback route",
+        "owner acknowledgment in rollout decision"
+      ]
+    }
+  },
+  "machine_contracts": {
+    "extension_guide": "docs/01-users/03-guides/extension-dev.md",
+    "role_ecosystem_packaging_guide": "docs/01-users/03-guides/role-ecosystem-packaging.md",
+    "role_ecosystem_truth": "docs/04-releases/_truth/role-ecosystem-packaging.json"
+  }
+}

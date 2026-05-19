@@ -5,6 +5,16 @@ from __future__ import annotations
 Type: Module
 Status: ACTIVE
 Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
 Authority: bos_daemon/AGENTS.md
 Layer: L3
 Summary: Thread-safe Prometheus text format metrics collector for B-OS Daemon (M3/WS-H).

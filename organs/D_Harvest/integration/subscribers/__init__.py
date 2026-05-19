@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -10,7 +30,6 @@ Knowledge Subscribers — 知识事件订阅者协议
 定义订阅者接口，用于接收知识变更通知。
 """
 
-from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
@@ -117,7 +136,7 @@ class BaseSubscriber(IKnowledgeSubscriber):
     提供默认的空实现，子类可选择性重写。
     """
 
-    def __init__(self, subscriber_id: str | None = None):
+    def __init__(self, subscriber_id: str | None = None) -> None:
         self._id = subscriber_id or self.__class__.__name__
 
     @property
@@ -154,7 +173,7 @@ class SubscriberRegistry:
     管理所有活跃的订阅者，支持添加、移除和通知。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._subscribers: dict[str, IKnowledgeSubscriber] = {}
         self._lock = asyncio.Lock()
 

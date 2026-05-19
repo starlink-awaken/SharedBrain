@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Demo
 Summary: 'Scenario E: Hive Memory — Distributed Synapse and Wisdom Injection.'
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Scenario E Swarm Association ≡ Module
+# 内涵 ≝ {Scenario, E, Swarm, Association}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ScenarioESwarmAssociation)}
+# 功能 ⊢ {Scenario_E, E_Swarm, Swarm_Init}
+# =============================================================================
+
 
 import asyncio
 import sys

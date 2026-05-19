@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Execution
 # layer: organ
@@ -8,10 +19,10 @@
 # authority: organs/D-Execution/AGENTS.md
 # created: "2026-01-01"
 # ---
-from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from collections.abc import Callable
+from typing import TYPE_CHECKING, TypeVar
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
@@ -35,6 +46,7 @@ if TYPE_CHECKING:
 # =============================================================================
 
 logger = logging.getLogger(__name__)
+_T = TypeVar("_T")
 
 # 默认优先级顺序（列表靠前优先级更高）
 _DEFAULT_PRIORITY: list[str] = ["anthropic", "openai", "gemini", "mock"]
@@ -167,7 +179,7 @@ class LLMProviderFactory(BaseMembrane):
             ).with_llm_retry
         except ImportError:
             # Fallback to simple lambda if D-Immunity is unavailable
-            def with_llm_retry(fn, **_kw: Any):
+            def with_llm_retry(fn: Callable[[], _T], **_kw: object) -> _T:
                 return fn()
 
         last_exc: Exception | None = None

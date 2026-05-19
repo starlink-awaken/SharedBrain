@@ -1,11 +1,30 @@
+from __future__ import annotations
+
 """
-Tests for nucleus.interfaces.role_registry — RoleRegistry, AgentRole, _parse_frontmatter.
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Role Registry ≡ Test
+# 内涵 ≝ {Test, Role, Registry}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRoleRegistry)}
+# 功能 ⊢ {Test_Role, Role_Registry, Registry_Init}
+# =============================================================================
+
+"""
+Tests for nucleus.Z_Spore.interfaces.role_registry — RoleRegistry, AgentRole, _parse_frontmatter.
 
 Uses pytest tmp_path fixtures so no real filesystem state is required.
 ≥ 12 tests covering all contract requirements from Workstream L spec.
 """
 
-from __future__ import annotations
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
@@ -396,7 +415,7 @@ def test_malformed_yaml_skipped(tmp_path: Path) -> None:
 
 def test_get_role_registry_returns_registry() -> None:
     """get_role_registry() returns a RoleRegistry that can list_all without error."""
-    import nucleus.interfaces.role_registry as mod
+    import nucleus.Z_Spore.interfaces.role_registry as mod
 
     # Reset singleton so we get a fresh load pointing at the real roles/ dir
     mod._registry = None  # noqa: SLF001

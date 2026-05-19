@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Html Extractor ≡ Module
+# 内涵 ≝ {Html, Extractor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HtmlExtractor)}
+# 功能 ⊢ {Html_Extractor, Init_Html, Validate_Extractor}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 HTML Content Extractor - Extracts structured knowledge from HTML
@@ -13,6 +32,7 @@ import re
 from dataclasses import dataclass
 from html.parser import HTMLParser
 
+from ..sources.connectors import RawContent
 from .base import IContentExtractor, StructuredKnowledge
 
 
@@ -31,20 +51,20 @@ class TextExtractor(HTMLParser):
 
     SKIP_TAGS = frozenset({"script", "style", "noscript", "iframe", "svg"})
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self.text_parts: list[str] = []
         self._skip_depth = 0
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag in self.SKIP_TAGS:
             self._skip_depth += 1
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag: str) -> None:
         if tag in self.SKIP_TAGS and self._skip_depth > 0:
             self._skip_depth -= 1
 
-    def handle_data(self, data):
+    def handle_data(self, data: str) -> None:
         if self._skip_depth == 0:
             text = data.strip()
             if text:
@@ -61,10 +81,10 @@ class TextExtractor(HTMLParser):
 class HtmlContentExtractor(IContentExtractor):
     """Extracts structured knowledge from HTML with adaptive parsing"""
 
-    def __init__(self, config: ExtractionConfig | None = None):
+    def __init__(self, config: ExtractionConfig | None = None) -> None:
         self.config = config or ExtractionConfig()
 
-    async def extract(self, raw) -> StructuredKnowledge:
+    async def extract(self, raw: RawContent) -> StructuredKnowledge:
         """Extract structured knowledge from HTML content"""
         # Decode bytes if needed
         if isinstance(raw.data, bytes):

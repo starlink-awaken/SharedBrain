@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
 Status: ACTIVE
 Feature: M10C-3 EvolutionMetrics
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10c Evolution Metrics ≡ Test
+# 内涵 ≝ {Test, M10c, Evolution, Metrics}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10cEvolutionMetrics)}
+# 功能 ⊢ {Test_M10c, M10c_Evolution, Evolution_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

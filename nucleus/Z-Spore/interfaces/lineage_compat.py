@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -14,8 +16,16 @@ Tags:
   - governance
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lineage Compat ≡ Module
+# 内涵 ≝ {Lineage, Compat}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LineageCompat)}
+# 功能 ⊢ {Lineage_Compat, Init_Lineage, Validate_Compat}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from typing import Any
 

@@ -1,53 +1,25 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
 import re
 from abc import ABC, abstractmethod
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ModuleNotFoundError, ImportError):
-
-    class BaseMembrane:  # type: ignore[no-redef]
-        """Minimal stub used when the nucleus is not present."""
-
-        def __init__(self, metadata_path: str = "unknown"):
-            self.metadata_path = metadata_path
-            self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
-            self.organ_id = "stub-id"
-            self._status = "active"
-
-        def initialize(self):
-            self._status = "active"
-
-        def shutdown(self):
-            self._status = "inactive"
-
-        def call(self, *a, **kw):
-            return {}
-
-        @property
-        def status(self):
-            return getattr(self, "_status", "inactive")
-
-        @status.setter
-        def status(self, v):
-            self._status = v
-
 
 """
 ---
@@ -127,7 +99,7 @@ class DocPlugin(ABC):
     所有文档处理器必须继承此类并实现 process 方法。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._enabled = True
         self._metadata = self._create_metadata()
 
@@ -452,14 +424,13 @@ class JsonProcessor(DocPlugin):
             }
 
 
-class PluginRegistry(BaseMembrane):
+class PluginRegistry:
     """插件注册表
 
     负责插件的注册、注销、获取和列表操作。
     """
 
-    def __init__(self):
-        super().__init__(metadata_path="organs/D-Logos/organs/plugin_system.py")
+    def __init__(self) -> None:
         self._plugins: dict[str, DocPlugin] = {}
 
     def register(self, plugin: DocPlugin) -> None:
@@ -527,7 +498,7 @@ class PluginPipeline:
     按顺序执行多个插件。
     """
 
-    def __init__(self, plugins: list[DocPlugin] | None = None):
+    def __init__(self, plugins: list[DocPlugin] | None = None) -> None:
         self._plugins: list[DocPlugin] = plugins or []
 
     def add(self, plugin: DocPlugin) -> PluginPipeline:
@@ -588,19 +559,18 @@ class PluginPipeline:
         """返回管道中的插件数量"""
         return len(self._plugins)
 
-    def __iter__(self):
+    def __iter__(self) -> Iterator[DocPlugin]:
         """迭代管道中的插件"""
         return iter(self._plugins)
 
 
-class PluginManager(BaseMembrane):
+class PluginManager:
     """插件管理器
 
     统一管理所有插件，提供便捷的接口。
     """
 
-    def __init__(self):
-        super().__init__(metadata_path="organs/D-Logos/organs/plugin_system.py")
+    def __init__(self) -> None:
         self.registry = PluginRegistry()
         self._init_builtin_plugins()
 

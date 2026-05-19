@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine Component
@@ -10,8 +12,16 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Possession Multi Session ≡ Module
+# 内涵 ≝ {Possession, Multi, Session}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PossessionMultiSession)}
+# 功能 ⊢ {Possession_Multi, Multi_Session, Session_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import threading

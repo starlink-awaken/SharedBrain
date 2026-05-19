@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metric Forwarder ≡ Module
+# 内涵 ≝ {Metric, Forwarder}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MetricForwarder)}
+# 功能 ⊢ {Metric_Forwarder, Init_Metric, Validate_Forwarder}
+# =============================================================================
+
 """
 ---
 domain: D-Monitoring
@@ -11,7 +31,6 @@ Summary: MetricForwarder - subscribes to METRIC_RECORDED and forwards to Grafana
 指标转发器 - 订阅 METRIC_RECORDED 事件并转发到 Prometheus/GrafanaExporter
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Any

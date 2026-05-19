@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -99,7 +100,7 @@ class ExtensionGitIntegration(BaseMembrane):
         self,
         clone_dir: Path | None = None,
         git_executable: str = "git",
-    ):
+    ) -> None:
         super().__init__(
             metadata_path="organs/D-Gateway/organs/extension_git_integration.py"
         )

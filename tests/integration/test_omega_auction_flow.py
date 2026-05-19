@@ -4,8 +4,18 @@ Type: Integration Test
 Status: ACTIVE
 Version: 1.0.0
 Layer: Cross-Node
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Omega Auction Flow ≡ Test
+# 内涵 ≝ {Test, Omega, Auction, Flow}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOmegaAuctionFlow)}
+# 功能 ⊢ {Test_Omega, Omega_Auction, Auction_Init}
+# =============================================================================
+
 from unittest.mock import AsyncMock, patch
 
 import pytest

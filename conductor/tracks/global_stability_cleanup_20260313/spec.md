@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: 全面执行：深度治理、SLO 真实化与逻辑闭环
 
 ## Overview

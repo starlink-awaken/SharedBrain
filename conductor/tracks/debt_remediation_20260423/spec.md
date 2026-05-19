@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track Specification: Comprehensive Iteration & Debt Remediation
 
 ## 1. Overview

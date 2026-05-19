@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -42,7 +43,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -58,11 +59,11 @@ class P2PDiscovery(BaseMembrane):
 
     def __init__(
         self,
-        node_id: str = None,
+        node_id: str | None = None,
         port: int = 7420,
         broadcast_port: int = 49152,
         interval: float = 3.0,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Gateway/organs/p2p_discovery.py")
         self.node_id = node_id or f"node-{uuid.uuid4().hex[:8]}"
         self.port = port
@@ -90,11 +91,11 @@ class P2PDiscovery(BaseMembrane):
         self._connection_pool = ConnectionPool(max_size=50)
         self._broadcast_rate_limiter = TokenBucket(capacity=10, fill_rate=5)
 
-    def set_bootstrap_nodes(self, nodes: list[str]):
+    def set_bootstrap_nodes(self, nodes: list[str]) -> None:
         """设置引导节点列表 (格式: ['ip:port', ...])"""
         self.bootstrap_nodes = nodes
 
-    async def start_async(self):
+    async def start_async(self) -> None:
         """异步启动 P2P 发现服务（推荐）"""
         if self.running:
             return
@@ -130,7 +131,7 @@ class P2PDiscovery(BaseMembrane):
             f"📡 [P2PDiscovery] Node {self.node_id} started discovery engine on port {self.broadcast_port}"
         )
 
-    def _bootstrap_loop(self):
+    def _bootstrap_loop(self) -> None:
         """[RFC-028] 指数退避的引导节点连接循环。"""
         retry_count = 0
         max_backoff = 60.0  # 最大退避 60 秒
@@ -149,7 +150,7 @@ class P2PDiscovery(BaseMembrane):
                     node_tuples.append((host, int(p)))
 
             # 通过另一个线程/loop 执行异步 DHT 连接
-            def _do_bootstrap(node_tuples_snapshot=node_tuples):
+            def _do_bootstrap(node_tuples_snapshot: list[tuple[str, int]] = node_tuples) -> bool:
                 loop = asyncio.new_event_loop()
                 try:
                     loop.run_until_complete(self.dht.bootstrap(node_tuples_snapshot))
@@ -174,7 +175,7 @@ class P2PDiscovery(BaseMembrane):
                 )
                 time.sleep(backoff)
 
-    async def stop_async(self):
+    async def stop_async(self) -> None:
         """异步停止 P2P 发现服务"""
         self.running = False
 
@@ -186,7 +187,7 @@ class P2PDiscovery(BaseMembrane):
 
         logger.info(f"🛑 [P2PDiscovery] Node {self.node_id} stopped.")
 
-    def stop(self):
+    def stop(self) -> None:
         """停止 P2P 发现服务 (同步兼容接口)"""
         self.running = False
 
@@ -205,7 +206,7 @@ class P2PDiscovery(BaseMembrane):
 
         logger.info(f"🛑 [P2PDiscovery] Node {self.node_id} stopped.")
 
-    def _broadcast_loop(self):  # pragma: no cover
+    def _broadcast_loop(self) -> None:  # pragma: no cover
         """Send periodic UDP broadcast announce packets."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
@@ -240,7 +241,7 @@ class P2PDiscovery(BaseMembrane):
 
         sock.close()
 
-    def _listen_loop(self):  # pragma: no cover
+    def _listen_loop(self) -> None:  # pragma: no cover
         """Listen for broadcast announcements from peer nodes."""
         sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # 允许多个实例绑定同一端口 (以便在同一台机器上测试)
@@ -268,7 +269,11 @@ class P2PDiscovery(BaseMembrane):
                         # [P0-FIX] 使用线程池而不是无限创建线程
                         import threading
 
-                        def run_handshake(node_id=remote_node_id, address=addr, message=msg):
+                        def run_handshake(
+                            node_id: str = remote_node_id,
+                            address: tuple[str, int] = addr,
+                            message: dict[str, Any] = msg,
+                        ) -> None:
                             loop = asyncio.new_event_loop()
                             asyncio.set_event_loop(loop)
                             try:
@@ -291,12 +296,12 @@ class P2PDiscovery(BaseMembrane):
 
         sock.close()
 
-    async def _handle_new_node_with_semaphore(self, node_id: str, ip: str, port: int):
+    async def _handle_new_node_with_semaphore(self, node_id: str, ip: str, port: int) -> None:
         """[P0-FIX] 使用信号量控制并发的新节点处理"""
         async with self._handshake_semaphore:
             await self._handle_new_node(node_id, ip, port)
 
-    async def _handle_new_node(self, node_id: str, ip: str, port: int):
+    async def _handle_new_node(self, node_id: str, ip: str, port: int) -> None:
         """处理新发现的节点：发起灵魂握手"""
         with self.lock:
             if (
@@ -347,7 +352,7 @@ class P2PDiscovery(BaseMembrane):
             if conn:
                 await self._connection_pool.release(conn)
 
-    def _reputation_sync_loop(self):
+    def _reputation_sync_loop(self) -> None:
         """[TRK-036] 定期同步声誉表的 Gossip 循环。"""
         _ledger = ReputationLedger()  # noqa: F841 — instantiated for side effects
 
@@ -392,7 +397,7 @@ class P2PDiscovery(BaseMembrane):
 
         return active
 
-    async def broadcast_facts(self, facts: list[dict[str, Any]]):
+    async def broadcast_facts(self, facts: list[dict[str, Any]]) -> None:
         """[PB-5] 广播事实到 P2P 网络"""
         if hasattr(self, "dht") and self.dht:
             await self.dht.broadcast_facts(facts)
@@ -445,7 +450,7 @@ class P2PDiscovery(BaseMembrane):
 # ---------------------------------------------------------------------------
 
 
-def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: Any) -> None:
+def bridge_discovery_to_synapse(discovery: P2PDiscovery, synapse: object) -> None:
     """Register a callback so UDP-discovered nodes are auto-added to SynapseLink."""
     _original_handle = discovery._handle_new_node
 

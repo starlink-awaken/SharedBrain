@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Economy ≡ Module
+# 内涵 ≝ {Economy}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Economy)}
+# 功能 ⊢ {Init_Economy, Execute_Economy, Validate_Economy}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -9,7 +29,6 @@ Layer: L3
 Economy domain handler extracted from ExecutionCoordinator.
 """
 
-from __future__ import annotations
 
 import importlib
 import logging

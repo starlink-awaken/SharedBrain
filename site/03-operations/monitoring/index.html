@@ -1,0 +1,4526 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Omni-Sovereign Digital Organism Operating System">
+      
+      
+        <meta name="author" content="@Prime">
+      
+      
+        <link rel="canonical" href="https://starlink-awaken.github.io/SharedBrain/03-operations/monitoring/">
+      
+      
+        <link rel="prev" href="../health-check/">
+      
+      
+        <link rel="next" href="../troubleshooting/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>监控看板 - SharedBrain B-OS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#unified-monitoring-dashboard-b-os-observability" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="SharedBrain B-OS" class="md-header__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SharedBrain B-OS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              监控看板
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../01-users/" class="md-tabs__link">
+          
+  
+  
+  用户文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../02-developers/" class="md-tabs__link">
+          
+  
+  
+  开发者文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../" class="md-tabs__link">
+          
+  
+  
+  运维文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../04-releases/" class="md-tabs__link">
+          
+  
+  
+  发布与路线
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="SharedBrain B-OS" class="md-nav__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    SharedBrain B-OS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    快速开始
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/01-getting-started/02-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/01-getting-started/detailed-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    详细入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户手册
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/02-user-manual/user-manual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    操作指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    操作指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/cli-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI 指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/holo-swarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Holo Swarm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/canonical-routing-table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    规范路由表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    常见问题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    常见问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/04-faq/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/04-faq/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    开发者文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    贡献指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    贡献指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/01-contributing/03-contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    如何贡献
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/01-contributing/04-code-of-conduct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    行为准则
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    架构设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构概览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/system-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/bos-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B-OS 核心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    功能架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/00-api-versioning-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    版本策略
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/60-openapi-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenAPI 指南
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/60-bos-capabilities-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能力目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/61-nks-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NKS API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/62-worker-pool-scaling-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Pool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/63-llm-provider-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM 集成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/64-tool-registry-and-tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/65-monitoring-and-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控 API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/66-mcp-resources-and-prompts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP 资源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/67-memory-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件开发
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    插件开发
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/04-plugin-dev/plugin-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件迁移
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/04-plugin-dev/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    参考文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/51-developer-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/52-devtools-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发工具目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/53-architecture-simplified/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简化架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运维文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bootstrap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维手册
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../health-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    健康检查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控看板
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控看板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-unified-metrics-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Unified Metrics Schema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Unified Metrics Schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prefix-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefix Map
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-key-metrics-per-organ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Key Metrics Per Organ
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Key Metrics Per Organ">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#d-harvest-harvestmetricscollector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Harvest — HarvestMetricsCollector
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="D-Harvest — HarvestMetricsCollector">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#harvesting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Harvesting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#harvesting-duration-histogram-buckets-01300s" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Harvesting Duration (Histogram, buckets: 0.1–300s)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quality-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quality Gates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage &amp; Sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#business" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Business
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-grafanaexporter-prometheus_client-on-9090" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — GrafanaExporter (prometheus_client on :9090)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="D-Monitoring — GrafanaExporter (prometheus_client on :9090)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#economic-pulse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Economic Pulse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#execution-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#synapse-activity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Synapse Activity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain-vitality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain Vitality
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-alertaggregator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — AlertAggregator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-anomalydetector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — AnomalyDetector
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-distributedtracing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — DistributedTracing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-slodashboard-rldashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — SLODashboard &amp; RLDashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-taskmonitor-via-event-subscriptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — TaskMonitor (via event subscriptions)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-metricscollector-sqlite-backed-rolling-5-min-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — MetricsCollector (SQLite-backed, rolling 5-min window)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-prometheusbridge-custom-namespace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — PrometheusBridge (custom namespace)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-unifiedmetricsfacade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — UnifiedMetricsFacade
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-alert-thresholds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Alert Thresholds
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Alert Thresholds">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#d-harvest-alerts-harvestalertmanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Harvest Alerts (HarvestAlertManager)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-alertrouter-latency-error-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — AlertRouter (latency + error rate)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#routing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Routing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#suppression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suppression
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dashboard-layout-suggestion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Dashboard Layout Suggestion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Dashboard Layout Suggestion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prometheus-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prometheus Targets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grafana-panels-grafanaexporterexport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grafana Panels (GrafanaExporter.export())
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#suggested-grafana-dashboard-grid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggested Grafana Dashboard Grid
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variables-templating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variables (Templating)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#alerts-to-configure-in-grafana" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alerts to Configure in Grafana
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故障排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布与路线
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    发布与路线
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    变更日志
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路线图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/v8.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v8.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/roadmap-phase5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase 5+
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/_fragments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布片段工件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/_maturity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    成熟度注册表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-unified-metrics-schema" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Unified Metrics Schema
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Unified Metrics Schema">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prefix-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prefix Map
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-key-metrics-per-organ" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Key Metrics Per Organ
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. Key Metrics Per Organ">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#d-harvest-harvestmetricscollector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Harvest — HarvestMetricsCollector
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="D-Harvest — HarvestMetricsCollector">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#harvesting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Harvesting
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#harvesting-duration-histogram-buckets-01300s" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Harvesting Duration (Histogram, buckets: 0.1–300s)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#scheduling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scheduling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#quality-gates" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quality Gates
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#storage-sync" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Storage &amp; Sync
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#resources" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resources
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#business" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Business
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-grafanaexporter-prometheus_client-on-9090" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — GrafanaExporter (prometheus_client on :9090)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="D-Monitoring — GrafanaExporter (prometheus_client on :9090)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#economic-pulse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Economic Pulse
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#execution-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Execution Matrix
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#synapse-activity" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Synapse Activity
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#domain-vitality" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Domain Vitality
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-alertaggregator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — AlertAggregator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-anomalydetector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — AnomalyDetector
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-distributedtracing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — DistributedTracing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-slodashboard-rldashboard" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — SLODashboard &amp; RLDashboard
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-taskmonitor-via-event-subscriptions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — TaskMonitor (via event subscriptions)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-metricscollector-sqlite-backed-rolling-5-min-window" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — MetricsCollector (SQLite-backed, rolling 5-min window)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-prometheusbridge-custom-namespace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — PrometheusBridge (custom namespace)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-unifiedmetricsfacade" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — UnifiedMetricsFacade
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-alert-thresholds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Alert Thresholds
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Alert Thresholds">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#d-harvest-alerts-harvestalertmanager" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Harvest Alerts (HarvestAlertManager)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#d-monitoring-alertrouter-latency-error-rate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D-Monitoring — AlertRouter (latency + error rate)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#routing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Routing
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#suppression" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suppression
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-dashboard-layout-suggestion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Dashboard Layout Suggestion
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Dashboard Layout Suggestion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#prometheus-targets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Prometheus Targets
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#grafana-panels-grafanaexporterexport" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Grafana Panels (GrafanaExporter.export())
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#suggested-grafana-dashboard-grid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suggested Grafana Dashboard Grid
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#variables-templating" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Variables (Templating)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#alerts-to-configure-in-grafana" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Alerts to Configure in Grafana
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Start
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/starlink-awaken/SharedBrain/edit/main/docs/03-operations/monitoring.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="unified-monitoring-dashboard-b-os-observability">Unified Monitoring Dashboard — B-OS Observability<a class="headerlink" href="#unified-monitoring-dashboard-b-os-observability" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Sources:</strong> D-Harvest (<code>observability/</code>) + D-Monitoring (<code>organs/</code>)
+<strong>Updated:</strong> 2026-03-25</p>
+</blockquote>
+<hr />
+<h2 id="1-unified-metrics-schema">1. Unified Metrics Schema<a class="headerlink" href="#1-unified-metrics-schema" title="Permanent link">&para;</a></h2>
+<p>All metrics follow the B-OS naming convention <code>{prefix}_{domain}_{name}_{unit}</code>.</p>
+<h3 id="prefix-map">Prefix Map<a class="headerlink" href="#prefix-map" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Prefix</th>
+<th>Component</th>
+<th>Port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bos_</code></td>
+<td>D-Monitoring · GrafanaExporter</td>
+<td>9090 (prometheus_client)</td>
+</tr>
+<tr>
+<td><code>d_harvest_</code></td>
+<td>D-Harvest · HarvestMetricsCollector</td>
+<td>9091 (WSGI)</td>
+</tr>
+</tbody>
+</table>
+<p>Both endpoints serve Prometheus text format and can be scraped simultaneously.</p>
+<hr />
+<h2 id="2-key-metrics-per-organ">2. Key Metrics Per Organ<a class="headerlink" href="#2-key-metrics-per-organ" title="Permanent link">&para;</a></h2>
+<h3 id="d-harvest-harvestmetricscollector">D-Harvest — HarvestMetricsCollector<a class="headerlink" href="#d-harvest-harvestmetricscollector" title="Permanent link">&para;</a></h3>
+<h4 id="harvesting">Harvesting<a class="headerlink" href="#harvesting" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Labels</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_harvest_harvests_total</code></td>
+<td>Counter</td>
+<td><code>source</code></td>
+<td>Total harvest operations</td>
+</tr>
+<tr>
+<td><code>d_harvest_items_harvested_total</code></td>
+<td>Counter</td>
+<td><code>source</code></td>
+<td>Knowledge items extracted</td>
+</tr>
+<tr>
+<td><code>d_harvest_harvest_errors_total</code></td>
+<td>Counter</td>
+<td><code>source</code></td>
+<td>Harvest errors</td>
+</tr>
+<tr>
+<td><code>d_harvest_harvest_error_rate</code></td>
+<td>Gauge</td>
+<td>—</td>
+<td>Error rate as percentage</td>
+</tr>
+</tbody>
+</table>
+<h4 id="harvesting-duration-histogram-buckets-01300s">Harvesting Duration (Histogram, buckets: 0.1–300s)<a class="headerlink" href="#harvesting-duration-histogram-buckets-01300s" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_harvest_harvest_duration_seconds</code></td>
+<td>Total harvest cycle</td>
+</tr>
+<tr>
+<td><code>d_harvest_harvest_extract_duration_seconds</code></td>
+<td>Extraction phase</td>
+</tr>
+<tr>
+<td><code>d_harvest_harvest_store_duration_seconds</code></td>
+<td>Storage phase</td>
+</tr>
+<tr>
+<td><code>d_harvest_harvest_sync_duration_seconds</code></td>
+<td>Sync phase</td>
+</tr>
+</tbody>
+</table>
+<h4 id="scheduling">Scheduling<a class="headerlink" href="#scheduling" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_harvest_scheduler_jobs_total</code></td>
+<td>Gauge</td>
+<td>Total jobs</td>
+</tr>
+<tr>
+<td><code>d_harvest_scheduler_running_jobs</code></td>
+<td>Gauge</td>
+<td>Currently running</td>
+</tr>
+<tr>
+<td><code>d_harvest_scheduler_concurrent_limit</code></td>
+<td>Gauge</td>
+<td>Concurrent limit config</td>
+</tr>
+<tr>
+<td><code>d_harvest_scheduler_concurrent_usage</code></td>
+<td>Gauge</td>
+<td>Current concurrency</td>
+</tr>
+<tr>
+<td><code>d_harvest_schedule_execution_delay_seconds</code></td>
+<td>Histogram</td>
+<td>Delay from due to start</td>
+</tr>
+<tr>
+<td><code>d_harvest_schedule_queue_wait_seconds</code></td>
+<td>Histogram</td>
+<td>Queue wait time</td>
+</tr>
+</tbody>
+</table>
+<h4 id="quality-gates">Quality Gates<a class="headerlink" href="#quality-gates" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_harvest_quality_score</code></td>
+<td>Histogram</td>
+<td>Per-item quality score (0–1)</td>
+</tr>
+<tr>
+<td><code>d_harvest_quality_score_avg</code></td>
+<td>Gauge</td>
+<td>Average quality score</td>
+</tr>
+<tr>
+<td><code>d_harvest_quality_gate_passed_total</code></td>
+<td>Counter</td>
+<td>Gate passes</td>
+</tr>
+<tr>
+<td><code>d_harvest_quality_gate_failed_total</code></td>
+<td>Counter</td>
+<td>Gate rejections</td>
+</tr>
+<tr>
+<td><code>d_harvest_quality_gate_pass_rate</code></td>
+<td>Gauge</td>
+<td>Pass rate percentage</td>
+</tr>
+</tbody>
+</table>
+<h4 id="storage-sync">Storage &amp; Sync<a class="headerlink" href="#storage-sync" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_harvest_storage_items_total</code></td>
+<td>Gauge</td>
+<td>Total stored items</td>
+</tr>
+<tr>
+<td><code>d_harvest_storage_insert_duration_seconds</code></td>
+<td>Histogram</td>
+<td>DB insert latency</td>
+</tr>
+<tr>
+<td><code>d_harvest_storage_query_duration_seconds</code></td>
+<td>Histogram</td>
+<td>Query latency</td>
+</tr>
+<tr>
+<td><code>d_harvest_storage_duplicates_skipped_total</code></td>
+<td>Counter</td>
+<td>Deduplication skips</td>
+</tr>
+<tr>
+<td><code>d_harvest_sync_factgraph_lag_items</code></td>
+<td>Gauge</td>
+<td>Items pending FactGraph sync</td>
+</tr>
+<tr>
+<td><code>d_harvest_sync_vector_lag_items</code></td>
+<td>Gauge</td>
+<td>Items pending vectorization</td>
+</tr>
+</tbody>
+</table>
+<h4 id="resources">Resources<a class="headerlink" href="#resources" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_harvest_db_connections_active</code></td>
+<td>Gauge</td>
+<td>Active DB connections</td>
+</tr>
+<tr>
+<td><code>d_harvest_db_connections_idle</code></td>
+<td>Gauge</td>
+<td>Idle DB connections</td>
+</tr>
+<tr>
+<td><code>d_harvest_cache_size_items</code></td>
+<td>Gauge</td>
+<td>Cache size</td>
+</tr>
+<tr>
+<td><code>d_harvest_cache_hit_rate</code></td>
+<td>Gauge</td>
+<td>Cache hit rate %</td>
+</tr>
+</tbody>
+</table>
+<h4 id="business">Business<a class="headerlink" href="#business" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>d_harvest_knowledge_coverage_sources</code></td>
+<td>Gauge</td>
+<td>Covered knowledge sources</td>
+</tr>
+<tr>
+<td><code>d_harvest_knowledge_freshness_seconds</code></td>
+<td>Gauge</td>
+<td>Age of newest knowledge</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-grafanaexporter-prometheus_client-on-9090">D-Monitoring — GrafanaExporter (prometheus_client on :9090)<a class="headerlink" href="#d-monitoring-grafanaexporter-prometheus_client-on-9090" title="Permanent link">&para;</a></h3>
+<h4 id="economic-pulse">Economic Pulse<a class="headerlink" href="#economic-pulse" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bos_eu_reserve_total</code></td>
+<td>Gauge</td>
+<td>EU reserved in AMM pool</td>
+</tr>
+<tr>
+<td><code>bos_token_reserve_total</code></td>
+<td>Gauge</td>
+<td>Tokens reserved in AMM pool</td>
+</tr>
+<tr>
+<td><code>bos_amm_swaps_total</code></td>
+<td>Counter</td>
+<td>AMM swap count</td>
+</tr>
+</tbody>
+</table>
+<h4 id="execution-matrix">Execution Matrix<a class="headerlink" href="#execution-matrix" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bos_tasks_pending</code></td>
+<td>Gauge</td>
+<td>Pending tasks</td>
+</tr>
+<tr>
+<td><code>bos_tasks_running</code></td>
+<td>Gauge</td>
+<td>Running tasks</td>
+</tr>
+<tr>
+<td><code>bos_tasks_completed_total</code></td>
+<td>Counter</td>
+<td>Completed tasks</td>
+</tr>
+</tbody>
+</table>
+<h4 id="synapse-activity">Synapse Activity<a class="headerlink" href="#synapse-activity" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bos_synapse_cache_hits_total</code></td>
+<td>Counter</td>
+<td>Association cache hits</td>
+</tr>
+<tr>
+<td><code>bos_synapse_cache_misses_total</code></td>
+<td>Counter</td>
+<td>Association cache misses</td>
+</tr>
+<tr>
+<td><code>bos_rerank_duration_seconds</code></td>
+<td>Histogram</td>
+<td>Semantic reranking latency</td>
+</tr>
+</tbody>
+</table>
+<h4 id="domain-vitality">Domain Vitality<a class="headerlink" href="#domain-vitality" title="Permanent link">&para;</a></h4>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Labels</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bos_domain_maturity_pct</code></td>
+<td>Gauge</td>
+<td><code>domain</code></td>
+<td>Maturity % per domain</td>
+</tr>
+<tr>
+<td><code>bos_domain_health_status</code></td>
+<td>Gauge</td>
+<td><code>domain</code></td>
+<td>1=healthy, 0=degraded</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-alertaggregator">D-Monitoring — AlertAggregator<a class="headerlink" href="#d-monitoring-alertaggregator" title="Permanent link">&para;</a></h3>
+<p>SQLite-backed alert deduplication and correlation engine (<code>data/db/organs/monitoring/alert_aggregation.db</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deduplication window</td>
+<td>300 s</td>
+</tr>
+<tr>
+<td>Grouping</td>
+<td><code>endpoint + severity + message[0:50]</code></td>
+</tr>
+<tr>
+<td>Correlation types</td>
+<td>CAUSAL, TEMPORAL, TOPOLOGICAL, SEMANTIC</td>
+</tr>
+<tr>
+<td>Silence rules</td>
+<td>JSON matcher + time-window</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-anomalydetector">D-Monitoring — AnomalyDetector<a class="headerlink" href="#d-monitoring-anomalydetector" title="Permanent link">&para;</a></h3>
+<p>Z-score / IQR-based anomaly detection (<code>data/db/organs/monitoring/anomaly.db</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Z-score threshold</td>
+<td>3.0</td>
+</tr>
+<tr>
+<td>IQR multiplier</td>
+<td>1.5</td>
+</tr>
+<tr>
+<td>Spike / drop threshold</td>
+<td>2.0× baseline</td>
+</tr>
+<tr>
+<td>Baseline cache TTL</td>
+<td>5 min</td>
+</tr>
+<tr>
+<td>Baseline window</td>
+<td>1-hour rolling (min 30 samples)</td>
+</tr>
+<tr>
+<td>Detection methods</td>
+<td>z-score outlier, IQR outlier, spike, drop, trend drift</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-distributedtracing">D-Monitoring — DistributedTracing<a class="headerlink" href="#d-monitoring-distributedtracing" title="Permanent link">&para;</a></h3>
+<p>OpenTelemetry integration (<code>nucleus/interfaces/trace_context.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Exporters</td>
+<td><code>console</code>, <code>otlp</code>, <code>jaeger</code>, <code>tempo</code></td>
+</tr>
+<tr>
+<td>Context propagation</td>
+<td><code>traceparent</code> header (W3C TraceContext)</td>
+</tr>
+<tr>
+<td>B-OS correlation headers</td>
+<td><code>X-BOS-Trace-ID</code>, <code>X-BOS-Root-Span</code></td>
+</tr>
+<tr>
+<td>Decorator</td>
+<td><code>@traced("operation_name")</code> for automatic spans</td>
+</tr>
+<tr>
+<td>Batch timeout</td>
+<td>30 s</td>
+</tr>
+<tr>
+<td>Max queue size</td>
+<td>2048</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-slodashboard-rldashboard">D-Monitoring — SLODashboard &amp; RLDashboard<a class="headerlink" href="#d-monitoring-slodashboard-rldashboard" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SLODashboard</code></td>
+<td>Rolling 1000-sample window; P50/P95/P99 per operation; ASCII terminal render; singleton via <code>get_slo_dashboard()</code></td>
+</tr>
+<tr>
+<td><code>RLDashboard</code></td>
+<td>SQLite-backed Q-learning agent (<code>data/db/organs/monitoring/rl_history.db</code>); tracks reward trend, top actions, Q-table; configurable alpha/gamma/epsilon decay</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-taskmonitor-via-event-subscriptions">D-Monitoring — TaskMonitor (via event subscriptions)<a class="headerlink" href="#d-monitoring-taskmonitor-via-event-subscriptions" title="Permanent link">&para;</a></h3>
+<blockquote>
+<p>Exposed via <code>bos_tasks_*</code> GrafanaExporter metrics. Internally tracks:
+- <code>task_id</code>, <code>created_at</code>, <code>started_at</code>, <code>completed_at</code>, <code>duration</code>, <code>status</code>, <code>error</code>, <code>source</code></p>
+</blockquote>
+<h3 id="d-monitoring-metricscollector-sqlite-backed-rolling-5-min-window">D-Monitoring — MetricsCollector (SQLite-backed, rolling 5-min window)<a class="headerlink" href="#d-monitoring-metricscollector-sqlite-backed-rolling-5-min-window" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Labels</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bos_rpc_calls_total</code></td>
+<td>Counter</td>
+<td>—</td>
+<td>Total RPC calls received</td>
+</tr>
+<tr>
+<td><code>bos_rpc_errors_total</code></td>
+<td>Counter</td>
+<td>—</td>
+<td>Total RPC errors</td>
+</tr>
+<tr>
+<td><code>bos_agent_spawns_total</code></td>
+<td>Counter</td>
+<td>—</td>
+<td>Total agent spawn attempts</td>
+</tr>
+<tr>
+<td><code>bos_agent_spawn_failures_total</code></td>
+<td>Counter</td>
+<td>—</td>
+<td>Agent spawn failures</td>
+</tr>
+<tr>
+<td><code>bos_active_agents_count</code></td>
+<td>Gauge</td>
+<td>—</td>
+<td>Current active agent count</td>
+</tr>
+<tr>
+<td><code>bos_rpc_latency_p99_seconds</code></td>
+<td>Gauge</td>
+<td>—</td>
+<td>Last observed P99 RPC latency</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>File:</strong> <code>organs/D_Monitoring/organs/metrics_collector.py</code>
+Computes P50/P95/P99 percentiles over a rolling 5-minute window. See <code>docs/60-api/65-monitoring-and-observability.md</code> for API usage.</p>
+</blockquote>
+<h3 id="d-monitoring-prometheusbridge-custom-namespace">D-Monitoring — PrometheusBridge (custom namespace)<a class="headerlink" href="#d-monitoring-prometheusbridge-custom-namespace" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Type</th>
+<th>Labels</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slo_compliance_pct</code></td>
+<td>Gauge</td>
+<td><code>endpoint</code></td>
+<td>SLO compliance %</td>
+</tr>
+<tr>
+<td><code>alert_count</code></td>
+<td>Gauge</td>
+<td><code>severity</code></td>
+<td>Active alert count</td>
+</tr>
+<tr>
+<td><code>alert_escalation_total</code></td>
+<td>Counter</td>
+<td><code>severity</code>, <code>source</code></td>
+<td>Total escalations</td>
+</tr>
+<tr>
+<td><code>slo_violation_total</code></td>
+<td>Counter</td>
+<td><code>endpoint</code>, <code>violation_type</code></td>
+<td>Total SLO violations</td>
+</tr>
+<tr>
+<td><code>eu_consumption_gauge</code></td>
+<td>Gauge</td>
+<td><code>agent_id</code></td>
+<td>EU token consumption</td>
+</tr>
+<tr>
+<td><code>memory_usage_gauge</code></td>
+<td>Gauge</td>
+<td><code>component</code></td>
+<td>Memory usage in MB</td>
+</tr>
+<tr>
+<td><code>request_latency_ms</code></td>
+<td>Gauge</td>
+<td><code>endpoint</code>, <code>status</code></td>
+<td>Request latency</td>
+</tr>
+<tr>
+<td><code>request_throughput</code></td>
+<td>Gauge</td>
+<td><code>endpoint</code></td>
+<td>Requests per second</td>
+</tr>
+<tr>
+<td><code>cache_hit_ratio</code></td>
+<td>Gauge</td>
+<td><code>cache_name</code></td>
+<td>Cache hit ratio</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-unifiedmetricsfacade">D-Monitoring — UnifiedMetricsFacade<a class="headerlink" href="#d-monitoring-unifiedmetricsfacade" title="Permanent link">&para;</a></h3>
+<p>Merges <code>MetricsCollector</code> + <code>HarvestMetricsCollector</code> + <code>GrafanaExporter</code> into a single Prometheus text block on demand:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">organs.D_Monitoring.organs.unified_metrics_facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnifiedMetricsFacade</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">facade</span> <span class="o">=</span> <span class="n">UnifiedMetricsFacade</span><span class="p">()</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">print</span><span class="p">(</span><span class="n">facade</span><span class="o">.</span><span class="n">get_metrics</span><span class="p">())</span>  <span class="c1"># Prometheus text format</span>
+</span></code></pre></div>
+<hr />
+<h2 id="3-alert-thresholds">3. Alert Thresholds<a class="headerlink" href="#3-alert-thresholds" title="Permanent link">&para;</a></h2>
+<h3 id="d-harvest-alerts-harvestalertmanager">D-Harvest Alerts (HarvestAlertManager)<a class="headerlink" href="#d-harvest-alerts-harvestalertmanager" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Alert</th>
+<th>Expression</th>
+<th>Severity</th>
+<th>Duration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Harvest error rate high</td>
+<td><code>d_harvest_harvest_error_rate &gt; 0.1</code></td>
+<td>WARNING</td>
+<td>10 min</td>
+</tr>
+<tr>
+<td>Quality gate pass rate low</td>
+<td><code>d_harvest_quality_gate_pass_rate &lt; 0.5</code></td>
+<td>WARNING</td>
+<td>30 min</td>
+</tr>
+<tr>
+<td>Vector sync lag critical</td>
+<td><code>d_harvest_sync_vector_lag_items &gt; 10000</code></td>
+<td>CRITICAL</td>
+<td>10 min</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d-monitoring-alertrouter-latency-error-rate">D-Monitoring — AlertRouter (latency + error rate)<a class="headerlink" href="#d-monitoring-alertrouter-latency-error-rate" title="Permanent link">&para;</a></h3>
+<p><strong>Latency (p95)</strong></p>
+<table>
+<thead>
+<tr>
+<th>Threshold</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p95 &gt; 500 ms</td>
+<td>WARNING</td>
+</tr>
+<tr>
+<td>p95 &gt; 1000 ms</td>
+<td>CRITICAL</td>
+</tr>
+<tr>
+<td>p95 &gt; 3000 ms</td>
+<td>EMERGENCY</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Error Rate</strong></p>
+<table>
+<thead>
+<tr>
+<th>Threshold</th>
+<th>Level</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&gt; 5% errors</td>
+<td>WARNING</td>
+</tr>
+<tr>
+<td>&gt; 15% errors</td>
+<td>CRITICAL</td>
+</tr>
+<tr>
+<td>&gt; 50% errors</td>
+<td>EMERGENCY</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Combined EMERGENCY:</strong> p95 ≥ 3000 ms <strong>AND</strong> error rate ≥ 50% → EMERGENCY.</p>
+<h3 id="routing">Routing<a class="headerlink" href="#routing" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Level</th>
+<th>Recipient</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INFO / WARNING</td>
+<td><code>@Operator</code></td>
+</tr>
+<tr>
+<td>CRITICAL / EMERGENCY</td>
+<td><code>@Prime</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="suppression">Suppression<a class="headerlink" href="#suppression" title="Permanent link">&para;</a></h3>
+<p>All alerts in AlertRouter respect a <strong>5-minute suppression window</strong> (same key = no re-fire for 300 s).</p>
+<hr />
+<h2 id="4-dashboard-layout-suggestion">4. Dashboard Layout Suggestion<a class="headerlink" href="#4-dashboard-layout-suggestion" title="Permanent link">&para;</a></h2>
+<h3 id="prometheus-targets">Prometheus Targets<a class="headerlink" href="#prometheus-targets" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a># prometheus.yml (scrape_configs)
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>- job_name: &#39;bos-monitoring&#39;
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  static_configs:
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    - targets: [&#39;localhost:9090&#39;]   # D-Monitoring / GrafanaExporter
+</span><span id="__span-1-5"><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>
+</span><span id="__span-1-6"><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>- job_name: &#39;bos-harvest&#39;
+</span><span id="__span-1-7"><a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>  static_configs:
+</span><span id="__span-1-8"><a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>    - targets: [&#39;localhost:9091&#39;]   # D-Harvest / PrometheusServer
+</span></code></pre></div>
+<h3 id="grafana-panels-grafanaexporterexport">Grafana Panels (GrafanaExporter.export())<a class="headerlink" href="#grafana-panels-grafanaexporterexport" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Panel Title</th>
+<th>Type</th>
+<th>Expression</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>EU Reserve</td>
+<td>Stat</td>
+<td><code>bos_eu_reserve_total</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>Token Reserve</td>
+<td>Stat</td>
+<td><code>bos_token_reserve_total</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>AMM Swaps</td>
+<td>Timeseries</td>
+<td><code>rate(bos_amm_swaps_total[5m])</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>Tasks Pending</td>
+<td>Timeseries</td>
+<td><code>bos_tasks_pending</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Tasks Running</td>
+<td>Timeseries</td>
+<td><code>bos_tasks_running</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>Tasks Completed</td>
+<td>Timeseries</td>
+<td><code>rate(bos_tasks_completed_total[5m])</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>Domain Maturity</td>
+<td>Bar Gauge</td>
+<td><code>bos_domain_maturity_pct</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Domain Health</td>
+<td>State Timeline</td>
+<td><code>bos_domain_health_status</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td>Synapse Cache Hits</td>
+<td>Timeseries</td>
+<td><code>rate(bos_synapse_cache_hits_total[5m])</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Synapse Cache Misses</td>
+<td>Timeseries</td>
+<td><code>rate(bos_synapse_cache_misses_total[5m])</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td>Rerank Duration</td>
+<td>Timeseries</td>
+<td><code>histogram_quantile(0.95, bos_rerank_duration_seconds)</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="suggested-grafana-dashboard-grid">Suggested Grafana Dashboard Grid<a class="headerlink" href="#suggested-grafana-dashboard-grid" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>Row 1 — Economic Pulse
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  [EU Reserve - Stat]  [Token Reserve - Stat]  [AMM Swaps - Timeseries]
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>Row 2 — Execution Matrix
+</span><span id="__span-2-5"><a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  [Tasks Pending - Timeseries]  [Tasks Running - Timeseries]  [Tasks Completed - Timeseries]
+</span><span id="__span-2-6"><a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>
+</span><span id="__span-2-7"><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>Row 3 — Synapse Activity
+</span><span id="__span-2-8"><a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>  [Cache Hits - Timeseries]  [Cache Misses - Timeseries]  [Rerank P95 - Timeseries]
+</span><span id="__span-2-9"><a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>
+</span><span id="__span-2-10"><a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>Row 4 — Domain Vitality
+</span><span id="__span-2-11"><a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>  [Domain Maturity - Bar Gauge (w=24)]
+</span><span id="__span-2-12"><a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>
+</span><span id="__span-2-13"><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>Row 5 — D-Harvest Harvesting (from d_harvest_ namespace)
+</span><span id="__span-2-14"><a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>  [Harvest Rate - Timeseries]  [Error Rate - Timeseries]  [Quality Pass Rate - Timeseries]
+</span><span id="__span-2-15"><a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>
+</span><span id="__span-2-16"><a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>Row 6 — D-Harvest Storage &amp; Sync
+</span><span id="__span-2-17"><a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>  [Items Total - Stat]  [Vector Lag - Timeseries]  [DB Query Latency - Timeseries]
+</span></code></pre></div>
+<h3 id="variables-templating">Variables (Templating)<a class="headerlink" href="#variables-templating" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Query</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DS_PROMETHEUS</code></td>
+<td><code>prometheus</code></td>
+<td>Prometheus datasource</td>
+</tr>
+<tr>
+<td><code>domain</code></td>
+<td><code>label_values(bos_domain_maturity_pct, domain)</code></td>
+<td>Domain filter</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alerts-to-configure-in-grafana">Alerts to Configure in Grafana<a class="headerlink" href="#alerts-to-configure-in-grafana" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Alert Name</th>
+<th>Condition</th>
+<th>For</th>
+<th>Severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HarvestErrorRateHigh</code></td>
+<td><code>d_harvest_harvest_error_rate &gt; 10</code></td>
+<td>10m</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td><code>VectorSyncLagCritical</code></td>
+<td><code>d_harvest_sync_vector_lag_items &gt; 10000</code></td>
+<td>10m</td>
+<td>Critical</td>
+</tr>
+<tr>
+<td><code>QualityPassRateLow</code></td>
+<td><code>d_harvest_quality_gate_pass_rate &lt; 50</code></td>
+<td>30m</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td><code>DomainHealthDegraded</code></td>
+<td><code>bos_domain_health_status == 0</code></td>
+<td>5m</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td><code>TaskFailureRateHigh</code></td>
+<td><code>rate(bos_tasks_completed_total[5m]) / rate(bos_tasks_completed_total[5m] + bos_rpc_errors_total[5m]) &lt; 0.9</code></td>
+<td>5m</td>
+<td>Critical</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># Start D-Harvest metrics server (port 9091)</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="kn">from</span><span class="w"> </span><span class="nn">organs.D_Harvest.observability.prometheus_server</span><span class="w"> </span><span class="kn">import</span> <span class="n">start_prometheus_server</span>
+</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="n">start_prometheus_server</span><span class="p">(</span><span class="n">port</span><span class="o">=</span><span class="mi">9091</span><span class="p">)</span>
+</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a>
+</span><span id="__span-3-5"><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="c1"># Start D-Monitoring exporter (port 9090)</span>
+</span><span id="__span-3-6"><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="kn">from</span><span class="w"> </span><span class="nn">organs.D_Monitoring.organs.grafana_exporter</span><span class="w"> </span><span class="kn">import</span> <span class="n">GrafanaExporter</span>
+</span><span id="__span-3-7"><a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="n">exporter</span> <span class="o">=</span> <span class="n">GrafanaExporter</span><span class="o">.</span><span class="n">get_instance</span><span class="p">(</span><span class="n">port</span><span class="o">=</span><span class="mi">9090</span><span class="p">)</span>
+</span><span id="__span-3-8"><a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="n">exporter</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</span><span id="__span-3-9"><a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>
+</span><span id="__span-3-10"><a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="c1"># Export Grafana dashboard JSON</span>
+</span><span id="__span-3-11"><a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="nb">print</span><span class="p">(</span><span class="n">exporter</span><span class="o">.</span><span class="n">export_json</span><span class="p">())</span>
+</span></code></pre></div>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="页脚" >
+        
+          
+          <a href="../health-check/" class="md-footer__link md-footer__link--prev" aria-label="上一页: 健康检查">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                上一页
+              </span>
+              <div class="md-ellipsis">
+                健康检查
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../troubleshooting/" class="md-footer__link md-footer__link--next" aria-label="下一页: 故障排查">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                下一页
+              </span>
+              <div class="md-ellipsis">
+                故障排查
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 SharedBrain B-OS — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/starlink-awaken/SharedBrain" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

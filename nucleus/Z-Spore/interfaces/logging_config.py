@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Logging Config ≡ Module
+# 内涵 ≝ {Logging, Config}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LoggingConfig)}
+# 功能 ⊢ {Logging_Config, Init_Logging, Validate_Config}
+# =============================================================================
+
 """
 B-OS 结构化日志系统 — Agent 可读性优先 (ADR-015)
 
@@ -18,7 +38,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging

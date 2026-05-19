@@ -1,0 +1,28 @@
+{
+  "todo_id": "ltw11-r1-merge-validate",
+  "wave": "wave14",
+  "generated_at": "2026-05-13T06:57:01Z",
+  "source": "docs/25-implementation/milestones/tech-debt-tracker.md",
+  "residual_count": 1,
+  "residuals": [
+    {
+      "id": "TD-002",
+      "status": "IN_PROGRESS"
+    }
+  ],
+  "delta_vs_ltw10": {
+    "baseline": "analysis/wave14_evidence/ltw10_residual_audit.json",
+    "summary": "no_change_on_active_debt_count",
+    "baseline_count": 1,
+    "current_count": 1
+  },
+  "td002_ann_reduction": {
+    "baseline_global_ann_count": 2241,
+    "current_global_ann_count": 2161,
+    "delta": -80
+  },
+  "genesis_hotspots_status": {
+    "before_ltw11_remaining": 80,
+    "after_ltw11_remaining": 0
+  }
+}

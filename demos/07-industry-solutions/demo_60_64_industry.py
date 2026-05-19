@@ -1,3 +1,4 @@
+from __future__ import annotations
 #!/usr/bin/env python3
 """
 ---
@@ -8,7 +9,15 @@ Authority: docs/archive/legacy_20260428/demos/AGENTS.md
 Layer: L3
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo 60 64 Industry ≡ Module
+# 内涵 ≝ {Demo, 60, 64, Industry}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, Demo6064Industry)}
+# 功能 ⊢ {Demo_60, 60_64, 64_Init}
+# =============================================================================
+
 
 import importlib
 import importlib.util

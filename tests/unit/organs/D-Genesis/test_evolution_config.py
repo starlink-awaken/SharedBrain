@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -11,10 +13,19 @@ Tags:
 - test
 - evolution
 - config
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Evolution Config ≡ Test
+# 内涵 ≝ {Test, Evolution, Config}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestEvolutionConfig)}
+# 功能 ⊢ {Test_Evolution, Evolution_Config, Config_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import threading
 from pathlib import Path

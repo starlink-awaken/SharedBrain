@@ -1,0 +1,24 @@
+{
+  "lane": "LTW19 lane A",
+  "domain": "D_Execution",
+  "baseline_ann": 242,
+  "final_ann": 222,
+  "reduced": 20,
+  "changed_files": [
+    "organs/D_Execution/organs/engine/orchestration/worker_manager.py",
+    "organs/D_Execution/organs/mapping_engine.py",
+    "organs/D_Execution/organs/role_matcher.py",
+    "organs/D_Execution/organs/security_utils.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Execution --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Execution/organs/engine/orchestration/worker_manager.py organs/D_Execution/organs/mapping_engine.py organs/D_Execution/organs/role_matcher.py organs/D_Execution/organs/security_utils.py --select ANN",
+    ".venv/bin/pytest -q organs/D_Execution/organs/symphony/tests/test_agent_matcher.py",
+    "PYTHONPATH=. .venv/bin/pytest -q organs/D_Execution/organs/symphony/tests/test_agent_matcher.py"
+  ],
+  "notes": [
+    "Edits were annotation-only and scoped to organs/D_Execution/**.",
+    "Focused pytest initially failed with ModuleNotFoundError: nucleus; rerun with PYTHONPATH=. passed.",
+    "t-lsp_diagnostics was unavailable in this environment (LSP server exited code 1)."
+  ]
+}

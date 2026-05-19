@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Perception Validation ≡ Module
+# 内涵 ≝ {Perception, Validation}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PerceptionValidation)}
+# 功能 ⊢ {Perception_Validation, Init_Perception, Validate_Validation}
+# =============================================================================
+
 # ---
 # domain: D-Intelligence
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time
@@ -18,9 +37,14 @@ try:
 except ImportError:
     class BaseMembrane:
         metadata_path = ""
-        def __init__(self): pass
-        def get_status(self): return {"status": "active"}
-        def health_check(self): return True
+        def __init__(self) -> None:
+            pass
+
+        def get_status(self) -> dict[str, str]:
+            return {"status": "active"}
+
+        def health_check(self) -> bool:
+            return True
 
 
 @dataclass

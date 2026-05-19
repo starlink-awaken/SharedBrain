@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,8 +9,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Genesis Historian Cli ≡ Test
+# 内涵 ≝ {Test, Genesis, Historian, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestGenesisHistorianCli)}
+# 功能 ⊢ {Test_Genesis, Genesis_Historian, Historian_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 from unittest.mock import patch

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Markdown File Adapter ≡ Module
+# 内涵 ≝ {Markdown, File, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MarkdownFileAdapter)}
+# 功能 ⊢ {Markdown_File, File_Adapter, Adapter_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
@@ -7,7 +27,6 @@
 Markdown 文件存储适配器
 将收割的知识以 Markdown 格式存储到 docs/docs/knowledge/ 目录
 """
-from __future__ import annotations
 
 import asyncio
 import hashlib

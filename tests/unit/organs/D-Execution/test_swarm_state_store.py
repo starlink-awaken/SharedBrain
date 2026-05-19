@@ -12,6 +12,15 @@ Version: 1.0.0
 Authority: tests/unit/organs/D-Execution
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Swarm State Store ≡ Test
+# 内涵 ≝ {Test, Swarm, State, Store}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestSwarmStateStore)}
+# 功能 ⊢ {Test_Swarm, Swarm_State, State_Init}
+# =============================================================================
+
 
 import sqlite3
 import threading

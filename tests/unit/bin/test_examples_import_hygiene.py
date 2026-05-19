@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -15,8 +17,16 @@ Tags:
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Examples Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Examples, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestExamplesImportHygiene)}
+# 功能 ⊢ {Test_Examples, Examples_Import, Import_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: D-Continuity URI registrar contract tests for store/restore/sync/recove
 Authority: organs/D-Continuity/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Continuity Uri Registrar ≡ Test
+# 内涵 ≝ {Test, Continuity, Uri, Registrar}
+# 外延 ≝ {e | e ∈ D-Continuity ∧ implements(e, TestContinuityUriRegistrar)}
+# 功能 ⊢ {Test_Continuity, Continuity_Uri, Uri_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 

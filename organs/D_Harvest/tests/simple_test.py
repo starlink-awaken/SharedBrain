@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Simple Test ≡ Test
+# 内涵 ≝ {Simple, Test}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SimpleTest)}
+# 功能 ⊢ {Simple_Test, Init_Simple, Validate_Test}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Simple integration test for D-Harvest components
@@ -21,7 +40,7 @@ from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
 from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 
 
-async def test_harvest_cycle():
+async def test_harvest_cycle() -> bool:
     """Test complete harvest cycle"""
     test_url = "https://example.com"
 

@@ -23,13 +23,35 @@ Authority: organs/D-Execution/AGENTS.md
 
 import json
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any, Literal
+from typing import Literal, TypeAlias, TypedDict
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _log = logging.getLogger(__name__)
+
+OutputFormat: TypeAlias = Literal["markdown", "plain", "json"]
+
+
+class ResultRecord(TypedDict, total=False):
+    success: object
+    status: object
+    error: object
+    exception: object
+    output: object
+    findings: object
+    message: object
+    result: object
+    data: object
+    content: object
+    confidence: object
+    quality: object
+    score: object
+
+
+ResultLike: TypeAlias = Mapping[str, object] | object
 
 
 @dataclass
@@ -43,7 +65,7 @@ class SummaryReport:
     total_workers: int
     key_findings: list[str] = field(default_factory=list)
     confidence: float = 0.0
-    output_format: Literal["markdown", "plain", "json"] = "markdown"
+    output_format: OutputFormat = "markdown"
     generated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -55,7 +77,7 @@ class ResultSummarizer(BaseMembrane):
 
     def summarize(
         self,
-        results: list[Any],
+        results: list[ResultLike],
         task_id: str,
         *,
         output_format: str = "markdown",
@@ -107,7 +129,7 @@ class ResultSummarizer(BaseMembrane):
                 f"Confidence: {confidence:.0%}."
             )
 
-        fmt: Literal["markdown", "plain", "json"] = (
+        fmt: OutputFormat = (
             output_format if output_format in ("markdown", "plain", "json") else "markdown"
         )
 
@@ -128,9 +150,9 @@ class ResultSummarizer(BaseMembrane):
     # ------------------------------------------------------------------
 
     @staticmethod
-    def _is_success(result: Any) -> bool:
+    def _is_success(result: ResultLike) -> bool:
         """Determine whether a single result represents success."""
-        if isinstance(result, dict):
+        if isinstance(result, Mapping):
             # Accept explicit success/status keys
             if "success" in result:
                 return bool(result["success"])
@@ -146,7 +168,7 @@ class ResultSummarizer(BaseMembrane):
         # Default: treat unknown objects as successful
         return True
 
-    def _extract_key_findings(self, results: list[Any]) -> list[str]:
+    def _extract_key_findings(self, results: list[ResultLike]) -> list[str]:
         """Extract bullet-point findings from results.
 
         Looks for 'output', 'findings', 'message', 'result', 'data' keys/attrs.
@@ -159,10 +181,10 @@ class ResultSummarizer(BaseMembrane):
         return findings
 
     @staticmethod
-    def _extract_finding_from(result: Any, *, worker_index: int) -> str | None:
+    def _extract_finding_from(result: ResultLike, *, worker_index: int) -> str | None:
         """Return a single finding string from one result object."""
         candidate_keys = ("output", "findings", "message", "result", "data", "content")
-        if isinstance(result, dict):
+        if isinstance(result, Mapping):
             for key in candidate_keys:
                 val = result.get(key)
                 if val and isinstance(val, str) and val.strip():
@@ -176,7 +198,7 @@ class ResultSummarizer(BaseMembrane):
                 return f"Worker {worker_index}: {val.strip()[:200]}"
         return f"Worker {worker_index}: result received (type={type(result).__name__})"
 
-    def _calculate_confidence(self, results: list[Any]) -> float:
+    def _calculate_confidence(self, results: list[ResultLike]) -> float:
         """Compute a weighted average confidence score (0.0–1.0).
 
         Uses explicit 'confidence' or 'quality' fields when available,
@@ -193,9 +215,9 @@ class ResultSummarizer(BaseMembrane):
         return sum(scores) / len(scores)
 
     @staticmethod
-    def _get_score(result: Any) -> float:
+    def _get_score(result: ResultLike) -> float:
         """Extract a numeric confidence/quality score from a result."""
-        if isinstance(result, dict):
+        if isinstance(result, Mapping):
             for key in ("confidence", "quality", "score"):
                 val = result.get(key)
                 if isinstance(val, (int, float)):

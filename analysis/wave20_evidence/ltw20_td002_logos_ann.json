@@ -1,0 +1,24 @@
+{
+  "lane": "LTW20 lane C",
+  "domain": "D_Logos",
+  "baseline_ann": 102,
+  "final_ann": 58,
+  "reduced": 44,
+  "changed_files": [
+    "organs/D_Logos/organs/_alignment_engine/governance.py",
+    "organs/D_Logos/organs/fault_tolerance_policy.py",
+    "organs/D_Logos/organs/meta_evolve.py",
+    "organs/D_Logos/organs/meta_validate_verify.py",
+    "organs/D_Logos/organs/pipeline_steps/base.py",
+    "organs/D_Logos/organs/pipeline_steps/core_steps.py",
+    "organs/D_Logos/organs/pipeline_steps/validation_steps.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Logos --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Logos/organs/_alignment_engine/governance.py organs/D_Logos/organs/fault_tolerance_policy.py organs/D_Logos/organs/meta_evolve.py organs/D_Logos/organs/meta_validate_verify.py organs/D_Logos/organs/pipeline_steps/core_steps.py organs/D_Logos/organs/pipeline_steps/validation_steps.py organs/D_Logos/organs/pipeline_steps/base.py --select ANN --fix --unsafe-fixes",
+    ".venv/bin/ruff check organs/D_Logos/organs/_alignment_engine/governance.py organs/D_Logos/organs/fault_tolerance_policy.py organs/D_Logos/organs/meta_evolve.py organs/D_Logos/organs/meta_validate_verify.py --select ANN",
+    ".venv/bin/ruff check organs/D_Logos --select ANN --output-format json",
+    ".venv/bin/pytest -q tests/unit/organs/D-Logos/test_fault_tolerance_policy.py"
+  ],
+  "notes": "Annotation-only edits in organs/D_Logos high-density ANN files plus targeted pipeline step annotation autofixes. No behavior changes."
+}

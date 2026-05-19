@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metadata Audit ≡ Module
+# 内涵 ≝ {Metadata, Audit}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, MetadataAudit)}
+# 功能 ⊢ {Metadata_Audit, Init_Metadata, Validate_Audit}
+# =============================================================================
+
 """Metadata audit — checks YAML frontmatter presence on B-OS Python modules.
 
 Also performs topology checks:
@@ -12,7 +32,6 @@ Usage:
     python3 bin/metadata_audit.py --strict     # exit 1 if any violations
 """
 
-from __future__ import annotations
 
 import argparse
 import re
@@ -32,10 +51,10 @@ Layer: L3
 \"\"\"
 """
 
-# Documented runtime import paths for BaseMembrane
+# Documented internal import path for BaseMembrane.
+# Legacy aliases remain runtime-compat only and should not be used in source imports.
 CANONICAL_BASE_MEMBRANE_PATHS = (
     "nucleus.Z_Microkernel.organs.base_membrane",
-    "nucleus.Z_Microkernel.gateways.base_membrane",
 )
 SEMANTIC_MAPPING_REGISTRY = Path("docs/20-architecture/42-semantic-physical-mapping-matrix.md")
 _SEMANTIC_MAPPING_HEADERS = (
@@ -281,9 +300,8 @@ def check_cross_organ_imports(scan_dirs: list[str]) -> list[str]:
 def check_non_canonical_membrane_imports(scan_dirs: list[str]) -> list[str]:
     """Return violation strings for non-canonical BaseMembrane imports.
 
-    The documented runtime paths are:
+    The documented internal path is:
     - ``nucleus.Z_Microkernel.organs.base_membrane``
-    - ``nucleus.Z_Microkernel.gateways.base_membrane``
 
     Any other path (e.g. ``from base_membrane import``) is a violation.
     """

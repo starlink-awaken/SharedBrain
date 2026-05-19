@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -14,8 +16,16 @@ Tags:
   - sovereignty
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Memory Mount ≡ Module
+# 内涵 ≝ {Memory, Mount}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MemoryMount)}
+# 功能 ⊢ {Memory_Mount, Init_Memory, Validate_Mount}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import asdict, dataclass
 from typing import Any

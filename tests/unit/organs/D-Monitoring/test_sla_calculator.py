@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Sla Calculator ≡ Test
+# 内涵 ≝ {Test, Sla, Calculator}
+# 外延 ≝ {e | e ∈ D-Monitoring ∧ implements(e, TestSlaCalculator)}
+# 功能 ⊢ {Test_Sla, Sla_Calculator, Calculator_Init}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -23,7 +43,6 @@ Covers:
   - Concurrent writes
 """
 
-from __future__ import annotations
 
 import sqlite3
 import threading

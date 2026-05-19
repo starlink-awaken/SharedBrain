@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Knowledge 数据上游集成 - 快速开始
 
 ## 📋 概述

@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dashboard Tui ≡ Dashboard
+# 内涵 ≝ {Dashboard, Tui}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DashboardTui)}
+# 功能 ⊢ {Dashboard_Tui, Init_Dashboard, Validate_Tui}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: infrastructure

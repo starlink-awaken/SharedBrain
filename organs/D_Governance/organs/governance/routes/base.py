@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,10 +7,19 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Base router classes for SOLID-refactored URI routing."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Base ≡ Module
+# 内涵 ≝ {Base}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Base)}
+# 功能 ⊢ {Init_Base, Execute_Base, Validate_Base}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable

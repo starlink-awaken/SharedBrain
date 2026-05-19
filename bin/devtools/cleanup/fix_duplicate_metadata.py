@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Fix Duplicate Metadata ≡ Module
+# 内涵 ≝ {Fix, Duplicate, Metadata}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, FixDuplicateMetadata)}
+# 功能 ⊢ {Fix_Duplicate, Duplicate_Metadata, Metadata_Init}
+# =============================================================================
+
 """
 ---
 Type: Tool
@@ -23,7 +43,6 @@ Tags:
 保留最完整的元数据版本（包含 Summary 和 Tags 的版本）。
 """
 
-from __future__ import annotations
 
 import re
 import sys

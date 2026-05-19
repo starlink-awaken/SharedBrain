@@ -1,7 +1,6 @@
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any
 
 from _typeshed import Incomplete
 
@@ -21,9 +20,9 @@ class SnapshotInfo:
     source_path: str
     snapshot_path: str
     created_at: float
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
     backend: StorageBackend = ...
-    def to_dict(self) -> dict[str, Any]: ...
+    def to_dict(self) -> dict[str, object]: ...
 
 class OptimizedSnapshotManager(BaseMembrane):
     base_path: Incomplete
@@ -33,13 +32,13 @@ class OptimizedSnapshotManager(BaseMembrane):
         base_path: str,
         backend: StorageBackend | str | None = None,
         storage_path: str | None = None,
-        **_: Any,
+        **_: object,
     ) -> None: ...
     def create_snapshot(
-        self, source_path: str | Path, metadata: dict[str, Any] | None = None, **_: Any
+        self, source_path: str | Path, metadata: dict[str, object] | None = None, **_: object
     ) -> SnapshotInfo: ...
     def rollback(
-        self, snapshot_id: str, target_path: str | None = None, force: bool = False, **_: Any
-    ) -> dict[str, Any]: ...
+        self, snapshot_id: str, target_path: str | None = None, force: bool = False, **_: object
+    ) -> dict[str, object]: ...
     def delete_snapshot(self, snapshot_id: str) -> bool: ...
     def list_snapshots(self) -> list[str]: ...

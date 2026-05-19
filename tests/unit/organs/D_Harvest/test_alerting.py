@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Alerting ≡ Test
+# 内涵 ≝ {Test, Alerting}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAlerting)}
+# 功能 ⊢ {Test_Alerting, Init_Test, Validate_Alerting}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 """
 测试HarvestAlertManager功能

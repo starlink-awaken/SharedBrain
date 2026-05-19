@@ -99,7 +99,7 @@ class GraphQueryEngine(BaseMembrane):
     - Impact analysis (centrality)
     """
 
-    def __init__(self, graph_store: GraphStore):
+    def __init__(self, graph_store: GraphStore) -> None:
         """
         Initialize GraphQueryEngine.
 
@@ -753,7 +753,7 @@ class GraphQueryEngine(BaseMembrane):
         cycles: list[PathResult] = []
 
         # DFS with cycle detection
-        def dfs(current_id: str, path: list[PathNode], visited: set[str]):
+        def dfs(current_id: str, path: list[PathNode], visited: set[str]) -> None:
             if len(path) > max_depth:
                 return
 

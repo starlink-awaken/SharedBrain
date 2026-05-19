@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Enhancements ≡ Test
+# 内涵 ≝ {Test, Enhancements}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestEnhancements)}
+# 功能 ⊢ {Test_Enhancements, Init_Test, Validate_Enhancements}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Comprehensive test suite for D-Harvest production enhancements
@@ -17,6 +36,7 @@ Tests cover:
 - Integration testing with HarvestOrchestrator
 """
 import asyncio
+from pathlib import Path
 from unittest.mock import AsyncMock, Mock
 
 import pytest
@@ -33,7 +53,7 @@ from organs.D_Harvest.utils.versioning import ContentVersionTracker
 
 
 @pytest.fixture
-def temp_cache_dir(tmp_path):
+def temp_cache_dir(tmp_path: Path) -> Path:
     """Provide temporary directory for cache files."""
     cache_dir = tmp_path / ".omc" / "cache"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -41,7 +61,7 @@ def temp_cache_dir(tmp_path):
 
 
 @pytest.fixture
-def temp_version_dir(tmp_path):
+def temp_version_dir(tmp_path: Path) -> Path:
     """Provide temporary directory for version files."""
     version_dir = tmp_path / ".omc" / "versioning"
     version_dir.mkdir(parents=True, exist_ok=True)
@@ -57,7 +77,7 @@ class TestRetryExecutor:
     """Test retry executor with exponential backoff."""
 
     @pytest.mark.asyncio
-    async def test_retry_success_on_first_attempt(self):
+    async def test_retry_success_on_first_attempt(self) -> None:
         """Test successful operation on first attempt."""
         executor = RetryExecutor()
         operation = AsyncMock(return_value="success")
@@ -68,7 +88,7 @@ class TestRetryExecutor:
         operation.assert_called_once_with("test_source")
 
     @pytest.mark.asyncio
-    async def test_retry_exponential_backoff_timing(self):
+    async def test_retry_exponential_backoff_timing(self) -> None:
         """Test exponential backoff delay calculation."""
         policy = RetryPolicy(max_attempts=3, initial_delay=0.1, backoff_multiplier=2.0)
         executor = RetryExecutor(policy)
@@ -89,7 +109,7 @@ class TestRetryExecutor:
         assert elapsed >= 0.3, f"Expected at least 0.3s delay, got {elapsed:.2f}s"
 
     @pytest.mark.asyncio
-    async def test_retry_exhaustion(self):
+    async def test_retry_exhaustion(self) -> None:
         """Test failure after max attempts exceeded."""
         executor = RetryExecutor(RetryPolicy(max_attempts=2))
         operation = AsyncMock(side_effect=TimeoutError("always fails"))
@@ -105,7 +125,7 @@ class TestCircuitBreaker:
     """Test circuit breaker state transitions."""
 
     @pytest.mark.asyncio
-    async def test_circuit_breaker_closed_to_open(self):
+    async def test_circuit_breaker_closed_to_open(self) -> None:
         """Test transition from CLOSED to OPEN after threshold failures."""
         breaker = CircuitBreaker(failure_threshold=3)
 
@@ -122,7 +142,7 @@ class TestCircuitBreaker:
         assert breaker.state == "OPEN"
 
     @pytest.mark.asyncio
-    async def test_circuit_breaker_open_blocks_requests(self):
+    async def test_circuit_breaker_open_blocks_requests(self) -> None:
         """Test OPEN state blocks requests."""
         breaker = CircuitBreaker(failure_threshold=2, timeout_seconds=1.0)
 
@@ -138,7 +158,7 @@ class TestCircuitBreaker:
         assert result is False
 
     @pytest.mark.asyncio
-    async def test_circuit_breaker_half_open_transition(self):
+    async def test_circuit_breaker_half_open_transition(self) -> None:
         """Test transition from OPEN to HALF_OPEN after timeout."""
         breaker = CircuitBreaker(failure_threshold=1, timeout_seconds=0.1)
 
@@ -156,7 +176,7 @@ class TestCircuitBreaker:
         assert breaker.state == "HALF_OPEN"
 
     @pytest.mark.asyncio
-    async def test_circuit_breaker_closed_on_success(self):
+    async def test_circuit_breaker_closed_on_success(self) -> None:
         """Test transition back to CLOSED on success."""
         breaker = CircuitBreaker(failure_threshold=2, timeout_seconds=0.5)
 
@@ -189,7 +209,7 @@ class TestTokenBucket:
     """Test token bucket algorithm."""
 
     @pytest.mark.asyncio
-    async def test_token_refill_calculation(self):
+    async def test_token_refill_calculation(self) -> None:
         """Test token refill based on elapsed time."""
         bucket = TokenBucket(rate=10.0, capacity=5)  # 10 tokens/sec, max 5
         bucket.tokens = 0.0  # Empty bucket
@@ -205,7 +225,7 @@ class TestTokenBucket:
         assert bucket.tokens == 0.0
 
     @pytest.mark.asyncio
-    async def test_token_capacity_limit(self):
+    async def test_token_capacity_limit(self) -> None:
         """Test tokens never exceed capacity."""
         bucket = TokenBucket(rate=100.0, capacity=10)
 
@@ -221,7 +241,7 @@ class TestRateLimiter:
     """Test per-source rate limiting."""
 
     @pytest.mark.asyncio
-    async def test_per_source_isolation(self):
+    async def test_per_source_isolation(self) -> None:
         """Test each source has independent rate limiter."""
         limiter = RateLimiter()
 
@@ -256,7 +276,7 @@ class TestRateLimiter:
 class TestContentDeduplicator:
     """Test SHA256-based content deduplication."""
 
-    def test_sha256_hash_computation(self):
+    def test_sha256_hash_computation(self) -> None:
         """Test SHA256 hash generation for content."""
         dedup = ContentDeduplicator()
 
@@ -276,7 +296,7 @@ class TestContentDeduplicator:
         assert len(hash1) == 64
 
     @pytest.mark.asyncio
-    async def test_composite_key_generation(self, temp_cache_dir):
+    async def test_composite_key_generation(self, temp_cache_dir: Path) -> None:
         """Test composite key combines source_id and content_hash."""
         # Use unique cache directory for this test
         unique_cache = temp_cache_dir / "composite_test"
@@ -297,7 +317,7 @@ class TestContentDeduplicator:
         result_a_again = await dedup.is_duplicate(content, source_a)
         assert result_a_again is True
 
-    def test_persistent_cache_storage(self, temp_cache_dir):
+    def test_persistent_cache_storage(self, temp_cache_dir: Path) -> None:
         """Test cache persists across instances."""
         # First instance
         dedup1 = ContentDeduplicator(cache_dir=temp_cache_dir)
@@ -322,7 +342,7 @@ class TestContentDeduplicator:
 class TestErrorClassifier:
     """Test error categorization with recovery strategies."""
 
-    def test_category_mapping(self):
+    def test_category_mapping(self) -> None:
         """Test error type to category mapping."""
         classifier = ErrorClassifier()
 
@@ -337,13 +357,13 @@ class TestErrorClassifier:
         # Auth failures
         assert classifier.classify(PermissionError()) == ErrorCategory.AUTH_FAILURE
 
-    def test_http_status_mapping(self):
+    def test_http_status_mapping(self) -> None:
         """Test HTTP status code classification."""
         classifier = ErrorClassifier()
 
         # Create mock error with status attribute
         class HTTPError(Exception):
-            def __init__(self, status):
+            def __init__(self, status: int) -> None:
                 self.status = status
                 super().__init__(f"HTTP {status}")
 
@@ -358,7 +378,7 @@ class TestErrorClassifier:
         assert classifier.classify(HTTPError(500)) == ErrorCategory.TRANSIENT
         assert classifier.classify(HTTPError(503)) == ErrorCategory.TRANSIENT
 
-    def test_should_retry_decision(self):
+    def test_should_retry_decision(self) -> None:
         """Test retry decision based on category."""
         classifier = ErrorClassifier()
 
@@ -382,7 +402,7 @@ class TestContentVersionTracker:
     """Test content version tracking with audit trail."""
 
     @pytest.mark.asyncio
-    async def test_hash_chain_linkage(self, temp_version_dir):
+    async def test_hash_chain_linkage(self, temp_version_dir: Path) -> None:
         """Test version chain linkage via previous_hash."""
         tracker = ContentVersionTracker(storage_dir=temp_version_dir)
 
@@ -402,7 +422,7 @@ class TestContentVersionTracker:
         assert v3.version_number == 3
 
     @pytest.mark.asyncio
-    async def test_version_history_persistence(self, temp_version_dir):
+    async def test_version_history_persistence(self, temp_version_dir: Path) -> None:
         """Test version history persists and can be retrieved."""
         tracker = ContentVersionTracker(storage_dir=temp_version_dir)
 
@@ -421,7 +441,7 @@ class TestContentVersionTracker:
         assert history[2].version_number == 1
 
     @pytest.mark.asyncio
-    async def test_get_latest_version(self, temp_version_dir):
+    async def test_get_latest_version(self, temp_version_dir: Path) -> None:
         """Test retrieving latest version for a source."""
         tracker = ContentVersionTracker(storage_dir=temp_version_dir)
 
@@ -448,7 +468,7 @@ class TestEnhancementsIntegration:
     """Test HarvestOrchestrator with all production enhancements active."""
 
     @pytest.fixture
-    def mock_orchestrator(self, temp_cache_dir, temp_version_dir):
+    def mock_orchestrator(self, temp_cache_dir: Path, temp_version_dir: Path) -> object:
         """Create HarvestOrchestrator with mocked dependencies and enhancements."""
         from organs.D_Harvest.orchestrator import HarvestOrchestrator
 
@@ -477,7 +497,7 @@ class TestEnhancementsIntegration:
         return orchestrator
 
     @pytest.mark.asyncio
-    async def test_harvest_with_rate_limiting(self, mock_orchestrator):
+    async def test_harvest_with_rate_limiting(self, mock_orchestrator: object) -> None:
         """Test harvest cycle respects rate limiting."""
         mock_orchestrator.sources.get_source = Mock(return_value={"id": "test_source"})
 
@@ -486,7 +506,7 @@ class TestEnhancementsIntegration:
         assert result1.success is True
 
     @pytest.mark.asyncio
-    async def test_harvest_creates_version_record(self, mock_orchestrator):
+    async def test_harvest_creates_version_record(self, mock_orchestrator: object) -> None:
         """Test each harvest creates a version record."""
         mock_orchestrator.sources.get_source = Mock(return_value={"id": "test_source"})
 
@@ -499,7 +519,7 @@ class TestEnhancementsIntegration:
         assert latest.source_id == "test_source"
 
     @pytest.mark.asyncio
-    async def test_harvest_error_classification(self, mock_orchestrator):
+    async def test_harvest_error_classification(self, mock_orchestrator: object) -> None:
         """Test errors are properly classified."""
         mock_orchestrator.sources.get_source = Mock(return_value=None)
 
@@ -514,7 +534,7 @@ class TestEnhancementsIntegration:
         assert category == ErrorCategory.VALIDATION_ERROR
 
     @pytest.mark.asyncio
-    async def test_harvest_with_deduplication(self, mock_orchestrator):
+    async def test_harvest_with_deduplication(self, mock_orchestrator: object) -> None:
         """Test deduplication prevents re-processing identical content."""
         mock_orchestrator.sources.get_source = Mock(return_value={"id": "test_source"})
 

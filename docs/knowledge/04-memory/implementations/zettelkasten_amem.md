@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # A-MEM：借鉴卡片盒笔记法的 Agent 记忆系统
 
 来源: https://zhuanlan.zhihu.com/p/2018279450102511312

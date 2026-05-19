@@ -24,6 +24,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ADOPTION_GATE_JSON = (
     PROJECT_ROOT / "docs/04-releases/_truth/ecosystem-adoption-gate.json"
 )
+SURFACE_MANIFEST_JSON = (
+    PROJECT_ROOT / "docs/04-releases/_truth/ecosystem-surface-manifest.json"
+)
 SCENARIO_PROOF_JSON = (
     PROJECT_ROOT / "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json"
 )
@@ -52,6 +55,7 @@ def test_adoption_gate_truth_artifact_has_expected_top_level_shape() -> None:
         "artifact",
         "version",
         "updated",
+        "surface_manifest_ref",
         "runtime_core_default_path",
         "rollout_classes",
         "surfaces",
@@ -62,6 +66,10 @@ def test_adoption_gate_truth_artifact_has_expected_top_level_shape() -> None:
 
     assert payload["artifact"] == "ecosystem-adoption-gate"
     assert payload["version"] == 1
+    assert (
+        payload["surface_manifest_ref"]
+        == "docs/04-releases/_truth/ecosystem-surface-manifest.json"
+    )
 
 
 def test_adoption_gate_rollout_classes_are_frozen() -> None:
@@ -103,12 +111,20 @@ def test_surface_rollout_classes_match_track_f_decisions() -> None:
 
 def test_adoption_gate_references_scenario_proof_bundle_and_journeys_bind_back() -> None:
     gate = _gate()
+    assert SURFACE_MANIFEST_JSON.is_file(), SURFACE_MANIFEST_JSON
     assert SCENARIO_PROOF_JSON.is_file(), SCENARIO_PROOF_JSON
 
     journeys = json.loads(JOURNEYS_JSON.read_text(encoding="utf-8"))
     by_surface = {entry["surface"]: entry for entry in journeys["journeys"]}
+    scenario_proof = json.loads(SCENARIO_PROOF_JSON.read_text(encoding="utf-8"))
+    ssot_refs = scenario_proof["operator_acceptance_view"]["ssot_refs"]
+    assert "docs/04-releases/_truth/ecosystem-surface-manifest.json" in ssot_refs
 
     for surface_name, surface in gate["surfaces"].items():
+        assert (
+            "docs/04-releases/_truth/ecosystem-surface-manifest.json"
+            in surface["required_truth_refs"]
+        ), surface_name
         assert (
             "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json"
             in surface["required_truth_refs"]
@@ -138,12 +154,14 @@ def test_adoption_gate_and_scenario_bundle_are_registered_in_maturity_registry()
 
 def test_releases_readme_exposes_new_truth_artifacts() -> None:
     content = RELEASES_README.read_text(encoding="utf-8")
+    assert "_truth/ecosystem-surface-manifest.json" in content
     assert "_truth/ecosystem-scenario-proof-bundle.json" in content
     assert "_truth/ecosystem-adoption-gate.json" in content
 
 
 def test_governance_readiness_references_adoption_gate_and_rollout_classes() -> None:
     content = GOVERNANCE_READINESS.read_text(encoding="utf-8")
+    assert "ecosystem-surface-manifest.json" in content
     assert "ecosystem-adoption-gate.json" in content
     assert "recommended-default-trial" in content
     assert "limited-trial" in content

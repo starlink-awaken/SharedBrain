@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sync Event Bus ≡ Module
+# 内涵 ≝ {Sync, Event, Bus}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SyncEventBus)}
+# 功能 ⊢ {Sync_Event, Event_Bus, Bus_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -16,7 +36,6 @@ Knowledge Sync Event Bus — 知识同步事件总线
 - 线程安全，支持并发订阅
 """
 
-from __future__ import annotations
 
 import asyncio
 import logging
@@ -109,7 +128,7 @@ class KnowledgeSyncEventBus:
     _instance: KnowledgeSyncEventBus | None = None
     _class_lock: threading.Lock = threading.Lock()
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._lock = threading.RLock()
         self._registry = SubscriberRegistry()
         self._event_queue: asyncio.Queue | None = None
@@ -542,7 +561,7 @@ def get_knowledge_sync_bus() -> KnowledgeSyncEventBus:
     return KnowledgeSyncEventBus.get_instance()
 
 
-def publish_knowledge_created(**kwargs: Any) -> asyncio.Future:
+def publish_knowledge_created(**kwargs: object) -> asyncio.Future:
     """
     发布知识创建事件的便捷函数（fire-and-forget with tracked Future）
 

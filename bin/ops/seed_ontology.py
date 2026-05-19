@@ -6,8 +6,18 @@ Version: 1.0.0
 Owner: '@Sage'
 Layer: Ops
 Summary: 'Core ontology registration script for Epoch Zeta+2 components.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Seed Ontology ≡ Module
+# 内涵 ≝ {Seed, Ontology}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, SeedOntology)}
+# 功能 ⊢ {Seed_Ontology, Init_Seed, Validate_Ontology}
+# =============================================================================
+
 
 import asyncio
 

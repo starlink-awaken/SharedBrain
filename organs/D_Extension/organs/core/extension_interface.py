@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Extension/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -167,7 +168,7 @@ class UnifiedExtension(BosPlugin, ISynapseWorker):
     collective_tool_permissions: list[str] = []
     collective_memory_mounts: list[str] = []
 
-    def __init__(self):
+    def __init__(self) -> None:
         # Initialize BosPlugin base
         BosPlugin.__init__(self)
 

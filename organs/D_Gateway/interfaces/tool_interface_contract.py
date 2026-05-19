@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tool Interface Contract ≡ Tool
+# 内涵 ≝ {Tool, Interface, Contract}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ToolInterfaceContract)}
+# 功能 ⊢ {Tool_Interface, Interface_Contract, Contract_Init}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: interfaces
@@ -15,7 +35,6 @@ and consumed by the MCP server in organs/D-Gateway/organs/mcp_tools.py.
 BOS-URI scheme: bos://tool/{name}/{action}
 """
 
-from __future__ import annotations
 
 import uuid
 from enum import StrEnum

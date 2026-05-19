@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -9,8 +11,16 @@ Summary: Shared command registration helpers for the B-OS CLI parser.
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Command Registry ≡ Module
+# 内涵 ≝ {Command, Registry}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, CommandRegistry)}
+# 功能 ⊢ {Command_Registry, Init_Command, Validate_Registry}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import importlib
@@ -143,6 +153,8 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
             "Send a direct BOS-URI call to the running daemon.\n\n"
             "BOS URIs follow the pattern bos://<organ>/<path>/<action>.\n"
             "An optional JSON payload can be supplied with --payload.\n"
+            "Execution URIs auto-attach the active possession session as _control_plane;\n"
+            "other BOS URIs only forward an explicit --control-plane payload unchanged.\n"
             "Requires the daemon to be running: bos daemon start"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -152,6 +164,7 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
             "  bos call bos://execution/task/list\n"
             '  bos call bos://memory/holo/read --payload \'{"key": "project:status"}\'\n'
             '  bos call bos://execution/status --control-plane \'{"role_state":{"role_id":"operator"},"policies":[] }\'\n'
+            "  # Only bos://execution/swarm/governance_action is fallback-allowlisted when unresolved\n"
             "\nTip: bos daemon start — ensure the daemon is running first.\n"
         ),
     )
@@ -328,6 +341,7 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
 
 def _register_eager_module_parsers(subparsers: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
     parser_specs = [
+        ("approval", "register_approval_parser"),
         ("ext_cmd", "register_ext_parser"),
         ("dev_cmd", "register_dev_parser"),
         ("memory", "register_memory_parser"),
@@ -373,6 +387,7 @@ def _register_deferred_module_parsers(
         ("vision", "register_vision_parser"),
         ("help_cmd", "register_help_parser"),
         ("association", "register_association_parser"),
+        ("ecosystem_cmd", "register_ecosystem_parser"),
     ]
     for module_name, parser_name in parser_specs:
         _safe_register_parser(subparsers, module_name, parser_name)

@@ -31,7 +31,7 @@ import sqlite3
 _log = logging.getLogger(__name__)
 
 
-def migrate():
+def migrate() -> None:
     """Applies the metabolic ledger schema to the tasks database."""
     db_path = "data/db/organs/execution/tasks.db"
     os.makedirs(os.path.dirname(db_path), exist_ok=True)
@@ -66,7 +66,7 @@ def migrate():
         conn.close()
 
 
-def main():
+def main() -> None:
     """Main execution entry point."""
     migrate()
 

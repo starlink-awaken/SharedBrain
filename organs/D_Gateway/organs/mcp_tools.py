@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Tools ≡ Tool
+# 内涵 ≝ {Mcp, Tools}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, McpTools)}
+# 功能 ⊢ {Mcp_Tools, Init_Mcp, Validate_Tools}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -5,7 +25,6 @@
 # ---
 """Tool implementations and typed registry for the BOS MCP server."""
 
-from __future__ import annotations
 
 import dataclasses
 import json
@@ -79,7 +98,7 @@ except ImportError:
 _synapse_link: Any | None = None
 
 
-def _get_synapse_link() -> Any | None:
+def _get_synapse_link() -> object | None:
     """Return (or lazily create) the module-level SynapseLink instance."""
     global _synapse_link  # noqa: PLW0603
     if _synapse_link is not None:
@@ -99,7 +118,7 @@ class _ParamError(ValueError):
     """Raised when a required JSON-RPC param is missing."""
 
 
-def _require(params: JSONDict, key: str) -> Any:
+def _require(params: JSONDict, key: str) -> object:
     if key not in params:
         raise _ParamError(f"Missing required parameter: '{key}'")
     return params[key]
@@ -112,7 +131,7 @@ def _read_json_object(path: Path) -> JSONDict:
     return {str(key): value for key, value in raw.items()}
 
 
-def _json_object(value: Any) -> JSONDict | None:
+def _json_object(value: object) -> JSONDict | None:
     if not isinstance(value, dict):
         return None
     return {str(key): item for key, item in value.items()}

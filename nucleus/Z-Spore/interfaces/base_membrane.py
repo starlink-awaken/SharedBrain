@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Base Membrane ≡ Module
+# 内涵 ≝ {Base, Membrane}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, BaseMembrane)}
+# 功能 ⊢ {Base_Membrane, Init_Base, Validate_Membrane}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: interface
@@ -10,7 +30,6 @@ This module provides the abstract interface for all B-OS organ membrane layers.
 Implemented by nucleus.Z_Spore.init.base_membrane.BaseMembrane
 """
 
-from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from typing import Any

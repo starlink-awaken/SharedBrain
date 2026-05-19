@@ -1,0 +1,55 @@
+{
+  "task": "TD-002 ANN reduction slice for organs/D_KnowledgeIntegration",
+  "scope": [
+    "organs/D_KnowledgeIntegration/**",
+    "analysis/wave14_evidence/ltw9_td002_knowledgeintegration_ann.json"
+  ],
+  "before": {
+    "ann_error_count": 65,
+    "command": ".venv/bin/ruff check organs/D_KnowledgeIntegration --select ANN --output-format concise",
+    "result": "65 ANN violations"
+  },
+  "after": {
+    "ann_error_count": 0,
+    "command": ".venv/bin/ruff check organs/D_KnowledgeIntegration --select ANN",
+    "result": "All checks passed"
+  },
+  "changed_files": [
+    "organs/D_KnowledgeIntegration/api/app.py",
+    "organs/D_KnowledgeIntegration/core/exceptions.py",
+    "organs/D_KnowledgeIntegration/core/schema.py",
+    "organs/D_KnowledgeIntegration/services/context_injector.py",
+    "organs/D_KnowledgeIntegration/services/feedback/feedback_recorder.py",
+    "organs/D_KnowledgeIntegration/services/freshness/freshness_manager.py",
+    "organs/D_KnowledgeIntegration/services/integration/evolution_loop_integrator.py",
+    "organs/D_KnowledgeIntegration/services/knowledge_query_service.py",
+    "organs/D_KnowledgeIntegration/services/optimize/behavior_optimizer.py",
+    "organs/D_KnowledgeIntegration/services/pattern/pattern_extractor.py",
+    "organs/D_KnowledgeIntegration/services/vector_search_adapter.py",
+    "organs/D_KnowledgeIntegration/tests/conftest.py",
+    "organs/D_KnowledgeIntegration/tests/test_api.py",
+    "organs/D_KnowledgeIntegration/tests/test_example.py",
+    "organs/D_KnowledgeIntegration/tests/test_knowledge_upstream.py",
+    "organs/D_KnowledgeIntegration/tests/unit/test_pattern_extractor.py",
+    "organs/D_KnowledgeIntegration/ui/cli.py",
+    "organs/D_KnowledgeIntegration/uri_registrar.py"
+  ],
+  "validation": [
+    {
+      "command": ".venv/bin/ruff check organs/D_KnowledgeIntegration --select ANN",
+      "status": "pass",
+      "details": "All checks passed"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_KnowledgeIntegration",
+      "status": "pass",
+      "details": "All checks passed"
+    },
+    {
+      "command": ".venv/bin/pytest -q organs/D_KnowledgeIntegration/tests/unit",
+      "status": "pass",
+      "details": "7 passed in 0.31s"
+    }
+  ],
+  "blockers": []
+}

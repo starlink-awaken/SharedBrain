@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Omni-Sovereign Swarm & Proactive Healing (TRK-024-EVO)
 
 ## Phase 1: Swarm Infrastructure & Nectar AMM

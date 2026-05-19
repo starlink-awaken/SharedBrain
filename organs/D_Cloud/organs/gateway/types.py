@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -9,8 +11,16 @@ Summary: Common types for API Gateway.
 Authority: organs/D-Cloud/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Types ≡ Module
+# 内涵 ≝ {Types}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Types)}
+# 功能 ⊢ {Init_Types, Execute_Types, Validate_Types}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from dataclasses import dataclass, field
 from typing import Any

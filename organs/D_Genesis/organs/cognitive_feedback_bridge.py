@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cognitive Feedback Bridge ≡ Module
+# 内涵 ≝ {Cognitive, Feedback, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CognitiveFeedbackBridge)}
+# 功能 ⊢ {Cognitive_Feedback, Feedback_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import importlib
 import logging
@@ -198,7 +217,7 @@ class CognitiveFeedbackBridge:
             _log.debug("Scheduler notification skipped")
         return False
 
-    def _get_scheduler(self) -> Any:
+    def _get_scheduler(self) -> object:
         """Lazy-load EvolutionScheduler to avoid circular imports."""
         if self._evolution_scheduler is None:
             mod = importlib.import_module("organs.D_Genesis.organs.evolution_scheduler")

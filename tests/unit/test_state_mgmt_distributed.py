@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Unit tests for DistributedStateMgmt.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test State Mgmt Distributed ≡ Test
+# 内涵 ≝ {Test, State, Mgmt, Distributed}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestStateMgmtDistributed)}
+# 功能 ⊢ {Test_State, State_Mgmt, Mgmt_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from nucleus.Z_Microkernel.organs.state_mgmt_distributed import (
     DistributedStateMgmt,

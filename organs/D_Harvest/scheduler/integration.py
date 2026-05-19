@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Integration ≡ Module
+# 内涵 ≝ {Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Integration)}
+# 功能 ⊢ {Init_Integration, Execute_Integration, Validate_Integration}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Scheduler integration with deduplication
@@ -33,7 +52,7 @@ class ScheduledHarvest:
     priority: Priority = Priority.NORMAL
     metadata: dict[str, Any] = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.metadata is None:
             self.metadata = {}
 
@@ -52,7 +71,7 @@ class HarvestScheduler:
         source_lock: SourceLock,
         priority_queue: HarvestPriorityQueue,
         holder_id: str,
-    ):
+    ) -> None:
         """
         Initialize harvest scheduler
 
@@ -153,7 +172,7 @@ class HarvestScheduler:
             # Always release lock
             await self.source_lock.release(source_id, self.holder_id)
 
-    async def start(self, interval_seconds: int = 60):
+    async def start(self, interval_seconds: int = 60) -> None:
         """
         Start scheduler loop
 
@@ -178,7 +197,7 @@ class HarvestScheduler:
             # Wait before next iteration
             await asyncio.sleep(interval_seconds)
 
-    async def stop(self):
+    async def stop(self) -> None:
         """Stop scheduler loop"""
         self._running = False
         _log.info("Scheduler stopped")

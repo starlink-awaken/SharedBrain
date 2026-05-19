@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rate Limiter ≡ Module
+# 内涵 ≝ {Rate, Limiter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RateLimiter)}
+# 功能 ⊢ {Rate_Limiter, Init_Rate, Validate_Limiter}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Per-Source Rate Limiting
@@ -27,7 +46,7 @@ class TokenBucket:
     tokens: float
     last_update: float
 
-    def __init__(self, rate: float, capacity: int):
+    def __init__(self, rate: float, capacity: int) -> None:
         self.rate = rate
         self.capacity = capacity
         self.tokens = float(capacity)
@@ -73,13 +92,13 @@ class TokenBucket:
 class RateLimiter:
     """Per-source rate limiting manager"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._limiters: dict[str, TokenBucket] = {}
         self._config: dict[str, dict] = {}
 
     def configure_source(
         self, source_id: str, requests_per_second: float = 1.0, burst_capacity: int = 10
-    ):
+    ) -> None:
         """
         Configure rate limit for a specific source
 
@@ -126,7 +145,7 @@ class RateLimiter:
         limiter = self.get_limiter(source_id)
         return limiter.available_tokens()
 
-    def reset(self, source_id: str):
+    def reset(self, source_id: str) -> None:
         """Reset rate limiter for a source (admin operation)"""
         if source_id in self._limiters:
             del self._limiters[source_id]

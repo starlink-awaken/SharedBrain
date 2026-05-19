@@ -1,0 +1,44 @@
+{
+  "artifact": "continuity-observability-contract",
+  "version": 1,
+  "updated": "2026-05-15",
+  "steps": [
+    "store",
+    "sync",
+    "restore",
+    "recover"
+  ],
+  "observability": {
+    "primary_cli_stream": "bos pulse --follow",
+    "compatibility_alias": "bos monitor",
+    "required_evidence_fields": [
+      "step",
+      "status",
+      "proof",
+      "timestamp"
+    ]
+  },
+  "acceptance": {
+    "store": {
+      "status": "pass",
+      "proof": "backup file listed under /backup/"
+    },
+    "sync": {
+      "status": "pass",
+      "proof": "manual backup job succeeded and latest archive visible"
+    },
+    "restore": {
+      "status": "pass",
+      "proof": "restore command completed and discovery snapshot is readable"
+    },
+    "recover": {
+      "status": "pass",
+      "proof": "daemon rollout healthy and live events visible from pulse stream"
+    }
+  },
+  "machine_contracts": {
+    "operations_runbook": "docs/03-operations/runbook.md",
+    "governance_baseline": "docs/04-releases/_truth/growth-consistency-baseline.json",
+    "evidence_gate": "tests/unit/test_public_docs_quality.py"
+  }
+}

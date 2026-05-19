@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Package
@@ -14,7 +16,6 @@ Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

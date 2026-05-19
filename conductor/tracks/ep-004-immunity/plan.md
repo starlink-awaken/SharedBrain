@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # 实施计划: TRK-004-IMM — 免疫硬化与资源熔断
 
 ## 1. 感知：全链路异常识别 (Sense) [checkpoint: 20febff]

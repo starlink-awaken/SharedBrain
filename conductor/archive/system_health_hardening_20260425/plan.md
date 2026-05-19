@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Deep System Health Check & Robustness Hardening
 
 ## Phase 1: Robust Orchestration & Pre-flight Checks [checkpoint: fb76407]

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: The Final Shadow Purge (TRK-033-SHADOW-PURGE)
 
 ## Overview

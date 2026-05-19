@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # tests/integration/test_boredom_threshold.py
 # TRK-016 Self-Awareness - Boredom & Metacognition Tests
@@ -13,8 +15,16 @@ Authority: organs/D-Genesis/AGENTS.md
 Keywords: [trk-016, boredom, metacognition, ego-engine, self-awareness]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Boredom Threshold ≡ Test
+# 内涵 ≝ {Test, Boredom, Threshold}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBoredomThreshold)}
+# 功能 ⊢ {Test_Boredom, Boredom_Threshold, Threshold_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 from unittest.mock import AsyncMock, patch

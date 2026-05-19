@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for core evolution implementation docs.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Core Evolution Docs Quality ≡ Test
+# 内涵 ≝ {Test, Core, Evolution, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCoreEvolutionDocsQuality)}
+# 功能 ⊢ {Test_Core, Core_Evolution, Evolution_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

@@ -1,0 +1,29 @@
+{
+  "lane": "LTW18 lane A",
+  "domain": "D_Execution",
+  "baseline_ann": 290,
+  "final_ann": 242,
+  "reduced": 48,
+  "changed_files": [
+    "organs/D_Execution/organs/engine/economy_seed.py",
+    "organs/D_Execution/organs/worker_abstraction.py",
+    "organs/D_Execution/organs/engine/membrane_gateway.py",
+    "organs/D_Execution/organs/engine/notifier_worker.py",
+    "organs/D_Execution/organs/engine/semantic_compiler.py",
+    "organs/D_Execution/organs/engine/sensor_worker.py",
+    "organs/D_Execution/organs/mapping/enhanced_binding_strategy.pyi",
+    "organs/D_Execution/organs/agent_orchestrator.pyi",
+    "organs/D_Execution/organs/worker_abstraction.pyi"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Execution --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Execution/organs/engine/economy_seed.py organs/D_Execution/organs/worker_abstraction.py organs/D_Execution/organs/engine/membrane_gateway.py organs/D_Execution/organs/engine/notifier_worker.py organs/D_Execution/organs/engine/semantic_compiler.py organs/D_Execution/organs/engine/sensor_worker.py organs/D_Execution/organs/mapping/enhanced_binding_strategy.pyi organs/D_Execution/organs/agent_orchestrator.pyi organs/D_Execution/organs/worker_abstraction.pyi --select ANN",
+    ".venv/bin/ruff check organs/D_Execution --select ANN --output-format json",
+    ".venv/bin/pytest tests/unit/organs/D-Execution/test_execution_components.py -q"
+  ],
+  "notes": [
+    "All changes are annotation-only and limited to organs/D_Execution plus this evidence file.",
+    "Primary reductions came from high-density ANN issues in engine and stub files.",
+    "t-lsp_diagnostics was attempted but local LSP server exited with code 1 during this run."
+  ]
+}

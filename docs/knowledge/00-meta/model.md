@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Model 知识汇总
 
 ## 文章1: 【2026最新】OpenRouter 免费模型全攻略

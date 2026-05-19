@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [package, import, lazy, daemon]
 Summary: "Unit tests for bos_daemon package import behavior"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Package Imports ≡ Test
+# 内涵 ≝ {Test, Package, Imports}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPackageImports)}
+# 功能 ⊢ {Test_Package, Package_Imports, Imports_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import sys

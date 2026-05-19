@@ -25,7 +25,7 @@ Authority: organs/D-Memory/AGENTS.md
 
 ```python
 from organs.D_Memory.organs.holo_memory import HoloMemory
-from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI
+from organs.D_Memory.organs.unified_memory_api import get_default_unified_memory_api
 
 # Initialise with a persistent SQLite store
 holo = HoloMemory(db_path="data/memory.db")
@@ -44,8 +44,8 @@ results = holo.keyword_search("better world", limit=5)
 print(holo.health_check())
 # {'status': 'healthy', 'working_memory_used': 0, 'working_memory_capacity': 1000, ...}
 
-# Unified parallel query (holo + factgraph + nks)
-api = UnifiedMemoryAPI(holo_memory=holo)
+# Shared runtime query surface (default holo + factgraph + nks wiring)
+api = get_default_unified_memory_api()
 result = api.query_sync("What is the B-OS architecture?", limit=10)
 for item in result.items:
     print(item.content)

@@ -1,0 +1,9 @@
+required_checks:
+  - B-OS Immune System (CI) / Governance & Architecture Review
+  - Architecture Governance / Architecture Compliance Check
+  - Architecture Governance / Technical Debt Report
+  - Architecture Governance / ADR Validation
+  - Architecture Governance / Governance Summary
+  - Documentation Quality Gate / Check documentation quality
+  - 文档 - 实现验证 / verify-doc-alignment
+  - Documentation Sync Check / doc-sync-check

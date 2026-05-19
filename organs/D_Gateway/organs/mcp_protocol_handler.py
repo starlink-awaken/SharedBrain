@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: MCP (Model Context Protocol) handler implementation
 Authority: D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Protocol Handler ≡ Handler
+# 内涵 ≝ {Mcp, Protocol, Handler}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, McpProtocolHandler)}
+# 功能 ⊢ {Mcp_Protocol, Protocol_Handler, Handler_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -169,7 +179,7 @@ class MCPProtocolHandler:
             logger.error("[MCP] Handler error for %s: %s", request.method, str(e))
             return self._error_response(request.id, self.ERROR_INTERNAL_ERROR, str(e))
 
-    def _success_response(self, req_id: int | str | None, result: Any) -> dict[str, Any]:
+    def _success_response(self, req_id: int | str | None, result: object) -> dict[str, Any]:
         """Build success response."""
         return MCPResponse(id=req_id, result=result).to_dict()
 
@@ -178,7 +188,7 @@ class MCPProtocolHandler:
         req_id: int | str | None,
         code: int,
         message: str,
-        data: Any = None
+        data: object = None
     ) -> dict[str, Any]:
         """Build error response."""
         error = {"code": code, "message": message}
@@ -291,7 +301,7 @@ class MCPToolManager:
 
         return self._format_result(result)
 
-    def _format_result(self, result: Any) -> list[dict[str, Any]]:
+    def _format_result(self, result: object) -> list[dict[str, Any]]:
         """Format tool result to MCP content format."""
         if isinstance(result, list):
             return result

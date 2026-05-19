@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -8,8 +10,16 @@ Layer: L3
 Summary: Focused regressions for HealthThresholdTrigger monitoring behavior.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Health Trigger ≡ Test
+# 内涵 ≝ {Test, Health, Trigger}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHealthTrigger)}
+# 功能 ⊢ {Test_Health, Health_Trigger, Trigger_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

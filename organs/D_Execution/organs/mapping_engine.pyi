@@ -1,7 +1,29 @@
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypedDict
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+class KnowledgeEntity(TypedDict, total=False):
+    entity_id: str
+    entity_type: str
+    name: str
+    properties: dict[str, Any]
+
+class KnowledgeRelation(TypedDict, total=False):
+    relation_id: str
+    relation_type: str
+    source_entity: str
+    target_entity: str
+    properties: dict[str, Any]
+    weight: float
+
+class KnowledgePayload(TypedDict, total=False):
+    entities: list[KnowledgeEntity]
+    relations: list[KnowledgeRelation]
+
+class MappingContext(TypedDict, total=False):
+    confidence_boost: float
+    domain_similarity: float
 
 @dataclass
 class EntityMapping:
@@ -47,10 +69,10 @@ class MappingEngine(BaseMembrane):
         self,
         source_domain: str,
         target_domain: str,
-        source_knowledge: dict[str, Any],
-        target_knowledge: dict[str, Any],
+        source_knowledge: KnowledgePayload,
+        target_knowledge: KnowledgePayload,
         mapping_type: str = "semantic",
-        context: dict[str, Any] | None = None,
+        context: MappingContext | None = None,
     ) -> MappingResult: ...
     def get_mapping(self, mapping: MappingResult) -> dict[str, Any]: ...
     def get_statistics(self) -> dict[str, Any]: ...

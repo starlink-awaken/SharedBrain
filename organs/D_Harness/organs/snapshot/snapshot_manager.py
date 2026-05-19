@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Harness/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -100,7 +101,7 @@ class OptimizedSnapshotManager(BaseMembrane):
         # Legacy / nucleus compat kwargs (silently accepted)
         backend: StorageBackend | str | None = None,
         storage_path: str | None = None,
-        **_: Any,
+        **_: object,
     ) -> None:
         super().__init__(metadata_path="organs/D-Harness/organs/snapshot/snapshot_manager.py")
         self.base_path = Path(base_path)
@@ -125,7 +126,7 @@ class OptimizedSnapshotManager(BaseMembrane):
         self,
         source_path: str | Path,
         metadata: dict[str, Any] | None = None,
-        **_: Any,
+        **_: object,
     ) -> SnapshotInfo:
         """Copy *source_path* into a new snapshot directory and return its info."""
         snapshot_id = str(uuid.uuid4())
@@ -172,7 +173,7 @@ class OptimizedSnapshotManager(BaseMembrane):
         snapshot_id: str,
         target_path: str | None = None,
         force: bool = False,
-        **_: Any,
+        **_: object,
     ) -> dict[str, Any]:
         """Restore files from a previously created snapshot."""
         snap_dir = self.base_path / snapshot_id

@@ -541,7 +541,7 @@ workflows:
 ## Next Steps
 
 - **[User Manual](../02-user-manual/user-manual.md)** - Complete feature reference
-- **[Developer Guide](../../02-developers/)** - Build custom extensions
+- **[Developer Guide](../../02-developers/README.md)** - Build custom extensions
 - **[CLI Guide](../03-guides/cli-guide.md)** - Advanced CLI usage
 
 ---

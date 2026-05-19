@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -10,8 +12,16 @@ Summary: 'Compatibility tests for the public extension market client facade'
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Extension Market Client Exports ≡ Test
+# 内涵 ≝ {Test, Extension, Market, Client, Exports}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestExtensionMarketClientExports)}
+# 功能 ⊢ {Test_Extension, Extension_Market, Market_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 
 def test_public_facade_reexports_internal_symbols():

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # 第三部分：业务流程深度分析
 
 > 分析范围: SharedBrain B-OS v10.0.0-NEXT  

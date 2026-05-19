@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Cognitive Consolidation (TRK-029-CONSOLIDATE)
 
 ## Phase 1: 物理清理引擎 (Spore-GC Foundation)

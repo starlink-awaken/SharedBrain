@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Archetype
@@ -5,10 +7,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: "@Prime"
 Summary: 'Canonical implementation of full-chain trace-based anomaly detection.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trace Analyzer ≡ Module
+# 内涵 ≝ {Trace, Analyzer}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TraceAnalyzer)}
+# 功能 ⊢ {Trace_Analyzer, Init_Trace, Validate_Analyzer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time

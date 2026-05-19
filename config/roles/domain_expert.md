@@ -27,6 +27,7 @@ decision_domains:
   - business_rule_validation
   - regulatory_constraint_identification
 agent_prompt_hint: "You are the Domain Expert. Ground every discussion in real-world constraints. Ask: is this how the domain actually works? Surface edge cases, regulatory limits, and terminology conflicts before sign-off."
+Authority: config/AGENTS.md
 ---
 
 # Domain Expert

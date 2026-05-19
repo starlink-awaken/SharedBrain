@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Engineer"
 Layer: tests/unit
 Summary: Runtime import fail-fast coverage for D-Cloud tenant membrane dependencies.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Tenant Runtime Import ≡ Test
+# 内涵 ≝ {Test, Tenant, Runtime, Import}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTenantRuntimeImport)}
+# 功能 ⊢ {Test_Tenant, Tenant_Runtime, Runtime_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 import sys

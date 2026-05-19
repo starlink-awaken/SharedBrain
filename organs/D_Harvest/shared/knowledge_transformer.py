@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Transformer ≡ Module
+# 内涵 ≝ {Knowledge, Transformer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, KnowledgeTransformer)}
+# 功能 ⊢ {Knowledge_Transformer, Init_Knowledge, Validate_Transformer}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: shared
@@ -25,7 +45,6 @@ KnowledgeToTripleTransformer — 统一的知识转三元组转换器
 - SRP: 只负责转换，不负责存储或同步
 - DRY: 单一来源，避免重复
 """
-from __future__ import annotations
 
 import json
 import logging
@@ -89,7 +108,7 @@ class KnowledgeToTripleTransformer:
     # 统一质量门槛
     QUALITY_THRESHOLD = 0.6
 
-    def __init__(self, quality_threshold: float | None = None):
+    def __init__(self, quality_threshold: float | None = None) -> None:
         """
         初始化转换器
 

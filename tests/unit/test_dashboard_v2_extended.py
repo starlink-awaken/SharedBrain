@@ -5,8 +5,18 @@ Layer: L0
 Domain: test
 Status: ACTIVE
 Summary: Extended unit tests for Dashboard 2.0 components
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Dashboard V2 Extended ≡ Test
+# 内涵 ≝ {Test, Dashboard, V2, Extended}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDashboardV2Extended)}
+# 功能 ⊢ {Test_Dashboard, Dashboard_V2, V2_Init}
+# =============================================================================
+
 
 import asyncio
 from unittest.mock import MagicMock

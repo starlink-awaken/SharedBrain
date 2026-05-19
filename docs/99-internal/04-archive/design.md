@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain 知识管理系统 (Knowledge Domain)
 
 > **D-KnowledgeIntegration 子系统增强方案** - AI领域知识收集、整合与应用
@@ -220,8 +225,8 @@ tag_hierarchy:
 
 - [知识域入口](README.md)
 - [快速开始](quickstart.md)
-- [B-OS 架构](../ARCHITECTURE.md)
-- [D-KnowledgeIntegration](../organs/D_KnowledgeIntegration/)
+- B-OS 架构
+- D-KnowledgeIntegration
 
 > 注：当前正式 CLI 入口为 `python -m organs.D_KnowledgeIntegration.ui.cli`，
 > 根目录 `ui/cli.py` 仅保留兼容包装。

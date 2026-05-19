@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cognitive Trigger ≡ Module
+# 内涵 ≝ {Cognitive, Trigger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CognitiveTrigger)}
+# 功能 ⊢ {Cognitive_Trigger, Init_Cognitive, Validate_Trigger}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -21,7 +41,6 @@ Design principles:
 - Graceful degradation: if CognitiveLoop import fails, logs warning and skips
 """
 
-from __future__ import annotations
 
 import logging
 from typing import Any
@@ -33,7 +52,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -67,7 +86,7 @@ class CognitiveTrigger(BaseMembrane):
     # Internal helpers
     # ------------------------------------------------------------------
 
-    def _import_cognitive_loop(self) -> Any:
+    def _import_cognitive_loop(self) -> object:
         """Import and instantiate a CognitiveLoop.  Separated for easy mocking."""
         CognitiveLoop = __import__(  # cross-organ: invisible to AST topology checker
             "organs.D_Governance.organs.cognitive_loop", fromlist=["CognitiveLoop"]
@@ -119,7 +138,7 @@ class CognitiveTrigger(BaseMembrane):
 
         return iteration_ids
 
-    def attach_to(self, router: Any) -> None:
+    def attach_to(self, router: object) -> None:
         """Register this trigger as a post-evaluate hook on an AlertRouter instance.
 
         Monkeypatches router.evaluate to call handle_alerts after normal evaluation.
@@ -135,7 +154,7 @@ class CognitiveTrigger(BaseMembrane):
         original_evaluate = router.evaluate
         trigger = self  # capture self for the closure
 
-        def _patched_evaluate(*args: Any, **kwargs: Any) -> list[Alert]:
+        def _patched_evaluate(*args: object, **kwargs: object) -> list[Alert]:
             alerts = original_evaluate(*args, **kwargs)
             trigger.handle_alerts(alerts)
             return alerts

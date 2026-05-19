@@ -1,0 +1,35 @@
+{
+  "wave": "wave14",
+  "lane": "debt-audit",
+  "generated_at": "2026-05-12T04:00:42Z",
+  "scope": [
+    "TD-002",
+    "TD-021",
+    "TD-023",
+    "TD-024"
+  ],
+  "status_vocabulary": [
+    "OPEN",
+    "IN_PROGRESS",
+    "PARTIAL",
+    "RESOLVED",
+    "WONT_FIX"
+  ],
+  "baseline_references": {
+    "debt_residual_baseline": "analysis/wave14_evidence/debt_residual_baseline.json",
+    "debt_residual_delta": "analysis/wave14_evidence/debt_residual_delta.json"
+  },
+  "evidence": {
+    "residual_delta": "analysis/wave14_evidence/debt_residual_delta.json",
+    "residual_current": "analysis/wave14_evidence/debt_residual_current.json",
+    "tracker": "docs/25-implementation/milestones/tech-debt-tracker.md"
+  },
+  "summary": {
+    "residual_count": 4,
+    "movement": {
+      "status": "no_change",
+      "overall": "no_change"
+    },
+    "result": "residual debt remains unchanged versus wave14 baseline; hard gate passed with explicit exception artifact"
+  }
+}

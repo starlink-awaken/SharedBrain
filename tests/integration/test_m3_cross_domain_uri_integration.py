@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: tests
 # layer: integration
@@ -14,8 +16,16 @@ Summary: M3 cross-domain BOS-URI integration coverage using real router registra
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-14_holographic_routing_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M3 Cross Domain Uri Integration ≡ Test
+# 内涵 ≝ {Test, M3, Cross, Domain, Uri, Integration}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM3CrossDomainUriIntegration)}
+# 功能 ⊢ {Test_M3, M3_Cross, Cross_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import uuid
 

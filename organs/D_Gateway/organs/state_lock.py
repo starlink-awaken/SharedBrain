@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Component
@@ -6,15 +8,23 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'DHTStateLock: Distributed locking mechanism utilizing the Kademlia DHT.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# State Lock ≡ Module
+# 内涵 ≝ {State, Lock}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, StateLock)}
+# 功能 ⊢ {State_Lock, Init_State, Validate_Lock}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging
 import time
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
@@ -24,7 +34,7 @@ class DHTStateLock:
     利用 DHT 实现跨节点的互斥访问，保证交易安全。
     """
 
-    def __init__(self, dht: Any = None):
+    def __init__(self, dht: object | None = None) -> None:
         if dht is None:
             from .p2p_discovery import get_p2p
             self._dht = get_p2p().dht

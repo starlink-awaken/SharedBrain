@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Llm Concrete Providers ≡ Test
+# 内涵 ≝ {Test, Llm, Concrete, Providers}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestLlmConcreteProviders)}
+# 功能 ⊢ {Test_Llm, Llm_Concrete, Concrete_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: test
@@ -20,7 +40,6 @@ Coverage:
   - factory.get_best_available() returns Mock when no real keys present
 """
 
-from __future__ import annotations
 
 import os
 import sys

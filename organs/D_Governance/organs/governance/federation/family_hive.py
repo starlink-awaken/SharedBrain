@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Family Hive ≡ Module
+# 内涵 ≝ {Family, Hive}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FamilyHive)}
+# 功能 ⊢ {Family_Hive, Init_Family, Validate_Hive}
+# =============================================================================
+
 """Family Hive Network — multi-member digital twin network.
 
 ---
@@ -24,7 +44,6 @@ BOS-URI:
 S5 公理参考: 用户主权优先 — 所有成员注册、内存共享、委托授权均须用户授权。
 """
 
-from __future__ import annotations
 
 import logging
 import sqlite3
@@ -34,7 +53,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane  # noqa: F401
 
@@ -71,7 +89,7 @@ class FamilyHiveNode:
     permissions: list[str]
     trust_level: TrustLevel
     registered_at: datetime = field(default_factory=lambda: datetime.now(UTC))
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
 
 
 # === FamilyHiveNetwork ===
@@ -85,12 +103,12 @@ class FamilyHiveNetwork(BaseMembrane):
         super().__init__(metadata_path=metadata_path)
         self._lock = threading.RLock()
         self._nodes: dict[str, FamilyHiveNode] = {}
-        self._fact_graph: Any = None  # Lazy-loaded
+        self._fact_graph: object = None  # Lazy-loaded
         self._persist_failure_count: int = 0  # 降级计数器
         self._persist_retry_queue: list[dict] = []  # 重试队列
         _log.info("FamilyHiveNetwork initialised")
 
-    def _get_fact_graph(self) -> Any:
+    def _get_fact_graph(self) -> object:
         """Lazily load FactGraph to avoid circular imports."""
         if self._fact_graph is None:
             try:
@@ -270,7 +288,7 @@ class FamilyHiveNetwork(BaseMembrane):
                 return True
         return False
 
-    def get_metrics(self) -> dict[str, Any]:
+    def get_metrics(self) -> dict[str, object]:
         """Return degradation and operational metrics."""
         return {
             "persist_failure_count": self._persist_failure_count,
@@ -292,7 +310,7 @@ class CrossTwinMemory(BaseMembrane):
         self._lock = threading.RLock()
         # key: f"{source_twin_id}::{target_twin_id}::{memory_id}"
         self._shares: dict[str, dict] = {}
-        self._fact_graph: Any = None  # Lazy-loaded
+        self._fact_graph: object = None  # Lazy-loaded
         self._persist_retry_queue: list[dict] = []  # 重试队列
         _log.info("CrossTwinMemory initialised")
 
@@ -308,7 +326,7 @@ class CrossTwinMemory(BaseMembrane):
     def _shared_memory_object(target_twin_id: str, memory_id: str) -> str:
         return f"memory:{memory_id}#target:{target_twin_id}"
 
-    def _get_fact_graph(self) -> Any:
+    def _get_fact_graph(self) -> object:
         """Lazily load FactGraph to avoid circular imports."""
         if self._fact_graph is None:
             try:
@@ -407,7 +425,7 @@ class CrossTwinMemory(BaseMembrane):
         Returns:
             True if revoked, False if no matching share found.
         """
-        revoked_shares: list[dict[str, Any]] = []
+        revoked_shares: list[dict[str, object]] = []
         with self._lock:
             for key in list(self._shares.keys()):
                 share = self._shares[key]
@@ -513,17 +531,17 @@ class DelegationChainManager(BaseMembrane):
     def shutdown(self) -> None:
         pass
 
-    def validate_access(self, operation: str, context: dict[str, Any]) -> bool:
+    def validate_access(self, operation: str, context: dict[str, object]) -> bool:
         return True
 
-    def get_metadata(self) -> dict[str, Any]:
+    def get_metadata(self) -> dict[str, object]:
         return {
             "organ": "DelegationChainManager",
             "domain": "D-Governance",
             "max_chain_depth": self.CHAIN_DEPTH_MAX,
         }
 
-    def get_registry_info(self) -> dict[str, Any]:
+    def get_registry_info(self) -> dict[str, object]:
         return {
             "bos_uri": ["bos://hive/delegate", "bos://hive/revoke"],
             "status": "active",

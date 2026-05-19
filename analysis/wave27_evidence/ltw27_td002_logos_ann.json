@@ -1,0 +1,26 @@
+{
+  "lane": "LTW27 lane B",
+  "domain": "D_Logos",
+  "baseline_ann": 14,
+  "final_ann": 0,
+  "reduced": 14,
+  "changed_files": [
+    "organs/D_Logos/organs/auto_fix_engine.py",
+    "organs/D_Logos/organs/context_compiler.py",
+    "organs/D_Logos/organs/meta_validate.pyi",
+    "organs/D_Logos/organs/meta_validate_persist.pyi",
+    "organs/D_Logos/organs/meta_validate_verify.pyi",
+    "organs/D_Logos/organs/pipeline_steps/governance_steps.py",
+    "organs/D_Logos/organs/req_manager.pyi",
+    "organs/D_Logos/organs/tool_factory.py",
+    "organs/D_Logos/organs/uri_registrar.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Logos --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Logos/organs/auto_fix_engine.py organs/D_Logos/organs/context_compiler.py organs/D_Logos/organs/meta_validate.pyi organs/D_Logos/organs/meta_validate_persist.pyi organs/D_Logos/organs/meta_validate_verify.pyi organs/D_Logos/organs/pipeline_steps/governance_steps.py organs/D_Logos/organs/req_manager.pyi organs/D_Logos/organs/tool_factory.py organs/D_Logos/organs/uri_registrar.py --select ANN",
+    ".venv/bin/ruff check organs/D_Logos/organs/auto_fix_engine.py organs/D_Logos/organs/context_compiler.py organs/D_Logos/organs/meta_validate.pyi organs/D_Logos/organs/meta_validate_persist.pyi organs/D_Logos/organs/meta_validate_verify.pyi organs/D_Logos/organs/pipeline_steps/governance_steps.py organs/D_Logos/organs/req_manager.pyi organs/D_Logos/organs/tool_factory.py organs/D_Logos/organs/uri_registrar.py",
+    ".venv/bin/ruff check organs/D_Logos --select ANN --output-format json",
+    ".venv/bin/pytest -q tests/unit/organs/D-Logos/test_context_compiler.py"
+  ],
+  "notes": "Annotation/signature-only updates to clear remaining ANN findings in D_Logos. Focused pytest passed. LSP diagnostics were blocked by unavailable Python language server for this environment."
+}

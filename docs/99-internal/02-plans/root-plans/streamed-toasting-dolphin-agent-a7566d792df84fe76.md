@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 9个D-*目录扁平结构重组计划
 
 ## 执行顺序

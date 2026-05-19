@@ -1,5 +1,24 @@
 from __future__ import annotations
 
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Test Env Purity Contract ≡ Test
+# 内涵 ≝ {Test, Test, Env, Purity, Contract}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTestEnvPurityContract)}
+# 功能 ⊢ {Test_Test, Test_Env, Env_Init}
+# =============================================================================
+
+
 import ast
 from pathlib import Path
 
@@ -120,3 +139,15 @@ def test_nucleus_conftest_has_no_module_scope_bootstrap_invocation() -> None:
 def test_z_microkernel_conftest_has_no_module_scope_bootstrap_invocation() -> None:
     path = PROJECT_ROOT / "tests/unit/nucleus/Z-Microkernel/conftest.py"
     assert not _has_module_scope_call(path, "ensure_nucleus_paths_on_sys_path")
+
+
+def test_demo_experiment_tests_have_no_module_scope_prime_token_mutation() -> None:
+    paths = (
+        PROJECT_ROOT / "demos/experiments/test_ego_engine.py",
+        PROJECT_ROOT / "demos/experiments/tests/test_federated_inference.py",
+        PROJECT_ROOT / "demos/experiments/tests/test_privilege_bypass.py",
+        PROJECT_ROOT / "demos/experiments/tests/test_reputation_selection.py",
+        PROJECT_ROOT / "demos/experiments/tests/test_resource_motivation.py",
+    )
+    for path in paths:
+        assert not _has_module_scope_setdefault(path, "BOS_PRIME_TOKEN"), str(path)

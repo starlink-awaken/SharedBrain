@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Worker Events ≡ Worker
+# 内涵 ≝ {Worker, Events}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WorkerEvents)}
+# 功能 ⊢ {Worker_Events, Init_Worker, Validate_Events}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
@@ -14,7 +34,6 @@ Also provides :func:`stream_worker_event` for higher-level worker
 lifecycle event streaming (spawn, start, complete, fail, cancel).
 """
 
-from __future__ import annotations
 
 import enum
 import time

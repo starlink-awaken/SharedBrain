@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Auto Indexer ≡ Module
+# 内涵 ≝ {Auto, Indexer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AutoIndexer)}
+# 功能 ⊢ {Auto_Indexer, Init_Auto, Validate_Indexer}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: index
@@ -8,7 +28,6 @@
 
 增量更新BM25和向量索引，无需手动重建。
 """
-from __future__ import annotations
 
 import asyncio
 import importlib
@@ -62,7 +81,7 @@ class IndexUpdater(ABC):
         pass
 
     @abstractmethod
-    async def rebuild(self, knowledge_store: Any) -> dict[str, Any]:
+    async def rebuild(self, knowledge_store: object) -> dict[str, Any]:
         """重建索引"""
         pass
 
@@ -74,7 +93,7 @@ class BM25IndexUpdater(IndexUpdater):
     包装BM25Searcher，提供增量更新能力。
     """
 
-    def __init__(self, cache_dir: Path | None = None):
+    def __init__(self, cache_dir: Path | None = None) -> None:
         from ..search.bm25_searcher import BM25Searcher
 
         self._searcher = BM25Searcher(cache_dir=cache_dir)
@@ -126,7 +145,7 @@ class BM25IndexUpdater(IndexUpdater):
     def get_stats(self) -> dict[str, Any]:
         return self._searcher.get_stats()
 
-    async def rebuild(self, knowledge_store: Any) -> dict[str, Any]:
+    async def rebuild(self, knowledge_store: object) -> dict[str, Any]:
         """重建BM25索引"""
         stats = await self._searcher.build_index(knowledge_store, force_rebuild=True)
         self._pending_count = 0
@@ -140,7 +159,7 @@ class VectorIndexUpdater(IndexUpdater):
     管理向量嵌入的生成和存储。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._index_path = Path(".omc/cache/vectors")
         self._index_path.mkdir(parents=True, exist_ok=True)
         self._index_file = self._index_path / "vector_index.pkl"
@@ -149,7 +168,7 @@ class VectorIndexUpdater(IndexUpdater):
         self._batch_size = 50
         self._lock = asyncio.Lock()
 
-    def _get_adapter(self):
+    def _get_adapter(self) -> object:
         """延迟初始化向量适配器"""
         if self._adapter is None:
             try:
@@ -205,7 +224,7 @@ class VectorIndexUpdater(IndexUpdater):
 
         return count
 
-    async def _save_embedding(self, item_id: int, embedding, data: dict) -> None:
+    async def _save_embedding(self, item_id: int, embedding: object, data: dict) -> None:
         """保存单个嵌入"""
         async with self._lock:
             index = self._load_index()
@@ -246,7 +265,7 @@ class VectorIndexUpdater(IndexUpdater):
             "adapter_stats": adapter_stats,
         }
 
-    async def rebuild(self, knowledge_store: Any) -> dict[str, Any]:
+    async def rebuild(self, knowledge_store: object) -> dict[str, Any]:
         """重建向量索引"""
         # 导出所有待索引的条目
         items = await knowledge_store.export_for_embedding(limit=10000, unsynced_only=False)
@@ -282,7 +301,7 @@ class AutoIndexManager:
         enable_background_optimize: bool = True,
         vector_batch_size: int = 50,
         background_interval: int = 300,
-    ):
+    ) -> None:
         """
         初始化自动索引管理器
 
@@ -428,7 +447,7 @@ class AutoIndexManager:
         return results
 
     async def force_rebuild(
-        self, index_type: str = "all", knowledge_store: Any = None
+        self, index_type: str = "all", knowledge_store: object | None = None
     ) -> dict[str, Any]:
         """
         强制重建索引
@@ -462,7 +481,7 @@ class AutoIndexManager:
 
         return results
 
-    async def sync_index(self, knowledge_store: Any) -> dict[str, Any]:
+    async def sync_index(self, knowledge_store: object) -> dict[str, Any]:
         """
         同步索引与数据库
 

@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Cockpit Manifest Consumer ≡ Module
+# 内涵 ≝ {Governance, Cockpit, Manifest, Consumer}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, GovernanceCockpitManifestConsumer)}
+# 功能 ⊢ {Governance_Cockpit, Cockpit_Manifest, Manifest_Init}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -13,7 +32,6 @@ Shows: How an upper-layer consumer can read cockpit bundle manifest.json without
 Requires: A generated cockpit demo bundle with manifest.json
 Run: python3 docs/archive/legacy_20260428/demos/examples/demos/governance_cockpit_manifest_consumer.py /path/to/manifest.json
 """
-from __future__ import annotations
 
 import json
 import sys

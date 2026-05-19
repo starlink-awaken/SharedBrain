@@ -60,8 +60,9 @@ class MemoryController(BaseMembrane):
 
     def _get_api(self):
         if self._api is None:
-            from organs.D_Memory.organs.unified_memory_api import UnifiedMemoryAPI
-            self._api = UnifiedMemoryAPI()
+            from organs.D_Memory.organs.unified_memory_api import get_default_unified_memory_api
+
+            self._api = get_default_unified_memory_api()
         return self._api
 
     async def call(self, action: str, params: dict = None) -> dict:

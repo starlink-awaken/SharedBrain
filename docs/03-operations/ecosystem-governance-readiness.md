@@ -26,6 +26,7 @@ This is the canonical governance and operator readiness checklist for the three 
 `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
 
 Machine-readable SSOT: `docs/04-releases/_truth/ecosystem-operator-readiness.json`  
+Canonical surface manifest: `docs/04-releases/_truth/ecosystem-surface-manifest.json`  
 Adoption gate: `docs/04-releases/_truth/ecosystem-adoption-gate.json`  
 Rollback runbook: `docs/03-operations/ecosystem-rollback-runbook.md`  
 Boundary model: `docs/03-operations/ecosystem-productization-profile.md`  
@@ -43,7 +44,7 @@ Scenario proof bundle: `docs/04-releases/_truth/ecosystem-scenario-proof-bundle.
 | Route | Purpose | When to use |
 |---|---|---|
 | `ecosystem-governance-readiness.md` | 人类可读放行指南 | 需要人工审批、复核 promotion criteria 或确认 rollout class 时 |
-| `docs/04-releases/_truth/ecosystem-operator-readiness.json` | readiness 字段契约 | 需要 CI / automation 读取 gate 字段时 |
+| `docs/04-releases/_truth/ecosystem-operator-readiness.json` | readiness 字段契约 + 当前 per-surface records | 需要 CI / automation 读取 gate 字段，或查看 plugin/MCP/federation 当前 readiness record 时 |
 | `docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json` | proof source-map | 需要核对 success / fail-close / rollback 证据时 |
 | `docs/04-releases/_truth/ecosystem-adoption-gate.json` | adoption gate SSOT | 需要决定 `recommended-default-trial` / `limited-trial` / `experimental-only` 时 |
 
@@ -114,6 +115,18 @@ Each ecosystem route seeking production-critical approval must supply:
 
 ---
 
+## Current per-surface readiness records
+
+The current machine-readable readiness records live in `docs/04-releases/_truth/ecosystem-operator-readiness.json` under:
+
+- `surfaces.plugin`
+- `surfaces.mcp`
+- `surfaces.federation`
+
+Treat those records as the current operator/governance snapshot for owner, on-call, default path, fallback path, proof artifacts, rollback rehearsal, and approval state. Update the JSON first when a surface changes state, then sync this page if the narrative guidance also changes.
+
+---
+
 ## Per-surface checklist
 
 ### Plugin
@@ -127,7 +140,8 @@ Each ecosystem route seeking production-critical approval must supply:
 - [ ] Approval record created in governance system
 
 Entrypoint: `docs/02-developers/04-plugin-dev/plugin-migration.md`  
-Proof artifact: `docs/04-releases/_truth/plugin-lifecycle-productization.json`
+Proof artifact: `docs/04-releases/_truth/plugin-lifecycle-productization.json`  
+Current record: `docs/04-releases/_truth/ecosystem-operator-readiness.json` -> `surfaces.plugin`
 
 ### MCP
 
@@ -141,7 +155,8 @@ Proof artifact: `docs/04-releases/_truth/plugin-lifecycle-productization.json`
 - [ ] Approval record created in governance system
 
 Entrypoint: `docs/02-developers/03-api/66-mcp-resources-and-prompts.md`  
-Proof artifacts: `analysis/wave5_evidence/S14_mcp_synapse_hello.log`, `analysis/wave5_evidence/S14_synapse_http.log`
+Proof artifacts: `analysis/wave5_evidence/S14_mcp_synapse_hello.log`, `analysis/wave5_evidence/S14_synapse_http.log`  
+Current record: `docs/04-releases/_truth/ecosystem-operator-readiness.json` -> `surfaces.mcp`
 
 ### Federation
 
@@ -155,7 +170,8 @@ Proof artifacts: `analysis/wave5_evidence/S14_mcp_synapse_hello.log`, `analysis/
 - [ ] Approval record created in governance system
 
 Entrypoint: `docs/03-operations/federation-productization-profile.md`  
-Proof artifact: `analysis/wave5_evidence/S11_federation_multinode.log`
+Proof artifact: `analysis/wave5_evidence/S11_federation_multinode.log`  
+Current record: `docs/04-releases/_truth/ecosystem-operator-readiness.json` -> `surfaces.federation`
 
 ---
 

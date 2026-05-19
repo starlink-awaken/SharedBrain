@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Priority Learner ≡ Test
+# 内涵 ≝ {Test, Priority, Learner}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestPriorityLearner)}
+# 功能 ⊢ {Test_Priority, Priority_Learner, Learner_Init}
+# =============================================================================
+
 """PriorityLearner 单元测试 - 验证邮件分类准确率提升。
 
 ---
@@ -16,7 +36,6 @@ Keywords: [test, priority, learning, bayesian, accuracy]
 4. 验证从94%提升至96%的目标
 """
 
-from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 

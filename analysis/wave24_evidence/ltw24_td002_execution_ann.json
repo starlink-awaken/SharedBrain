@@ -1,0 +1,38 @@
+{
+  "lane": "LTW24 lane A",
+  "domain": "D_Execution",
+  "baseline_ann": 117,
+  "final_ann": 74,
+  "reduced": 43,
+  "changed_files": [
+    "organs/D_Execution/organs/ils_engine.pyi",
+    "organs/D_Execution/organs/role_matcher.pyi",
+    "organs/D_Execution/organs/snapshot_manager.pyi",
+    "organs/D_Execution/organs/arbitrator.py",
+    "organs/D_Execution/organs/arbitrator.pyi",
+    "organs/D_Execution/organs/execution_coordinator.pyi",
+    "organs/D_Execution/organs/semantic_matcher.pyi",
+    "organs/D_Execution/organs/workspace_sandbox.pyi",
+    "organs/D_Execution/organs/engine/agent_cli_bootstrap.py",
+    "organs/D_Execution/organs/engine/archetype_distiller.py",
+    "organs/D_Execution/organs/engine/compute_harvester.py",
+    "organs/D_Execution/organs/engine/mock_provider.py",
+    "organs/D_Execution/organs/engine/mutation_validator.py",
+    "organs/D_Execution/organs/engine/sync_usage_to_eu.py",
+    "organs/D_Execution/organs/mapping/role_worker_mapper.pyi",
+    "organs/D_Execution/organs/model_validator.pyi",
+    "organs/D_Execution/organs/nks_task_planner.pyi",
+    "organs/D_Execution/organs/rl_optimizer.py",
+    "organs/D_Execution/organs/metabolic_monitor.py",
+    "organs/D_Execution/organs/symphony/tests/conftest.py"
+  ],
+  "commands": [
+    "python3 -c \"import subprocess, json, collections; ... uv tool run ruff check organs/D_Execution --select ANN --output-format json ...\"",
+    "uv tool run ruff check --select ANN organs/D_Execution/organs/ils_engine.pyi organs/D_Execution/organs/role_matcher.pyi organs/D_Execution/organs/snapshot_manager.pyi organs/D_Execution/organs/arbitrator.py organs/D_Execution/organs/arbitrator.pyi organs/D_Execution/organs/execution_coordinator.pyi organs/D_Execution/organs/semantic_matcher.pyi organs/D_Execution/organs/workspace_sandbox.pyi organs/D_Execution/organs/engine/agent_cli_bootstrap.py organs/D_Execution/organs/engine/archetype_distiller.py organs/D_Execution/organs/engine/compute_harvester.py organs/D_Execution/organs/engine/mock_provider.py organs/D_Execution/organs/engine/mutation_validator.py organs/D_Execution/organs/engine/sync_usage_to_eu.py organs/D_Execution/organs/mapping/role_worker_mapper.pyi organs/D_Execution/organs/model_validator.pyi organs/D_Execution/organs/nks_task_planner.pyi organs/D_Execution/organs/rl_optimizer.py organs/D_Execution/organs/metabolic_monitor.py organs/D_Execution/organs/symphony/tests/conftest.py",
+    "python3 -m pytest organs/D_Execution/organs/symphony/tests/test_models.py -q"
+  ],
+  "notes": [
+    "All edits were annotation-only and restricted to organs/D_Execution plus this evidence artifact.",
+    "A uv-based pytest invocation failed due editable build/package-discovery constraints; pytest succeeded via python3 -m pytest."
+  ]
+}

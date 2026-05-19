@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph "Task Submission"
+        T[Task]
+    end
+    
+    subgraph "Load Balancer"
+        LB{Round Robin / Least Connections}
+    end
+    
+    subgraph "Worker Pool"
+        W1[Worker 1<br/>CPU: 45%]
+        W2[Worker 2<br/>CPU: 32%]
+        W3[Worker 3<br/>CPU: 67%]
+        W4[Worker 4<br/>CPU: 28%]
+    end
+    
+    subgraph "Results"
+        R[Result Aggregator]
+    end
+    
+    T --> LB
+    LB --> W1
+    LB --> W2
+    LB --> W3
+    LB --> W4
+    
+    W1 --> R
+    W2 --> R
+    W3 --> R
+    W4 --> R
+    
+    style W3 fill:#FFE082

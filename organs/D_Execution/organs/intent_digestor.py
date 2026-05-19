@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -126,7 +128,7 @@ class IntentDigestor(BaseMembrane):
 
         self._init_metabolic_ledger()
 
-    def _init_metabolic_ledger(self):
+    def _init_metabolic_ledger(self) -> None:
         """初始化代谢账本 (实事求是：状态必须落盘)。"""
         db_dir = os.path.dirname(self.db_path)
         if db_dir:
@@ -570,7 +572,7 @@ class IntentDigestor(BaseMembrane):
         )
         return [p1, p2]
 
-    def fail_particle(self, p_id: str, reason: str):
+    def fail_particle(self, p_id: str, reason: str) -> None:
         """记录粒子失败并尝试触发重试或排泄。
 
         Args:
@@ -611,7 +613,7 @@ class IntentDigestor(BaseMembrane):
         finally:
             conn.close()
 
-    def _persist_particle(self, p: IntentParticle):
+    def _persist_particle(self, p: IntentParticle) -> None:
         """实事求是：每个粒子的诞生必须记录"""
         conn = sqlite3.connect(self.db_path)
         try:
@@ -642,7 +644,7 @@ class IntentDigestor(BaseMembrane):
         finally:
             conn.close()
 
-    def _update_particle_stage(self, p_id: str, stage: MetabolicStage):
+    def _update_particle_stage(self, p_id: str, stage: MetabolicStage) -> None:
         conn = sqlite3.connect(self.db_path)
         try:
             conn.execute("UPDATE metabolic_particles SET stage = ? WHERE id = ?", (stage.value, p_id))

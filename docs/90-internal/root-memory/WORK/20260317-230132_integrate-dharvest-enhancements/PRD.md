@@ -1,4 +1,9 @@
 ---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
+---
 task: 集成D-Harvest增强模块到HarvestOrchestrator并创建测试套件
 slug: 20260317-230132_integrate-dharvest-enhancements
 effort: advanced

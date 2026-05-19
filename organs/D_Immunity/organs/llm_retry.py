@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Llm Retry ≡ Module
+# 内涵 ≝ {Llm, Retry}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LlmRetry)}
+# 功能 ⊢ {Llm_Retry, Init_Llm, Validate_Retry}
+# =============================================================================
+
 """LLM API retry strategy with exponential backoff and jitter.
 
 ---
@@ -14,7 +34,6 @@ Implements ADR-017: retry 3 times with 2→4→8s base delays + ±20% jitter.
 Prevents cascade failures under rate limits by distributing retry load.
 """
 
-from __future__ import annotations
 
 import functools
 import logging

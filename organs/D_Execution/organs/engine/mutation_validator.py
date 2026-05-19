@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import os
@@ -14,14 +16,13 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -51,12 +52,12 @@ _log = logging.getLogger(__name__)
 
 
 class MutationValidator(BaseMembrane):
-    def __init__(self, root_dir=None) -> None:
+    def __init__(self, root_dir: str | Path | None = None) -> None:
         super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.shadow_root = self.root / ".runtime/shadow_bos"
 
-    def validate_proposal(self, proposal_dna_path):
+    def validate_proposal(self, proposal_dna_path: str) -> tuple[bool, str]:
         """
         [Phase 2: Shadow Testing]
         1. 建立纯净的影子空间。

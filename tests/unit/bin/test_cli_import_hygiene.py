@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails against import-time bootstrap side effects in bos_cli module
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cli Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Cli, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCliImportHygiene)}
+# 功能 ⊢ {Test_Cli, Cli_Import, Import_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,14 +7,22 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "XAI router - handles governance/xai/* routes."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Xai ≡ Module
+# 内涵 ≝ {Xai}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Xai)}
+# 功能 ⊢ {Init_Xai, Execute_Xai, Validate_Xai}
+# =============================================================================
+
 
 import importlib
 import inspect
 import logging
-from typing import Any
 
 from .base import BaseGovernanceRouter
 
@@ -26,13 +36,13 @@ class XAIRouter(BaseGovernanceRouter):
         super().__init__()
         self._framework = None
 
-    def _get_framework(self) -> Any:
+    def _get_framework(self) -> object:
         if self._framework is None:
             mod = importlib.import_module("organs.D_Governance.organs.xai_framework")
             self._framework = mod.XAIFramework()
         return self._framework
 
-    async def _initialize_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    async def _initialize_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             framework = self._get_framework()
             initialized = framework.initialize()
@@ -43,7 +53,7 @@ class XAIRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] xai_initialize_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def _handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    def _handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         try:
             framework = self._get_framework()
             params = params or {}
@@ -76,7 +86,7 @@ class XAIRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] xai_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def _xai_with_veto_handler(self, uri: str, params: dict | None = None) -> dict[str, Any]:
+    def _xai_with_veto_handler(self, uri: str, params: dict | None = None) -> dict[str, object]:
         """XAI explain with user action buttons (veto/approve/reject)."""
         try:
             framework = self._get_framework()
@@ -115,7 +125,7 @@ class XAIRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] xai_with_veto_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("governance", "xai/initialize", self._initialize_handler)
         register("governance", "xai/start_decision", self._handler)
         register("governance", "xai/record_step", self._handler)

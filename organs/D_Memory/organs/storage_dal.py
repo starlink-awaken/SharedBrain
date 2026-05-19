@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Architect'
 Layer: L3
 Summary: 'Universal Storage DAL: Abstract provider interface for relational, KV, and blob storage.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Storage Dal ≡ Module
+# 内涵 ≝ {Storage, Dal}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, StorageDal)}
+# 功能 ⊢ {Storage_Dal, Init_Storage, Validate_Dal}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import os
@@ -105,6 +116,7 @@ class SQLiteRelationalProvider(IRelationalProvider):
             check_same_thread=check_same_thread,
         )
         conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -133,9 +145,31 @@ class SQLiteRelationalProvider(IRelationalProvider):
         with conn:
             return conn.execute(sql, params)
 
+    @staticmethod
+    def _should_autocommit(sql: str) -> bool:
+        statement = sql.lstrip().split(None, 1)
+        if not statement:
+            return False
+
+        first_token = statement[0].upper()
+        return first_token not in {
+            "BEGIN",
+            "COMMIT",
+            "EXPLAIN",
+            "PRAGMA",
+            "ROLLBACK",
+            "SAVEPOINT",
+            "SELECT",
+            "WITH",
+        }
+
     def execute(self, sql: str, params: SQLParams = ()) -> sqlite3.Cursor:
+        """Execute SQL and auto-commit storage-changing statements."""
         conn = self._require_connection()
-        return conn.execute(sql, params)
+        cursor = conn.execute(sql, params)
+        if self._should_autocommit(sql) and conn.in_transaction:
+            conn.commit()
+        return cursor
 
     def fetch_all(self, sql: str, params: SQLParams = ()) -> list[RowData]:
         conn = self._require_connection()

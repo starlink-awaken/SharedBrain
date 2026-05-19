@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [committee, workflow, workstream, gate-review, retrospective]
 Summary: "Unit tests for D-Governance WorkflowEngine and Committee (TEST-01)"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Committee Workflow ≡ Test
+# 内涵 ≝ {Test, Committee, Workflow}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestCommitteeWorkflow)}
+# 功能 ⊢ {Test_Committee, Committee_Workflow, Workflow_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Unit tests: organs/D_Governance/organs/workflow_engine.py + committee.py

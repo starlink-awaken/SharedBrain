@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Copilot'
 Layer: tests/unit
 Summary: "Public seam contracts for D-Execution continuity helpers and D-Voice runtime exports."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Voice Public Seams ≡ Test
+# 内涵 ≝ {Test, Voice, Public, Seams}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestVoicePublicSeams)}
+# 功能 ⊢ {Test_Voice, Voice_Public, Public_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import organs.D_Voice as voice_package
 from organs.D_Execution import organs as execution_organs

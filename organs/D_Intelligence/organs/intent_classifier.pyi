@@ -4,7 +4,7 @@ from enum import Enum
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 class BaseMembrane:
-    def __init__(self, *args, **kwargs) -> None: ...
+    def __init__(self, *args: object, **kwargs: object) -> None: ...
 
 class ComplexityLevel(Enum):
     SIMPLE = "SIMPLE"

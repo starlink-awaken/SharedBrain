@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Mcp Tools Expanded ≡ Test
+# 内涵 ≝ {Test, Mcp, Tools, Expanded}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestMcpToolsExpanded)}
+# 功能 ⊢ {Test_Mcp, Mcp_Tools, Tools_Init}
+# =============================================================================
+
 """
 Unit tests for newly added MCP tools (Round 24 expansion):
   - task_submit
@@ -6,7 +26,6 @@ Unit tests for newly added MCP tools (Round 24 expansion):
   - threat_scan
   - monitoring_pulse
 """
-from __future__ import annotations
 
 from unittest.mock import MagicMock, patch
 

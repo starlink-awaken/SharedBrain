@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Wave2 Harness ≡ Test
+# 内涵 ≝ {Test, Wave2, Harness}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestWave2Harness)}
+# 功能 ⊢ {Test_Wave2, Wave2_Harness, Harness_Init}
+# =============================================================================
+
 """
 Tests for Wave 2-B — PRD-009 (Harness maturity radar) + PRD-010 (dynamic signals).
 
@@ -15,7 +35,6 @@ Tests:
   - test_no_static_domain_maturity_dict
 """
 
-from __future__ import annotations
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

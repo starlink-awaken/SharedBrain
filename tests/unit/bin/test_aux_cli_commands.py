@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -8,8 +10,16 @@ Layer: L3
 Summary: Regression guards for user-adjacent auxiliary CLI modules.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Aux Cli Commands ≡ Test
+# 内涵 ≝ {Test, Aux, Cli, Commands}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAuxCliCommands)}
+# 功能 ⊢ {Test_Aux, Aux_Cli, Cli_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import os

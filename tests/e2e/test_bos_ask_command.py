@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'E2E tests for bos ask CLI command.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Ask Command ≡ Test
+# 内涵 ≝ {Test, Bos, Ask, Command}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosAskCommand)}
+# 功能 ⊢ {Test_Bos, Bos_Ask, Ask_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging

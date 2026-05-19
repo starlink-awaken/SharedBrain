@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 极致演化 (Apex Evolution)
 
 ## Phase 1: 全域白盒审计与性能建模 (P0) [checkpoint: audit-base]

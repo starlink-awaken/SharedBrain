@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,10 +7,19 @@ Status: ACTIVE
 Version: 1.0.0
 Layer: L3
 Summary: Routing and Tracing Engine for ExecutionCoordinator
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Routing ≡ Module
+# 内涵 ≝ {Routing}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Routing)}
+# 功能 ⊢ {Init_Routing, Execute_Routing, Validate_Routing}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging
@@ -22,14 +33,14 @@ _log = logging.getLogger(__name__)
 class RoutingEngine:
     """Handles BOS-URI parsing, holographic tracing, and domain routing."""
 
-    def __init__(self, router: Any) -> None:
+    def __init__(self, router: object) -> None:
         self._router = router
 
     async def execute_route(
         self,
         uri: str,
         params: dict[str, Any] | None = None,
-        trace_analyzer: Any | None = None
+        trace_analyzer: object | None = None
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """
         Parse URI, perform safety checks, and route to domain handler.
@@ -92,7 +103,7 @@ class RoutingEngine:
 
         return result, log_entry
 
-    def _calculate_depth(self, params: dict, parsed: Any, domain: str, resource: str, action: str) -> int:
+    def _calculate_depth(self, params: dict, parsed: object, domain: str, resource: str, action: str) -> int:
         depth_val = params.get("_depth") or parsed.query.get("depth", 0)
         try:
             depth = int(depth_val)

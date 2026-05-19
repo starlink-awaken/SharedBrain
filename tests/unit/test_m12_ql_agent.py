@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M12 Ql Agent ≡ Test
+# 内涵 ≝ {Test, M12, Ql, Agent}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM12QlAgent)}
+# 功能 ⊢ {Test_M12, M12_Ql, Ql_Init}
+# =============================================================================
+
 """
 Tests for QLearningAgent in organs.D_Monitoring.rl_dashboard.
 
 Prefix: test_m12_ (to avoid collisions with existing test_m10c_rl_dashboard.py)
 """
 
-from __future__ import annotations
 
 from organs.D_Monitoring.rl_dashboard import QLearningAgent, RLTrainingHistory
 

@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Knowledge Harvest Performance ≡ Test
+# 内涵 ≝ {Test, Knowledge, Harvest, Performance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestKnowledgeHarvestPerformance)}
+# 功能 ⊢ {Test_Knowledge, Knowledge_Harvest, Harvest_Init}
+# =============================================================================
+
 # =============================================================================
 # tests/performance/test_knowledge_harvest_performance.py
 # 知识收割性能基准测试 — Phase 2
 # 目标: 建立性能基准，确保系统在大规模数据下保持高性能
 # =============================================================================
 
-from __future__ import annotations
 
 import os
 import tempfile

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,8 +8,16 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Root Runtime Hygiene ≡ Test
+# 内涵 ≝ {Test, Root, Runtime, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRootRuntimeHygiene)}
+# 功能 ⊢ {Test_Root, Root_Runtime, Runtime_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 from pathlib import Path

@@ -40,6 +40,15 @@ PUBLIC_DOCS = [
 ]
 
 
+def _assert_in_order(content: str, *snippets: str) -> None:
+    cursor = -1
+    for snippet in snippets:
+        position = content.find(snippet)
+        assert position != -1, snippet
+        assert position > cursor, snippet
+        cursor = position
+
+
 def test_public_docs_do_not_ship_template_placeholders() -> None:
     for relative_path in PUBLIC_DOCS:
         content = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
@@ -170,7 +179,14 @@ def test_role_ecosystem_packaging_guide_and_release_pointers_are_consistent() ->
     assert "Extension" in guide
     assert "MCP" in guide
     assert "docs/04-releases/_truth/role-ecosystem-packaging.json" in guide
+    assert "docs/04-releases/_truth/ecosystem-surface-manifest.json" in guide
     assert "docs/04-releases/_maturity/registry.json" in guide
+    assert "bos ecosystem list" in guide
+    assert "bos ecosystem recommend --use-case local_extension" in guide
+    assert "bos ecosystem recommend --use-case stay_core" in guide
+    assert "bos ecosystem show plugin" in guide
+    assert "Choose this when" in guide
+    assert "Do these next" in guide
     assert "human-facing narrative" in guide.lower()
     assert "machine-readable governance artifacts" in guide.lower()
 
@@ -182,11 +198,18 @@ def test_role_ecosystem_packaging_guide_and_release_pointers_are_consistent() ->
         "[_truth/role-ecosystem-packaging.json](_truth/role-ecosystem-packaging.json)"
         in releases_index
     )
+    assert (
+        "[_truth/ecosystem-surface-manifest.json](_truth/ecosystem-surface-manifest.json)"
+        in releases_index
+    )
 
 
 def test_ecosystem_entry_unification_exposes_single_quickstart_source_map() -> None:
     guide = (
         PROJECT_ROOT / "docs/01-users/03-guides/role-ecosystem-packaging.md"
+    ).read_text(encoding="utf-8")
+    ecosystem_landing = (
+        PROJECT_ROOT / "demos/examples/ecosystem/README.md"
     ).read_text(encoding="utf-8")
     productization_profile = (
         PROJECT_ROOT / "docs/03-operations/ecosystem-productization-profile.md"
@@ -205,8 +228,16 @@ def test_ecosystem_entry_unification_exposes_single_quickstart_source_map() -> N
     assert "When should I stay on the runtime core path?" in guide
 
     assert "config/plugins/examples/file_reader/" in guide
+    assert "demos/examples/ecosystem/README.md" in guide
+    assert "demos/examples/ecosystem/mcp_minimal/" in guide
+    assert "demos/examples/ecosystem/federation_single_node/" in guide
     assert "bos mcp start" in guide
+    assert "bos ecosystem recommend --use-case external_bridge" in ecosystem_landing
+    assert "bos ecosystem doctor --surface mcp" in ecosystem_landing
+    assert "bos ecosystem doctor --surface plugin" in ecosystem_landing
+    assert "next suggested command" in ecosystem_landing.lower()
     assert "single-node-baseline" in guide
+    assert "ecosystem-surface-manifest.json" in guide
     assert "ecosystem-supported-journeys.json" in guide
 
     assert (
@@ -216,17 +247,105 @@ def test_ecosystem_entry_unification_exposes_single_quickstart_source_map() -> N
 
     assert by_surface["plugin"]["starter_sample_ref"] == "config/plugins/examples/file_reader/"
     assert by_surface["mcp"]["starter_sample_ref"] == (
-        "docs/02-developers/03-api/66-mcp-resources-and-prompts.md"
+        "demos/examples/ecosystem/mcp_minimal/"
     )
     assert by_surface["federation"]["starter_sample_ref"] == (
-        "docs/03-operations/federation-productization-profile.md"
+        "demos/examples/ecosystem/federation_single_node/"
     )
 
     for surface in ("plugin", "mcp", "federation"):
         assert by_surface[surface]["smoke_commands"], surface
 
 
+def test_guided_entry_commands_are_visible_in_help_and_docs() -> None:
+    help_cmd = (PROJECT_ROOT / "bin/bos_cli/help_cmd.py").read_text(encoding="utf-8")
+    cli_guide = (PROJECT_ROOT / "docs/01-users/03-guides/cli-guide.md").read_text(
+        encoding="utf-8"
+    )
+    comprehensive = (
+        PROJECT_ROOT / "docs/01-users/03-guides/comprehensive-user-guide.md"
+    ).read_text(encoding="utf-8")
+    federation_profile = (
+        PROJECT_ROOT / "docs/03-operations/federation-productization-profile.md"
+    ).read_text(encoding="utf-8")
+
+    assert "bos federation guide" in help_cmd
+    assert "bos approval guide" in help_cmd
+    assert "bos knowledge guide --goal find-facts" in help_cmd
+    assert "bos federation doctor" in help_cmd
+    assert "bos approval doctor" in help_cmd
+    assert "bos knowledge doctor --goal find-facts" in help_cmd
+
+    assert "bos federation guide" in cli_guide
+    assert "bos approval guide" in cli_guide
+    assert "bos knowledge guide --goal find-facts" in cli_guide
+    assert "bos federation doctor" in cli_guide
+    assert "bos approval doctor" in cli_guide
+    assert "bos knowledge doctor --goal find-facts" in cli_guide
+    assert "`bos federation guide` -> `bos federation doctor`" in cli_guide
+    assert "`bos approval guide` -> `bos approval doctor`" in cli_guide
+    assert (
+        "`bos knowledge guide --goal find-facts` -> `bos knowledge doctor --goal find-facts`"
+        in cli_guide
+    )
+    assert "`bos federation guide` -> `bos federation doctor` -> `bos federation status`" in cli_guide
+    assert (
+        "`bos approval guide` -> `bos approval doctor` -> `bos approval pending --limit 10`"
+        in cli_guide
+    )
+    assert (
+        "`bos knowledge guide --goal find-facts` -> `bos knowledge doctor --goal find-facts` -> "
+        '`bos memory query "D-Execution"`'
+        in cli_guide
+    )
+
+    assert "bos approval guide" in comprehensive
+    assert "bos knowledge guide --goal find-facts" in comprehensive
+    assert "bos approval doctor" in comprehensive
+    assert "bos knowledge doctor --goal find-facts" in comprehensive
+    assert "bos federation guide" in federation_profile
+    assert "bos federation doctor" in federation_profile
+
+
+def test_first_task_tutorial_uses_the_approval_guide_doctor_handoff() -> None:
+    first_task = (
+        PROJECT_ROOT / "docs/01-users/01-getting-started/03-first-task.md"
+    ).read_text(encoding="utf-8")
+
+    assert "bos task submit" in first_task
+    assert "bos task status <task_id>" in first_task
+    assert "approval required" in first_task
+    assert "bos approval guide" in first_task
+    assert "bos approval doctor" in first_task
+    assert "bos approval pending --limit 10" in first_task
+    assert "bos approval show <proposal_id>" in first_task
+    assert "bos approval submit <proposal_id> --approver you --reason \"looks good\"" in first_task
+
+
+def test_approval_docs_and_help_prefer_top_level_surface_over_federation_aliases() -> None:
+    help_cmd = (PROJECT_ROOT / "bin/bos_cli/help_cmd.py").read_text(encoding="utf-8")
+    contract_map = (
+        PROJECT_ROOT / "docs/20-architecture/41-hive-continuum-contract-map.md"
+    ).read_text(encoding="utf-8")
+    architecture_ref = (
+        PROJECT_ROOT / "docs/50-reference/53-architecture-simplified.md"
+    ).read_text(encoding="utf-8")
+    developer_ref = (
+        PROJECT_ROOT / "docs/02-developers/05-reference/53-architecture-simplified.md"
+    ).read_text(encoding="utf-8")
+
+    assert "federation approval-* are compatibility aliases" in help_cmd
+
+    for content in (contract_map, architecture_ref, developer_ref):
+        assert "bos approval pending" in content
+        assert "bos approval show <proposal_id>" in content
+        assert "bos approval submit <proposal_id> --approver <name> --reason <text>" in content
+        assert "remain under `bos federation`" not in content
+        assert "namespace retained under `federation`" not in content
+
+
 def test_onboarding_docs_keep_first_success_path_consistent_with_cli_contract() -> None:
+    help_cmd = (PROJECT_ROOT / "bin/bos_cli/help_cmd.py").read_text(encoding="utf-8")
     root_quickstart = (PROJECT_ROOT / "QUICKSTART.md").read_text(encoding="utf-8")
     getting_started_quickstart = (
         PROJECT_ROOT / "docs/01-users/01-getting-started/02-quick-start.md"
@@ -247,15 +366,19 @@ def test_onboarding_docs_keep_first_success_path_consistent_with_cli_contract() 
     assert "bin/bos task submit --intent" in root_quickstart
     assert "bin/bos task list" in root_quickstart
     assert "bin/bos task status <task_id>" in root_quickstart
+    assert "bin/bos results show <task_id>" in root_quickstart
     assert "bin/bos pulse --follow" in root_quickstart
     assert "bin/bos approval pending --limit 10" in root_quickstart
 
     assert "daemon-backed" in getting_started_quickstart
     assert "bin/bos task submit --intent" in getting_started_quickstart
+    assert "bin/bos task status <task_id>" in getting_started_quickstart
     assert "bin/bos approval pending --limit 10" in getting_started_quickstart
 
     assert "bos task submit --intent \"echo Hello, SharedBrain!\" --yes" in first_task
     assert "bos task list" in first_task
+    assert "bos task status <task_id>" in first_task
+    assert "bos results show <task_id>" in first_task
     assert "bos pulse --follow" in first_task
     assert "bos approval submit <proposal_id> --approver you --reason \"looks good\"" in first_task
 
@@ -266,6 +389,9 @@ def test_onboarding_docs_keep_first_success_path_consistent_with_cli_contract() 
         "bin/bos task submit [--intent <text> | --file <path>] [--yes] [--json] [--headless] [--param KEY=VALUE]"
         in cli_guide
     )
+    assert "bos task status <task_id>" in cli_guide
+    assert "bos results show <task_id>" in cli_guide
+    assert 'bos task submit --intent "Summarise the current repository status" --yes' in help_cmd
     assert "### bos task list" in cli_guide
     assert "bin/bos approval pending [--limit <n>] [--json]" in cli_guide
     assert "approval pending/show/submit" in cli_guide
@@ -275,6 +401,83 @@ def test_onboarding_docs_keep_first_success_path_consistent_with_cli_contract() 
         assert "task list --limit" not in content
         assert "bos logs" not in content
         assert "memory list" not in content
+
+
+def test_representative_runtime_truth_pages_keep_structured_first_success_path() -> None:
+    product_architecture = (PROJECT_ROOT / "PRODUCT_ARCHITECTURE.md").read_text(encoding="utf-8")
+    installation = (
+        PROJECT_ROOT / "docs/01-users/01-getting-started/01-installation.md"
+    ).read_text(encoding="utf-8")
+    quick_start = (
+        PROJECT_ROOT / "docs/01-users/01-getting-started/02-quick-start.md"
+    ).read_text(encoding="utf-8")
+    first_task = (
+        PROJECT_ROOT / "docs/01-users/01-getting-started/03-first-task.md"
+    ).read_text(encoding="utf-8")
+
+    _assert_in_order(
+        product_architecture,
+        "## ✅ Runtime truth seams（当前默认真相）",
+        "### runtime core default path",
+        "### Memory default wiring",
+        "### BOS-URI `_control_plane` / fallback matrix",
+        "## 🔬 核心组件详解",
+    )
+    assert "task → approval" in product_architecture
+    assert "query_sync(" in product_architecture
+
+    _assert_in_order(
+        installation,
+        "## Step 4: Install Dependencies",
+        "## Step 6: Verify Installation",
+        "## Step 7: Start the Daemon (Optional)",
+        "## Troubleshooting",
+    )
+    assert "requirements/core.txt" in installation
+    assert "lower-maturity surfaces" in installation
+
+    _assert_in_order(
+        quick_start,
+        "## Step 1 — Offline bootstrap",
+        "## Step 2 — Daemon-backed first success",
+        "## Advanced Build-From-Scratch Examples",
+    )
+    assert quick_start.index("bin/bos init") < quick_start.index("bin/bos doctor")
+    assert quick_start.index("bin/bos doctor") < quick_start.index("bin/bos daemon start")
+    assert quick_start.index("bin/bos daemon start") < quick_start.index(
+        "bin/bos task submit --intent"
+    )
+    assert "lower-maturity surfaces" in quick_start
+
+    _assert_in_order(
+        first_task,
+        "## Step 1: Bootstrap and start the daemon",
+        "## Step 2: Submit Your First Task",
+        "## Step 3: Monitor Task Status",
+        "## Step 4: Observe the run with pulse",
+        "## Step 5: Handle approval only if prompted",
+        "## Step 6: Explore Memory",
+    )
+    assert "bos approval guide" in first_task
+    assert "bos approval doctor" in first_task
+
+
+def test_installation_guide_matches_leaf_context_contract() -> None:
+    installation = (
+        PROJECT_ROOT / "docs/01-users/01-getting-started/01-installation.md"
+    ).read_text(encoding="utf-8")
+
+    assert "Domain: docs/01-users/01-getting-started" in installation
+    _assert_in_order(
+        installation,
+        "## 🗺️ 位置与职责",
+        "## 📁 路由表",
+        "## ✍️ 操作规范",
+        "## 🔗 依赖关系",
+        "## ✅ 验证与测试",
+        "## 📚 文档位置",
+        "## 🔄 如何更新本文件",
+    )
 
 
 def test_continuity_observability_contract_aligns_runbook_acceptance_semantics() -> None:

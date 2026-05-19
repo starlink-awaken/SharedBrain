@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dashboard Metrics ≡ Dashboard
+# 内涵 ≝ {Dashboard, Metrics}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DashboardMetrics)}
+# 功能 ⊢ {Dashboard_Metrics, Init_Dashboard, Validate_Metrics}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -9,7 +29,6 @@ Dashboard response-time metrics — recording, percentile computation, alerting.
 Extracted from dashboard_api.py to reduce module size.
 """
 
-from __future__ import annotations
 
 import json
 import logging

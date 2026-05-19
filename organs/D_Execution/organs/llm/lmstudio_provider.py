@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,10 +7,19 @@ Status: ACTIVE
 Version: 1.1.0
 Layer: L3
 Summary: LMStudio Provider (OpenAI Compatible)
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lmstudio Provider ≡ Module
+# 内涵 ≝ {Lmstudio, Provider}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LmstudioProvider)}
+# 功能 ⊢ {Lmstudio_Provider, Init_Lmstudio, Validate_Provider}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 

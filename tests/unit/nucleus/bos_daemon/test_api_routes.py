@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [api, fastapi, rpc, health, session, routes, daemon]
 Summary: "Unit tests for B-OS Daemon FastAPI HTTP endpoints (TEST-03)"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Api Routes ≡ Test
+# 内涵 ≝ {Test, Api, Routes}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestApiRoutes)}
+# 功能 ⊢ {Test_Api, Api_Routes, Routes_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Unit tests: nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py
@@ -24,6 +34,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+
+pytest.importorskip("fastapi")
 
 ROOT = Path(__file__).parent.parent.parent.parent.parent
 
@@ -39,7 +51,7 @@ def client():
     even when optional sub-systems are unavailable.  No patching needed for
     basic route testing.
     """
-    from fastapi.testclient import TestClient
+    TestClient = pytest.importorskip("fastapi.testclient").TestClient
 
     # Evict router/coordinator singletons so the app fixture is hermetic,
     # then *reload* bos_daemon modules in-place so every cross-module ``_api``
@@ -306,6 +318,7 @@ class TestStatusEndpoint:
 
 
 def test_api_default_mcp_port_matches_cli_contract() -> None:
+    pytest.importorskip("click")
     from bin.bos_cli import daemon_cmd as daemon_cmd_module
     from bin.bos_cli import status as status_module
 
@@ -447,6 +460,64 @@ class TestRpcEndpoint:
             },
         }
 
+    def test_rpc_execution_fallback_tolerates_missing_router_detail_uri(
+        self, client, monkeypatch
+    ):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon import rpc_dispatcher
+
+        class _RouterStub:
+            @classmethod
+            async def call(cls, uri: str, params: dict | None = None):
+                return {
+                    "status": "error",
+                    "code": "uri_unresolved",
+                    "message": "Resource 'swarm' not found",
+                    "detail": {
+                        "reason": "route_unresolved",
+                        "domain": "execution",
+                        "resource": "swarm",
+                        "action": "governance_action",
+                    },
+                }
+
+        async def _fake_fallback(uri: str, params: dict[str, object]) -> dict[str, object]:
+            assert uri == "bos://execution/swarm/governance_action"
+            assert params["worker_id"] == "worker-2"
+            return {
+                "status": "success",
+                "data": {
+                    "worker_id": "worker-2",
+                    "governance_status": "THAWED",
+                },
+            }
+
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: _RouterStub)
+        monkeypatch.setattr(rpc_dispatcher, "_fallback_execution_dispatch", _fake_fallback)
+
+        resp = client.post(
+            "/bos/rpc",
+            json={
+                "uri": "bos://execution/swarm/governance_action",
+                "params": {
+                    "worker_id": "worker-2",
+                    "action": "thaw",
+                },
+            },
+        )
+
+        assert resp.status_code == 200
+        assert resp.json() == {
+            "status": "success",
+            "data": {
+                "worker_id": "worker-2",
+                "governance_status": "THAWED",
+            },
+            "meta": {
+                "dispatch_path": "execution_coordinator_fallback",
+            },
+        }
+
     def test_rpc_non_allowlisted_execution_uri_does_not_use_execution_fallback(
         self, client, monkeypatch
     ):
@@ -486,6 +557,52 @@ class TestRpcEndpoint:
         assert payload["code"] == "rpc_dispatch_error"
         assert payload["detail"]["raw_result"]["code"] == "uri_unresolved"
         assert payload["detail"]["raw_result"]["message"] == "Resource 'task' not found"
+
+    def test_rpc_allowlisted_execution_uri_with_mismatched_detail_uri_does_not_fallback(
+        self, client, monkeypatch
+    ):
+        import nucleus.Z_Microkernel.infrastructure.bos_daemon.api as _api_mod
+        from nucleus.Z_Microkernel.infrastructure.bos_daemon import rpc_dispatcher
+
+        class _RouterStub:
+            @classmethod
+            async def call(cls, uri: str, params: dict | None = None):
+                return {
+                    "status": "error",
+                    "code": "uri_unresolved",
+                    "message": "Resource 'swarm' not found",
+                    "detail": {
+                        "reason": "route_unresolved",
+                        "uri": "bos://execution/swarm/other_action",
+                        "domain": "execution",
+                        "resource": "swarm",
+                        "action": "governance_action",
+                    },
+                }
+
+        async def _unexpected_fallback(uri: str, params: dict[str, object]) -> dict[str, object]:
+            raise AssertionError(f"fallback should not be used for mismatched detail URI {uri}")
+
+        monkeypatch.setattr(_api_mod, "_get_router", lambda: _RouterStub)
+        monkeypatch.setattr(rpc_dispatcher, "_fallback_execution_dispatch", _unexpected_fallback)
+
+        resp = client.post(
+            "/bos/rpc",
+            json={
+                "uri": "bos://execution/swarm/governance_action",
+                "params": {
+                    "worker_id": "worker-3",
+                    "action": "freeze",
+                },
+            },
+        )
+
+        assert resp.status_code == 200
+        payload = resp.json()
+        assert payload["status"] == "error"
+        assert payload["code"] == "rpc_dispatch_error"
+        assert payload["detail"]["raw_result"]["code"] == "uri_unresolved"
+        assert payload["detail"]["raw_result"]["detail"]["uri"] == "bos://execution/swarm/other_action"
 
     def test_rpc_allowlisted_execution_uri_reports_explicit_fallback_unavailable(
         self, client, monkeypatch

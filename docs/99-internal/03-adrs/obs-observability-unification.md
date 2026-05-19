@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Observability Unification: D-Harvest + D-Monitoring
 
 **Date:** 2026-03-25

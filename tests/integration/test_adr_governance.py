@@ -11,6 +11,15 @@ Authority: 4
 Keywords: [adr, sqlite, governance, integration, lifecycle]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Adr Governance ≡ Test
+# 内涵 ≝ {Test, Adr, Governance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAdrGovernance)}
+# 功能 ⊢ {Test_Adr, Adr_Governance, Governance_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/integration/test_adr_governance.py

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,9 +11,9 @@ Layer: L4
 ---
 """
 
-from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -31,37 +33,37 @@ _log = logging.getLogger(__name__)
 
 
 # 模拟装饰器
-def interface(**kwargs):
-    def decorator(func):
+def interface(**kwargs: object) -> Callable[[Callable[..., object]], Callable[..., object]]:
+    def decorator(func: Callable[..., object]) -> Callable[..., object]:
         return func
 
     return decorator
 
 
-def constraint(**kwargs):
-    def decorator(func):
+def constraint(**kwargs: object) -> Callable[[Callable[..., object]], Callable[..., object]]:
+    def decorator(func: Callable[..., object]) -> Callable[..., object]:
         return func
 
     return decorator
 
 
 class DemoCellularizedOrgan(BaseMembrane):
-    def __init__(self, db_path=None):
+    def __init__(self, db_path: str | None = None) -> None:
         super().__init__()
         self.balance = 1000.0
 
     # --- 1. 暴露接口 ---
     @interface(name="query_status", desc="获取该细胞的当前代谢平衡。")
-    def get_status(self):
+    def get_status(self) -> dict[str, float | str]:
         return {"balance": self.balance, "status": "VIBRANT"}
 
-    def validate_dna_integrity(self):
+    def validate_dna_integrity(self) -> bool:
         """Mock DNA integrity check"""
         return True
 
     # --- 2. 绑定约束 ---
     @constraint(trigger="PRE_UPDATE", action_desc="确保代谢消耗不导致能量穿仓。")
-    def consume_energy(self, amount):
+    def consume_energy(self, amount: float) -> bool:
         if amount > self.balance:
             _log.info("❌ [Constraint Fail] 能量不足！")
             return False

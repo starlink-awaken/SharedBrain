@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -88,7 +89,7 @@ class LearningSession:
 class LearningOrchestrator(BaseMembrane):
     """学习编排器 - 协调和管理所有学习引擎"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 学习引擎
@@ -114,7 +115,7 @@ class LearningOrchestrator(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         import sqlite3
 
@@ -198,17 +199,17 @@ class LearningOrchestrator(BaseMembrane):
         db_dir.mkdir(parents=True, exist_ok=True)
         return str(db_dir / f"{metadata_path.stem}.db")
 
-    def register_exploration_engine(self, engine):
+    def register_exploration_engine(self, engine: object) -> None:
         """注册探索引擎"""
         self.exploration_engine = engine
         self._log(f"Exploration engine registered: {type(engine).__name__}")
 
-    def register_rl_engine(self, engine):
+    def register_rl_engine(self, engine: object) -> None:
         """注册强化学习引擎"""
         self.rl_engine = engine
         self._log(f"RL engine registered: {type(engine).__name__}")
 
-    def register_meta_learning_engine(self, engine):
+    def register_meta_learning_engine(self, engine: object) -> None:
         """注册元学习引擎"""
         self.meta_learning_engine = engine
         self._log(f"Meta-learning engine registered: {type(engine).__name__}")
@@ -407,7 +408,7 @@ class LearningOrchestrator(BaseMembrane):
         """获取任务的学习策略"""
         return self.policies.get(task_id)
 
-    def save_policy(self, policy: LearningPolicy):
+    def save_policy(self, policy: LearningPolicy) -> None:
         """保存学习策略"""
         self.policies[policy.policy_id] = policy
         self._save_policy(policy)
@@ -448,7 +449,7 @@ class LearningOrchestrator(BaseMembrane):
             "active_sessions": len(self.active_sessions),
         }
 
-    def _save_task(self, task: LearningTask):
+    def _save_task(self, task: LearningTask) -> None:
         """保存任务到数据库"""
         import sqlite3
 
@@ -479,7 +480,7 @@ class LearningOrchestrator(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _update_task(self, task: LearningTask):
+    def _update_task(self, task: LearningTask) -> None:
         """更新任务"""
         import sqlite3
 
@@ -500,7 +501,7 @@ class LearningOrchestrator(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_policy(self, policy: LearningPolicy):
+    def _save_policy(self, policy: LearningPolicy) -> None:
         """保存策略到数据库"""
         import sqlite3
 
@@ -529,7 +530,7 @@ class LearningOrchestrator(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_session(self, session: LearningSession):
+    def _save_session(self, session: LearningSession) -> None:
         """保存会话到数据库"""
         import sqlite3
 
@@ -557,11 +558,11 @@ class LearningOrchestrator(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[LearningOrchestrator] {message}")
 
-    def health_check(self) -> dict:
+    def health_check(self) -> dict[str, Any]:
         """Return operational health metrics for this organ."""
         stats = self.get_statistics()
         return {

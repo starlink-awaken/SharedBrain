@@ -1,25 +1,9 @@
 from __future__ import annotations
 
-import json
-import logging
-import sqlite3
-from contextlib import closing
-from datetime import datetime
-from enum import Enum
-from typing import Any
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
-
 """
 ---
 Type: Organ
-Status: active
+Status: ACTIVE
 Version: 0.0.0
 Owner: '@Sisyphus'
 Layer: L3
@@ -29,6 +13,26 @@ Tags:
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+
+import json
+import logging
+from datetime import datetime
+from enum import Enum
+from typing import Any
+
+from nucleus.Z_Microkernel.utilities.sqlite_utils import (
+    SQLiteError,
+    create_connection,
+    managed_connection,
+)
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -64,29 +68,26 @@ class RoleAuditLogger(BaseMembrane):
 
     def _init_db(self) -> None:
         """Ensure audit table exists"""
-        conn = sqlite3.connect(self.db_path)
         try:
-            conn.execute(
+            with managed_connection(create_connection(self.db_path)) as conn:
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS role_audit_log (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        timestamp REAL NOT NULL,
+                        role_id TEXT NOT NULL,
+                        action TEXT NOT NULL,
+                        resource TEXT NOT NULL,
+                        result TEXT NOT NULL,
+                        context TEXT,
+                        worker_id TEXT
+                    )
                 """
-                CREATE TABLE IF NOT EXISTS role_audit_log (
-                    id INTEGER PRIMARY KEY AUTOINCREMENT,
-                    timestamp REAL NOT NULL,
-                    role_id TEXT NOT NULL,
-                    action TEXT NOT NULL,
-                    resource TEXT NOT NULL,
-                    result TEXT NOT NULL,
-                    context TEXT,
-                    worker_id TEXT
                 )
-            """
-            )
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_time ON role_audit_log(timestamp)")
-            conn.commit()
-        except sqlite3.Error as e:
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_role ON role_audit_log(role_id)")
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_audit_time ON role_audit_log(timestamp)")
+        except SQLiteError as e:
             logger.error(f"Failed to init audit db: {e}")
-        finally:
-            conn.close()
 
     def log_event(
         self,
@@ -101,7 +102,7 @@ class RoleAuditLogger(BaseMembrane):
         Log an event.
         """
         try:
-            with closing(sqlite3.connect(self.db_path)) as conn:
+            with managed_connection(create_connection(self.db_path)) as conn:
                 conn.execute(
                     """
                     INSERT INTO role_audit_log (
@@ -118,8 +119,7 @@ class RoleAuditLogger(BaseMembrane):
                         worker_id,
                     ),
                 )
-                conn.commit()
-        except sqlite3.Error as e:
+        except SQLiteError as e:
             # Fallback to file log if DB fails
             logger.error(f"Failed to write audit log: {e}")
             logger.info(f"AUDIT FALLBACK: {role_id} {action} {resource} {result} {context}")
@@ -140,8 +140,7 @@ class RoleAuditLogger(BaseMembrane):
         query += " ORDER BY timestamp DESC LIMIT ?"
         params.append(limit)
 
-        with closing(sqlite3.connect(self.db_path)) as conn:
-            conn.row_factory = sqlite3.Row
+        with managed_connection(create_connection(self.db_path)) as conn:
             cursor = conn.cursor()
             cursor.execute(query, params)
             rows = cursor.fetchall()

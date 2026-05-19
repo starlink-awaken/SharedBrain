@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for visible planning docs under docs/plans.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Plans Docs Quality ≡ Test
+# 内涵 ≝ {Test, Plans, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPlansDocsQuality)}
+# 功能 ⊢ {Test_Plans, Plans_Docs, Docs_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

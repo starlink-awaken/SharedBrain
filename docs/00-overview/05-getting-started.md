@@ -20,5 +20,4 @@ path.
 
 Canonical onboarding material now lives at:
 
-- [../01-users/01-getting-started/detailed-start.md](../01-users/01-getting-started/detailed-start.md)
-- [../01-users/01-getting-started/02-quick-start.md](../01-users/01-getting-started/02-quick-start.md)
+- [../../QUICKSTART.md](../../QUICKSTART.md)

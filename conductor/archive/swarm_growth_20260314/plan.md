@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: SharedBrain Swarm & Growth — Matrix, Shield & Circuit
 
 ## Phase 1: 联邦智能矩阵实装 (P0) [checkpoint: matrix-synced]

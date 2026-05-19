@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cache ≡ Module
+# 内涵 ≝ {Cache}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Cache)}
+# 功能 ⊢ {Init_Cache, Execute_Cache, Validate_Cache}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Embedding cache layer to reduce API dependence
@@ -55,7 +74,7 @@ class EmbeddingCache:
     Reduces API calls and provides offline fallback.
     """
 
-    def __init__(self, cache_dir: Path | None = None, max_size_mb: int = 1000):
+    def __init__(self, cache_dir: Path | None = None, max_size_mb: int = 1000) -> None:
         """
         Initialize embedding cache
 

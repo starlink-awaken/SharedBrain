@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Core
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: CRDT (Conflict-free Replicated Data Type) implementation for FactGraph synchronization.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Crdt ≡ Module
+# 内涵 ≝ {Crdt}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Crdt)}
+# 功能 ⊢ {Init_Crdt, Execute_Crdt, Validate_Crdt}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 
@@ -19,18 +30,18 @@ class LWWElementSet:
     支持事实三元组的跨节点一致性合并。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         # 存储格式: { (sub, pred, obj): (timestamp, is_removed) }
         self.add_set: dict[tuple[str, str, str], float] = {}
         self.remove_set: dict[tuple[str, str, str], float] = {}
 
-    def add(self, sub: str, pred: str, obj: str, timestamp: float = None):
+    def add(self, sub: str, pred: str, obj: str, timestamp: float | None = None) -> None:
         ts = timestamp or time.time()
         key = (sub, pred, obj)
         if key not in self.add_set or ts > self.add_set[key]:
             self.add_set[key] = ts
 
-    def remove(self, sub: str, pred: str, obj: str, timestamp: float = None):
+    def remove(self, sub: str, pred: str, obj: str, timestamp: float | None = None) -> None:
         ts = timestamp or time.time()
         key = (sub, pred, obj)
         if key not in self.remove_set or ts > self.remove_set[key]:
@@ -44,7 +55,7 @@ class LWWElementSet:
             return True
         return self.add_set[key] > self.remove_set[key]
 
-    def merge(self, other: LWWElementSet):
+    def merge(self, other: LWWElementSet) -> None:
         """合并另一个 LWW 集。"""
         for key, ts in other.add_set.items():
             if key not in self.add_set or ts > self.add_set[key]:

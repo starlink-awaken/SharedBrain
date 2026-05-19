@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Performance benchmarks for StateMgmt component.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Statemgmt Performance ≡ Test
+# 内涵 ≝ {Test, Statemgmt, Performance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestStatemgmtPerformance)}
+# 功能 ⊢ {Test_Statemgmt, Statemgmt_Performance, Performance_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging

@@ -104,7 +104,7 @@ class SyncResult:
 class SyncEngine(BaseMembrane):
     """知识同步引擎 - 支持冲突检测、解决和 RAFT 共识"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 同步节点

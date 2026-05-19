@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -16,8 +18,16 @@ Tags:
 Authority: organs/D_Governance/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Metrics ≡ Module
+# 内涵 ≝ {Evolution, Metrics}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EvolutionMetrics)}
+# 功能 ⊢ {Evolution_Metrics, Init_Evolution, Validate_Metrics}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import sqlite3

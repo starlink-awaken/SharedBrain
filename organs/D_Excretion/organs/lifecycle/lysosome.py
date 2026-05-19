@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -22,27 +24,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -74,7 +76,7 @@ Constraint: "[!!] REALIZED_SUBSTANCE"
 class Lysosome(BaseMembrane):
     """[!!] B-OS 溶酶体：负责遗产文件的物理吞噬、消化跟踪与凋亡处理"""
 
-    def __init__(self, root=None):
+    def __init__(self, root: str | Path | None = None) -> None:
         super().__init__(metadata_path="organs/D-Excretion/organs/lysosome.py")
         from nucleus.Z_Microkernel.facades import get_path_resolver
 
@@ -85,13 +87,13 @@ class Lysosome(BaseMembrane):
         self.state_file = _resolver.resolve("data/organs/memory/digestion_state.json")
         self._init_state()
 
-    def _init_state(self):
+    def _init_state(self) -> None:
         if not self.state_file.exists():
             self.state_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self.state_file, "w", encoding="utf-8") as f:
                 json.dump({"digested": [], "syntheses": []}, f, indent=4)
 
-    def scan_target(self, directory):
+    def scan_target(self, directory: str | Path) -> list[str]:
         """[!] 扫描目标目录，返回待消化的文件列表"""
         target_path = self.root / directory
         if not target_path.exists():
@@ -112,7 +114,7 @@ class Lysosome(BaseMembrane):
                 _log.warning("legacy version check failed: %s", e)
         return legacy_files
 
-    def apoptosis(self, file_path, synthesis_tag):
+    def apoptosis(self, file_path: str | Path, synthesis_tag: str) -> tuple[bool, str]:
         """[!!] 凋亡：将物理文件移动到排泄脉轮，并记录其精神已被吸收"""
         source = self.root / file_path
         if not source.exists():

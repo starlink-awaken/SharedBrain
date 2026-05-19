@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-0003: Facade Migration for nucleus.interfaces (TD-023)
 
 **Status:** Accepted

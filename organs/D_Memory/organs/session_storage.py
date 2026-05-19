@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -82,7 +84,7 @@ class RoleWorkerSession(BaseMembrane):
         status: str = "active",
         memory_context_loaded: bool = False,
         memory_context_dump: dict | None = None,
-    ):
+    ) -> None:
         super().__init__()
         self.session_id = session_id
         self.role_id = role_id
@@ -140,7 +142,7 @@ class SessionStorage(BaseMembrane):
     Handles CRUD operations with SQLite persistence.
     """
 
-    def __init__(self, db_path: str, encryption_key: str | None = None):
+    def __init__(self, db_path: str, encryption_key: str | None = None) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/session_storage.py")
         self.db_path = db_path
         self._lock = threading.RLock()
@@ -157,7 +159,7 @@ class SessionStorage(BaseMembrane):
         """Decrypt an encrypted string value."""
         return self._fernet.decrypt(data.encode()).decode()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Initialize the database with schema if needed"""
         with self._lock:
             try:
@@ -458,7 +460,7 @@ class SessionStorage(BaseMembrane):
             except (KeyError, TypeError, ValueError, SQLiteError) as e:
                 raise SessionStorageError(f"Failed to cleanup expired sessions: {e}") from e
 
-    def _row_to_session(self, row) -> RoleWorkerSession:
+    def _row_to_session(self, row: object) -> RoleWorkerSession:
         """Convert database row to RoleWorkerSession object"""
         data = row if isinstance(row, dict) else dict(row)
 

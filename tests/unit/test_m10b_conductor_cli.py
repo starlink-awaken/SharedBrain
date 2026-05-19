@@ -21,6 +21,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 # =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10b Conductor Cli ≡ Test
+# 内涵 ≝ {Test, M10b, Conductor, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10bConductorCli)}
+# 功能 ⊢ {Test_M10b, M10b_Conductor, Conductor_Init}
+# =============================================================================
+
+# =============================================================================
 # test_m10b_conductor_cli — Unit tests for bos conductor subcommands
 # =============================================================================
 

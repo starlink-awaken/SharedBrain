@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guard repository structure governance for docs, analysis, and runtime l
 Authority: AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Project Structure Governance ≡ Test
+# 内涵 ≝ {Test, Project, Structure, Governance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestProjectStructureGovernance)}
+# 功能 ⊢ {Test_Project, Project_Structure, Structure_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import re
 from pathlib import Path

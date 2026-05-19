@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cognition Loop Bridge ≡ Test
+# 内涵 ≝ {Test, Cognition, Loop, Bridge}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCognitionLoopBridge)}
+# 功能 ⊢ {Test_Cognition, Cognition_Loop, Loop_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 from organs.D_Execution.organs.engine.event_bus import EventBus, make_event
 from organs.D_Execution.organs.perception_manager import PerceptionManager

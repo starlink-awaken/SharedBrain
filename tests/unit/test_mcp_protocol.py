@@ -5,8 +5,18 @@ Layer: L0
 Domain: test
 Status: ACTIVE
 Summary: Unit tests for MCP Protocol Handler
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Mcp Protocol ≡ Test
+# 内涵 ≝ {Test, Mcp, Protocol}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMcpProtocol)}
+# 功能 ⊢ {Test_Mcp, Mcp_Protocol, Protocol_Init}
+# =============================================================================
+
 
 from unittest.mock import MagicMock
 

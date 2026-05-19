@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # OpenSPG：语义增强可编程图知识图谱引擎
 
 来源: https://zhuanlan.zhihu.com/p/2019462981524680995

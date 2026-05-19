@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Symphony Protocol Runner ≡ Module
+# 内涵 ≝ {Symphony, Protocol, Runner}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SymphonyProtocolRunner)}
+# 功能 ⊢ {Symphony_Protocol, Protocol_Runner, Runner_Init}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -7,7 +27,6 @@ Layer: L3
 Symphony protocol runner — extracted orchestration flow for ArterialOrchestrator.
 """
 
-from __future__ import annotations
 
 import asyncio
 import json
@@ -22,7 +41,7 @@ _log = logging.getLogger(__name__)
 logger = logging.getLogger("bos.arterial_orchestrator")
 
 
-def _load_holo_memory():
+def _load_holo_memory() -> type[object] | None:
     try:
         return __import__("organs.D_Memory.organs.holo_memory", fromlist=["HoloMemory"]).HoloMemory
     except (ImportError, AttributeError):

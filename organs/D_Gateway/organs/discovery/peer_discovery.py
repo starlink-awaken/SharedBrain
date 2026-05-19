@@ -40,7 +40,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -50,7 +50,7 @@ except (ImportError, ModuleNotFoundError):
     # Minimal fallback — only used when nucleus is unavailable.
     import asyncio as _asyncio
 
-    def run_sync(coro):  # type: ignore[misc]
+    def run_sync(coro: object) -> object:  # type: ignore[misc]
         """Fallback run_sync when async_utils is not importable."""
         try:
             _asyncio.get_running_loop()

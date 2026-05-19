@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Whisper Adapter ≡ Module
+# 内涵 ≝ {Whisper, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WhisperAdapter)}
+# 功能 ⊢ {Whisper_Adapter, Init_Whisper, Validate_Adapter}
+# =============================================================================
+
 # ---
 # domain: D-Voice
 # layer: stt
@@ -13,7 +33,6 @@ Supports streaming chunked audio input.  Processes audio locally on-device
 to preserve privacy.  Falls back gracefully if whisper is unavailable.
 """
 
-from __future__ import annotations
 
 import importlib
 import logging
@@ -50,7 +69,7 @@ class _FasterWhisperInfo(Protocol):
 class _OpenAIWhisperModel(Protocol):
     def transcribe(
         self,
-        audio: Any,
+        audio: object,
         *,
         language: str,
     ) -> _OpenAIWhisperResult: ...
@@ -59,7 +78,7 @@ class _OpenAIWhisperModel(Protocol):
 class _FasterWhisperModel(Protocol):
     def transcribe(
         self,
-        audio: Any,
+        audio: object,
         *,
         language: str,
         beam_size: int,
@@ -250,7 +269,7 @@ class WhisperAdapter(BaseVoiceInput):
         self.cleanup()
 
     @staticmethod
-    def _bytes_to_np(audio_bytes: bytes) -> Any:
+    def _bytes_to_np(audio_bytes: bytes) -> object:
         """Convert PCM 16-bit audio bytes to a float32 numpy array."""
         import numpy as np
 

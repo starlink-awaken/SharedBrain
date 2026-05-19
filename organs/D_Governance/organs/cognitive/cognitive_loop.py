@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """
 ---
 Type: Organ
@@ -12,7 +23,6 @@ Keywords: [cognitive, loop, observe, think, act, learn, governance, sqlite]
 CognitiveLoop — observe→think→act→learn engine for D-Governance.
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -266,7 +276,7 @@ class CognitiveLoop:
                 # Import and call the evolution handler directly (sync wrapper)
                 import asyncio
 
-                async def _get_evolution_result():
+                async def _get_evolution_result() -> object:
                     return await router.call(
                         "bos://governance/evolution/optimize",
                         params={"historical_data": historical_data},

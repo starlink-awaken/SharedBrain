@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Structured Error ≡ Test
+# 内涵 ≝ {Test, M10, Structured, Error}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10StructuredError)}
+# 功能 ⊢ {Test_M10, M10_Structured, Structured_Init}
+# =============================================================================
+
 """
 ---
 Type: Test
@@ -18,7 +38,6 @@ Coverage matrix:
 - ErrorDomain / ErrorSeverity enum values are stable
 """
 
-from __future__ import annotations
 
 import json
 

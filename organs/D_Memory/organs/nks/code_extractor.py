@@ -54,7 +54,7 @@ class CodeExtractor(BaseMembrane):
     files to feed into the NKS knowledge graph.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize CodeExtractor."""
         metadata_path = "organs/D-Memory/organs/nks/code_extractor.py"
         super().__init__(metadata_path=metadata_path)

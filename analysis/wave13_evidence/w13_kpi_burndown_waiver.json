@@ -1,0 +1,13 @@
+{
+  "waiver_id": "w13-kpi-burndown-waiver-001",
+  "owner": "wave13-debt-lane-owner",
+  "reason": "Residual debt movement is zero in this wave window; waiver approved to continue with explicit owner/date while carrying unchanged residuals.",
+  "created_at": "2026-05-12T02:12:00Z",
+  "next_target_date": "2026-05-26",
+  "related_residual_ids": [
+    "TD-002",
+    "TD-021",
+    "TD-023",
+    "TD-024"
+  ]
+}

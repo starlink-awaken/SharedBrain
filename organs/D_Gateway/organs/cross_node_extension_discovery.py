@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -30,7 +31,6 @@ import time
 import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -123,7 +123,7 @@ class CrossNodeExtensionDiscovery(BaseMembrane):
         self,
         node_id: str | None = None,
         local_extensions_dir: Path = Path("config/extensions"),
-    ):
+    ) -> None:
         super().__init__(
             metadata_path="organs/D-Gateway/organs/cross_node_extension_discovery.py"
         )
@@ -138,7 +138,7 @@ class CrossNodeExtensionDiscovery(BaseMembrane):
         self._advertised: set[str] = set()
 
         # Federation router reference (lazy loaded)
-        self._federation_router: Any | None = None
+        self._federation_router: object | None = None
 
         # Running flag
         self._running = False
@@ -146,7 +146,7 @@ class CrossNodeExtensionDiscovery(BaseMembrane):
 
         _log.info("CrossNodeExtensionDiscovery initialized")
 
-    async def _get_federation_router(self) -> Any:
+    async def _get_federation_router(self) -> object | None:
         """Lazy load federation router."""
         if self._federation_router is None:
             try:

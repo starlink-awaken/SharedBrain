@@ -1,11 +1,31 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Idempotency Tracker ≡ Test
+# 内涵 ≝ {Test, Idempotency, Tracker}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestIdempotencyTracker)}
+# 功能 ⊢ {Test_Idempotency, Idempotency_Tracker, Tracker_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import pytest
 
@@ -13,6 +33,8 @@ from nucleus.Z_Microkernel.organs.idempotency_tracker import (
     IdempotencyRecord,
     IdempotencyTracker,
 )
+
+PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
 
 @pytest.fixture()
@@ -107,3 +129,12 @@ class TestStats:
         stats = tracker.get_stats()
         assert stats["total_keys"] == 1
         assert stats["duplicates_prevented"] == 2
+
+
+def test_idempotency_tracker_source_no_longer_inherits_base_membrane() -> None:
+    source = (
+        PROJECT_ROOT / "nucleus/Z-Microkernel/organs/idempotency_tracker.py"
+    ).read_text(encoding="utf-8")
+
+    assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" not in source
+    assert "class IdempotencyTracker(BaseMembrane):" not in source

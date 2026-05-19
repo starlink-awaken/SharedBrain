@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Genesis/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -90,7 +91,7 @@ class CommunityDNAContribution(BaseMembrane):
         "GOV",  # Governance
     ]
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Genesis/organs/community_dna_contribution.py")
 
         self._gateway = get_genome_extension_gateway()
@@ -354,7 +355,7 @@ Authority: nucleus/Z-Spore/dna/
         contributor_id: str,
         rule_content: str,
         rationale: str,
-    ) -> Any:
+    ) -> object:
         """
         Submit a DNA rule for community review.
 

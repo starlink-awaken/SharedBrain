@@ -1,0 +1,39 @@
+{
+  "wave": "LTW20",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-13T22:50:01Z",
+  "baseline_ann_total": 677,
+  "final_ann_total": 582,
+  "reduced_total": 95,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 222,
+      "final_ann": 198,
+      "reduced": 24,
+      "evidence": "analysis/wave20_evidence/ltw20_td002_execution_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 163,
+      "final_ann": 136,
+      "reduced": 27,
+      "evidence": "analysis/wave20_evidence/ltw20_td002_memory_ann.json"
+    },
+    {
+      "lane": "logos",
+      "domain": "D_Logos",
+      "baseline_ann": 102,
+      "final_ann": 58,
+      "reduced": 44,
+      "evidence": "analysis/wave20_evidence/ltw20_td002_logos_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW20 continued multi-lane reduction while keeping full hard-gate green."
+  ]
+}

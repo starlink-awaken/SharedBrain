@@ -10,6 +10,7 @@ Summary: Unit tests for agent_cli Hatcher handler, _inject_identity, and
   SwarmWorker Identity Injection Standard (D2).
 Owner: SharedBrain
 Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 

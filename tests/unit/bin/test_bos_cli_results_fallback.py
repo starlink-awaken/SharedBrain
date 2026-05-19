@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Cli Results Fallback ≡ Test
+# 内涵 ≝ {Test, Bos, Cli, Results, Fallback}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosCliResultsFallback)}
+# 功能 ⊢ {Test_Bos, Bos_Cli, Cli_Init}
+# =============================================================================
+
 # ---
 # domain: bin
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import importlib
 import sys
@@ -78,6 +97,22 @@ def test_handle_results_list_falls_back_to_result_bus(
     assert printed == [tables[0]]
 
 
+def test_handle_results_list_empty_state_points_back_to_task_submit(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    infos: list[str] = []
+    _install_result_bus(monkeypatch, [])
+    monkeypatch.setattr(cli_main, "bos_call", _raise_daemon_error)
+    monkeypatch.setattr(cli_main, "print_info", infos.append)
+
+    cli_main.handle_results_list(SimpleNamespace())
+
+    assert infos == [
+        "No results yet.",
+        "Next: run bos task submit --intent '...' --yes, then check bos task status <task_id>.",
+    ]
+
+
 def test_handle_results_show_falls_back_to_result_bus(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -123,6 +158,23 @@ def test_handle_results_show_falls_back_to_result_bus(
 
     assert {"panel": "# report"} in printed
     assert "hello" in printed
+
+
+def test_handle_results_show_missing_task_points_to_results_list(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    infos: list[str] = []
+    _install_result_bus(monkeypatch, [])
+    monkeypatch.setattr(cli_main, "bos_call", _raise_daemon_error)
+    monkeypatch.setattr(cli_main, "print_info", infos.append)
+    monkeypatch.setattr(cli_main, "print_error", lambda *_args, **_kwargs: None)
+
+    cli_main.handle_results_show(SimpleNamespace(task_id="task-missing", verbose=False))
+
+    assert infos == [
+        "Use 'bos results list' to see available results.",
+        "If the task is still running, re-check it with 'bos task status task-missing'.",
+    ]
 
 
 def test_handle_results_show_prints_orchestration_audit_table(

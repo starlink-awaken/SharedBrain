@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """Approval routing engine for D-Governance.
 ---
 Type: Organ
@@ -32,52 +43,37 @@ Usage::
     history = router.get_decision_history(req.id)
 """
 
-from __future__ import annotations
 
-import importlib
 import logging
 import os
-import sqlite3
 import threading
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from pathlib import Path
 from typing import Any
+
+from .approval_router_observability import (
+    ApprovalObservability,
+    _emit_governance_event,
+    _load_optional_event_bus_module,
+)
+from .approval_router_persistence import ApprovalPersistence
 
 _log = logging.getLogger(__name__)
 
-
-def _load_optional_event_bus_module() -> object | None:
-    """Load EventBus lazily without leaking import failures into governance flows."""
-    module_path = "organs.D_Execution.organs.engine.event_bus"
-    try:
-        return importlib.import_module(module_path)
-    except ModuleNotFoundError as exc:
-        _log.debug("[ApprovalRouter] EventBus module unavailable: %s", exc)
-        return None
-    except ImportError as exc:
-        _log.debug("[ApprovalRouter] failed to import EventBus module: %s", exc)
-        return None
-
-
-def _emit_governance_event(event_type: str, payload: dict) -> None:
-    """Emit a best-effort EventBus event from ApprovalRouter — never raises."""
-    event_bus_module = _load_optional_event_bus_module()
-    if event_bus_module is None:
-        return
-
-    try:
-        event_bus = event_bus_module.EventBus
-        make_event = event_bus_module.make_event
-    except AttributeError as exc:
-        _log.debug("[ApprovalRouter] EventBus API unavailable: %s", exc)
-        return
-
-    try:
-        event_bus.get_instance().publish(make_event(event_type, "approval_router", payload))
-    except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
-        _log.debug("[ApprovalRouter] EventBus publish skipped: %s", exc)
+__all__ = [
+    "STATUS_PENDING",
+    "STATUS_ROUTED",
+    "STATUS_APPROVED",
+    "STATUS_REJECTED",
+    "STATUS_CANCELLED",
+    "ApprovalRequest",
+    "Decision",
+    "ApprovalResult",
+    "ApprovalRouter",
+    "_emit_governance_event",
+    "_load_optional_event_bus_module",
+]
 
 
 # ---------------------------------------------------------------------------
@@ -234,12 +230,11 @@ class ApprovalRouter(BaseMembrane):
 
         # Optional audit trail integration
         self._audit_trail = audit_trail
+        self._observability = ApprovalObservability(audit_trail=audit_trail)
 
         # Optional SQLite persistence
         self._db_path = db_path
-        self._db_conn: sqlite3.Connection | None = None
-        if db_path:
-            self._init_db(db_path)
+        self._persistence = ApprovalPersistence(db_path)
 
         self.status = "ACTIVE"
         _log.info("ApprovalRouter initialised (db=%s, audit=%s)", db_path or "in-memory", bool(audit_trail))
@@ -295,8 +290,7 @@ class ApprovalRouter(BaseMembrane):
         with self._lock:
             self._requests[req.id] = req
             self._history[req.id] = []
-            if self._db_conn:
-                self._db_insert_request(req)
+            self._persistence.insert_request(req)
 
         _log.debug(
             "Submitted request %s type=%s requester=%s",
@@ -304,13 +298,10 @@ class ApprovalRouter(BaseMembrane):
             resolved_request_type,
             requester,
         )
-        _emit_governance_event(
-            "approval.requested",
-            {
-                "request_id": req.id,
-                "type": resolved_request_type,
-                "requester": requester,
-            },
+        self._observability.emit_request_submitted(
+            request_id=req.id,
+            request_type=resolved_request_type,
+            requester=requester,
         )
         return req
 
@@ -360,9 +351,8 @@ class ApprovalRouter(BaseMembrane):
             )
             self._history[request_id].append(decision)
 
-            if self._db_conn:
-                self._db_update_request(req)
-                self._db_insert_decision(decision)
+            self._persistence.update_request(req)
+            self._persistence.insert_decision(decision)
 
         _log.debug("Routed request %s → committee %s", request_id, committee_id)
         return True
@@ -434,9 +424,8 @@ class ApprovalRouter(BaseMembrane):
                         approver="system",
                     )
                     self._history[request_id].append(routed_decision)
-                    if self._db_conn:
-                        self._db_update_request(req)
-                        self._db_insert_decision(routed_decision)
+                    self._persistence.update_request(req)
+                    self._persistence.insert_decision(routed_decision)
                 else:
                     _log.warning(
                         "record_decision: invalid transition %s → %s for %s",
@@ -467,29 +456,20 @@ class ApprovalRouter(BaseMembrane):
             )
             self._history[request_id].append(dec)
 
-            if self._db_conn:
-                self._db_update_request(req)
-                self._db_insert_decision(dec)
+            self._persistence.update_request(req)
+            self._persistence.insert_decision(dec)
 
         _log.debug("Decision recorded for %s: %s by %s", request_id, decision, resolved_approver)
-        event_name = "approval.granted" if decision == STATUS_APPROVED else "approval.denied"
-        _emit_governance_event(
-            event_name,
-            {
-                "request_id": request_id,
-                "decision": decision,
-                "approver": resolved_approver,
-            },
+        self._observability.emit_decision_recorded(
+            request_id=request_id,
+            decision=decision,
+            approver=resolved_approver.strip(),
         )
-        self._log_to_audit(
-            operation_type=f"decision.{decision}",
-            actor=resolved_approver.strip(),
-            target=request_id,
-            changes={
-                "decision": decision,
-                "reason": resolved_reason.strip(),
-                "request_id": request_id,
-            },
+        self._observability.log_decision(
+            request_id=request_id,
+            decision=decision,
+            reason=resolved_reason.strip(),
+            approver=resolved_approver.strip(),
         )
         if legacy_return:
             return dec
@@ -614,128 +594,6 @@ class ApprovalRouter(BaseMembrane):
             request_id=req.id,
         )
 
-    # ------------------------------------------------------------------
-    # Audit trail integration (optional)
-    # ------------------------------------------------------------------
-
-    def _log_to_audit(
-        self,
-        operation_type: str,
-        actor: str,
-        target: str,
-        changes: dict[str, Any],
-    ) -> None:
-        """Log governance operation to audit trail if configured.
-
-        This is a best-effort helper — audit failures are logged but never
-        propagate to callers.
-        """
-        if self._audit_trail is None:
-            return
-        try:
-            self._audit_trail.log_operation(
-                operation_type=operation_type,
-                actor=actor,
-                target=target,
-                changes=changes,
-            )
-        except Exception as exc:  # noqa: BLE001
-            _log.warning("Audit trail logging failed: %s", exc)
-
-    # ------------------------------------------------------------------
-    # SQLite persistence (optional)
-    # ------------------------------------------------------------------
-
-    def _init_db(self, db_path: str) -> None:
-        Path(db_path).parent.mkdir(parents=True, exist_ok=True)
-        conn = sqlite3.connect(db_path, check_same_thread=False)
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS approval_requests (
-                id TEXT PRIMARY KEY,
-                type TEXT NOT NULL,
-                payload TEXT NOT NULL,
-                requester TEXT NOT NULL,
-                status TEXT NOT NULL DEFAULT 'pending',
-                committee_id TEXT,
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL
-            )
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS approval_decisions (
-                id TEXT PRIMARY KEY,
-                request_id TEXT NOT NULL,
-                decision TEXT NOT NULL,
-                reason TEXT NOT NULL,
-                approver TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (request_id) REFERENCES approval_requests(id)
-            )
-            """
-        )
-        conn.commit()
-        self._db_conn = conn
-
-    def _db_insert_request(self, req: ApprovalRequest) -> None:
-        import json
-
-        assert self._db_conn is not None
-        self._db_conn.execute(
-            """
-            INSERT OR IGNORE INTO approval_requests
-                (id, type, payload, requester, status, committee_id, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            (
-                req.id,
-                req.type,
-                json.dumps(req.payload),
-                req.requester,
-                req.status,
-                req.committee_id,
-                req.created_at.isoformat(),
-                req.updated_at.isoformat(),
-            ),
-        )
-        self._db_conn.commit()
-
-    def _db_update_request(self, req: ApprovalRequest) -> None:
-        assert self._db_conn is not None
-        self._db_conn.execute(
-            """
-            UPDATE approval_requests
-            SET status=?, committee_id=?, updated_at=?
-            WHERE id=?
-            """,
-            (req.status, req.committee_id, req.updated_at.isoformat(), req.id),
-        )
-        self._db_conn.commit()
-
-    def _db_insert_decision(self, dec: Decision) -> None:
-        assert self._db_conn is not None
-        self._db_conn.execute(
-            """
-            INSERT OR IGNORE INTO approval_decisions
-                (id, request_id, decision, reason, approver, created_at)
-            VALUES (?, ?, ?, ?, ?, ?)
-            """,
-            (
-                dec.id,
-                dec.request_id,
-                dec.decision,
-                dec.reason,
-                dec.approver,
-                dec.created_at.isoformat(),
-            ),
-        )
-        self._db_conn.commit()
-
     def close(self) -> None:
         """Close the SQLite connection if open."""
-        if self._db_conn:
-            self._db_conn.close()
-            self._db_conn = None
+        self._persistence.close()

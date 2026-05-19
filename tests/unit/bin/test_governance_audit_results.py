@@ -1,5 +1,24 @@
 from __future__ import annotations
 
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Governance Audit Results ≡ Test
+# 内涵 ≝ {Test, Governance, Audit, Results}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestGovernanceAuditResults)}
+# 功能 ⊢ {Test_Governance, Governance_Audit, Audit_Init}
+# =============================================================================
+
+
 import argparse
 import json
 import sys
@@ -37,6 +56,15 @@ def _install_result_bus(monkeypatch: pytest.MonkeyPatch, results: list[dict]) ->
 
 def _raise_daemon_error(*_args, **_kwargs):
     raise DaemonConnectionError("daemon offline")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_governance_session_file(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path,
+) -> None:
+    """Keep cockpit tests hermetic by defaulting to an empty session file path."""
+    monkeypatch.setattr(cli_governance, "SESSION_FILE", tmp_path / ".bos_session")
 
 
 def test_governance_audit_results_renders_table(monkeypatch: pytest.MonkeyPatch) -> None:

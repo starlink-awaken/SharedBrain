@@ -15,7 +15,7 @@ Keywords: [bin, CLI, bos, bos-dev, devtools, entry-point, scripts, tools]
 
 - 全功能入口 → `./bin/bos`
 - 开发工具 → `bos dev`（取代旧版 `bos-dev`）
-- 实时看板 → `bos monitor`（取代旧版 `pulse`）
+- 实时观测流 → `bos pulse --follow`（主要 live stream；`bos monitor` 为兼容别名）
 - 系统状态 → `bos status`
 - 守护进程 → `bos daemon`
 
@@ -29,7 +29,8 @@ Keywords: [bin, CLI, bos, bos-dev, devtools, entry-point, scripts, tools]
 |------|------|---------|
 | `bos` | **唯一入口**：自动处理自举、路径设置与命令分发 | 执行任何操作时的首选入口 |
 | `bos dev` | 统一开发者入口：`lint` `test` `check` `audit` `validate` 等 | 执行开发、测试或治理任务时 |
-| `bos monitor` | 实时 TUI 看板：展示 Trace 流、EU 余额与内稳态动机 | 观察系统实时运行状态时 |
+| `bos pulse --follow` | 主要实时观测流：展示 Trace 流、EU 余额与内稳态动机 | 观察系统实时运行状态时（主推） |
+| `bos monitor` | 兼容别名（compatibility alias for `bos pulse --follow`）| 维护旧版脚本或习惯时 |
 | `bos_cli/` | CLI 核心实现：包含 `dev_cmd.py`, `pulse.py`, `status.py` 等模块 | 扩展 CLI 命令或修改交互逻辑时 |
 | `bos-dev` | (DEPRECATED) 旧版开发入口，已重定向至 `bos dev` | 维护遗留脚本时 |
 | `bos_daemon.py` | (DEPRECATED) 旧版启动脚本，已重定向至 `bos daemon` | — |
@@ -55,7 +56,8 @@ Keywords: [bin, CLI, bos, bos-dev, devtools, entry-point, scripts, tools]
 ```bash
 ./bin/bos dev lint       # 质量审计
 ./bin/bos dev test       # 运行 Pytest
-./bin/bos monitor        # 启动实时 TUI 看板
+./bin/bos pulse --follow  # 主要实时观测流（推荐）
+./bin/bos monitor        # 兼容别名，等效 bos pulse --follow
 ./bin/bos daemon start   # 启动 B-OS 守护进程
 ./bin/bos status         # 离线健康检查
 ```

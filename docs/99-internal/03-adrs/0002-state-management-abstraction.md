@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-0002: State Management Abstraction via Protocol Interfaces
 
 **Status:** Accepted

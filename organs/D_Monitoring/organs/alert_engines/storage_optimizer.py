@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Storage Optimizer ≡ Module
+# 内涵 ≝ {Storage, Optimizer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, StorageOptimizer)}
+# 功能 ⊢ {Storage_Optimizer, Init_Storage, Validate_Optimizer}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -13,7 +33,6 @@ Storage Optimizer - 存储优化器
 实现数据降采样策略，减少长期存储空间占用，同时保留关键信息。
 """
 
-from __future__ import annotations
 
 import logging
 import sqlite3
@@ -65,7 +84,7 @@ class StorageOptimizer(BaseMembrane):
         self,
         db_path: str = "data/db/organs/monitoring/metrics.db",
         rules: list[DownsamplingRule] | None = None
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Monitoring/organs/alert_engines/storage_optimizer.py")
         self.db_path = Path(db_path)
         self.rules = rules or self.DEFAULT_RULES

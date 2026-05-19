@@ -1,0 +1,53 @@
+{
+  "wave": "wave-13",
+  "lane": "lane-a",
+  "task": "w13-lane-a-td024-remediation-b",
+  "td": "TD-024",
+  "batch": "B",
+  "focus": "Import-time environment side effects in runtime demo entrypoints",
+  "summary": {
+    "offenders_remediated": 3,
+    "module_scope_env_writes_removed": 11,
+    "new_guard_tests": 1
+  },
+  "items_fixed": [
+    {
+      "path": "bin/examples/run_hitl_worker_demo.py",
+      "risk": "Import-time process-global env mutation (BOS_* vars)",
+      "fix": "Moved BOS_* env writes into _configure_runtime_env() and execute only under __main__ guard."
+    },
+    {
+      "path": "bin/examples/run_internal_llm_worker_demo.py",
+      "risk": "Import-time process-global env mutation (BOS_* vars)",
+      "fix": "Moved BOS_* env writes into _configure_runtime_env() and execute only under __main__ guard."
+    },
+    {
+      "path": "bin/examples/run_sensor_worker_demo.py",
+      "risk": "Import-time process-global env mutation (BOS_* vars)",
+      "fix": "Moved BOS_* env writes into _configure_runtime_env(); watch_dir now derived at runtime in __main__."
+    }
+  ],
+  "tests_added_or_updated": [
+    {
+      "path": "tests/unit/bin/test_examples_env_purity.py",
+      "coverage": "AST-based guard asserts selected demo scripts have zero module-scope os.environ assignments."
+    }
+  ],
+  "validation": {
+    "commands": [
+      {
+        "cmd": ".venv/bin/python bin/check_import_topology.py --include-organ-tests --check-env-mutations",
+        "status": "pass"
+      },
+      {
+        "cmd": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no -k \"env or purity or import_topology\"",
+        "status": "pass",
+        "evidence": "173 passed, 12 skipped, 14170 deselected"
+      },
+      {
+        "cmd": ".venv/bin/ruff check bin/examples/run_hitl_worker_demo.py bin/examples/run_internal_llm_worker_demo.py bin/examples/run_sensor_worker_demo.py tests/unit/bin/test_examples_env_purity.py",
+        "status": "pass"
+      }
+    ]
+  }
+}

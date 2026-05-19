@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Conftest Wave3 ≡ Test
+# 内涵 ≝ {Conftest, Wave3}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, ConftestWave3)}
+# 功能 ⊢ {Conftest_Wave3, Init_Conftest, Validate_Wave3}
+# =============================================================================
+
 """
 Shared conftest helpers for Wave 3 integration tests.
 
@@ -8,7 +28,6 @@ Call ``inject_base_membrane_stub()`` explicitly from the tests that need this
 bootstrap so importing the helper itself stays side-effect free.
 """
 
-from __future__ import annotations
 
 import atexit
 import os

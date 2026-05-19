@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Microkernel/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Role Registry ≡ Module
+# 内涵 ≝ {Role, Registry}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, RoleRegistry)}
+# 功能 ⊢ {Role_Registry, Init_Role, Validate_Registry}
+# =============================================================================
+
 # ---
 # Type: Interface
 # Status: ACTIVE

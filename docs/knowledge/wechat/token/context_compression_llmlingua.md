@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 大模型 Token 太贵？用上下文压缩，成本直降 90%
 
 来源: https://mp.weixin.qq.com/s/RdWFq0648evYt16JWgaOTg

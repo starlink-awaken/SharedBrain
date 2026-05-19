@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Demo Tenant System ≡ Module
+# 内涵 ≝ {Demo, Tenant, System}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, DemoTenantSystem)}
+# 功能 ⊢ {Demo_Tenant, Tenant_System, System_Init}
+# =============================================================================
+
+"""
 D-Cloud 多租户系统演示
 
 展示租户创建、配额管理和中间件功能。

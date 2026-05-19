@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,13 +7,21 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Governance router registry - composes all sub-routers."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Registry ≡ Module
+# 内涵 ≝ {Registry}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Registry)}
+# 功能 ⊢ {Init_Registry, Execute_Registry, Validate_Registry}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
-from typing import Any
 
 from .approval import ApprovalRouter
 from .base import BaseGovernanceRouter
@@ -47,7 +57,7 @@ _ROUTERS: list[BaseGovernanceRouter] = [
 ]
 
 
-def register_governance_routes(router: Any) -> None:
+def register_governance_routes(router: object) -> None:
     """Register all governance routes via composed routers.
 
     This is the backward-compatible entry point that the original
@@ -58,7 +68,7 @@ def register_governance_routes(router: Any) -> None:
     """
     for r in _ROUTERS:
         # Capture router instance by passing it as default arg to avoid late binding
-        def register_via(_router: Any = router, _r: Any = r) -> None:
+        def register_via(_router: object = router, _r: object = r) -> None:
             _r.register_routes(_router.register)
         register_via()
     _log.info("[*] D-Governance domain resources registered via GovernanceRouterRegistry")

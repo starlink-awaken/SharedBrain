@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # QMD：本地 Markdown 文档混合搜索引擎 - 95% Token 节省
 
 来源: https://mp.weixin.qq.com/s/ZQUTKQosiy4KWZ7WCRkG8w

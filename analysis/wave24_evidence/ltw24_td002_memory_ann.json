@@ -1,0 +1,50 @@
+{
+  "lane": "LTW24 lane B",
+  "domain": "D_Memory",
+  "baseline_ann": 70,
+  "final_ann": 34,
+  "reduced": 36,
+  "changed_files": [
+    "organs/D_Memory/organs/cell_coordinator/models.py",
+    "organs/D_Memory/organs/memory_manager.py",
+    "organs/D_Memory/organs/nks/_smart_test_selector/core.py",
+    "organs/D_Memory/organs/nks/agent_file_system.py",
+    "organs/D_Memory/organs/nks/graph_store.py",
+    "organs/D_Memory/organs/nks/impact_analyzer.py",
+    "organs/D_Memory/organs/nks/incremental_indexer.py",
+    "organs/D_Memory/organs/nks/monitor.pyi",
+    "organs/D_Memory/organs/nks/policy_parser.pyi",
+    "organs/D_Memory/organs/nks/query_engine.py",
+    "organs/D_Memory/organs/nks/tree_sitter_extractor.py",
+    "organs/D_Memory/organs/output_reshaper.py",
+    "organs/D_Memory/organs/pattern_miner.py",
+    "organs/D_Memory/organs/query_optimizer.py",
+    "organs/D_Memory/organs/role_runtime_state.py",
+    "organs/D_Memory/organs/smart_cache.pyi",
+    "organs/D_Memory/organs/vector_backends/base.py",
+    "organs/D_Memory/organs/vector_backends/numpy_backend.py"
+  ],
+  "commands": [
+    {
+      "cmd": ".venv/bin/ruff check organs/D_Memory --select ANN --output-format json",
+      "purpose": "baseline and final ANN recount"
+    },
+    {
+      "cmd": ".venv/bin/ruff check <changed_files> --select ANN",
+      "purpose": "focused ANN validation on edited files"
+    },
+    {
+      "cmd": "python3 -m py_compile <changed_python_files>",
+      "purpose": "syntax validation on edited runtime modules"
+    },
+    {
+      "cmd": ".venv/bin/pytest -q organs/D_Memory/organs/nks/tests/test_smart_test_selector_compat.py",
+      "purpose": "focused test execution"
+    }
+  ],
+  "notes": [
+    "Edits are annotation-only (parameter and return type hints), no behavior changes.",
+    "No direct sqlite3 imports were introduced in edited runtime organs.",
+    "Focused pytest is blocked in this environment due missing runtime dependencies (nucleus import chain and pydantic)."
+  ]
+}

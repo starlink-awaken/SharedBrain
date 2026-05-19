@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Steps ≡ Module
+# 内涵 ≝ {Governance, Steps}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GovernanceSteps)}
+# 功能 ⊢ {Governance_Steps, Init_Governance, Validate_Steps}
+# =============================================================================
+
 # ---
 # domain: D-Logos
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import re as _re
 import time
@@ -28,7 +47,7 @@ class RootNamespaceStep(PipelineStep):
     # Pattern for legacy UPPER_CASE filenames (2+ chars of A-Z / _)
     _UPPER_PATTERN = _re.compile(r"^[A-Z_]{2,}\.md$")
 
-    def __init__(self, docs_root: Path | None = None):
+    def __init__(self, docs_root: Path | None = None) -> None:
         super().__init__("root_namespace")
         self.docs_root = docs_root
 
@@ -91,7 +110,7 @@ class SectionIndexStep(PipelineStep):
 
     _NUMBERED_DIR = _re.compile(r"^\d{2}-")
 
-    def __init__(self, docs_root: Path | None = None):
+    def __init__(self, docs_root: Path | None = None) -> None:
         super().__init__("section_index")
         self.docs_root = docs_root
 

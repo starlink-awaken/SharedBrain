@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -84,7 +85,7 @@ class OptimizationSuggestion:
 class EnergyOptimizer(BaseMembrane):
     """能量优化器 - 分析能量消耗并生成优化建议"""
 
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: str | None = None) -> None:
         """
         初始化能量优化器
 
@@ -103,7 +104,7 @@ class EnergyOptimizer(BaseMembrane):
         self._total_saved_energy = 0.0
         self.initialize()
 
-    def _get_connection(self):
+    def _get_connection(self) -> sqlite3.Connection:
         """获取数据库连接"""
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")

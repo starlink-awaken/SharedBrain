@@ -8,8 +8,18 @@ Version: 1.0.0
 Owner: "@Builder"
 Layer: tests/unit
 Summary: Import-safety tests for the legacy FastMCP-based server module.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Mcp Server Import Fallback ≡ Test
+# 内涵 ≝ {Test, Mcp, Server, Import, Fallback}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestMcpServerImportFallback)}
+# 功能 ⊢ {Test_Mcp, Mcp_Server, Server_Init}
+# =============================================================================
+
 
 import builtins
 import importlib

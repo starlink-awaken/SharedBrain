@@ -1,0 +1,67 @@
+{
+  "artifact": "federation-productization-profile",
+  "version": 1,
+  "updated": "2026-05-15",
+  "default_tier": "single-node",
+  "tiers": {
+    "single-node": {
+      "default_path": true,
+      "risk_boundary": {
+        "trust_model": "single control plane and data plane owner",
+        "failure_blast_radius": "contained to one node/instance",
+        "change_window_expectation": "single-team coordinated change window"
+      },
+      "slo_expectations": {
+        "availability_target": "99.5%",
+        "p95_request_latency_ms": 500,
+        "error_budget_policy": "weekly review",
+        "rto_minutes": 30,
+        "rpo_minutes": 15
+      },
+      "governance_posture": "core"
+    },
+    "trusted-cluster": {
+      "default_path": false,
+      "risk_boundary": {
+        "trust_model": "shared governance across trusted operators in one administrative domain",
+        "failure_blast_radius": "cluster scope with controlled failover domains",
+        "change_window_expectation": "coordinated maintenance with rollback rehearsal"
+      },
+      "slo_expectations": {
+        "availability_target": "99.9%",
+        "p95_request_latency_ms": 350,
+        "error_budget_policy": "daily burn-rate checks",
+        "rto_minutes": 20,
+        "rpo_minutes": 10
+      },
+      "governance_posture": "mature"
+    },
+    "wan-federation": {
+      "default_path": false,
+      "risk_boundary": {
+        "trust_model": "multi-domain federation with explicit trust contracts",
+        "failure_blast_radius": "cross-region/cross-domain partitions and degraded routing risk",
+        "change_window_expectation": "staged rollout with explicit fallback contracts per domain"
+      },
+      "slo_expectations": {
+        "availability_target": "99.95%",
+        "p95_request_latency_ms": 700,
+        "error_budget_policy": "continuous burn-rate and partition health monitoring",
+        "rto_minutes": 45,
+        "rpo_minutes": 20
+      },
+      "governance_posture": "usable-but-narrow"
+    }
+  },
+  "promotion_path": [
+    "single-node",
+    "trusted-cluster",
+    "wan-federation"
+  ],
+  "machine_contracts": {
+    "ops_profile_doc": "docs/03-operations/federation-productization-profile.md",
+    "ops_governance_workflow": "docs/03-operations/ops-governance-workflow.md",
+    "slo_baseline": "docs/40-operations/43-slo-baseline.md",
+    "ecosystem_readiness_policy": "docs/04-releases/_truth/ecosystem-readiness-policy.json"
+  }
+}

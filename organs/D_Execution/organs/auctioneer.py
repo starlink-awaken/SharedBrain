@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'TaskAuctioneer: Manages the distributed bidding process for visions.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Auctioneer ≡ Module
+# 内涵 ≝ {Auctioneer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Auctioneer)}
+# 功能 ⊢ {Init_Auctioneer, Execute_Auctioneer, Validate_Auctioneer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import importlib
@@ -19,7 +30,7 @@ from typing import Any
 _log = logging.getLogger(__name__)
 
 
-def _get_p2p() -> Any:
+def _get_p2p() -> object | None:
     try:
         discovery_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
     except (ImportError, ModuleNotFoundError, AttributeError) as exc:

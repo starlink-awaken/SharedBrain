@@ -242,6 +242,15 @@ def test_mcp_operator_readiness_json_requires_proof_artifacts() -> None:
     )
 
 
+def test_mcp_operator_readiness_json_has_surface_record() -> None:
+    data = json.loads(OPERATOR_READINESS_JSON.read_text(encoding="utf-8"))
+    mcp = data.get("surfaces", {}).get("mcp")
+
+    assert mcp is not None, "ecosystem-operator-readiness.json must define surfaces.mcp"
+    assert mcp["journey_id"] == "mcp-min-supported-journey"
+    assert mcp["proof_artifacts"]
+
+
 def test_mcp_supported_journeys_has_proof_artifacts() -> None:
     """MCP journey must list proof artifacts for the bounded integration."""
     data = json.loads(JOURNEYS_JSON.read_text(encoding="utf-8"))
@@ -327,3 +336,14 @@ def test_api_readme_links_mcp_doc_and_ecosystem_docs() -> None:
     assert "ecosystem-rollback-runbook.md" in content, (
         "API README must link to the ecosystem rollback runbook"
     )
+
+
+def test_mcp_journey_points_to_real_starter_directory() -> None:
+    data = json.loads(JOURNEYS_JSON.read_text(encoding="utf-8"))
+    mcp = next(j for j in data["journeys"] if j["surface"] == "mcp")
+    assert mcp["starter_sample_ref"] == "demos/examples/ecosystem/mcp_minimal/"
+    starter_dir = PROJECT_ROOT / mcp["starter_sample_ref"]
+    assert starter_dir.is_dir()
+    assert (starter_dir / "README.md").is_file()
+    assert (starter_dir / "resources_list_request.json").is_file()
+    assert (starter_dir / "prompts_get_request.json").is_file()

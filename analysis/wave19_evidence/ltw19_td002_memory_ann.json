@@ -1,0 +1,33 @@
+{
+  "lane": "LTW19 lane B",
+  "domain": "D_Memory",
+  "baseline_ann": 211,
+  "final_ann": 163,
+  "reduced": 48,
+  "changed_files": [
+    "organs/D_Memory/organs/growth/demo_priority_learning.py",
+    "organs/D_Memory/organs/knowledge_distiller.py",
+    "organs/D_Memory/organs/nks/caching_query_engine.py",
+    "organs/D_Memory/organs/nks/monitor.py",
+    "organs/D_Memory/organs/preference_learner.py",
+    "organs/D_Memory/organs/role_cache.py",
+    "organs/D_Memory/organs/session_energy.py",
+    "organs/D_Memory/organs/session_storage.py",
+    "organs/D_Memory/organs/smart_cache.py",
+    "organs/D_Memory/organs/swarm_bridge.py",
+    "organs/D_Memory/organs/unified_memory_api.py",
+    "organs/D_Memory/organs/vector_backends/lancedb_backend.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Memory --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Memory --select ANN --output-format json | .venv/bin/python -c '...baseline summary...'",
+    ".venv/bin/ruff check organs/D_Memory --select ANN --output-format json | .venv/bin/python -c '...final summary...'",
+    ".venv/bin/ruff check --select ANN organs/D_Memory/organs/growth/demo_priority_learning.py organs/D_Memory/organs/knowledge_distiller.py organs/D_Memory/organs/nks/caching_query_engine.py organs/D_Memory/organs/nks/monitor.py organs/D_Memory/organs/preference_learner.py organs/D_Memory/organs/role_cache.py organs/D_Memory/organs/session_energy.py organs/D_Memory/organs/session_storage.py organs/D_Memory/organs/smart_cache.py organs/D_Memory/organs/swarm_bridge.py organs/D_Memory/organs/unified_memory_api.py organs/D_Memory/organs/vector_backends/lancedb_backend.py",
+    "PYTHONPATH=/Volumes/Workspace/SharedBrain .venv/bin/pytest organs/D_Memory/organs/nks/tests/test_query_cache.py -q"
+  ],
+  "notes": [
+    "Edits are annotation-only (type hints / return annotations) within organs/D_Memory.",
+    "No direct sqlite3 imports were introduced.",
+    "Initial pytest run without PYTHONPATH failed module discovery; rerun with PYTHONPATH passed."
+  ]
+}

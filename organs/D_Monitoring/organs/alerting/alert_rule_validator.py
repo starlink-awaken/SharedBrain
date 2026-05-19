@@ -1,14 +1,31 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Alert Rule Validator ≡ Validator
+# 内涵 ≝ {Alert, Rule, Validator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AlertRuleValidator)}
+# 功能 ⊢ {Alert_Rule, Rule_Validator, Validator_Init}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
-
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
 _VALID_SEVERITIES = {"critical", "warning", "info"}
 _VALID_CONDITIONS = {"gt", "lt", "gte", "lte", "eq", "ne"}
@@ -33,21 +50,17 @@ class ValidationResult:
     warnings: list[str] = field(default_factory=list)
 
 
-class AlertRuleValidator(BaseMembrane):
+class AlertRuleValidator:
     """Validates, tests, and detects conflicts in alert rules."""
 
     def __init__(self) -> None:
-        super().__init__(metadata_path=__file__)
         self._rules: dict[str, AlertRule] = {}
 
-    # -- BaseMembrane abstract methods --
-
     def initialize(self) -> None:
-        self.status = "RUNNING"
+        return None
 
     def shutdown(self) -> None:
         self._rules.clear()
-        self.status = "STOPPED"
 
     def validate_access(self, operation: str, context: dict[str, Any]) -> bool:
         return True

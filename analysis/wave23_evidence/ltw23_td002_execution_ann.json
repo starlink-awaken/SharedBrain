@@ -1,0 +1,26 @@
+{
+  "lane": "LTW23 lane A",
+  "domain": "D_Execution",
+  "baseline_ann": 138,
+  "final_ann": 117,
+  "reduced": 21,
+  "changed_files": [
+    "organs/D_Execution/organs/engine/consensus_monitor.py",
+    "organs/D_Execution/organs/engine/hatch_runtime.py",
+    "organs/D_Execution/organs/engine/lifecycle/worker_pool.py",
+    "organs/D_Execution/organs/engine/llm_adapter.py",
+    "organs/D_Execution/organs/engine/primordial_toolkit.py",
+    "organs/D_Execution/organs/ils_engine.py",
+    "organs/D_Execution/organs/task_manager.py"
+  ],
+  "commands": [
+    "python3 -m ruff check organs/D_Execution --select ANN --output-format json",
+    "python3 -m ruff check organs/D_Execution/organs/engine/consensus_monitor.py organs/D_Execution/organs/engine/hatch_runtime.py organs/D_Execution/organs/engine/lifecycle/worker_pool.py organs/D_Execution/organs/engine/llm_adapter.py organs/D_Execution/organs/engine/primordial_toolkit.py organs/D_Execution/organs/ils_engine.py organs/D_Execution/organs/task_manager.py --select ANN",
+    "python3 -m pytest organs/D_Execution/organs/symphony/tests/test_models.py -q"
+  ],
+  "notes": [
+    "Annotation-only edits: tightened function parameter/return types and removed Any from flagged ANN positions.",
+    "Scope held to organs/D_Execution/** with no behavior changes.",
+    "LSP diagnostics tool was unavailable in this environment (server exited), so validation used Ruff ANN + focused pytest."
+  ]
+}

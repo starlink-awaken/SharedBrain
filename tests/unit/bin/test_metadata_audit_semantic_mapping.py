@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for semantic-to-physical mapping registry validation.
 Authority: docs/20-architecture/40-vnext-layer-model.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metadata Audit Semantic Mapping ≡ Test
+# 内涵 ≝ {Test, Metadata, Audit, Semantic, Mapping}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMetadataAuditSemanticMapping)}
+# 功能 ⊢ {Test_Metadata, Metadata_Audit, Audit_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 from textwrap import dedent

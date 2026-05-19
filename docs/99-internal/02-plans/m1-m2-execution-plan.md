@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS M1-M2 详细执行计划
 
 > **当前性说明**: 这是一份 2026-04-01 的执行计划快照。文中的 `46` 个架构违规、未完成 checklist 和部分草案命名，已经与当前仓库 `HEAD` 不完全一致。

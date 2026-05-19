@@ -5,8 +5,18 @@ Layer: L0
 Domain: test
 Status: ACTIVE
 Summary: Extended unit tests for Smart Assistant
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Smart Assistant Extended ≡ Test
+# 内涵 ≝ {Test, Smart, Assistant, Extended}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSmartAssistantExtended)}
+# 功能 ⊢ {Test_Smart, Smart_Assistant, Assistant_Init}
+# =============================================================================
+
 
 from unittest.mock import MagicMock
 

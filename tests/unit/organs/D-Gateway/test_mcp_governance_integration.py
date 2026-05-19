@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Mcp Governance Integration ≡ Test
+# 内涵 ≝ {Test, Mcp, Governance, Integration}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestMcpGovernanceIntegration)}
+# 功能 ⊢ {Test_Mcp, Mcp_Governance, Governance_Init}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: integration
@@ -14,7 +34,6 @@ Covers:
 - The requester field defaults to 'mcp_client' when not provided
 """
 
-from __future__ import annotations
 
 import sys
 from pathlib import Path

@@ -29,7 +29,7 @@ import time
 import time as _time
 import uuid
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal, Protocol, cast
 
 # ── SLO recording (TD-015) ────────────────────────────────────────────────────
 
@@ -48,20 +48,53 @@ _log = logging.getLogger(__name__)
 
 # Import from mesh routing module
 from nucleus.Z_Microkernel.mesh.routing import LRUCache
-from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
+
+try:
+    from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
+except ImportError:
+    class _ParsedBOSUriFallback:
+        def __init__(self, domain: str, resource: str, action: str | None) -> None:
+            self.domain = domain
+            self.resource = resource
+            self.action = action
+
+    class BOSUri:  # type: ignore[no-redef]
+        @classmethod
+        def parse(cls, uri: str) -> _ParsedBOSUriFallback:
+            path = uri.split("?", 1)[0]
+            if path.startswith("bos://"):
+                path = path[6:]
+            parts = [segment for segment in path.strip("/").split("/") if segment]
+            if len(parts) < 2:
+                raise ValueError(f"Invalid BOS URI format: {uri}")
+            action = parts[2] if len(parts) > 2 else None
+            return _ParsedBOSUriFallback(parts[0], parts[1], action)
 
 
 # --- D-Monitoring AOP integration (non-invasive) ---
-def _load_trace_integrator():
+class TraceIntegrator(Protocol):
+    def on_request_start(self, request_id: str, uri: str) -> Any: ...
+
+    def on_request_end(self, trace: Any, success: bool, error: str | None = None) -> None: ...
+
+
+def _load_trace_integrator() -> type[TraceIntegrator] | None:
     try:
-        return importlib.import_module(
+        integrator_cls = getattr(
+            importlib.import_module(
             "organs.D_Monitoring.organs.trace_integrator"
-        ).TraceIntegrator
+            ),
+            "TraceIntegrator",
+            None,
+        )
+        if integrator_cls is None:
+            return None
+        return cast(type[TraceIntegrator], integrator_cls)
     except ImportError:
         return None
 
 
-_trace_integrator: Any = None
+_trace_integrator: TraceIntegrator | Literal[False] | None = None
 
 
 class CoreRouteRegistrationError(RuntimeError):
@@ -95,13 +128,19 @@ def _unresolved_route_error(
     }
 
 
-def _get_trace_integrator() -> Any:
+def _get_trace_integrator() -> TraceIntegrator | None:
     """Instantiate TraceIntegrator lazily to avoid import-time side effects."""
     global _trace_integrator
     if _trace_integrator is not None:
+        if _trace_integrator is False:
+            return None
         return _trace_integrator
+    trace_integrator = _load_trace_integrator()
+    if trace_integrator is None:
+        _trace_integrator = False
+        return None
     try:
-        _trace_integrator = _load_trace_integrator()()
+        _trace_integrator = trace_integrator()
     except (ImportError, AttributeError, TypeError) as exc:  # optional D-Monitoring dependency
         _log.debug("[URIRouter] TraceIntegrator not available: %s", exc)
         _trace_integrator = False

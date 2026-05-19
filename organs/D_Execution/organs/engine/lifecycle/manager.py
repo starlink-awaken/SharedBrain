@@ -27,6 +27,7 @@ Each component is injected via constructor (dependency injection) so they
 can be mocked in tests and replaced independently.
 """
 
+
 from __future__ import annotations
 
 # ─── stdlib ───────────────────────────────────────────────────────────────────
@@ -152,7 +153,7 @@ def _load_approval_router_module() -> types.ModuleType | None:
         raise
 
 
-def _compat_override(name: str, default: Any) -> Any:
+def _compat_override(name: str, default: object) -> object:
     compat_module = sys.modules.get(_COMPAT_MODULE_NAME)
     if compat_module is None:
         return default
@@ -275,7 +276,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         self.initialize()
 
     @property
-    def _workers(self) -> dict[str, WorkerHandle] | Any:
+    def _workers(self) -> dict[str, WorkerHandle] | object:
         """Legacy live view over active and reaped worker handles."""
         if not hasattr(self, "_pool"):
             if "_compat_workers" not in self.__dict__:  # type: ignore[index]
@@ -284,7 +285,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         return self._pool.legacy_workers()
 
     @_workers.setter
-    def _workers(self, workers: dict[str, WorkerHandle] | Any) -> None:
+    def _workers(self, workers: dict[str, WorkerHandle] | object) -> None:
         if not hasattr(self, "_pool"):
             self.__dict__["_compat_workers"] = dict(workers)  # type: ignore[index]
             return
@@ -878,7 +879,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
             import importlib as _il  # noqa: PLC0415
 
             _mem = _il.import_module("organs.D_Memory.organs.unified_memory_api")
-            _api_cls = _mem.UnifiedMemoryAPI
+            _get_default_api = _mem.get_default_unified_memory_api
         except (ImportError, ModuleNotFoundError, AttributeError) as exc:
             logger.debug(
                 "[SwarmLifecycleManager] UnifiedMemoryAPI unavailable: %s",
@@ -893,11 +894,20 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
         value = _json.dumps({"worker_id": worker_id, "spore_id": spore_id, "pid": pid})
 
         try:
+            api = _get_default_api()
+        except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
+            logger.debug(
+                "[SwarmLifecycleManager] metadata persistence skipped: %s",
+                exc,
+            )
+            return
+
+        try:
             loop = _asyncio.get_running_loop()
         except RuntimeError:
             try:
                 _asyncio.run(
-                    _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
+                    api.store(key=key, value=value, importance=0.3, ttl=3600.0)
                 )
             except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
                 logger.debug(
@@ -908,7 +918,7 @@ class SwarmLifecycleManager(BaseMembrane, ISwarmLifecycle):
 
         try:
             loop.create_task(
-                _api_cls().store(key=key, value=value, importance=0.3, ttl=3600.0)
+                api.store(key=key, value=value, importance=0.3, ttl=3600.0)
             )
         except (AttributeError, RuntimeError, TypeError, ValueError) as exc:
             logger.debug(

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Adapters ≡ Module
+# 内涵 ≝ {Adapters}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Adapters)}
+# 功能 ⊢ {Init_Adapters, Execute_Adapters, Validate_Adapters}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import json
 import logging
@@ -308,7 +327,7 @@ class GoogleCalendarAdapter(BaseCalendarAdapter):
         self.calendars = calendars or [{"id": "primary", "name": "Primary Calendar"}]
         self._service: Any = None
 
-    def _get_service(self) -> Any:
+    def _get_service(self) -> object:
         if self._service is not None:
             return self._service
         try:
@@ -639,7 +658,7 @@ _PLATFORM_ADAPTERS: dict[str, type[BaseCalendarAdapter]] = {
 
 def create_adapter(
     platform: str,
-    **kwargs: Any,
+    **kwargs: object,
 ) -> BaseCalendarAdapter:
     """Factory: create a calendar adapter by platform name."""
     cls = _PLATFORM_ADAPTERS.get(platform.lower())

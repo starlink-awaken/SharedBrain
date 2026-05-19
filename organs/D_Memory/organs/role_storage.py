@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -81,14 +83,14 @@ class RoleStorage(BaseMembrane):
     Handles CRUD operations with SQLite persistence.
     """
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         super().__init__()
         self.db_path = db_path
         self._provider = SQLiteRelationalProvider(db_path)
         self._lock = threading.RLock()
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Initialize the database with schema if needed"""
         with self._lock:
             try:

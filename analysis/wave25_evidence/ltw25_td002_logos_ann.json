@@ -1,0 +1,29 @@
+{
+  "lane": "LTW25 lane B",
+  "domain": "D_Logos",
+  "baseline_ann": 58,
+  "final_ann": 14,
+  "reduced": 44,
+  "changed_files": [
+    "organs/D_Logos/organs/alignment_engine.pyi",
+    "organs/D_Logos/organs/diff_analyzer.pyi",
+    "organs/D_Logos/organs/impl_scanner.pyi",
+    "organs/D_Logos/organs/plugin_system.pyi",
+    "organs/D_Logos/organs/doc_generator.pyi",
+    "organs/D_Logos/organs/meta_evolve.pyi",
+    "organs/D_Logos/organs/pipeline.pyi",
+    "organs/D_Logos/organs/version_control.pyi"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Logos --select ANN --output-format json | python3 -c \"...\"",
+    ".venv/bin/ruff check organs/D_Logos/organs/alignment_engine.pyi organs/D_Logos/organs/diff_analyzer.pyi organs/D_Logos/organs/impl_scanner.pyi organs/D_Logos/organs/plugin_system.pyi organs/D_Logos/organs/doc_generator.pyi organs/D_Logos/organs/meta_evolve.pyi organs/D_Logos/organs/pipeline.pyi organs/D_Logos/organs/version_control.pyi --select ANN",
+    ".venv/bin/ruff check organs/D_Logos --select ANN --output-format json | python3 -c \"...\"",
+    ".venv/bin/pytest tests/unit/organs/D-Logos/test_plugin_system.py"
+  ],
+  "notes": [
+    "Applied annotation-only edits in high-density .pyi files; no runtime behavior changes.",
+    "Focused ruff on changed files passes with no ANN findings.",
+    "Remaining ANN findings are in other D_Logos files outside this lane's touched high-density set.",
+    "LSP diagnostics unavailable for .pyi in current environment."
+  ]
+}

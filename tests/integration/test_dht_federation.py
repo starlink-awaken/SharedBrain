@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,10 +9,19 @@ Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Summary: 'Integration tests for DHT-based Federation Router.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Dht Federation ≡ Test
+# 内涵 ≝ {Test, Dht, Federation}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDhtFederation)}
+# 功能 ⊢ {Test_Dht, Dht_Federation, Federation_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import logging

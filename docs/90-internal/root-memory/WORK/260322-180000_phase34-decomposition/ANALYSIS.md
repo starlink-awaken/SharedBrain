@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Phase 3-4 Task Decomposition Analysis
 
 ## Codebase Analysis Summary

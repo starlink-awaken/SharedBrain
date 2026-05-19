@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Leviathan Command Center (TRK-035-COMMAND_CENTER)
 
 ## Phase 1: 交互式 TUI 骨架 (Omni-TUI Framework)

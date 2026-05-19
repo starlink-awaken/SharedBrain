@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: CLI Experience & Hygiene Hardening (TRK-027-HYGIENE)
 
 ## Phase 1: Bootstrap Alignment (DEBT-006)

@@ -31,8 +31,8 @@ Tags:
 # 🔑 SOUL — SharedBrain 数字生命宪法
 
 > **本文档定义**: 不可变公理、核心价值、哲学基石
-> **操作细节**: 参见 [AGENTS.md](./AGENTS.md) — Agent 强制执行协议与操作流程
-> **系统概览**: 参见 [README.md](./README.md) — 快速入口与文档导航
+> **操作细节**: 参见 [AGENTS/README.md](./AGENTS/README.md) — Agent 强制执行协议与操作流程
+> **系统概览**: 参见 [README.md](../../../README.md) — 快速入口与文档导航
 
 ## 🧬 细胞膜 (Membrane)
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,10 +7,19 @@ Status: ACTIVE
 Version: 1.0.0
 Layer: L3
 Summary: HITL Provider for LLM fallback.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hitl Provider ≡ Module
+# 内涵 ≝ {Hitl, Provider}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, HitlProvider)}
+# 功能 ⊢ {Hitl_Provider, Init_Hitl, Validate_Provider}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 

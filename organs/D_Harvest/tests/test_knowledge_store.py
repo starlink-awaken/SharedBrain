@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Knowledge Store ≡ Test
+# 内涵 ≝ {Test, Knowledge, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestKnowledgeStore)}
+# 功能 ⊢ {Test_Knowledge, Knowledge_Store, Store_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 测试知识库存储功能
@@ -27,7 +46,7 @@ ensure_project_root_on_sys_path()
 from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 
 
-async def test_knowledge_store_basic():
+async def test_knowledge_store_basic() -> None:
     """测试基本存储功能"""
     print("=" * 60)
     print("测试1: 基本存储功能")
@@ -71,7 +90,7 @@ async def test_knowledge_store_basic():
         store.close()
 
 
-async def test_knowledge_store_query():
+async def test_knowledge_store_query() -> None:
     """测试查询功能"""
     print("\n" + "=" * 60)
     print("测试2: 查询和过滤功能")
@@ -107,7 +126,7 @@ async def test_knowledge_store_query():
         store.close()
 
 
-async def test_sync_status():
+async def test_sync_status() -> None:
     """测试同步状态标记"""
     print("\n" + "=" * 60)
     print("测试3: 同步状态标记")
@@ -146,7 +165,7 @@ async def test_sync_status():
         store.close()
 
 
-async def test_statistics():
+async def test_statistics() -> None:
     """测试统计信息"""
     print("\n" + "=" * 60)
     print("测试4: 统计信息")
@@ -189,7 +208,7 @@ async def test_statistics():
         store.close()
 
 
-async def test_export_for_embedding():
+async def test_export_for_embedding() -> None:
     """测试向量嵌入导出"""
     print("\n" + "=" * 60)
     print("测试5: 向量嵌入导出")
@@ -229,7 +248,7 @@ async def test_export_for_embedding():
         store.close()
 
 
-async def main():
+async def main() -> None:
     """运行所有测试"""
     print("\n🧪 开始测试KnowledgeStore\n")
 

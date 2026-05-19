@@ -15,6 +15,15 @@ Summary: 'Unit tests for ClosureTableIndex and FactIndex — graph/ submodule'
 Authority: organs/D-Memory/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Closure Table Index ≡ Test
+# 内涵 ≝ {Test, Closure, Table, Index}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestClosureTableIndex)}
+# 功能 ⊢ {Test_Closure, Closure_Table, Table_Init}
+# =============================================================================
+
 
 # =============================================================================
 # Tests: ClosureTableIndex + FactIndex (graph/ submodule)

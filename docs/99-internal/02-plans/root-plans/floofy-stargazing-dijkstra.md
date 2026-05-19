@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain P0 Layer Isolation Violations 修复计划
 
 > **生成时间**: 2026-03-26

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Engine ≡ Engine
+# 内涵 ≝ {Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Engine)}
+# 功能 ⊢ {Init_Engine, Execute_Engine, Validate_Engine}
+# =============================================================================
+
 # ---
 # domain: D-Logos
 # layer: organ
@@ -8,10 +28,10 @@
 # ---
 """AlignmentEngine core implementation."""
 
-from __future__ import annotations
 
 import logging
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .models import (
     AlignmentCategory,
@@ -22,6 +42,11 @@ from .models import (
 )
 from .renderers import generate_html_report, generate_json_report, generate_markdown_report
 
+if TYPE_CHECKING:
+    from ..diff_analyzer import DiffAnalyzer, DiffReport, MatchResult
+    from ..doc_extractor import DocStatementExtractor
+    from ..impl_scanner import ImplementationScanner
+
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ModuleNotFoundError, ImportError):
@@ -29,27 +54,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -66,7 +91,7 @@ class AlignmentEngine(BaseMembrane):
     ---
     """
 
-    def __init__(self, root: Path = Path(".")):
+    def __init__(self, root: Path = Path(".")) -> None:
         super().__init__(metadata_path="organs/D-Logos/organs/alignment_engine.py")
         self.root = root
         self.output_dir = root / "output"
@@ -221,7 +246,7 @@ class AlignmentEngine(BaseMembrane):
         output_path: Path,
         format: str = "markdown",
         enhanced_report: EnhancedDiffReport | None = None,
-    ):
+    ) -> None:
         """生成报告"""
         report = enhanced_report or self.analyze()
 
@@ -267,7 +292,7 @@ class AlignmentEngine(BaseMembrane):
         _log.info("✅ 验证通过: 对齐率 {report.alignment_rate:.1f}%")
         return True
 
-    def _enhance_report(self, original_report) -> EnhancedDiffReport:
+    def _enhance_report(self, original_report: DiffReport) -> EnhancedDiffReport:
         """增强原始报告"""
         alignment_rate = original_report.matched_count / max(1, original_report.total_declarations) * 100
         issues = []
@@ -312,7 +337,7 @@ class AlignmentEngine(BaseMembrane):
             recommendations=recommendations,
         )
 
-    def _classify_issue(self, match) -> tuple[AlignmentCategory, AlignmentSeverity]:
+    def _classify_issue(self, match: MatchResult) -> tuple[AlignmentCategory, AlignmentSeverity]:
         """分类问题"""
         diff_type = match.diff_type.value if match.diff_type else ""
 
@@ -332,7 +357,7 @@ class AlignmentEngine(BaseMembrane):
 
         return AlignmentCategory.API_MISMATCH, AlignmentSeverity.LOW
 
-    def _generate_suggestion(self, match) -> str:
+    def _generate_suggestion(self, match: MatchResult) -> str:
         """生成修复建议"""
         diff_type = match.diff_type.value if match.diff_type else ""
 
@@ -410,7 +435,7 @@ class AlignmentEngine(BaseMembrane):
         """生成 HTML 报告（简化版）"""
         return generate_html_report(report)
 
-    def _get_doc_extractor(self):
+    def _get_doc_extractor(self) -> DocStatementExtractor:
         """获取文档提取器（延迟加载）"""
         if self._doc_extractor is None:
             from ..doc_extractor import DocStatementExtractor
@@ -418,7 +443,7 @@ class AlignmentEngine(BaseMembrane):
             self._doc_extractor = DocStatementExtractor()
         return self._doc_extractor
 
-    def _get_impl_scanner(self):
+    def _get_impl_scanner(self) -> ImplementationScanner:
         """获取实现扫描器（延迟加载）"""
         if self._impl_scanner is None:
             from ..impl_scanner import ImplementationScanner
@@ -426,7 +451,7 @@ class AlignmentEngine(BaseMembrane):
             self._impl_scanner = ImplementationScanner(self.root)
         return self._impl_scanner
 
-    def _get_diff_analyzer(self):
+    def _get_diff_analyzer(self) -> DiffAnalyzer:
         """获取差异分析器（延迟加载）"""
         if self._diff_analyzer is None:
             from ..diff_analyzer import DiffAnalyzer

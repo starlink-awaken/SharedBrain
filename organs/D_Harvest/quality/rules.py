@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rules ≡ Module
+# 内涵 ≝ {Rules}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Rules)}
+# 功能 ⊢ {Init_Rules, Execute_Rules, Validate_Rules}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 质量验证规则
@@ -14,7 +33,7 @@ from ..extractors.base import StructuredKnowledge
 class LengthRule:
     """长度规则"""
 
-    def __init__(self, min_len: int = 50, max_len: int = 100000):
+    def __init__(self, min_len: int = 50, max_len: int = 100000) -> None:
         self.min_len = min_len
         self.max_len = max_len
 

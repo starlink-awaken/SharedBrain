@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
 Status: ACTIVE
 Layer: L3
 Summary: 'Unit tests for UtilityScorer marginal utility functions.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Utility Scorer ≡ Test
+# 内涵 ≝ {Test, Utility, Scorer}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestUtilityScorer)}
+# 功能 ⊢ {Test_Utility, Utility_Scorer, Scorer_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

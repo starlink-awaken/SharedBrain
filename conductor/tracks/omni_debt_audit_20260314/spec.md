@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 全项债务分析与治理 (Omni-Debt Audit & Remediation)
 
 ## 1. Overview

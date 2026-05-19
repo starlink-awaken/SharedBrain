@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [approval, blocking, gate, proposal, governance]
 Summary: "Unit tests for approval-blocking in daemon control-plane gate"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Approval Blocking ≡ Test
+# 内涵 ≝ {Test, Approval, Blocking}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestApprovalBlocking)}
+# 功能 ⊢ {Test_Approval, Approval_Blocking, Blocking_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from fastapi.testclient import TestClient
 

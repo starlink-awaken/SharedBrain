@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,9 +7,18 @@ Status: ACTIVE
 Layer: L3
 Domain: D-Governance
 Summary: "Emergency router - handles governance/emergency/* routes."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Emergency ≡ Module
+# 内涵 ≝ {Emergency}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Emergency)}
+# 功能 ⊢ {Init_Emergency, Execute_Emergency, Validate_Emergency}
+# =============================================================================
+
 
 import logging
 from typing import Any
@@ -53,7 +64,7 @@ class EmergencyRouter(BaseGovernanceRouter):
             _log.error(f"[D-Governance URI] emergency_stop_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    def register_routes(self, register) -> None:
+    def register_routes(self, register: object) -> None:
         register("governance", "emergency/stop", self._handler)
         register("governance", "emergency/resume", self._handler)
         register("governance", "emergency/status", self._handler)

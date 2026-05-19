@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -23,6 +24,7 @@ import shutil
 import unittest
 from pathlib import Path
 
+import organs.D_Memory.organs.fact_graph as fact_graph_module
 from organs.D_Memory.organs.fact_graph import Graph, reset_graph
 
 
@@ -82,6 +84,22 @@ class TestFactGraphComms(unittest.TestCase):
         self.assertEqual(len(res_err), 1)
 
         print("✅ FactGraph async communication contract verified.")
+
+    def test_reset_graph_clears_singleton_and_overrides_when_disconnect_raises(self):
+        class _BrokenStorage:
+            def disconnect(self):
+                raise RuntimeError("disconnect failed")
+
+        class _DummyGraph:
+            _storage = _BrokenStorage()
+
+        fact_graph_module._fact_graph_singleton = _DummyGraph()
+        fact_graph_module._fact_graph_overrides["db_path"] = "override.db"
+
+        reset_graph()
+
+        self.assertIsNone(fact_graph_module._fact_graph_singleton)
+        self.assertEqual(fact_graph_module._fact_graph_overrides, {})
 
 
 if __name__ == "__main__":

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # TRK-026: HotReload Mechanism
 
 **Date:** 2026-03-25

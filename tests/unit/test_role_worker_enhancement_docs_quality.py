@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for role-worker enhancement implementation docs.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Role Worker Enhancement Docs Quality ≡ Test
+# 内涵 ≝ {Test, Role, Worker, Enhancement, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRoleWorkerEnhancementDocsQuality)}
+# 功能 ⊢ {Test_Role, Role_Worker, Worker_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

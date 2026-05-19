@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: organ
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'EgoEngine — Self-directed behavior engine for autonomous mode.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ego Engine ≡ Engine
+# 内涵 ≝ {Ego, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EgoEngine)}
+# 功能 ⊢ {Ego_Engine, Init_Ego, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import threading

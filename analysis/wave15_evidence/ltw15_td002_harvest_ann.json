@@ -1,0 +1,26 @@
+{
+  "lane": "LTW15-C",
+  "domain": "D_Harvest",
+  "baseline_ann": 278,
+  "final_ann": 214,
+  "reduced": 64,
+  "changed_files": [
+    "organs/D_Harvest/extractors/html_extractor.py",
+    "organs/D_Harvest/index/auto_indexer.py",
+    "organs/D_Harvest/integration/realtime_integration.py",
+    "organs/D_Harvest/observability/prometheus_server.py",
+    "organs/D_Harvest/organs/uri_registrar.py",
+    "organs/D_Harvest/tests/test_api_extractor.py",
+    "organs/D_Harvest/tests/test_orchestrator_storage_integration.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json | .venv/bin/python -c \"import sys,json; print(len(json.load(sys.stdin)))\"",
+    ".venv/bin/ruff check organs/D_Harvest/extractors/html_extractor.py organs/D_Harvest/index/auto_indexer.py organs/D_Harvest/integration/realtime_integration.py organs/D_Harvest/observability/prometheus_server.py organs/D_Harvest/organs/uri_registrar.py organs/D_Harvest/tests/test_api_extractor.py organs/D_Harvest/tests/test_orchestrator_storage_integration.py",
+    ".venv/bin/pytest -q organs/D_Harvest/tests/test_factgraph_importer.py::test_node_id_validation"
+  ],
+  "notes": [
+    "Changes were annotation-only (type hints and signature refinements), no behavior changes introduced.",
+    "ANN reduction focused on high-density files in extractors, index, integration, observability, organs, and tests."
+  ]
+}

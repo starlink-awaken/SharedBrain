@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M11 Harvest Scheduler Scheduling ≡ Test
+# 内涵 ≝ {Test, M11, Harvest, Scheduler, Scheduling}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM11HarvestSchedulerScheduling)}
+# 功能 ⊢ {Test_M11, M11_Harvest, Harvest_Init}
+# =============================================================================
+
 """
 tests/unit/test_m11_harvest_scheduler_scheduling.py
 
@@ -9,7 +29,6 @@ Tests for HarvestScheduler cron-scheduling methods (M11):
   - enable_task()
 """
 
-from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace

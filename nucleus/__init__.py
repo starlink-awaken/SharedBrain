@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 
-from __future__ import annotations
 
 import nucleus.Z_Core as _ZC
 import nucleus.Z_Microkernel as _ZM

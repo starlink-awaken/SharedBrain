@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Trace Context ≡ Test
+# 内涵 ≝ {Test, Trace, Context}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTraceContext)}
+# 功能 ⊢ {Test_Trace, Trace_Context, Context_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
@@ -11,7 +31,6 @@ that :func:`stream_worker_event` auto-attaches ``trace_id`` when a trace
 is active.
 """
 
-from __future__ import annotations
 
 import threading
 import uuid

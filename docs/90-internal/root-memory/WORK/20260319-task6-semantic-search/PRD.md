@@ -9,6 +9,7 @@ started: 2026-03-19T14:05:00Z
 updated: 2026-03-19T14:32:00Z
 phase: learn
 progress: 12/12
+Authority: docs/AGENTS.md
 ---
 
 ## Context

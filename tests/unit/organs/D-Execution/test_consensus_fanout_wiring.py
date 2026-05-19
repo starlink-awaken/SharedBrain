@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Consensus Fanout Wiring ≡ Test
+# 内涵 ≝ {Test, Consensus, Fanout, Wiring}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestConsensusFanoutWiring)}
+# 功能 ⊢ {Test_Consensus, Consensus_Fanout, Fanout_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: test
@@ -5,7 +25,6 @@
 # ---
 """Tests for ConsensusMonitor fanout via record_task_result()."""
 
-from __future__ import annotations
 
 from unittest.mock import MagicMock
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'ConfigLoader — template configuration loader and inheritance manager.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Config Loader ≡ Loader
+# 内涵 ≝ {Config, Loader}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ConfigLoader)}
+# 功能 ⊢ {Config_Loader, Init_Config, Validate_Loader}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from pathlib import Path

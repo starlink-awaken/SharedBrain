@@ -5,6 +5,7 @@ Domain: D-Monitoring
 Feature: Dashboard 2.0
 Status: STABLE
 Version: 2.0.0
+Authority: docs/AGENTS.md
 ---
 
 # Dashboard 2.0 API Reference
@@ -43,7 +44,7 @@ Dashboard-adjacent callers that consume control-plane or governance responses mu
 
 For runtime error taxonomy and the frozen mapping used by approval/dashboard/governance work, see:
 
-- [`docs/99-internal/03-adrs/ADR-015-runtime-error-taxonomy.md`](../../../99-internal/03-adrs/ADR-015-runtime-error-taxonomy.md)
+- `docs/99-internal/03-adrs/ADR-015-runtime-error-taxonomy.md`
 
 Daemon-backed consumers should prefer the top-level error fields below and only fall back to the nested legacy `error` object for compatibility:
 
@@ -509,6 +510,6 @@ wscat -H "Authorization: Bearer $TOKEN" \
 
 ## See Also
 
-- [D-Monitoring AGENTS.md](../../organs/D-Monitoring/AGENTS.md)
-- [Dashboard 2.0 Extended Tests](../../tests/unit/test_dashboard_v2_extended.py)
-- [Architecture Documentation](../20-architecture/dashboard-v2.md)
+- D-Monitoring AGENTS.md
+- Dashboard 2.0 Extended Tests
+- Architecture Documentation

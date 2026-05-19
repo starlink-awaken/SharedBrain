@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Role Slo Registry ≡ Module
+# 内涵 ≝ {Role, Slo, Registry}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RoleSloRegistry)}
+# 功能 ⊢ {Role_Slo, Slo_Registry, Registry_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Role SLO Registry — service-level objective tracking per role.
 
@@ -19,22 +38,6 @@ Usage:
 
 import time
 from dataclasses import dataclass
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-
-    class BaseMembrane:
-        metadata_path = ""
-
-        def __init__(self) -> None:
-            pass
-
-        def get_status(self) -> dict:
-            return {"status": "active"}
-
-        def health_check(self) -> bool:
-            return True
 
 
 @dataclass
@@ -59,11 +62,10 @@ class RoleSLOViolation:
     timestamp: float
 
 
-class RoleSLORegistry(BaseMembrane):
+class RoleSLORegistry:
     """Registry and evaluator for per-role SLOs."""
 
     def __init__(self) -> None:
-        super().__init__()
         # (role_id, metric) -> RoleSLO
         self._slos: dict[tuple[str, str], RoleSLO] = {}
         # (role_id, metric) -> list[(timestamp, value)]

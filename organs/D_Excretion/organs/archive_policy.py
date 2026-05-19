@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Archive Policy ≡ Module
+# 内涵 ≝ {Archive, Policy}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ArchivePolicy)}
+# 功能 ⊢ {Archive_Policy, Init_Archive, Validate_Policy}
+# =============================================================================
+
 # ---
 # domain: D-Excretion
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Excretion archive_policy surface."""
 

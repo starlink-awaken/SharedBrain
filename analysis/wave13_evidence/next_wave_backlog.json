@@ -1,0 +1,77 @@
+{
+  "wave": "wave14",
+  "seeded_from": {
+    "residual_debt": [
+      "analysis/wave13_evidence/debt_residual_delta.json",
+      "analysis/wave13_evidence/debt_residual_current.json",
+      "analysis/wave13_evidence/debt_priority_current.json"
+    ],
+    "closeout_manifest": "analysis/wave13_evidence/closeout_manifest.json",
+    "kpi_review": "analysis/wave13_evidence/product_kpi_review.json",
+    "burndown_gate": "analysis/wave13_evidence/w13_kpi_burndown_gate.json"
+  },
+  "backlog": [
+    {
+      "task_id": "w14-td024-side-effect-remediation-c",
+      "title": "Continue TD-024 side-effect remediation batch C across remaining import-time offenders",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [],
+      "success_metric": "Eliminate import-time env/file side effects from at least 5 additional runtime/test entrypoints with purity guards green."
+    },
+    {
+      "task_id": "w14-td023-topology-controlflow-probe",
+      "title": "Address TD-023 deferred control-flow alias overwrite blind spots",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [],
+      "success_metric": "Add bounded control-flow overwrite handling for dynamic import aliases and lock with contract tests."
+    },
+    {
+      "task_id": "w14-td023-nonliteral-module-governance",
+      "title": "Define fail-close policy for non-literal module-name dynamic imports",
+      "domain": "governance",
+      "priority": "P1",
+      "dependency_ids": [
+        "w14-td023-topology-controlflow-probe"
+      ],
+      "success_metric": "Checker reports deterministic governance outcome for non-literal module-name patterns without high false positives."
+    },
+    {
+      "task_id": "w14-td021-import-migration-c",
+      "title": "Migrate next historical test batch from ad-hoc loader to shared bootstrap helper",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [],
+      "success_metric": "Remove at least 12 additional legacy bootstrap import patterns and keep hygiene checks green."
+    },
+    {
+      "task_id": "w14-td002-typing-slice-c",
+      "title": "Advance TD-002 typing contracts on runtime hotspots (batch C)",
+      "domain": "tech",
+      "priority": "P2",
+      "dependency_ids": [],
+      "success_metric": "Apply focused typing contract upgrades to at least 3 high-traffic modules with focused tests passing."
+    },
+    {
+      "task_id": "w14-product-journey-regression-shield",
+      "title": "Expand docs journey regression shields for onboarding and ops-governance workflow",
+      "domain": "product",
+      "priority": "P2",
+      "dependency_ids": [],
+      "success_metric": "Add guard tests for canonical command/path drift and keep product KPI dimensions green."
+    },
+    {
+      "task_id": "w14-kpi-burndown-hard-gate",
+      "title": "Enforce non-waived residual movement in at least one debt item",
+      "domain": "governance",
+      "priority": "P1",
+      "dependency_ids": [
+        "w14-td024-side-effect-remediation-c",
+        "w14-td023-nonliteral-module-governance",
+        "w14-td021-import-migration-c"
+      ],
+      "success_metric": "Closeout must include at least one resolved/status-changed residual item without relying on waiver."
+    }
+  ]
+}

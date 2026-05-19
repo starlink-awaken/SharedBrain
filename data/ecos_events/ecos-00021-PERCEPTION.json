@@ -1,0 +1,13 @@
+{
+  "id": "ecos-perception-40aba3e7800d",
+  "topic": "state.changed",
+  "publisher": "CAPTURE_WATCHER",
+  "payload": "{\"summary\": \"NEW: report - 20260512-092249_ai-existential-risk-debate:-are-large-la.md\", \"detail\": \"{\\\"path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260512-092249_ai-existential-risk-debate:-are-large-la.md\\\", \\\"sha256\\\": \\\"40aba3e7800d65b2f17b4955fa596630afe8f87408f297ed7f5d4710b08f8023\\\", \\\"size\\\": 4442, \\\"mtime\\\": \\\"2026-05-12T09:22:49.900069+08:00\\\", \\\"detected_at\\\": \\\"2026-05-14T00:27:11.131732+08:00\\\", \\\"classification\\\": \\\"report\\\", \\\"readability\\\": {\\\"size\\\": 4442, \\\"approx_lines\\\": 26, \\\"has_structure\\\": true, \\\"is_readable\\\": true}, \\\"full_path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260512-092249_ai-existential-risk-debate:-are-large-la.md\\\"}\", \"payload\": \"{\\\"summary\\\": \\\"NEW: report - 20260512-092249_ai-existential-risk-debate:-are-large-la.md\\\", \\\"detail\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260512-092249_ai-existential-risk-debate:-are-large-la.md\\\\\\\", \\\\\\\"sha256\\\\\\\": \\\\\\\"40aba3e7800d65b2f17b4955fa596630afe8f87408f297ed7f5d4710b08f8023\\\\\\\", \\\\\\\"size\\\\\\\": 4442, \\\\\\\"mtime\\\\\\\": \\\\\\\"2026-05-12T09:22:49.900069+08:00\\\\\\\", \\\\\\\"detected_at\\\\\\\": \\\\\\\"2026-05-14T00:27:11.131732+08:00\\\\\\\", \\\\\\\"classification\\\\\\\": \\\\\\\"report\\\\\\\", \\\\\\\"readability\\\\\\\": {\\\\\\\"size\\\\\\\": 4442, \\\\\\\"approx_lines\\\\\\\": 26, \\\\\\\"has_structure\\\\\\\": true, \\\\\\\"is_readable\\\\\\\": true}, \\\\\\\"full_path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260512-092249_ai-existential-risk-debate:-are-large-la.md\\\\\\\"}\\\", \\\"action_required\\\": \\\"EXECUTE\\\", \\\"confidence\\\": 0.9, \\\"risk_level\\\": \\\"LOW\\\", \\\"priority\\\": \\\"P2\\\"}\", \"ecos_seq\": 21, \"ecos_timestamp\": \"2026-05-14T00:27:11.131732+08:00\"}",
+  "published_at": "2026-05-14T00:27:11.131732+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "perception-40aba3e7800d"
+  }
+}

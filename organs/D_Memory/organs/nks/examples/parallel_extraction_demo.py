@@ -80,7 +80,7 @@ def helper_function_{i}(items: list) -> dict:
     return files
 
 
-def main():
+def main() -> None:
     """Run the parallel extraction demo."""
     _log.info("=" * 60)
     _log.info("ParallelExtractor Demo - NKS Batch Processing")

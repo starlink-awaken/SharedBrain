@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Perception ≡ Test
+# 内涵 ≝ {Test, Perception}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, TestPerception)}
+# 功能 ⊢ {Test_Perception, Init_Test, Validate_Perception}
+# =============================================================================
+
 # ---
 # domain: scripts
 # layer: tool
 # status: compatibility
 # ---
 """Compatibility tests for scripts.perception facades."""
-from __future__ import annotations
 
 import importlib
 

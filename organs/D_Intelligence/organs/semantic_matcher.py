@@ -49,19 +49,19 @@ class RoleMatchResult:
     match_mode: str
     total_score: float
     confidence: float
-    matched_materials: list
+    matched_materials: list[object]
     is_fallback: bool = False
 
 
 class SemanticMatcher(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/semantic_matcher.py")
         self.semantic_needs = {}
         self.semantic_index = _make_semantic_index()
         self.fallback_map = {"needs.arch.audit": "axiom-weaver", "needs.sec.audit": "omega-auditor"}
         _log.info("SemanticMatcher initialized")
 
-    def match_role_for_need(self, need_id, threshold=0.85):
+    def match_role_for_need(self, need_id: str, threshold: float = 0.85) -> RoleMatchResult:
         _log.info("Matching need: {need_id}")
 
         # 这里是简化逻辑，实际应该查询索引

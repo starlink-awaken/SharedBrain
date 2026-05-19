@@ -34,7 +34,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -94,15 +93,15 @@ class ActionRecord:
 
     action_id: str
     action_type: ActionType
-    forward_op: dict[str, Any]
-    reverse_op: dict[str, Any]
-    context: dict[str, Any]
+    forward_op: dict[str, object]
+    reverse_op: dict[str, object]
+    context: dict[str, object]
     recorded_at: str
     status: ActionStatus = ActionStatus.PENDING
     committed_at: str | None = None
     rolled_back_at: str | None = None
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "action_id": self.action_id,
             "action_type": self.action_type.value,
@@ -138,10 +137,10 @@ class RollbackResult:
     action_id: str
     message: str
     validation_passed: bool
-    before_state: dict[str, Any] | None = None
-    after_state: dict[str, Any] | None = None
+    before_state: dict[str, object] | None = None
+    after_state: dict[str, object] | None = None
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "success": self.success,
             "action_id": self.action_id,
@@ -219,7 +218,7 @@ class RollbackManager(BaseMembrane):
     # ------------------------------------------------------------------
 
     @property
-    def _at(self):
+    def _at(self) -> object:
         """Lazy-load AuditTrail to avoid circular dependency."""
         if self._audit_trail is None:
             try:
@@ -229,7 +228,7 @@ class RollbackManager(BaseMembrane):
                 self._audit_trail = None
         return self._audit_trail
 
-    def _connect(self):
+    def _connect(self) -> object:
         conn = sqlite3.connect(self._db_path, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         return managed_connection(conn)
@@ -287,9 +286,9 @@ class RollbackManager(BaseMembrane):
         self,
         action_id: str,
         action_type: ActionType,
-        forward_op: dict[str, Any],
-        reverse_op: dict[str, Any],
-        context: dict[str, Any] | None = None,
+        forward_op: dict[str, object],
+        reverse_op: dict[str, object],
+        context: dict[str, object] | None = None,
     ) -> ActionRecord:
         """Record an action with its forward and reverse operations.
 
@@ -384,7 +383,7 @@ class RollbackManager(BaseMembrane):
 
         # 2. Snapshot before state
         before_state = record.context.get("before_state")
-        after_state: dict[str, Any] | None = None
+        after_state: dict[str, object] | None = None
 
         # 3. Execute reverse operation
         try:
@@ -452,7 +451,7 @@ class RollbackManager(BaseMembrane):
         Returns:
             Chronologically ordered list of ``ActionRecord`` objects (newest first).
         """
-        params: list[Any] = []
+        params: list[object] = []
         where = ""
         if action_type is not None:
             where = "WHERE action_type = ?"
@@ -473,9 +472,9 @@ class RollbackManager(BaseMembrane):
 
     def _execute_reverse(
         self,
-        reverse_op: dict[str, Any],
+        reverse_op: dict[str, object],
         _action_type: ActionType,  # type: ignore[reportUnusedParameter]
-    ) -> dict[str, Any]:
+    ) -> dict[str, object]:
         """Execute a stored reverse operation.
 
         Supports two modes:
@@ -496,7 +495,7 @@ class RollbackManager(BaseMembrane):
             module_path, func_name = reverse_op["callable"].rsplit(".", 1)
             import importlib
             mod = importlib.import_module(module_path)
-            func: Callable[..., Any] = getattr(mod, func_name)
+            func: Callable[..., object] = getattr(mod, func_name)
             args = reverse_op.get("args", [])
             kwargs = reverse_op.get("kwargs", {})
             result = func(*args, **kwargs)
@@ -507,7 +506,7 @@ class RollbackManager(BaseMembrane):
         # Unstructured reverse op — treat as a state snapshot
         return dict(reverse_op)
 
-    def _validate_rollback(self, action_id: str, before_state: Any, after_state: Any) -> bool:
+    def _validate_rollback(self, action_id: str, before_state: object, after_state: object) -> bool:
         """Validate that a rollback restored the expected system state.
 
         Default implementation checks that ``after_state`` is non-None and
@@ -588,7 +587,7 @@ class RollbackManager(BaseMembrane):
     # BOS-URI handler (BaseMembrane.call dispatch)
     # ------------------------------------------------------------------
 
-    def _handle_record(self, params: dict[str, Any]) -> dict[str, Any]:
+    def _handle_record(self, params: dict[str, object]) -> dict[str, object]:
         record = self.record_action(
             action_id=params["action_id"],
             action_type=ActionType(params["action_type"]),
@@ -598,11 +597,11 @@ class RollbackManager(BaseMembrane):
         )
         return {"status": "ok", "record": record.to_dict()}
 
-    def _handle_execute(self, params: dict[str, Any]) -> dict[str, Any]:
+    def _handle_execute(self, params: dict[str, object]) -> dict[str, object]:
         result = self.rollback(params["action_id"])
         return {"status": "ok", "result": result.to_dict()}
 
-    def _handle_history(self, params: dict[str, Any]) -> dict[str, Any]:
+    def _handle_history(self, params: dict[str, object]) -> dict[str, object]:
         action_type = params.get("action_type")
         limit = params.get("limit", 100)
         if action_type is not None:

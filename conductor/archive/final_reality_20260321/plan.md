@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Final Reality Singularity (TRK-031-FINAL)
 
 ## Phase 1: 声誉与反馈闭环 (Reputation Closure)

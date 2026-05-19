@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Domain: D-Immunity
 Status: ACTIVE
 Updated: "2026-04-02"
 Summary: Config patch executor - updates configuration files
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Config Executor ≡ Module
+# 内涵 ≝ {Config, Executor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ConfigExecutor)}
+# 功能 ⊢ {Config_Executor, Init_Config, Validate_Executor}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import shutil

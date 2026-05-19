@@ -1,0 +1,55 @@
+{
+  "task": "LTW11 lane C",
+  "ticket": "TD-002",
+  "artifact_path": "analysis/wave14_evidence/ltw11_td002_genesis_hotspot_c.json",
+  "changed_files": [
+    "organs/D_Genesis/organs/life_compiler.py",
+    "organs/D_Genesis/organs/exploration_engine.py"
+  ],
+  "ann_before_after": {
+    "organs/D_Genesis/organs/life_compiler.py": {
+      "before": 14,
+      "after": 0,
+      "delta": -14
+    },
+    "organs/D_Genesis/organs/exploration_engine.py": {
+      "before": 12,
+      "after": 0,
+      "delta": -12
+    }
+  },
+  "totals": {
+    "before": 26,
+    "after": 0,
+    "delta": -26
+  },
+  "commands": [
+    {
+      "cmd": ".venv/bin/ruff check organs/D_Genesis/organs/life_compiler.py --select ANN --output-format json",
+      "result": "fail (expected baseline violations)",
+      "count": 14
+    },
+    {
+      "cmd": ".venv/bin/ruff check organs/D_Genesis/organs/exploration_engine.py --select ANN --output-format json",
+      "result": "fail (expected baseline violations)",
+      "count": 12
+    },
+    {
+      "cmd": ".venv/bin/ruff check organs/D_Genesis/organs/life_compiler.py organs/D_Genesis/organs/exploration_engine.py --select ANN",
+      "result": "pass"
+    },
+    {
+      "cmd": ".venv/bin/ruff check organs/D_Genesis/organs/life_compiler.py organs/D_Genesis/organs/exploration_engine.py",
+      "result": "pass"
+    },
+    {
+      "cmd": "pytest -q tests/unit/organs/D-Genesis/test_exploration_engine.py tests/unit/organs/D-Genesis/test_runtime_differentiator.py tests/unit/organs/D-Genesis/test_evolution_feedback_bridge.py",
+      "result": "fail (environment)",
+      "details": "ModuleNotFoundError: No module named 'pydantic' during test collection"
+    }
+  ],
+  "blockers": [
+    "Focused tests blocked by missing dependency: pydantic",
+    "t-lsp_diagnostics unavailable in this environment (LSP server exited with code 1)"
+  ]
+}

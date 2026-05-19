@@ -1,0 +1,13 @@
+{
+  "id": "ecos-perception-1fcbed5b40c4",
+  "topic": "state.changed",
+  "publisher": "CAPTURE_WATCHER",
+  "payload": "{\"summary\": \"NEW: report - 20260513-104926_what-is-python-asyncio_EN.md\", \"detail\": \"{\\\"path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-104926_what-is-python-asyncio_EN.md\\\", \\\"sha256\\\": \\\"1fcbed5b40c48c8866cfc956121bc40eb9de6c081ea2ed36223de72dbdc2793c\\\", \\\"size\\\": 3133, \\\"mtime\\\": \\\"2026-05-13T10:49:26.166361+08:00\\\", \\\"detected_at\\\": \\\"2026-05-14T00:27:13.237351+08:00\\\", \\\"classification\\\": \\\"report\\\", \\\"readability\\\": {\\\"size\\\": 3133, \\\"approx_lines\\\": 23, \\\"has_structure\\\": true, \\\"is_readable\\\": true}, \\\"full_path\\\": \\\"/Users/xiamingxing/knowledge/reports/20260513-104926_what-is-python-asyncio_EN.md\\\"}\", \"payload\": \"{\\\"summary\\\": \\\"NEW: report - 20260513-104926_what-is-python-asyncio_EN.md\\\", \\\"detail\\\": \\\"{\\\\\\\"path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-104926_what-is-python-asyncio_EN.md\\\\\\\", \\\\\\\"sha256\\\\\\\": \\\\\\\"1fcbed5b40c48c8866cfc956121bc40eb9de6c081ea2ed36223de72dbdc2793c\\\\\\\", \\\\\\\"size\\\\\\\": 3133, \\\\\\\"mtime\\\\\\\": \\\\\\\"2026-05-13T10:49:26.166361+08:00\\\\\\\", \\\\\\\"detected_at\\\\\\\": \\\\\\\"2026-05-14T00:27:13.237351+08:00\\\\\\\", \\\\\\\"classification\\\\\\\": \\\\\\\"report\\\\\\\", \\\\\\\"readability\\\\\\\": {\\\\\\\"size\\\\\\\": 3133, \\\\\\\"approx_lines\\\\\\\": 23, \\\\\\\"has_structure\\\\\\\": true, \\\\\\\"is_readable\\\\\\\": true}, \\\\\\\"full_path\\\\\\\": \\\\\\\"/Users/xiamingxing/knowledge/reports/20260513-104926_what-is-python-asyncio_EN.md\\\\\\\"}\\\", \\\"action_required\\\": \\\"EXECUTE\\\", \\\"confidence\\\": 0.9, \\\"risk_level\\\": \\\"LOW\\\", \\\"priority\\\": \\\"P2\\\"}\", \"ecos_seq\": 34, \"ecos_timestamp\": \"2026-05-14T00:27:13.237351+08:00\"}",
+  "published_at": "2026-05-14T00:27:13.237351+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "perception-1fcbed5b40c4"
+  }
+}

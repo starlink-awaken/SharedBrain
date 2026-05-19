@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Monitoring Pipeline ≡ Test
+# 内涵 ≝ {Test, Monitoring, Pipeline}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMonitoringPipeline)}
+# 功能 ⊢ {Test_Monitoring, Monitoring_Pipeline, Pipeline_Init}
+# =============================================================================
+
 """
 Integration tests for the D-Monitoring pipeline — WS-MON Phase 10A P0.
 
@@ -6,7 +26,6 @@ End-to-end flow: TraceIntegrator → MetricsCollector → SLORecorder → AlertR
 Tests run against real SQLite (tmp dir) to validate the full pipeline.
 """
 
-from __future__ import annotations
 
 import sqlite3
 import time

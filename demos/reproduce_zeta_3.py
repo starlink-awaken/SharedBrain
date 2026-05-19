@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Reproduce Zeta 3 ≡ Module
+# 内涵 ≝ {Reproduce, Zeta, 3}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, ReproduceZeta3)}
+# 功能 ⊢ {Reproduce_Zeta, Zeta_3, 3_Init}
+# =============================================================================
+
+"""
 SharedBrain B-OS: Proof of Life & Zeta+3 Reproduction Script.
 Run this script to empirically verify all core system capabilities.
 """

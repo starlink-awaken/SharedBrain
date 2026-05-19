@@ -3,6 +3,7 @@ title: Glossary — 术语表
 domain: docs
 layer: documentation
 status: active
+Authority: docs/AGENTS.md
 ---
 
 # Glossary — 术语表

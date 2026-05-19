@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Html Extractor Integration ≡ Test
+# 内涵 ≝ {Test, Html, Extractor, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestHtmlExtractorIntegration)}
+# 功能 ⊢ {Test_Html, Html_Extractor, Extractor_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 HtmlContentExtractor集成到Orchestrator的完整测试
@@ -23,7 +42,7 @@ from organs.D_Harvest.quality.gate import QualityGate
 from organs.D_Harvest.sources.registry import DataSource, SourceRegistry
 
 
-async def test_html_extractor_orchestrator_integration():
+async def test_html_extractor_orchestrator_integration() -> None:
     """测试HtmlContentExtractor与Orchestrator的完整集成"""
     print("=" * 60)
     print("HtmlContentExtractor → Orchestrator 集成测试")

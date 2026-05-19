@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test State Persistence ≡ Test
+# 内涵 ≝ {Test, State, Persistence}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, TestStatePersistence)}
+# 功能 ⊢ {Test_State, State_Persistence, Persistence_Init}
+# =============================================================================
+
 # ---
 # domain: scripts
 # layer: tool
 # status: compatibility
 # ---
 """Compatibility tests for scripts.planner_state."""
-from __future__ import annotations
 
 import importlib
 

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance ≡ Module
+# 内涵 ≝ {Governance}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Governance)}
+# 功能 ⊢ {Init_Governance, Execute_Governance, Validate_Governance}
+# =============================================================================
+
 """
 ---
 Type: Engine Submodule
@@ -12,18 +32,27 @@ Responsibility: Single — apply runtime governance actions (DOWNGRADE/RESTORE/F
 to live workers. Does NOT handle spawning, reaping, or persistence.
 """
 
-from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable
+from typing import TYPE_CHECKING, TypedDict
 
 if TYPE_CHECKING:
-    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle
+    from nucleus.Z_Spore.interfaces.lineage_governance import GovernanceState
+    from nucleus.Z_Spore.interfaces.swarm import WorkerHandle, WorkerState
 
 
 _log = logging.getLogger(__name__)
 
 _DEGRADED_RUNTIME_EU_CAP = 0.5
+
+
+class GovernanceApplyResult(TypedDict):
+    worker_id: str
+    governance_status: str
+    runtime_effect: str
+    last_action: str
+    last_reason: str
 
 
 class SwarmGovernance:
@@ -37,11 +66,11 @@ class SwarmGovernance:
     def __init__(
         self,
         *,
-        reap_fn: Any,  # SwarmLifecycleManager.reap_by_id
-        transition_fn: Any,  # SwarmLifecycleManager.update_state
-        governance_state_from_handle: Any,
-        governance_project_onto_handle: Any,
-        events_emit: Any,  # SwarmEventEmitter.emit
+        reap_fn: Callable[[str, str], object],  # SwarmLifecycleManager.reap_by_id
+        transition_fn: Callable[[str, WorkerState], None],  # SwarmLifecycleManager.update_state
+        governance_state_from_handle: Callable[[WorkerHandle], GovernanceState],
+        governance_project_onto_handle: Callable[[WorkerHandle, GovernanceState], None],
+        events_emit: Callable[[str, dict[str, str]], None],  # SwarmEventEmitter.emit
     ) -> None:
         self._reap = reap_fn
         self._transition = transition_fn
@@ -56,7 +85,7 @@ class SwarmGovernance:
         action: str,
         actor_id: str,
         reason: str,
-    ) -> dict[str, Any]:
+    ) -> GovernanceApplyResult:
         """Apply a governance action to a worker and return the result."""
         from nucleus.Z_Spore.interfaces.lineage_governance import GovernanceAction
 

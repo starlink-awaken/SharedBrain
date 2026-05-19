@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 📊 Architecture Diagrams
 
 Mermaid diagrams for SharedBrain B-OS documentation.

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Week 1 代码审查报告
 
 > **文档状态说明**: 这是 Week 1 的代码审查快照。结论对当时改动有效，但问题数量和修复统计不应被当作当前仓库的实时质量指标。

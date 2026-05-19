@@ -30,7 +30,7 @@ import sqlite3
 _log = logging.getLogger(__name__)
 
 
-def migrate():
+def migrate() -> None:
     """Adds retry columns to the metabolic_particles table."""
     db_path = "data/db/organs/execution/tasks.db"
 

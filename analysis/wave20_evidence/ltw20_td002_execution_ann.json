@@ -1,0 +1,26 @@
+{
+  "lane": "LTW20-A",
+  "domain": "D_Execution",
+  "baseline_ann": 222,
+  "final_ann": 198,
+  "reduced": 24,
+  "changed_files": [
+    "organs/D_Execution/organs/engine/cognitive_gateway.py",
+    "organs/D_Execution/organs/engine/ego_dispatch_loop.py",
+    "organs/D_Execution/organs/engine/web_scraper_worker.py",
+    "organs/D_Execution/organs/engine/github_sensor_worker.py",
+    "organs/D_Execution/organs/engine/lifecycle/parallel_dispatch.py",
+    "organs/D_Execution/organs/engine/lifecycle/manager.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Execution --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Execution/organs/engine/cognitive_gateway.py organs/D_Execution/organs/engine/ego_dispatch_loop.py organs/D_Execution/organs/engine/web_scraper_worker.py organs/D_Execution/organs/engine/github_sensor_worker.py organs/D_Execution/organs/engine/lifecycle/parallel_dispatch.py organs/D_Execution/organs/engine/lifecycle/manager.py --select ANN",
+    ".venv/bin/ruff check organs/D_Execution --select ANN --output-format json",
+    ".venv/bin/pytest tests/unit/organs/D-Execution/test_ego_dispatch_loop.py -q"
+  ],
+  "notes": [
+    "Applied annotation-only edits in high-density files under organs/D_Execution.",
+    "No non-D_Execution production files were modified.",
+    "t-lsp_diagnostics was unavailable in this environment (server exited), so verification relied on Ruff + pytest."
+  ]
+}

@@ -40,7 +40,7 @@ Constraint: "[!!] Root CONTRIBUTING.md remains canonical for repository communit
 
 # Contributing to SharedBrain B-OS
 
-> Canonical repository community entrypoint: [`/CONTRIBUTING.md`](../../CONTRIBUTING.md)
+> Canonical repository community entrypoint: `/CONTRIBUTING.md`
 
 Welcome. This guide covers how to contribute code, scripts, organs, and documentation to the SharedBrain B-OS project.
 ## Quick Start

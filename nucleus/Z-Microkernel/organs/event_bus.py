@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Event Bus ≡ Module
+# 内涵 ≝ {Event, Bus}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, EventBus)}
+# 功能 ⊢ {Event_Bus, Init_Event, Validate_Bus}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -40,7 +60,6 @@ await get_event_bus().publish(BosEvent(
 ```
 """
 
-from __future__ import annotations
 
 import asyncio
 import logging

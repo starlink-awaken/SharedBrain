@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Retrieval Quality Metrics ≡ Module
+# 内涵 ≝ {Retrieval, Quality, Metrics}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RetrievalQualityMetrics)}
+# 功能 ⊢ {Retrieval_Quality, Quality_Metrics, Metrics_Init}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time

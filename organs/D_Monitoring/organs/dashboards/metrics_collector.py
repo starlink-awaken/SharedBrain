@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Metrics collection from all organs with real-time streaming
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Metrics Collector ≡ Module
+# 内涵 ≝ {Metrics, Collector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, MetricsCollector)}
+# 功能 ⊢ {Metrics_Collector, Init_Metrics, Validate_Collector}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import inspect

@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api Types ≡ API
+# 内涵 ≝ {Api, Types}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ApiTypes)}
+# 功能 ⊢ {Api_Types, Init_Api, Validate_Types}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import re
 from collections.abc import Callable
@@ -56,7 +67,7 @@ class APIRoute:
     tags: list[str] = field(default_factory=list)
     description: str = ""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         # 编译路径正则表达式
         self._path_pattern = re.sub(r"\{(\w+)\}", r"(?P<\1>[^/]+)", self.path)
         self._compiled_pattern = re.compile(f"^{self._path_pattern}$")
@@ -132,7 +143,7 @@ class APIResponse:
     headers: dict[str, str] = field(default_factory=dict)
 
     @classmethod
-    def ok(cls, data: Any, status_code: int = 200, message: str = "OK") -> APIResponse:
+    def ok(cls, data: object, status_code: int = 200, message: str = "OK") -> APIResponse:
         """成功响应"""
         return cls(
             status_code=status_code, body={"success": True, "message": message, "data": data}

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Alert Rules And Slo ≡ Test
+# 内涵 ≝ {Test, Alert, Rules, And, Slo}
+# 外延 ≝ {e | e ∈ D-Monitoring ∧ implements(e, TestAlertRulesAndSlo)}
+# 功能 ⊢ {Test_Alert, Alert_Rules, Rules_Init}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 from pathlib import Path
 

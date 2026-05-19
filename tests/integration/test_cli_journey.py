@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Cli Journey ≡ Test
+# 内涵 ≝ {Test, Cli, Journey}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestCliJourney)}
+# 功能 ⊢ {Test_Cli, Cli_Journey, Journey_Init}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: integration-test
@@ -14,7 +34,6 @@ with ``BOS_NON_INTERACTIVE=1`` and a dead-daemon URL so no live daemon is
 required.  File-system state is isolated via ``tmp_path`` + ``BOS_ROOT``.
 """
 
-from __future__ import annotations
 
 import json
 import os
@@ -77,6 +96,14 @@ class TestCLISmokeTests:
         assert "SharedBrain" in combined or "B-OS" in combined
         for cmd in ("status", "health", "call", "init", "doctor", "version"):
             assert cmd in combined, f"Expected subcommand '{cmd}' in help output"
+
+    def test_cli_help_quick_start_includes_task_journey(self) -> None:
+        result = run_cli("help")
+        assert result.returncode == 0
+        combined = result.stdout + result.stderr
+        assert 'bos task submit --intent "Summarise the current repository status" --yes' in combined
+        assert "bos task status <task_id>" in combined
+        assert "bos results show <task_id>" in combined
 
     def test_cli_init_creates_identity(self, tmp_path: Path) -> None:
         """``bos init`` creates node_identity.json under the workspace."""

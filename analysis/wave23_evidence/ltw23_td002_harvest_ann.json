@@ -1,0 +1,31 @@
+{
+  "lane": "LTW23 lane C",
+  "domain": "D_Harvest",
+  "baseline_ann": 78,
+  "final_ann": 48,
+  "reduced": 30,
+  "changed_files": [
+    "organs/D_Harvest/extractors/api_extractor.py",
+    "organs/D_Harvest/integration/subscribers/factgraph_subscriber.py",
+    "organs/D_Harvest/orchestrator/__init__.py",
+    "organs/D_Harvest/sources/connectors/api.py",
+    "organs/D_Harvest/sources/credentials.py",
+    "organs/D_Harvest/storage/knowledge_store.py",
+    "organs/D_Harvest/tests/test_integration_web_connector.py",
+    "organs/D_Harvest/tests/test_quality_gate_integration.py",
+    "organs/D_Harvest/tests/test_web_connector.py",
+    "organs/D_Harvest/utils/rollback.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Harvest --select ANN",
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json",
+    ".venv/bin/ruff check --select ANN organs/D_Harvest/extractors/api_extractor.py organs/D_Harvest/integration/subscribers/factgraph_subscriber.py organs/D_Harvest/orchestrator/__init__.py organs/D_Harvest/sources/connectors/api.py organs/D_Harvest/sources/credentials.py organs/D_Harvest/storage/knowledge_store.py organs/D_Harvest/tests/test_integration_web_connector.py organs/D_Harvest/tests/test_quality_gate_integration.py organs/D_Harvest/tests/test_web_connector.py organs/D_Harvest/utils/rollback.py",
+    "PYTHONPATH=/Volumes/Workspace/SharedBrain .venv/bin/pytest -q organs/D_Harvest/tests/test_quality_gate_integration.py::test_quality_checkpoint_in_result"
+  ],
+  "notes": [
+    "Edits were annotation-only within organs/D_Harvest.",
+    "Focused ANN check on changed files passes with zero findings.",
+    "Focused pytest passes after setting PYTHONPATH to repository root.",
+    "LSP diagnostics tool was unavailable in this environment (Python LSP startup timeout/exits)."
+  ]
+}

@@ -5,8 +5,18 @@ from __future__ import annotations
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Execution Strategy ≡ Module
+# 内涵 ≝ {Execution, Strategy}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ExecutionStrategy)}
+# 功能 ⊢ {Execution_Strategy, Init_Execution, Validate_Strategy}
+# =============================================================================
+
 
 """Execution strategy library for B-OS workflows (canonical — nucleus/governance).
 
@@ -25,7 +35,8 @@ from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any
+from types import MappingProxyType
+from typing import Any, TypeAlias
 
 # ─────────────────────────────────────────────────────────────────
 # Enums
@@ -65,9 +76,39 @@ class OrgForm(StrEnum):
     TIGER_TEAM = "tiger_team"  # Temporary focused strike team
 
 
+_STRATEGY_TYPE_TO_MODE: dict[StrategyType, StrategyMode] = {
+    StrategyType.PARALLEL_WORKSTREAM: StrategyMode.PARALLEL_WORKSTREAM,
+    StrategyType.AGILE_SPRINT: StrategyMode.AGILE_SPRINT,
+    StrategyType.WATERFALL: StrategyMode.WATERFALL,
+    StrategyType.SWARM: StrategyMode.SWARM,
+}
+STRATEGY_TYPE_TO_MODE = MappingProxyType(_STRATEGY_TYPE_TO_MODE)
+
+
+def _resolve_selector_mode(candidate: object) -> StrategyMode | None:
+    """Resolve the concrete selector mode from either a type or a plan-like object."""
+    if isinstance(candidate, StrategyType):
+        return STRATEGY_TYPE_TO_MODE.get(candidate)
+
+    selector_mode = getattr(candidate, "selector_mode", None)
+    if callable(selector_mode):
+        resolved = selector_mode()
+        if resolved is not None:
+            return resolved
+
+    strategy_type = getattr(candidate, "strategy_type", None)
+    if isinstance(strategy_type, StrategyType):
+        return STRATEGY_TYPE_TO_MODE.get(strategy_type)
+    return None
+
+
 # ─────────────────────────────────────────────────────────────────
 # Conductor-style dataclasses
 # ─────────────────────────────────────────────────────────────────
+
+
+WorkstreamSpec: TypeAlias = dict[str, Any]
+ConstraintMap: TypeAlias = dict[str, Any]
 
 
 @dataclass
@@ -76,11 +117,11 @@ class StrategyContext:
 
     phase_number: int
     title: str
-    workstreams: list[dict]  # type: ignore[type-arg]
+    workstreams: list[WorkstreamSpec]
     committee_roles: list[str]
     baseline_tests: int = 0
-    constraints: dict = field(default_factory=dict)  # type: ignore[type-arg]
-    metadata: dict = field(default_factory=dict)  # type: ignore[type-arg]
+    constraints: ConstraintMap = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         # Auto-coerce list[str] → list[dict[str, str]]
@@ -156,6 +197,10 @@ class ExecutionPlan:
             f"  Best for: {', '.join(self.best_for[:3])}"
         )
 
+    def selector_mode(self) -> StrategyMode | None:
+        """Return the concrete selector mode when this plan has a direct mapping."""
+        return _resolve_selector_mode(self.strategy_type)
+
 
 # ─────────────────────────────────────────────────────────────────
 # Conductor-style ABC + concrete strategy classes
@@ -168,7 +213,7 @@ class ExecutionStrategy(ABC):
     mode: StrategyMode
 
     @abstractmethod
-    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+    def plan(self, ctx: StrategyContext) -> list[WorkstreamSpec]:
         """Return ordered list of execution units."""
 
     @abstractmethod
@@ -200,7 +245,7 @@ class ParallelWorkstreamStrategy(ExecutionStrategy):
     def __init__(self, max_parallel: int = 8) -> None:
         self.max_parallel = max_parallel
 
-    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+    def plan(self, ctx: StrategyContext) -> list[WorkstreamSpec]:
         return [{"batch": i // self.max_parallel, **ws} for i, ws in enumerate(ctx.workstreams)]
 
     def recommend_for(self, ctx: StrategyContext) -> float:
@@ -221,8 +266,8 @@ class WaterfallStrategy(ExecutionStrategy):
 
     mode = StrategyMode.WATERFALL
 
-    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
-        stages: list[list[dict]] = []  # type: ignore[type-arg]
+    def plan(self, ctx: StrategyContext) -> list[WorkstreamSpec]:
+        stages: list[list[WorkstreamSpec]] = []
         remaining = list(ctx.workstreams)
         done_ids: set[str] = set()
         while remaining:
@@ -282,7 +327,7 @@ class SwarmStrategy(ExecutionStrategy):
 
     mode = StrategyMode.SWARM
 
-    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+    def plan(self, ctx: StrategyContext) -> list[WorkstreamSpec]:
         return [
             {"swarm_index": i, "coordinator": i == 0, **ws} for i, ws in enumerate(ctx.workstreams)
         ]
@@ -306,7 +351,7 @@ class DebateCouncilStrategy(ExecutionStrategy):
     def __init__(self, rounds: int = 3) -> None:
         self.rounds = rounds
 
-    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+    def plan(self, ctx: StrategyContext) -> list[WorkstreamSpec]:
         result = []
         for round_n in range(1, self.rounds + 1):
             for i, role in enumerate(ctx.committee_roles):
@@ -329,7 +374,7 @@ class HarnessEvaluationStrategy(ExecutionStrategy):
 
     mode = StrategyMode.HARNESS_EVAL
 
-    def plan(self, ctx: StrategyContext) -> list[dict]:  # type: ignore[type-arg]
+    def plan(self, ctx: StrategyContext) -> list[WorkstreamSpec]:
         return [{"harness": True, "eval_index": i, **ws} for i, ws in enumerate(ctx.workstreams)]
 
     def recommend_for(self, ctx: StrategyContext) -> float:
@@ -368,6 +413,24 @@ class StrategySelector:
         raise ValueError(f"Strategy {mode!r} not found")
 
     @classmethod
+    def get_for_type(cls, strategy_type: StrategyType) -> ExecutionStrategy:
+        mode = _resolve_selector_mode(strategy_type)
+        if mode is None:
+            raise ValueError(
+                f"StrategyType {strategy_type.value!r} does not map to a concrete StrategyMode"
+            )
+        return cls.get(mode)
+
+    @classmethod
+    def get_for_plan(cls, plan: ExecutionPlan) -> ExecutionStrategy:
+        mode = _resolve_selector_mode(plan)
+        if mode is None:
+            raise ValueError(
+                f"StrategyType {plan.strategy_type.value!r} does not map to a concrete StrategyMode"
+            )
+        return cls.get(mode)
+
+    @classmethod
     def all_modes(cls) -> list[StrategyMode]:
         return [s.mode for s in cls.ALL_STRATEGIES]
 
@@ -379,6 +442,17 @@ class StrategySelector:
 
 class ExecutionStrategyLibrary:
     """Registry of named execution strategies (returns ExecutionPlan objects)."""
+
+    @classmethod
+    def _factory_map(cls) -> dict[str, Callable[[], ExecutionPlan]]:
+        return {
+            "parallel_workstream": cls.parallel_workstream,
+            "agile_sprint": cls.agile_sprint,
+            "kanban": cls.kanban,
+            "waterfall": cls.waterfall,
+            "swarm": cls.swarm,
+            "adaptive": cls.adaptive,
+        }
 
     @staticmethod
     def parallel_workstream() -> ExecutionPlan:
@@ -528,14 +602,7 @@ class ExecutionStrategyLibrary:
 
     @classmethod
     def all_strategies(cls) -> list[ExecutionPlan]:
-        return [
-            cls.parallel_workstream(),
-            cls.agile_sprint(),
-            cls.kanban(),
-            cls.waterfall(),
-            cls.swarm(),
-            cls.adaptive(),
-        ]
+        return [factory() for factory in cls._factory_map().values()]
 
     @classmethod
     def recommend(cls, constraints: dict[str, Any]) -> ExecutionPlan:
@@ -563,15 +630,7 @@ class ExecutionStrategyLibrary:
 
     @classmethod
     def from_name(cls, name: str) -> ExecutionPlan | None:
-        mapping: dict[str, Callable[[], ExecutionPlan]] = {
-            "parallel_workstream": cls.parallel_workstream,
-            "agile_sprint": cls.agile_sprint,
-            "kanban": cls.kanban,
-            "waterfall": cls.waterfall,
-            "swarm": cls.swarm,
-            "adaptive": cls.adaptive,
-        }
-        factory = mapping.get(name)
+        factory = cls._factory_map().get(name)
         return factory() if factory else None
 
 
@@ -580,6 +639,7 @@ __all__ = [
     "OrgForm",
     "StrategyMode",
     "StrategyType",
+    "STRATEGY_TYPE_TO_MODE",
     # Dataclasses — context / result
     "ExecutionConfig",
     "ExecutionPlan",

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [alerting, alert-router, slo, metrics, audit, monitoring]
 Summary: "Core unit tests for D-Monitoring: AlertRouter, alerting.py, SLORecorder, MetricsCollector (TEST-02)"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Alerting Core ≡ Test
+# 内涵 ≝ {Test, Alerting, Core}
+# 外延 ≝ {e | e ∈ D-Monitoring ∧ implements(e, TestAlertingCore)}
+# 功能 ⊢ {Test_Alerting, Alerting_Core, Core_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Unit tests for organs/D_Monitoring — critical alerting coverage (TEST-02)

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: 新一轮功能架构梳理与全域债务分析
 
 ## Overview

@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import os
@@ -50,10 +52,10 @@ class EnergyLedger(BaseMembrane):
         )
         self._init_db()
 
-    def validate_internal_state(self):
+    def validate_internal_state(self) -> bool:
         return self.db_path.exists()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         try:
             self.db_path.parent.mkdir(parents=True, exist_ok=True)
         except OSError:
@@ -72,7 +74,7 @@ class EnergyLedger(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def get_balance(self):
+    def get_balance(self) -> float:
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()
         c.execute("SELECT balance FROM eu_balance WHERE id=1")
@@ -80,7 +82,7 @@ class EnergyLedger(BaseMembrane):
         conn.close()
         return val
 
-    def consume(self, amount, reason):
+    def consume(self, amount: float, reason: str) -> bool:
         self._constraint_check(f"CONSUME {amount} EU: {reason}")
         conn = sqlite3.connect(self.db_path)
         c = conn.cursor()

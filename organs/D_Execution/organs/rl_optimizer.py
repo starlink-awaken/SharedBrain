@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rl Optimizer ≡ Module
+# 内涵 ≝ {Rl, Optimizer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RlOptimizer)}
+# 功能 ⊢ {Rl_Optimizer, Init_Rl, Validate_Optimizer}
+# =============================================================================
 
-from __future__ import annotations
+
 
 """Reinforcement learning optimizer for task routing in SharedBrain B-OS."""
 
@@ -59,7 +70,7 @@ class QLearningAgent(BaseMembrane):
         epsilon: float = DEFAULT_EPSILON,
         epsilon_min: float = DEFAULT_EPSILON_MIN,
         epsilon_decay: float = DEFAULT_EPSILON_DECAY,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/rl_optimizer.py")
         self.actions = list(actions)
         self.alpha = alpha
@@ -105,7 +116,7 @@ class QLearningAgent(BaseMembrane):
     def with_history_tracking(
         cls,
         db_path: str | None = None,
-        **kwargs,
+        **kwargs: object,
     ) -> tuple[QLearningAgent, object]:
         """Create an agent + history tracker, monkey-patching learn() to auto-record.
 

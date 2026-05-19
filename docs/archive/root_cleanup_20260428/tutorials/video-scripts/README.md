@@ -8,8 +8,8 @@ Scripts and outlines for video tutorials.
 |---|-------|----------|-------|--------|
 | 1 | [Getting Started](01-getting-started.md) | 10 min | Beginner | ✅ |
 | 2 | [CLI Deep Dive](02-cli-deep-dive.md) | 15 min | Beginner | ✅ |
-| 3 | [First Plugin](03-first-plugin.md) | 20 min | Intermediate | ✅ |
-| 4 | [Deployment Guide](04-deployment-guide.md) | 25 min | Advanced | ✅ |
+| 3 | First Plugin (planned) | 20 min | Intermediate | ⏳ |
+| 4 | Deployment Guide (planned) | 25 min | Advanced | ⏳ |
 
 ## Recording Guidelines
 

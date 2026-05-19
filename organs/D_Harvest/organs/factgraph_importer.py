@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Factgraph Importer ≡ Module
+# 内涵 ≝ {Factgraph, Importer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FactgraphImporter)}
+# 功能 ⊢ {Factgraph_Importer, Init_Factgraph, Validate_Importer}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 FactGraph知识导入器 - 将收割的知识导入FactGraph
@@ -38,7 +57,7 @@ class FactGraphLike(Protocol):
         self,
         facts: list[tuple[str, str, str, dict[str, Any]]],
         _remote_sync: bool = False,
-    ) -> Any: ...
+    ) -> object: ...
 
     def add_fact(
         self,
@@ -46,16 +65,16 @@ class FactGraphLike(Protocol):
         predicate: str,
         obj: str,
         metadata: dict[str, Any] | None = None,
-    ) -> Any: ...
+    ) -> object: ...
 
-    def get_sync_status(self) -> Any: ...
+    def get_sync_status(self) -> object: ...
 
     def recursive_query(
         self,
         subject: str,
         max_depth: int = 2,
         direction: str = "forward",
-    ) -> Any: ...
+    ) -> object: ...
 
 
 def _load_fact_graph_class() -> type[FactGraphLike] | None:
@@ -112,7 +131,7 @@ class FactGraphImporter:
         factgraph: FactGraphLike | None = None,
         batch_size: int = 100,
         enable_vector_sync: bool = False,
-    ):
+    ) -> None:
         """
         初始化导入器
 

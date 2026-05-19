@@ -1,0 +1,45 @@
+{
+  "wave": "wave13",
+  "lane": "closeout",
+  "scope": [
+    "TD-002",
+    "TD-021",
+    "TD-023",
+    "TD-024"
+  ],
+  "narrative": {
+    "summary": "Wave-13 closeout completed with quality and journey improvements but no residual-status movement versus preflight baseline.",
+    "residual_count": 4,
+    "status_snapshot": {
+      "TD-002": "IN_PROGRESS",
+      "TD-021": "PARTIAL",
+      "TD-023": "PARTIAL",
+      "TD-024": "PARTIAL"
+    },
+    "kpi_status": {
+      "green": 4,
+      "total": 4
+    },
+    "burndown_gate": "PASS_WITH_WAIVER"
+  },
+  "artifacts": [
+    "analysis/wave13_evidence/preflight_manifest.json",
+    "analysis/wave13_evidence/debt_residual_baseline.json",
+    "analysis/wave13_evidence/debt_priority_baseline.json",
+    "analysis/wave13_evidence/product_debt_baseline.json",
+    "analysis/wave13_evidence/td024_purity_remediation_batch_b.json",
+    "analysis/wave13_evidence/td023_topology_hardening_batch_b.json",
+    "analysis/wave13_evidence/td021_import_migration_batch_b.json",
+    "analysis/wave13_evidence/td002_typing_slice_b.json",
+    "analysis/wave13_evidence/product_onboarding_truth_closure_b.json",
+    "analysis/wave13_evidence/product_ops_gov_workflow_productization_b.json",
+    "analysis/wave13_evidence/debt_residual_current.json",
+    "analysis/wave13_evidence/debt_priority_current.json",
+    "analysis/wave13_evidence/debt_residual_delta.json",
+    "analysis/wave13_evidence/debt_audit_summary.json",
+    "analysis/wave13_evidence/product_kpi_review.json",
+    "analysis/wave13_evidence/w13_kpi_burndown_gate.json",
+    "analysis/wave13_evidence/w13_kpi_burndown_waiver.json",
+    "docs/25-implementation/milestones/tech-debt-tracker.md"
+  ]
+}

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
@@ -11,7 +13,6 @@ Authority: organs/D-Economy/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

@@ -5,8 +5,18 @@ Status: ACTIVE
 Version: 1.0.0
 Layer: Cross-Node
 Summary: 'Omega Hive Stress Test: High-concurrency auction and lock simulation.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Omega Hive Stress ≡ Test
+# 内涵 ≝ {Test, Omega, Hive, Stress}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOmegaHiveStress)}
+# 功能 ⊢ {Test_Omega, Omega_Hive, Hive_Init}
+# =============================================================================
+
 
 import asyncio
 import random

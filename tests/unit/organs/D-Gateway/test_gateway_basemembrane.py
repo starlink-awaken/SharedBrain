@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -13,8 +15,16 @@ Tags:
   - d-gateway
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Gateway Basemembrane ≡ Test
+# 内涵 ≝ {Test, Gateway, Basemembrane}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestGatewayBasemembrane)}
+# 功能 ⊢ {Test_Gateway, Gateway_Basemembrane, Basemembrane_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # PA-1: D-Gateway BaseMembrane Adoption Compliance Tests

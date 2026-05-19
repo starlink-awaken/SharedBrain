@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
 Status: ACTIVE
 Feature: M10C-1 SymphonyThinkingBridge
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10c Symphony Bridge ≡ Test
+# 内涵 ≝ {Test, M10c, Symphony, Bridge}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10cSymphonyBridge)}
+# 功能 ⊢ {Test_M10c, M10c_Symphony, Symphony_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

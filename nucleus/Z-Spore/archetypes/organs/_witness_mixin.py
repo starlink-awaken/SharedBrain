@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,8 +11,16 @@ Layer: L0-L2
 Summary: 'ILS WITNESS mixin archetype for audit event construction and buffering.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#  Witness Mixin ≡ Module
+# 内涵 ≝ {, Witness, Mixin}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, WitnessMixin)}
+# 功能 ⊢ {Witness_Mixin, Init_Witness, Validate_Mixin}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 import uuid

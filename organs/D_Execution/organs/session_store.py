@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Session Store ≡ Module
+# 内涵 ≝ {Session, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SessionStore)}
+# 功能 ⊢ {Session_Store, Init_Session, Validate_Store}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Continuity session-store surface."""
 

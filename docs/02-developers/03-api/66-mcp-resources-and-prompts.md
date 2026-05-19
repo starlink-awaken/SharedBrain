@@ -1,11 +1,12 @@
 ---
-Type: Reference
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
 Updated: '2026-03-14'
 Authority: docs/AGENTS.md
-Layer: L4
+Layer: L3
+Domain: docs/api
 Summary: API reference for MCP tools, resources, prompts, and connection surfaces in D-Gateway.
 Tags:
 - api
@@ -62,9 +63,74 @@ Constraint: "[!!] MCP docs must align with supported ports and startup entrypoin
 
 # MCP Resources, Prompts & Tools API Reference
 
+## 🗺️ 位置与职责
+
+本页位于 `docs/02-developers/03-api/`，负责为 builder 与 integrator 提供 MCP bridge 的人类可读 API 参考。
+它覆盖连接方式、resources/prompts/tools surface、smoke validation 与 fail-close 边界，但不替代运行时实现与治理 truth。
+
+## 📁 路由表
+
+| Route | Purpose | When to use |
+|---|---|---|
+| `66-mcp-resources-and-prompts.md` | MCP API 主入口 | 需要连接 MCP bridge、查看 tools/resources/prompts surface 时 |
+| `README.md` | API 目录导航 | 需要在 API 参考之间切换时 |
+| `64-tool-registry-and-tool-calling.md` | tool calling 参考 | 需要对齐 tool registry 与调用语义时 |
+| `../../03-operations/ecosystem-productization-profile.md` | ecosystem 边界模型 | 需要确认 MCP 只是增长面而非 core path 时 |
+| `../../03-operations/ecosystem-rollback-runbook.md` | rollback / fail-close 执行 | 需要停桥并切回 CLI/API/core path 时 |
+
+## ✍️ 操作规范
+
+- 本页只描述 MCP bridge 的参考接口与 smoke 验证，不把 MCP 写成 runtime core default path。
+- surface、health-check、fallback policy 变化时，先核对 `ecosystem-fail-close-contract.json` 与相关 ops 文档，再同步本页。
+- 连接示例与 JSON-RPC payload 应保持可直接复制验证。
+
+## 🔗 依赖关系
+
+- 上级入口：`README.md`
+- 实现来源：`organs/D_Gateway/organs/mcp_server.py`
+- 回滚与放行：`../../03-operations/ecosystem-rollback-runbook.md`、`../../03-operations/ecosystem-governance-readiness.md`
+- 机读真值：`../../04-releases/_truth/ecosystem-fail-close-contract.json`
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/02-developers/03-api/66-mcp-resources-and-prompts.md
+curl -s http://localhost:7421/health
+curl -s -X POST http://localhost:7421 \
+  -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"resources/list","params":{}}'
+```
+
+## 📚 文档位置
+
+- API 导航：`docs/02-developers/03-api/README.md`
+- tool calling：`docs/02-developers/03-api/64-tool-registry-and-tool-calling.md`
+- rollback：`docs/03-operations/ecosystem-rollback-runbook.md`
+- readiness：`docs/03-operations/ecosystem-governance-readiness.md`
+
+## 🔄 如何更新本文件
+
+- MCP health surface、resources/prompts/tools contract 变化时同步更新示例与 smoke validation。
+- fallback、fail-close、proof artifact 变化时同步核对 ops 文档与 truth artifact。
+- 修改后运行本页列出的 `context_compiler` 校验和 smoke commands。
+
 > **Domain**: `D-Gateway` | **Layer**: L3 | **Status**: ACTIVE  
 > **Source**: `organs/D_Gateway/organs/mcp_server.py`  
 > **Default Port**: `7421` (env: `BOS_MCP_PORT`)
+
+## Starter Pack at a Glance
+
+| Field | Value |
+|---|---|
+| **Starter mode** | `directory_sample` |
+| **Starter asset** | `demos/examples/ecosystem/mcp_minimal/` |
+| **Minimal modification points** | MCP base URL / port, JSON-RPC method selection, bounded request payload, fallback route declaration |
+| **Smoke validation** | `curl /health` -> `resources/list` -> bounded `prompts/get` |
+| **Rollback ref** | `docs/03-operations/ecosystem-rollback-runbook.md` |
+| **Readiness / proof** | `docs/03-operations/ecosystem-governance-readiness.md`, `docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json` |
+
+The real starter asset lives in `demos/examples/ecosystem/mcp_minimal/`; this document remains the canonical entrypoint and API narrative.
+
 ## Connection
 
 ### Start the MCP Server

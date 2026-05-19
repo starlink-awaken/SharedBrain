@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tool Dispatcher ≡ Tool
+# 内涵 ≝ {Tool, Dispatcher}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ToolDispatcher)}
+# 功能 ⊢ {Tool_Dispatcher, Init_Tool, Validate_Dispatcher}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: deprecated-shim
 # ---
-from __future__ import annotations
 
 """Backward-compat shim — canonical module moved to D-Extension."""
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -8,8 +10,16 @@ Domain: D-Governance
 Keywords: [family-hive, cross-twin, fact-graph, regression]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Family Hive Regressions ≡ Test
+# 内涵 ≝ {Test, Family, Hive, Regressions}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestFamilyHiveRegressions)}
+# 功能 ⊢ {Test_Family, Family_Hive, Hive_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import builtins
 import logging

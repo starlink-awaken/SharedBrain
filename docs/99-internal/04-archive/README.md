@@ -20,7 +20,7 @@ Outdated documents moved from `05-wip/active/`.
 
 | Directory | Date | Documents | Description |
 |-----------|------|-----------|-------------|
-| [2026-03-14/](2026-03-14/) | 2026-03-31 | ~35 | March 2026 cleanup batch |
+| [2026-03-14/](2026-03-14/README.md) | 2026-03-31 | ~35 | March 2026 cleanup batch |
 
 ## Archival Policy
 

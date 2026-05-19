@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Full System Demo ≡ Module
+# 内涵 ≝ {Full, System, Demo}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, FullSystemDemo)}
+# 功能 ⊢ {Full_System, System_Demo, Demo_Init}
+# =============================================================================
+
+"""
 SharedBrain B-OS v10.0.0 - Full System Demonstration
 Role-play Demo: Alex the System Administrator
 

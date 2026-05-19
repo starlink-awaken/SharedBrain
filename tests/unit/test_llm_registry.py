@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -13,10 +15,10 @@ Tags:
   - intent
   - routing
   - worker-bounds
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

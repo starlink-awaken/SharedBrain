@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -57,7 +59,7 @@ class SynapseHub(BaseMembrane):
         self.drivers: dict[str, dict] = {}
         self.load_archetypes()
 
-    def load_archetypes(self):
+    def load_archetypes(self) -> None:
         """扫描并加载所有突触原型（支持多文档 YAML）"""
         if not self.archetype_dir.exists():
             _log.info("⚠️ [SynapseHub] 路径不存在: %s", self.archetype_dir)
@@ -121,7 +123,7 @@ class SynapseHub(BaseMembrane):
             _log.error("%s: %s", type(e).__name__, e)
             return {"status": "error", "message": str(e)}
 
-    def _parse_output(self, stdout: str) -> Any:
+    def _parse_output(self, stdout: str) -> object:
         try:
             return json.loads(stdout)
         except (json.JSONDecodeError, OSError) as e:

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Downstream Trigger ≡ Module
+# 内涵 ≝ {Downstream, Trigger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DownstreamTrigger)}
+# 功能 ⊢ {Downstream_Trigger, Init_Downstream, Validate_Trigger}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
@@ -7,7 +27,6 @@
 下游处理触发器
 在 Markdown 文件写入后触发 D_KnowledgeIntegration 处理
 """
-from __future__ import annotations
 
 import asyncio
 import logging

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # tests/unit/organs/D-Memory/test_fact_graph_crdt_sync.py
 # FactGraph CRDT 分布式同步测试 — Phase 3
@@ -15,8 +17,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Keywords: [fact-graph, crdt-sync, distributed, phase3]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Fact Graph Crdt Sync ≡ Test
+# 内涵 ≝ {Test, Fact, Graph, Crdt, Sync}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestFactGraphCrdtSync)}
+# 功能 ⊢ {Test_Fact, Fact_Graph, Graph_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import os

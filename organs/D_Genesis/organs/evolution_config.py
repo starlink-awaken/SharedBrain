@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -14,8 +16,16 @@ Tags:
 - genesis
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Config ≡ Module
+# 内涵 ≝ {Evolution, Config}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EvolutionConfig)}
+# 功能 ⊢ {Evolution_Config, Init_Evolution, Validate_Config}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import threading
@@ -89,12 +99,12 @@ class EvolutionConfig:
 
     # -- core ---------------------------------------------------------------
 
-    def get(self, key: str, default: Any = None) -> Any:
+    def get(self, key: str, default: object | None = None) -> object | None:
         """Return a single threshold value by name."""
         with self._lock:
             return getattr(self._thresholds, key, default)
 
-    def set(self, key: str, value: Any) -> None:
+    def set(self, key: str, value: object) -> None:
         """Update a single threshold and notify watchers."""
         with self._lock:
             if not hasattr(self._thresholds, key):

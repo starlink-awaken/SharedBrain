@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,8 +8,16 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Harness Script Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Harness, Script, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHarnessScriptImportHygiene)}
+# 功能 ⊢ {Test_Harness, Harness_Script, Script_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

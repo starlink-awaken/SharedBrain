@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run Phase4 Demo ≡ Module
+# 内涵 ≝ {Run, Phase4, Demo}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, RunPhase4Demo)}
+# 功能 ⊢ {Run_Phase4, Phase4_Demo, Demo_Init}
+# =============================================================================
+
+"""
 Phase 4 Demo Script - v8.0.0-OMEGA Features
 
 Demonstrates all 8 core components delivered in Phase 4:

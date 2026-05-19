@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Memory知识汇总
 
 ## 文章1: 如何看待Supermemory团队提出的超级记忆系统ASMR，能解决AI的记忆问题吗？

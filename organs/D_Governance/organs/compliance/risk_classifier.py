@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Risk Classifier ≡ Module
+# 内涵 ≝ {Risk, Classifier}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RiskClassifier)}
+# 功能 ⊢ {Risk_Classifier, Init_Risk, Validate_Classifier}
+# =============================================================================
+
 """Risk classification engine for D-Governance.
 
 ---
@@ -26,7 +46,6 @@ Usage::
     print(result.level)  # RiskLevel.CRITICAL
 """
 
-from __future__ import annotations
 
 import logging
 from dataclasses import dataclass

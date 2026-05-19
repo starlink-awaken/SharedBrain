@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain AI 知识管理系统 - 设计文档
 
 > **项目类型**: 个人/小型团队 AI 知识管理与整合系统

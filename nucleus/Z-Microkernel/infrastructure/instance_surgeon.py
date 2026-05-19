@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Z-Microkernel
 Summary: 'InstanceSurgeon: Performs live pointer-swapping on active objects.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Instance Surgeon ≡ Module
+# 内涵 ≝ {Instance, Surgeon}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, InstanceSurgeon)}
+# 功能 ⊢ {Instance_Surgeon, Init_Instance, Validate_Surgeon}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import Any

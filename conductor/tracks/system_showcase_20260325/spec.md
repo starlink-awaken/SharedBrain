@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Full System Verification & Value Showcase (TRK-037-SHOW)
 
 ## Overview

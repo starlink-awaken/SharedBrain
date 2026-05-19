@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Validate Layer Isolation ≡ Module
+# 内涵 ≝ {Validate, Layer, Isolation}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ValidateLayerIsolation)}
+# 功能 ⊢ {Validate_Layer, Layer_Isolation, Isolation_Init}
+# =============================================================================
+
 # ---
 # Type: Tool
 # Layer: L0
@@ -21,7 +41,6 @@ Usage:
     validate_layer_isolation.py --format json
 """
 
-from __future__ import annotations
 
 import ast
 import importlib.util
@@ -90,14 +109,17 @@ def check_file(filepath: Path) -> list[Violation]:
         return violations
 
     for node in ast.walk(tree):
+        import_targets: list[tuple[str, int, str]] = []
+
         if isinstance(node, ast.ImportFrom):
             module = node.module or ''
-            line = node.lineno
-
-            # Get import statement text
             import_names = [alias.name for alias in node.names]
-            import_stmt = f"from {module} import {', '.join(import_names)}"
+            import_targets.append((module, node.lineno, f"from {module} import {', '.join(import_names)}"))
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                import_targets.append((alias.name, node.lineno, f"import {alias.name}"))
 
+        for module, line, import_stmt in import_targets:
             # L0 Rule: No imports from nucleus.interfaces
             if layer == 'L0' and module.startswith('nucleus.interfaces'):
                 violations.append(Violation(

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -17,8 +19,16 @@ Tags:
   - starvation
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Economy Behavioral ≡ Test
+# 内涵 ≝ {Test, Economy, Behavioral}
+# 外延 ≝ {e | e ∈ D-Economy ∧ implements(e, TestEconomyBehavioral)}
+# 功能 ⊢ {Test_Economy, Economy_Behavioral, Behavioral_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import pytest
 

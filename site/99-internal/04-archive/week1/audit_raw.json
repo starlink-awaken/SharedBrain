@@ -1,0 +1,309 @@
+{
+  "total_violations": 50,
+  "by_layer": {
+    "L0": [],
+    "L1": [],
+    "L2": [
+      {
+        "file": "organs/D-Excretion/organs/lysosome.py",
+        "line": 79,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Excretion/organs/distilled_knowledge_store.py",
+        "line": 29,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Governance/organs/consensus_mechanism.py",
+        "line": 35,
+        "import": "from nucleus.Z_Core.L2_Law.governance_contracts import DecisionResult, DecisionStatus, IConsensusMechanism",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Governance/organs/permission_matrix.py",
+        "line": 35,
+        "import": "from nucleus.Z_Core.L2_Law.permission_model import IPermissionChecker, PermissionAction, PermissionRule, RoleDefinition",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Governance/organs/audit_trail.py",
+        "line": 36,
+        "import": "from nucleus.Z_Core.L2_Law.governance_contracts import DecisionResult, DecisionStatus, IDecisionAuditor",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Governance/organs/policy_registry.py",
+        "line": 20,
+        "import": "from nucleus.Z_Core.L2_Law.governance_contracts import IPolicyEngine",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Immunity/organs/immunity_guard_threat.py",
+        "line": 25,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Immunity/organs/causality_resonance_engine.py",
+        "line": 18,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Immunity/organs/monitoring/metrics_collector.py",
+        "line": 72,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Immunity/organs/monitoring/report_generator.py",
+        "line": 86,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Logos/organs/meta_validate.py",
+        "line": 164,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Economy/organs/idempotency_manager.py",
+        "line": 81,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Economy/organs/energy_optimizer.py",
+        "line": 95,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/meta_learning_engine.py",
+        "line": 272,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/meta_learning_engine.py",
+        "line": 586,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/meta_learning_engine.py",
+        "line": 619,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/meta_learning_engine.py",
+        "line": 650,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/reinforcement_learning_engine.py",
+        "line": 121,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/reinforcement_learning_engine.py",
+        "line": 532,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/reinforcement_learning_engine.py",
+        "line": 565,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/reinforcement_learning_engine.py",
+        "line": 596,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/reinforcement_learning_engine.py",
+        "line": 640,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/doc_evolution_helper.py",
+        "line": 23,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/spore_distiller.py",
+        "line": 21,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/exploration_engine.py",
+        "line": 106,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/exploration_engine.py",
+        "line": 350,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/exploration_engine.py",
+        "line": 372,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/exploration_engine.py",
+        "line": 394,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/genome_extension_gateway.py",
+        "line": 157,
+        "import": "from nucleus.Z_Spore.engine.mutation_validator import MutationValidator",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/learning_orchestrator.py",
+        "line": 28,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Genesis/organs/phagocyte.py",
+        "line": 13,
+        "import": "from nucleus.Z_Spore.engine.env_resolver import Config",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Gateway/organs/mcp_server.py",
+        "line": 21,
+        "import": "from nucleus.Z_Core.L0_Genome.skill_loader import SkillLoader",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Memory/organs/ontology_store.py",
+        "line": 30,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Memory/organs/fact_graph.py",
+        "line": 22,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Memory/organs/nks/impact_analyzer.py",
+        "line": 146,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Memory/organs/nks/smart_test_selector.py",
+        "line": 198,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/ils_engine.py",
+        "line": 36,
+        "import": "from nucleus.Z_Spore.archetypes.organs._shield_mixin import ShieldMixin",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/ils_engine.py",
+        "line": 37,
+        "import": "from nucleus.Z_Spore.archetypes.organs._witness_mixin import WitnessMixin",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/ils_engine.py",
+        "line": 120,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/ils_engine.py",
+        "line": 108,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/agent_orchestrator.py",
+        "line": 22,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/execution_coordinator.py",
+        "line": 51,
+        "import": "from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/llm/intent_adapter.py",
+        "line": 18,
+        "import": "from nucleus.Z_Spore.archetypes.intent_classifier_llm import IntentClassification",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/llm/intent_adapter.py",
+        "line": 58,
+        "import": "from nucleus.Z_Spore.archetypes.intent_classifier_llm import IntentClassification, IntentType",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/llm/intent_adapter.py",
+        "line": 135,
+        "import": "from nucleus.Z_Spore.archetypes.intent_classifier_llm import IntentType",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/engine/a2a_protocol.py",
+        "line": 431,
+        "import": "from nucleus.Z_Spore.engine.message_transport import receive",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/engine/a2a_protocol.py",
+        "line": 78,
+        "import": "from nucleus.Z_Spore.engine.a2a_transport import deliver_frame",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/engine/rule_matrix_compiler.py",
+        "line": 77,
+        "import": "from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/engine/agent_daemon_base.py",
+        "line": 15,
+        "import": "from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      },
+      {
+        "file": "organs/D-Execution/organs/engine/dispatch/coordinator.py",
+        "line": 703,
+        "import": "from nucleus.shared.contracts.coordinator_contract import CoordinatorLocator",
+        "rule": "L2: Organs must use Z-Microkernel facade or Z-Spore interfaces"
+      }
+    ]
+  }
+}

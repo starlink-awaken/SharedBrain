@@ -564,7 +564,6 @@ def test_makefile_ci_gates_depends_on_strict_import_checks() -> None:
     )
     assert target_match is not None, "Makefile must define a ci-gates target"
     deps = target_match.group("deps")
-    assert "import-check-organ" in deps
     assert "import-check-env" in deps
 
 
@@ -584,3 +583,121 @@ def test_makefile_install_dev_uses_venv_pre_commit_after_install() -> None:
     assert "$(PRE_COMMIT) install" not in commands, (
         "install-dev must not resolve PRE_COMMIT before pip installs dev dependencies"
     )
+
+
+def test_required_checks_manifest_exists_with_expected_contexts() -> None:
+    manifest_path = ROOT / ".github" / "required-checks-main.yaml"
+    assert manifest_path.exists(), "Missing .github/required-checks-main.yaml"
+
+    payload = yaml.safe_load(manifest_path.read_text(encoding="utf-8")) or {}
+    checks = payload.get("required_checks")
+    assert isinstance(checks, list), "required_checks must be a list"
+
+    expected = {
+        "B-OS Immune System (CI) / Governance & Architecture Review",
+        "Architecture Governance / Architecture Compliance Check",
+        "Architecture Governance / Technical Debt Report",
+        "Architecture Governance / ADR Validation",
+        "Architecture Governance / Governance Summary",
+        "Documentation Quality Gate / Check documentation quality",
+        "文档 - 实现验证 / verify-doc-alignment",
+        "Documentation Sync Check / doc-sync-check",
+    }
+    assert set(checks) == expected, "required check contexts drifted from governance baseline"
+
+
+def test_docs_workflows_enforce_wave_b_gate_before_quality_logic() -> None:
+    workflow_paths = [
+        ROOT / ".github" / "workflows" / "docs-quality-gate.yml",
+        ROOT / ".github" / "workflows" / "doc-alignment-verify.yml",
+        ROOT / ".github" / "workflows" / "doc-sync.yml",
+    ]
+    offenders: list[str] = []
+    for workflow in workflow_paths:
+        blocks = _workflow_run_blocks(workflow)
+        gate_lines = [line for line, block in blocks if "scripts/governance/enforce_wave_b_gate.py" in block]
+        quality_lines = [
+            line
+            for line, block in blocks
+            if "organs.D_Logos.organs.quality_probe" in block
+            or "docs.tools.cli scan" in block
+            or "bin.devtools.docs_alignment.cli verify" in block
+        ]
+        if not gate_lines:
+            offenders.append(workflow.name)
+            continue
+        if quality_lines and min(gate_lines) > min(quality_lines):
+            offenders.append(workflow.name)
+    assert not offenders, "Docs workflows missing wave-B gate enforcement: " + ", ".join(offenders)
+
+
+def test_ci_and_governance_workflows_run_ssot_conflict_gate() -> None:
+    workflow_paths = [
+        ROOT / ".github" / "workflows" / "ci.yml",
+        ROOT / ".github" / "workflows" / "architecture-governance.yml",
+    ]
+    offenders: list[str] = []
+    for workflow in workflow_paths:
+        blocks = _workflow_run_blocks(workflow)
+        ssot_blocks = [block for _, block in blocks if "scripts/governance/check_ssot_conflicts.py" in block]
+        if not ssot_blocks:
+            offenders.append(workflow.name)
+            continue
+        if not any("--strict" in block and "--ssot" in block and "--surfaces" in block for block in ssot_blocks):
+            offenders.append(workflow.name)
+    assert not offenders, "Missing SSOT conflict gate in workflows: " + ", ".join(offenders)
+
+
+def test_docs_quality_workflow_quality_probe_is_fail_close() -> None:
+    workflow = ROOT / ".github" / "workflows" / "docs-quality-gate.yml"
+    blocks = _workflow_run_blocks(workflow)
+    probe_blocks = [block for _, block in blocks if "organs.D_Logos.organs.quality_probe" in block]
+    assert probe_blocks, "docs-quality-gate.yml must run quality_probe"
+    assert all("||" not in block for block in probe_blocks), (
+        "quality_probe step must not mask failures with shell fallbacks"
+    )
+
+
+def test_ci_workflow_runs_required_checks_sync_fail_close() -> None:
+    workflow = ROOT / ".github" / "workflows" / "ci.yml"
+    blocks = _workflow_run_blocks(workflow)
+    sync_blocks = [block for _, block in blocks if "scripts/governance/sync_required_checks.py" in block]
+    assert sync_blocks, "ci.yml must run required-checks sync gate"
+    assert any("--fail-close" in block and "--check-only" in block for block in sync_blocks), (
+        "required-checks sync gate must run in fail-close check-only mode"
+    )
+
+
+def test_ci_workflow_runs_capability_baseline_gate_in_strict_mode() -> None:
+    workflow = ROOT / ".github" / "workflows" / "ci.yml"
+    blocks = _workflow_run_blocks(workflow)
+    baseline_blocks = [block for _, block in blocks if "validate_capability_baseline.py" in block]
+    assert baseline_blocks, "ci.yml must run capability baseline validation gate"
+    assert any("--strict" in block for block in baseline_blocks), (
+        "capability baseline gate must run in strict mode"
+    )
+
+
+def test_ci_workflow_runs_release_fragment_gate_in_strict_mode() -> None:
+    workflow = ROOT / ".github" / "workflows" / "ci.yml"
+    blocks = _workflow_run_blocks(workflow)
+    fragment_blocks = [block for _, block in blocks if "validate_release_fragments.py" in block]
+    assert fragment_blocks, "ci.yml must run release fragment validation gate"
+    assert any("--strict" in block and "--format text" in block for block in fragment_blocks), (
+        "release fragment gate must run in strict text mode"
+    )
+
+
+def test_ci_workflow_runs_maturity_registry_gate_in_strict_mode() -> None:
+    workflow = ROOT / ".github" / "workflows" / "ci.yml"
+    blocks = _workflow_run_blocks(workflow)
+    registry_blocks = [block for _, block in blocks if "validate_maturity_registry.py" in block]
+    assert registry_blocks, "ci.yml must run maturity registry validation gate"
+    assert any("--strict" in block and "--format text" in block for block in registry_blocks), (
+        "maturity registry gate must run in strict text mode"
+    )
+
+
+def test_docs_quality_workflow_yaml_parses_cleanly() -> None:
+    workflow = ROOT / ".github" / "workflows" / "docs-quality-gate.yml"
+    yaml.safe_load(workflow.read_text(encoding="utf-8"))

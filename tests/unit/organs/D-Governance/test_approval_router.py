@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -8,8 +10,16 @@ Domain: D-Governance
 Keywords: [approval, routing, committee, decision, governance]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Approval Router ≡ Test
+# 内涵 ≝ {Test, Approval, Router}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestApprovalRouter)}
+# 功能 ⊢ {Test_Approval, Approval_Router, Router_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Tests for organs/D_Governance/organs/approval_router.py

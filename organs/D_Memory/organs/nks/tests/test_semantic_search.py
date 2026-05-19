@@ -41,10 +41,11 @@ _log = logging.getLogger(__name__)
 class MockEmbeddingManager:
     """Mock embedding manager for tests without sentence-transformers."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._embeddings: dict[str, np.ndarray] = {}
         self._vector_dim = 384
         self.cache = MockEmbeddingCache()
+        self._model = _MockSentenceTransformer(self)
 
     @property
     def is_available(self) -> bool:
@@ -87,6 +88,9 @@ class MockEmbeddingManager:
         embedding = embedding / np.linalg.norm(embedding)
         return embedding
 
+    def _get_model(self) -> _MockSentenceTransformer:
+        return self._model
+
     @staticmethod
     def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
         """Compute cosine similarity."""
@@ -96,14 +100,14 @@ class MockEmbeddingManager:
             return 0.0
         return max(0.0, float(np.dot(a, b) / (norm_a * norm_b)))
 
-    def get_stats(self):
+    def get_stats(self) -> dict[str, int | bool]:
         return {"mock": True, "cached_embeddings": len(self._embeddings)}
 
 
 class MockEmbeddingCache:
     """Mock embedding cache."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._data: dict[str, np.ndarray] = {}
 
     def get(self, entity: Entity) -> np.ndarray | None:
@@ -113,10 +117,24 @@ class MockEmbeddingCache:
         self._data[entity.entity_id] = embedding
 
 
+class _MockSentenceTransformer:
+    """Minimal batch-encoding shim for SemanticSearchEngine tests."""
+
+    def __init__(self, manager: MockEmbeddingManager) -> None:
+        self._manager = manager
+
+    def encode(
+        self, inputs: str | list[str], normalize_embeddings: bool = True
+    ) -> np.ndarray | list[np.ndarray]:
+        if isinstance(inputs, str):
+            return self._manager.embed_query(inputs)
+        return [self._manager.embed_query(text) for text in inputs]
+
+
 class TestEmbeddingCache:
     """Test EmbeddingCache functionality."""
 
-    def test_cache_init(self):
+    def test_cache_init(self) -> None:
         from organs.D_Memory.organs.nks.semantic_search import EmbeddingCache
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
@@ -129,7 +147,7 @@ class TestEmbeddingCache:
         assert stats["persistent_entries"] == 0
         assert stats["memory_entries"] == 0
 
-    def test_cache_store_and_retrieve(self):
+    def test_cache_store_and_retrieve(self) -> None:
         from organs.D_Memory.organs.nks.semantic_search import EmbeddingCache
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
@@ -153,7 +171,7 @@ class TestEmbeddingCache:
         assert retrieved is not None
         assert np.allclose(embedding, retrieved)
 
-    def test_cache_invalidation_on_change(self):
+    def test_cache_invalidation_on_change(self) -> None:
         from organs.D_Memory.organs.nks.semantic_search import EmbeddingCache
 
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
@@ -191,7 +209,7 @@ class TestSemanticSearchEngine:
     """Test SemanticSearchEngine functionality."""
 
     @pytest.fixture
-    def test_graph(self):
+    def test_graph(self) -> GraphStore:
         """Create a test graph with sample entities."""
         with tempfile.NamedTemporaryFile(suffix=".db", delete=False) as f:
             db_path = f.name
@@ -279,7 +297,7 @@ class TestSemanticSearchEngine:
         return store
 
     @pytest.fixture
-    def search_engine(self, test_graph):
+    def search_engine(self, test_graph: object) -> object:
         """Create search engine with mock embeddings."""
         from organs.D_Memory.organs.nks.semantic_search import SemanticSearchEngine
 
@@ -290,12 +308,12 @@ class TestSemanticSearchEngine:
         )
         return engine
 
-    def test_engine_initialization(self, search_engine):
+    def test_engine_initialization(self, search_engine: object) -> None:
         """Test engine can be initialized."""
         assert search_engine is not None
         assert search_engine.ping()
 
-    def test_search_returns_results(self, search_engine):
+    def test_search_returns_results(self, search_engine: object) -> None:
         """Test search returns results."""
         results = search_engine.search("database connection", top_k=5)
 
@@ -308,7 +326,7 @@ class TestSemanticSearchEngine:
             assert result.final_score >= 0
             assert result.vector_score >= 0
 
-    def test_search_ranking(self, search_engine):
+    def test_search_ranking(self, search_engine: object) -> None:
         """Test results are properly ranked by score."""
         results = search_engine.search("authentication", top_k=5)
 
@@ -317,7 +335,7 @@ class TestSemanticSearchEngine:
             scores = [r.final_score for r in results]
             assert all(scores[i] >= scores[i + 1] for i in range(len(scores) - 1))
 
-    def test_entity_type_filter(self, search_engine):
+    def test_entity_type_filter(self, search_engine: object) -> None:
         """Test filtering by entity type."""
         # Test without graph expansion first (simpler case)
         results = search_engine.search(
@@ -347,7 +365,7 @@ class TestSemanticSearchEngine:
             entity_type = result.entity.properties.get("type")
             assert entity_type == "module"
 
-    def test_search_result_structure(self, search_engine):
+    def test_search_result_structure(self, search_engine: object) -> None:
         """Test search result has all expected fields."""
         results = search_engine.search("database", top_k=1)
 
@@ -360,7 +378,7 @@ class TestSemanticSearchEngine:
             assert hasattr(result, "final_score")
             assert hasattr(result, "explanation")
 
-    def test_min_score_filter(self, search_engine):
+    def test_min_score_filter(self, search_engine: object) -> None:
         """Test minimum score filtering."""
         results = search_engine.search("database", top_k=10, min_score=0.9)
 
@@ -368,7 +386,25 @@ class TestSemanticSearchEngine:
         for result in results:
             assert result.final_score >= 0.9
 
-    def test_precompute_embeddings(self, search_engine):
+    def test_min_score_uses_distinct_cache_entry(self, search_engine: object) -> None:
+        """Cache keys must preserve min_score filtering semantics."""
+        search_engine.search("database", top_k=10, min_score=0.0)
+
+        filtered_results = search_engine.search("database", top_k=10, min_score=0.9)
+
+        for result in filtered_results:
+            assert result.final_score >= 0.9
+
+    def test_expand_graph_uses_distinct_cache_entry(self, search_engine: object) -> None:
+        """Cache keys must preserve graph expansion semantics."""
+        search_engine.search("database", top_k=10, expand_graph=True)
+
+        no_graph_results = search_engine.search("database", top_k=10, expand_graph=False)
+
+        for result in no_graph_results:
+            assert result.graph_score == 0.0
+
+    def test_precompute_embeddings(self, search_engine: object) -> None:
         """Test batch embedding precomputation."""
         stats = search_engine.precompute_embeddings()
 
@@ -376,7 +412,7 @@ class TestSemanticSearchEngine:
         assert "computed" in stats
         assert "cached" in stats
 
-    def test_search_stats_tracking(self, search_engine):
+    def test_search_stats_tracking(self, search_engine: object) -> None:
         """Test search statistics are tracked."""
         # Perform some searches
         for _ in range(3):
@@ -386,7 +422,7 @@ class TestSemanticSearchEngine:
         assert stats["search_count"] >= 3
         assert stats["avg_search_time_ms"] >= 0
 
-    def test_result_to_dict(self, search_engine):
+    def test_result_to_dict(self, search_engine: object) -> None:
         """Test result serialization."""
         results = search_engine.search("database", top_k=1)
 
@@ -398,7 +434,7 @@ class TestSemanticSearchEngine:
             assert "explanation" in result_dict
             assert isinstance(result_dict["vector_score"], float)
 
-    def test_hybrid_score_computation(self, search_engine):
+    def test_hybrid_score_computation(self, search_engine: object) -> None:
         """Test hybrid scoring logic."""
         from organs.D_Memory.organs.nks.semantic_search import SearchResult
 
@@ -427,7 +463,7 @@ class TestSemanticSearchEngine:
 class TestEmbeddingManagerIntegration:
     """Integration tests with actual embedding model (optional)."""
 
-    def test_embedding_manager_availability(self):
+    def test_embedding_manager_availability(self) -> None:
         """Test embedding manager reports availability correctly."""
         try:
             from organs.D_Memory.organs.nks.semantic_search import EmbeddingManager
@@ -438,7 +474,7 @@ class TestEmbeddingManagerIntegration:
         except ImportError:
             pytest.skip("sentence-transformers not installed")
 
-    def test_embedding_dimensions(self):
+    def test_embedding_dimensions(self) -> None:
         """Test embedding dimensions are consistent."""
         try:
             from organs.D_Memory.organs.nks.semantic_search import EmbeddingManager
@@ -453,7 +489,7 @@ class TestEmbeddingManagerIntegration:
 class TestBOSURIIntegration:
     """Test BOS-URI action handling."""
 
-    def test_handle_semantic_search_action(self):
+    def test_handle_semantic_search_action(self) -> None:
         """Test the BOS-URI action handler."""
         from organs.D_Memory.organs.nks.semantic_search import SemanticSearchEngine
 
@@ -486,7 +522,7 @@ class TestBOSURIIntegration:
         assert "results" in result
         assert "result_count" in result
 
-    def test_handle_semantic_search_missing_query(self):
+    def test_handle_semantic_search_missing_query(self) -> None:
         """Test error handling for missing query."""
         from organs.D_Memory.organs.nks.semantic_search import SemanticSearchEngine
 
@@ -506,7 +542,7 @@ class TestBOSURIIntegration:
 class TestConvenienceFunctions:
     """Test convenience factory functions."""
 
-    def test_create_semantic_search_engine(self):
+    def test_create_semantic_search_engine(self) -> None:
         """Test factory function creates engine."""
         try:
             from organs.D_Memory.organs.nks.semantic_search import create_semantic_search_engine

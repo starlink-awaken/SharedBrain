@@ -71,7 +71,7 @@ class ExplorationAction:
 class ExplorationEngine(BaseMembrane):
     """探索引擎，支持多种多臂老虎机算法"""
 
-    def __init__(self, metadata_path: str):
+    def __init__(self, metadata_path: str) -> None:
         super().__init__(metadata_path=metadata_path)
 
         # 默认策略
@@ -100,7 +100,7 @@ class ExplorationEngine(BaseMembrane):
         # 初始化数据库
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化数据库"""
         import sqlite3
 
@@ -139,7 +139,7 @@ class ExplorationEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def register_arm(self, arm_id: str, initial_value: float = 0.0):
+    def register_arm(self, arm_id: str, initial_value: float = 0.0) -> None:
         """注册一个探索臂（动作/策略）"""
         arm = ExplorationArm(arm_id=arm_id, initial_value=initial_value)
 
@@ -243,7 +243,7 @@ class ExplorationEngine(BaseMembrane):
 
         return best_arm
 
-    def update_reward(self, arm_id: str, reward: float):
+    def update_reward(self, arm_id: str, reward: float) -> None:
         """更新臂的奖励"""
         if arm_id not in self.arms:
             self._log(f"Arm not found: {arm_id}, registering it now")
@@ -305,7 +305,7 @@ class ExplorationEngine(BaseMembrane):
 
         return self.ucb_c * np.sqrt(np.log(self.total_pulls) / arm.count)
 
-    def set_strategy(self, strategy: str):
+    def set_strategy(self, strategy: str) -> None:
         """设置探索策略"""
         valid_strategies = ["ucb", "thompson", "epsilon_greedy"]
         if strategy not in valid_strategies:
@@ -315,7 +315,7 @@ class ExplorationEngine(BaseMembrane):
         self.strategy = strategy
         self._log(f"Strategy set to: {strategy}")
 
-    def set_parameters(self, **kwargs):
+    def set_parameters(self, **kwargs: float) -> None:
         """设置算法参数"""
         if "ucb_c" in kwargs:
             self.ucb_c = kwargs["ucb_c"]
@@ -333,7 +333,7 @@ class ExplorationEngine(BaseMembrane):
             self.thompson_beta = kwargs["thompson_beta"]
             self._log(f"Thompson beta set to: {self.thompson_beta}")
 
-    def reset(self):
+    def reset(self) -> None:
         """重置所有臂"""
         for arm in self.arms.values():
             arm.count = 0
@@ -344,7 +344,7 @@ class ExplorationEngine(BaseMembrane):
 
         self._log("All arms reset")
 
-    def _save_arm(self, arm: ExplorationArm):
+    def _save_arm(self, arm: ExplorationArm) -> None:
         """保存臂到数据库"""
         import sqlite3
 
@@ -366,7 +366,7 @@ class ExplorationEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _update_arm(self, arm: ExplorationArm):
+    def _update_arm(self, arm: ExplorationArm) -> None:
         """更新臂"""
         import sqlite3
 
@@ -388,7 +388,7 @@ class ExplorationEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _save_action(self, action: ExplorationAction):
+    def _save_action(self, action: ExplorationAction) -> None:
         """保存动作到数据库"""
         import sqlite3
 
@@ -410,7 +410,7 @@ class ExplorationEngine(BaseMembrane):
         conn.commit()
         conn.close()
 
-    def _log(self, message: str):
+    def _log(self, message: str) -> None:
         """记录日志"""
         _log.info("[ExplorationEngine] {message}")
 

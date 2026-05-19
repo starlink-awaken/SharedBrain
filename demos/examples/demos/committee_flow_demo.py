@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Committee Flow Demo ≡ Module
+# 内涵 ≝ {Committee, Flow, Demo}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, CommitteeFlowDemo)}
+# 功能 ⊢ {Committee_Flow, Flow_Demo, Demo_Init}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -14,7 +33,6 @@ Requires: Daemon running (python3 -m bin.bos_daemon.main)
 Run: python3 docs/archive/legacy_20260428/demos/examples/committee_flow_demo.py
      OR step-by-step: ./bos committee --help
 """
-from __future__ import annotations
 
 import sys
 from pathlib import Path

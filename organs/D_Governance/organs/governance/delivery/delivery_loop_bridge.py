@@ -1,14 +1,33 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Delivery Loop Bridge ≡ Module
+# 内涵 ≝ {Delivery, Loop, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DeliveryLoopBridge)}
+# 功能 ⊢ {Delivery_Loop, Loop_Bridge, Bridge_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Reusable delivery-loop orchestration for verify -> reward -> retro -> harvest."""
 
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Protocol
 
 from organs.D_Governance.organs.execution.workflow_engine import (
     GateReview,
@@ -27,7 +46,7 @@ class RewardDistributor(Protocol):
         reason: str,
         *,
         domain: str = "default",
-    ) -> Any: ...
+    ) -> object: ...
 
 
 @dataclass

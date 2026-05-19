@@ -1,0 +1,31 @@
+{
+  "wave": "LTW27",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-14T01:45:00Z",
+  "baseline_ann_total": 36,
+  "final_ann_total": 0,
+  "reduced_total": 36,
+  "lanes": [
+    {
+      "lane": "harvest",
+      "domain": "D_Harvest",
+      "baseline_ann": 22,
+      "final_ann": 0,
+      "reduced": 22,
+      "evidence": "analysis/wave27_evidence/ltw27_td002_harvest_ann.json"
+    },
+    {
+      "lane": "logos",
+      "domain": "D_Logos",
+      "baseline_ann": 14,
+      "final_ann": 0,
+      "reduced": 14,
+      "evidence": "analysis/wave27_evidence/ltw27_td002_logos_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW27 cleared all remaining TD-002 ANN findings to zero."
+  ]
+}

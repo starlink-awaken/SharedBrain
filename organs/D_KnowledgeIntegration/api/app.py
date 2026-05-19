@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# App ≡ Module
+# 内涵 ≝ {App}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, App)}
+# 功能 ⊢ {Init_App, Execute_App, Validate_App}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -10,16 +30,17 @@ FastAPI应用框架 - D_KnowledgeIntegration API服务
 遵循KISS原则 - 简单清晰的API设计。
 """
 
-from __future__ import annotations
 
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.responses import Response
 
 from ..api.models import (
     FreshnessCheckRequest,
@@ -55,7 +76,7 @@ def _is_supported_knowledge_api_error(exc: BaseException) -> bool:
     return type(exc).__module__.startswith(_KNOWLEDGE_API_SUPPORTED_ERROR_MODULE_PREFIXES)
 
 
-def _get_factgraph():
+def _get_factgraph() -> object | None:
     """Lazy-init FactGraph singleton."""
     import importlib
 
@@ -118,7 +139,7 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def log_requests(request: Request, call_next):
+async def log_requests(request: Request, call_next: RequestResponseEndpoint) -> Response:
     """请求日志中间件"""
     start_time = datetime.now(UTC)
     response = await call_next(request)
@@ -132,7 +153,7 @@ async def log_requests(request: Request, call_next):
 
 
 @app.exception_handler(HTTPException)
-async def http_exception_handler(request: Request, exc: HTTPException):
+async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
     """HTTP异常统一处理"""
     return JSONResponse(
         status_code=exc.status_code,
@@ -145,7 +166,7 @@ async def http_exception_handler(request: Request, exc: HTTPException):
 
 
 @app.exception_handler(Exception)
-async def general_exception_handler(request: Request, exc: Exception):
+async def general_exception_handler(request: Request, exc: Exception) -> JSONResponse:
     """通用异常处理"""
     _log.error(f"Unhandled exception: {exc}", exc_info=True)
     return JSONResponse(
@@ -165,7 +186,7 @@ async def general_exception_handler(request: Request, exc: Exception):
 
 
 @app.get("/health", response_model=HealthResponse, tags=["基础"])
-async def health_check():
+async def health_check() -> HealthResponse:
     """健康检查端点"""
     return HealthResponse(
         status="healthy",
@@ -179,7 +200,7 @@ async def health_check():
 
 
 @app.get("/", tags=["基础"])
-async def root():
+async def root() -> dict[str, str]:
     """根端点"""
     return {
         "service": "D_KnowledgeIntegration API",
@@ -195,7 +216,7 @@ async def root():
 
 
 @app.post("/api/v1/docs/knowledge/query", response_model=KnowledgeQueryResponse, tags=["知识查询"])
-async def query_knowledge(request: KnowledgeQueryRequest):
+async def query_knowledge(request: KnowledgeQueryRequest) -> KnowledgeQueryResponse:
     """
     知识查询端点
 
@@ -250,7 +271,7 @@ async def query_knowledge(request: KnowledgeQueryRequest):
 
 
 @app.post("/api/v1/freshness/check", tags=["时效性管理"])
-async def check_freshness(request: FreshnessCheckRequest):
+async def check_freshness(request: FreshnessCheckRequest) -> dict[str, str | bool]:
     """检查知识节点时效性"""
     fg = _get_factgraph()
     if fg is None:
@@ -269,7 +290,7 @@ async def check_freshness(request: FreshnessCheckRequest):
 
 
 @app.get("/api/v1/freshness/stats", response_model=FreshnessStatsResponse, tags=["时效性管理"])
-async def freshness_stats():
+async def freshness_stats() -> FreshnessStatsResponse:
     """获取时效性统计"""
     fg = _get_factgraph()
     if fg is None:
@@ -288,7 +309,7 @@ async def freshness_stats():
 
 
 @app.post("/api/v1/patterns/extract", response_model=PatternExtractionResponse, tags=["模式提取"])
-async def extract_patterns(request: PatternExtractionRequest):
+async def extract_patterns(request: PatternExtractionRequest) -> PatternExtractionResponse:
     """提取知识模式"""
     import time
 

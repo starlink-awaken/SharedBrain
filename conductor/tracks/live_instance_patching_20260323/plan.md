@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Live Instance Patching (TRK-027-SYS)
 
 ## Phase 1: Foundation - Instance Registry [checkpoint: d35d555]

@@ -140,6 +140,12 @@ class NKSDashboard:
         self.refresh_interval = 5.0
         self._cached_stats: dict | None = None
 
+    def _get_read_model_method(self, method_name: str) -> Any | None:
+        """Return an injected read-model method when available."""
+        read_model = getattr(self, "read_model", None)
+        method = getattr(read_model, method_name, None)
+        return method if callable(method) else None
+
     def run(self) -> None:
         """Main TUI loop with keyboard handling."""
         self.running = True
@@ -720,6 +726,11 @@ class NKSDashboard:
         if self._cached_stats is not None:
             return self._cached_stats
 
+        get_graph_stats = self._get_read_model_method("get_graph_stats")
+        if get_graph_stats is not None:
+            self._cached_stats = get_graph_stats()
+            return self._cached_stats
+
         try:
             with self.store._get_connection() as conn:
                 # Entity count
@@ -785,6 +796,11 @@ class NKSDashboard:
     def _search_entities(self) -> list[dict]:
         """Search entities by query."""
         query = self.state.search_query
+
+        search_entities = self._get_read_model_method("search_entities")
+        if search_entities is not None:
+            return search_entities(query)
+
         if not query:
             # Return recent entities
             try:
@@ -839,6 +855,10 @@ class NKSDashboard:
 
     def _get_call_graph_data(self, entity_name: str) -> dict:
         """Get call graph data for an entity."""
+        get_call_graph_data = self._get_read_model_method("get_call_graph_data")
+        if get_call_graph_data is not None:
+            return get_call_graph_data(entity_name)
+
         try:
             # Find entity by name
             with self.store._get_connection() as conn:
@@ -882,6 +902,10 @@ class NKSDashboard:
 
     def _get_centrality(self, entity_name: str) -> CentralityScore | None:
         """Get centrality metrics for an entity."""
+        get_centrality = self._get_read_model_method("get_centrality")
+        if get_centrality is not None:
+            return get_centrality(entity_name)
+
         try:
             with self.store._get_connection() as conn:
                 row = conn.execute(

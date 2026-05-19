@@ -1,0 +1,54 @@
+{
+  "slice": "TD-002",
+  "scope": "organs/D_Intelligence",
+  "task": "Clear Ruff ANN violations with behavior-preserving type-focused edits",
+  "before": {
+    "command": ".venv/bin/ruff check organs/D_Intelligence --select ANN --output-format concise",
+    "ann_violation_count": 43,
+    "result": "failed"
+  },
+  "after": {
+    "command": ".venv/bin/ruff check organs/D_Intelligence --select ANN --output-format concise",
+    "ann_violation_count": 0,
+    "result": "passed"
+  },
+  "changed_files": [
+    "organs/D_Intelligence/organs/engine/hypothesis_pipeline.py",
+    "organs/D_Intelligence/organs/engine/inference_engine.py",
+    "organs/D_Intelligence/organs/engine/perception_validation.py",
+    "organs/D_Intelligence/organs/engine/reasoning_engine.py",
+    "organs/D_Intelligence/organs/intent_classifier.py",
+    "organs/D_Intelligence/organs/intent_classifier.pyi",
+    "organs/D_Intelligence/organs/perception_manager.py",
+    "organs/D_Intelligence/organs/semantic_matcher.py",
+    "organs/D_Intelligence/organs/semantic_matcher.pyi",
+    "organs/D_Intelligence/organs/smart_assistant/core.py",
+    "organs/D_Intelligence/organs/smart_assistant/governance_integration.py",
+    "organs/D_Intelligence/organs/smart_assistant/recommendation_engine.py",
+    "organs/D_Intelligence/organs/smart_assistant/session_manager.py"
+  ],
+  "validation": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Intelligence --select ANN",
+      "result": "passed",
+      "output": "All checks passed!"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Intelligence",
+      "result": "passed",
+      "output": "All checks passed!"
+    },
+    {
+      "command": ".venv/bin/pytest -q tests/unit/organs/D-Intelligence/test_intelligence_smoke.py tests/unit/organs/D-Intelligence/test_smart_assistant_units.py",
+      "result": "passed",
+      "output": "27 passed"
+    }
+  ],
+  "notes": [
+    "All feasible ANN findings in organs/D_Intelligence were resolved in this slice.",
+    "No behavior logic was changed; edits were limited to typing annotations and signatures."
+  ],
+  "blockers": [
+    "lsp_diagnostics tool returned 'LSP server exited (code 1)' for Python files in this environment."
+  ]
+}

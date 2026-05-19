@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Component
@@ -6,19 +8,27 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'SwarmMemoryBridge: Distributed associative search for cross-node knowledge.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Swarm Bridge ≡ Module
+# 内涵 ≝ {Swarm, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SwarmBridge)}
+# 功能 ⊢ {Swarm_Bridge, Init_Swarm, Validate_Bridge}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
-from typing import Any
 
 _log = logging.getLogger(__name__)
 
 
-def _get_p2p() -> Any:
+def _get_p2p() -> object:
     try:
         gateway_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
     except (ImportError, ModuleNotFoundError, AttributeError) as exc:
@@ -29,7 +39,7 @@ def _get_p2p() -> Any:
     return get_p2p()
 
 
-def _get_reputation_ledger() -> Any:
+def _get_reputation_ledger() -> object:
     try:
         gateway_module = importlib.import_module("organs.D_Gateway.organs.reputation_ledger")
     except (ImportError, ModuleNotFoundError, AttributeError) as exc:
@@ -45,13 +55,13 @@ class SwarmMemoryBridge:
     负责在 P2P 网络中执行语义搜索，实现跨节点的“联想记忆”。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         # 延迟导入以避免循环依赖
         self._p2p = None
         self._ledger = None
         self._vector_gateway = None
 
-    def _ensure_deps(self):
+    def _ensure_deps(self) -> None:
         if not self._p2p:
             self._p2p = _get_p2p()
         if not self._ledger:
@@ -60,7 +70,11 @@ class SwarmMemoryBridge:
             from .vector_memory_gateway_v2 import global_vector_gateway_v2
             self._vector_gateway = global_vector_gateway_v2
 
-    async def broadcast_semantic_query(self, embedding: list[float], threshold: float = 0.6) -> list[dict[str, Any]]:
+    async def broadcast_semantic_query(
+        self,
+        embedding: list[float],
+        threshold: float = 0.6,
+    ) -> list[dict[str, object]]:
         """
         向 Swarm 广播语义查询，并根据声誉进行加权过滤。
         """
@@ -95,7 +109,7 @@ class SwarmMemoryBridge:
         _log.info("🧠 [SwarmMemory] Found %d relevant swarm associations.", len(results))
         return results
 
-    async def handle_remote_query(self, embedding: list[float], limit: int = 5) -> list[dict[str, Any]]:
+    async def handle_remote_query(self, embedding: list[float], limit: int = 5) -> list[dict[str, object]]:
         """
         处理来自远程节点的查询请求。
         包含隐私过滤逻辑。

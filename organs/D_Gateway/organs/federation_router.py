@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'FederationRouter — Enhanced with Token Bucket and Strict Circuit Breaking for Anti-Storm.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federation Router ≡ Router
+# 内涵 ≝ {Federation, Router}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FederationRouter)}
+# 功能 ⊢ {Federation_Router, Init_Federation, Validate_Router}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import enum
@@ -47,7 +57,7 @@ except ImportError:
 class _RequestTrace(BaseMembrane):
     __slots__ = ("trace_id", "start_time", "operation", "labels")
 
-    def __init__(self, operation: str, **labels: Any) -> None:
+    def __init__(self, operation: str, **labels: object) -> None:
         super().__init__()
         self.trace_id = str(uuid.uuid4())[:8]
         self.start_time = time.monotonic()
@@ -75,7 +85,7 @@ class _RequestTrace(BaseMembrane):
 class TokenBucket:
     """线程安全的令牌桶限流器。"""
 
-    def __init__(self, capacity: float, fill_rate: float):
+    def __init__(self, capacity: float, fill_rate: float) -> None:
         self.capacity = capacity
         self.fill_rate = fill_rate
         self.tokens = capacity
@@ -185,8 +195,8 @@ class RoutingDecision:
 
 @runtime_checkable
 class AsyncHTTPClient(Protocol):
-    async def post(self, url: str, json: dict, timeout: float) -> Any: ...
-    async def get(self, url: str, timeout: float) -> Any: ...
+    async def post(self, url: str, json: dict, timeout: float) -> object: ...
+    async def get(self, url: str, timeout: float) -> object: ...
 
 
 class FederationRouter(BaseMembrane):
@@ -283,7 +293,7 @@ class FederationRouter(BaseMembrane):
             "redis_available": redis_available,
         }
 
-    def route(self, uri: Any) -> RoutingDecision:
+    def route(self, uri: object) -> RoutingDecision:
         """Evaluate routing for a parsed BOS-URI. Returns a RoutingDecision."""
         node_id = getattr(uri, "node_id", None)
         if node_id is None:
@@ -308,9 +318,9 @@ class FederationRouter(BaseMembrane):
     async def execute_remote(
         self,
         node: RemoteNode,
-        uri: Any,
-        payload: dict[str, Any],
-    ) -> dict[str, Any]:
+        uri: object,
+        payload: dict[str, object],
+    ) -> dict[str, object]:
         """Forward execution to a remote node with one retry."""
         url = f"{node.endpoint}/synapse/execute"
         # Merge URI context into request body
@@ -332,7 +342,7 @@ class FederationRouter(BaseMembrane):
                     await asyncio.sleep(0.1)
         return {"status": "error", "error": str(last_exc), "node_id": node.node_id}
 
-    async def route_to_node(self, node_id: str, envelope: Any) -> dict[str, Any]:
+    async def route_to_node(self, node_id: str, envelope: object) -> dict[str, Any]:
         trace = _RequestTrace("route_to_node", node_id=node_id)
 
         # 1. 限流保护
@@ -378,7 +388,7 @@ class FederationRouter(BaseMembrane):
         return {"status": "error", "error": f"Max retries exceeded: {last_exc}"}
 
     @staticmethod
-    def _serialise(envelope: Any) -> dict:
+    def _serialise(envelope: object) -> dict[str, object]:
         if hasattr(envelope, "__dict__"):
             return {k: v for k, v in envelope.__dict__.items() if not k.startswith("_")}
         if isinstance(envelope, dict):

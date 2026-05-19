@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代3: 可解释AI (XAI) 框架详细设计
 
 ## 🎯 目标

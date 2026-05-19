@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain B-OS 产品战略研讨会：四位PM的独立分析与演进规划
 
 > **当前性说明**: 这是一份战略研讨与路线图文档，包含愿景、方向和待验证假设，不等同于当前交付状态。

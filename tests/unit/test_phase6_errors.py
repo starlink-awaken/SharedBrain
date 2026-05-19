@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Phase6 Errors ≡ Test
+# 内涵 ≝ {Test, Phase6, Errors}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPhase6Errors)}
+# 功能 ⊢ {Test_Phase6, Phase6_Errors, Errors_Init}
+# =============================================================================
+
 """Tests for structured error types (TD-004: agent-readable errors).
 
 Covers:
@@ -8,7 +28,6 @@ Covers:
   PluginError, FederationError, WorkerError
 """
 
-from __future__ import annotations
 
 import json
 

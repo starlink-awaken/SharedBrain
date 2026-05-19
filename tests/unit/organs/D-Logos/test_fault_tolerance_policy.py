@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -10,7 +12,6 @@ Summary: Unit tests for FaultTolerancePolicy organ
 ---
 """
 
-from __future__ import annotations
 
 import textwrap
 

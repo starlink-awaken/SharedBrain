@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guards bootstrap entrypoints against ad-hoc sys.path patch logic.
 Authority: bin/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bootstrap Entrypoints ≡ Test
+# 内涵 ≝ {Test, Bootstrap, Entrypoints}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBootstrapEntrypoints)}
+# 功能 ⊢ {Test_Bootstrap, Bootstrap_Entrypoints, Entrypoints_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

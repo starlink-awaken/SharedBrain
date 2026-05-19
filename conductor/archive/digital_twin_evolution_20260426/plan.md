@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Longevity Sentinel
 
 ## Phase 1: Anchoring & Perception (Steps 1-7) [checkpoint: 8a9ec5c]

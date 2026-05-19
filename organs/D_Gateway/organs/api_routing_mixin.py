@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Api Routing Mixin ≡ API
+# 内涵 ≝ {Api, Routing, Mixin}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ApiRoutingMixin)}
+# 功能 ⊢ {Api_Routing, Routing_Mixin, Mixin_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -46,7 +57,7 @@ TraceContext = cast(Any, _ImportedTraceContext)
 RATE_LIMIT_RETRY_AFTER: int = 60
 
 
-def start_trace(name: str = "root") -> Any | None:
+def start_trace(name: str = "root") -> object | None:
     """Start tracing when the optional tracing module is available."""
     if _start_trace_impl is None:
         return None
@@ -218,7 +229,10 @@ class _APIRoutingMixin:
         """设置中间件"""
 
         @web.middleware
-        async def error_middleware(request: web.Request, handler):
+        async def error_middleware(
+            request: web.Request,
+            handler: Callable[[web.Request], Awaitable[web.StreamResponse]],
+        ) -> web.StreamResponse:
             """错误处理中间件"""
             try:
                 return await handler(request)
@@ -234,7 +248,10 @@ class _APIRoutingMixin:
                 ).to_aiohttp_response()
 
         @web.middleware
-        async def cors_middleware(request: web.Request, handler):
+        async def cors_middleware(
+            request: web.Request,
+            handler: Callable[[web.Request], Awaitable[web.StreamResponse]],
+        ) -> web.StreamResponse:
             """CORS 中间件"""
             if request.method == "OPTIONS":
                 return web.Response(headers=self._get_cors_headers())
@@ -246,7 +263,10 @@ class _APIRoutingMixin:
             return response
 
         @web.middleware
-        async def request_logging_middleware(request: web.Request, handler):
+        async def request_logging_middleware(
+            request: web.Request,
+            handler: Callable[[web.Request], Awaitable[web.StreamResponse]],
+        ) -> web.StreamResponse:
             """请求日志中间件 — propagates X-Trace-ID into a TraceContext."""
             start_time = _time_module.monotonic()
 
@@ -285,7 +305,10 @@ class _APIRoutingMixin:
                     clear_trace()
 
         @web.middleware
-        async def version_middleware(request: web.Request, handler):
+        async def version_middleware(
+            request: web.Request,
+            handler: Callable[[web.Request], Awaitable[web.StreamResponse]],
+        ) -> web.StreamResponse:
             """Inject API version and module identity headers on every response."""
             response = await handler(request)
             response.headers["X-BOS-API-Version"] = "1.0"

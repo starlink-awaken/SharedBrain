@@ -77,7 +77,7 @@ try:
 except ImportError:
 
     class BaseMembrane:
-        def __init__(self, *args: Any, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -105,13 +105,13 @@ except ImportError:  # pragma: no cover
 TraceContext = cast(Any, _ImportedTraceContext)
 
 
-def get_current_trace() -> Any | None:
+def get_current_trace() -> object | None:
     if _get_current_trace_impl is None:
         return None
     return _get_current_trace_impl()
 
 
-def start_trace(name: str = "root") -> Any | None:
+def start_trace(name: str = "root") -> object | None:
     if _start_trace_impl is None:
         return None
     return _start_trace_impl(name=name)

@@ -18,7 +18,7 @@ CoordinatorLocator) so that existing import paths continue to work.
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Protocol, TypeGuard
 
 # Re-export the refactored class and singleton
 from organs.D_Execution.organs.engine.dispatch.coordinator import (
@@ -39,7 +39,13 @@ from organs.D_Execution.organs.engine.dispatch.coordinator import (
 )
 
 
-def _supports_agent_lifecycle(candidate: Any) -> bool:
+class _AgentLifecycleProtocol(Protocol):
+    def start_agent(self, agent_id: str) -> object: ...
+    def stop_agent(self, agent_id: str) -> object: ...
+    def get_status(self) -> object: ...
+
+
+def _supports_agent_lifecycle(candidate: object) -> TypeGuard[_AgentLifecycleProtocol]:
     """Return True when *candidate* exposes the lifecycle API used by bos://agent/*."""
     return all(
         callable(getattr(candidate, attr, None))

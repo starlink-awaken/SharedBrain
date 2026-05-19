@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Package
@@ -9,8 +11,16 @@ Summary: B-OS Daemon package — health server + FastAPI RPC application.
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#   Init   ≡ Module
+# 内涵 ≝ {, , Init, , }
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Init)}
+# 功能 ⊢ {Init_  Init  , Execute_  Init  , Validate_  Init  }
+# =============================================================================
 
-from __future__ import annotations
+
 
 __all__ = ["BosDaemon", "metrics"]
 

@@ -1,3 +1,4 @@
+from __future__ import annotations
 #!/usr/bin/env python3
 """
 ---
@@ -9,7 +10,15 @@ Layer: L3
 Summary: Unified demo runner — exercises all major B-OS subsystems.
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run All Demos ≡ Module
+# 内涵 ≝ {Run, All, Demos}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, RunAllDemos)}
+# 功能 ⊢ {Run_All, All_Demos, Demos_Init}
+# =============================================================================
+
 
 import importlib
 import json

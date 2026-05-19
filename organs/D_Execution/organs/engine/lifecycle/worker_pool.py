@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Worker Pool ≡ Worker
+# 内涵 ≝ {Worker, Pool}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WorkerPool)}
+# 功能 ⊢ {Worker_Pool, Init_Worker, Validate_Pool}
+# =============================================================================
+
 """
 ---
 Type: Engine Submodule
@@ -15,7 +35,6 @@ Responsibility: Single — maintain the worker registry and heartbeat state.
 Does not handle spawning, reaping, or persistence.
 """
 
-from __future__ import annotations
 
 import logging
 import time
@@ -272,17 +291,17 @@ class WorkerPool:
         )
         return handle
 
-    def store_bundle(self, worker_id: str, bundle: Any) -> None:
+    def store_bundle(self, worker_id: str, bundle: object) -> None:
         """Store a completed WorkerBundle after reap."""
         with self._lock:
             self._bundles[worker_id] = bundle
 
-    def get_bundle(self, worker_id: str) -> Any:
+    def get_bundle(self, worker_id: str) -> object | None:
         """Retrieve a stored WorkerBundle."""
         with self._lock:
             return self._bundles.get(worker_id)
 
-    def build_bundle(self, worker_id: str) -> Any:
+    def build_bundle(self, worker_id: str) -> object:
         """Assemble a WorkerBundle from accumulated task results on a handle."""
         from nucleus.Z_Spore.interfaces.swarm import WorkerBundle
 

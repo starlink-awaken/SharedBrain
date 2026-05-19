@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # D-Governance Code Map
 
 > Roles, policies, and system governance
@@ -231,8 +236,8 @@ print(explanation.reasoning)
 
 ## Related Architecture
 
-- [S5 Human Oversight](../AGENTS/01-core/docs/archive/root_cleanup_20260428/SOUL.md) - Human authority principle
-- [Ethical AI](../20-architecture/) - Ethics framework
+- S5 Human Oversight - Human authority principle
+- [Ethical AI](../20-architecture/README.md) - Ethics framework
 
 ---
 

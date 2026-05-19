@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -16,8 +18,16 @@ Tags:
 - context
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Emotional Memory ≡ Module
+# 内涵 ≝ {Emotional, Memory}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EmotionalMemory)}
+# 功能 ⊢ {Emotional_Memory, Init_Emotional, Validate_Memory}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -35,7 +45,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
         def validate_internal_state(self) -> bool:
@@ -184,8 +194,8 @@ class EmotionalMemory(BaseMembrane):
     def __init__(
         self,
         db_path: str | None = None,
-        fact_graph=None,
-        holo_memory=None,
+        fact_graph: object | None = None,
+        holo_memory: object | None = None,
         metadata_path: str = "organs/D-Memory/organs/emotional_memory.py",
     ) -> None:
         super().__init__(metadata_path=metadata_path)
@@ -602,7 +612,9 @@ _emotional_memory_singleton: EmotionalMemory | None = None
 
 
 def get_emotional_memory(
-    db_path: str | None = None, fact_graph=None, holo_memory=None
+    db_path: str | None = None,
+    fact_graph: object | None = None,
+    holo_memory: object | None = None,
 ) -> EmotionalMemory:
     """Get the global EmotionalMemory singleton."""
     global _emotional_memory_singleton

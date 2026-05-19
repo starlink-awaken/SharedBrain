@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -14,8 +16,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -44,6 +46,9 @@ class _FallbackConsole:
             print(f"--- {title} ---")
         else:
             print("-" * 40)
+
+    def print_json(self, *, data: object = None, **kwargs: object) -> None:  # noqa: ARG002
+        print(json.dumps(data, indent=2, ensure_ascii=False))
 
 
 class _FallbackTable:

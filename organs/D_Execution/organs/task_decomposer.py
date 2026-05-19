@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Task Decomposer ≡ Module
+# 内涵 ≝ {Task, Decomposer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TaskDecomposer)}
+# 功能 ⊢ {Task_Decomposer, Init_Task, Validate_Decomposer}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import asyncio
 import importlib
@@ -19,7 +38,7 @@ logger = logging.getLogger("bos.arterial_orchestrator")
 class TaskDecomposer:
     """Decomposes visions into tasks and manages execution phases."""
 
-    def __init__(self, store, db_path: str = "") -> None:
+    def __init__(self, store: object, db_path: str = "") -> None:
         self._store = store
         self.db_path = db_path
 
@@ -184,7 +203,7 @@ class TaskDecomposer:
             declared_intent = record.intent if record else "Unknown Intent"
             action_ledger = [t["intent"] for t in tasks]
 
-            def _run_audit():
+            def _run_audit() -> None:
                 try:
                     res = asyncio.run(
                         Router.call(

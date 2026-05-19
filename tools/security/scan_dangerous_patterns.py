@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Scan Dangerous Patterns ≡ Module
+# 内涵 ≝ {Scan, Dangerous, Patterns}
+# 外延 ≝ {e | e ∈ Tools ∧ implements(e, ScanDangerousPatterns)}
+# 功能 ⊢ {Scan_Dangerous, Dangerous_Patterns, Patterns_Init}
+# =============================================================================
+
+"""
 Security Scanner for Dangerous Code Patterns
 
 Scans codebase for:

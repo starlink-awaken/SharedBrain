@@ -4,8 +4,18 @@ Type: Test
 Status: ACTIVE
 Version: 1.0.0
 Summary: Unit tests for EgoEngine sensor integration and motivation evaluation.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ego Sensors ≡ Test
+# 内涵 ≝ {Test, Ego, Sensors}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestEgoSensors)}
+# 功能 ⊢ {Test_Ego, Ego_Sensors, Sensors_Init}
+# =============================================================================
+
 
 from unittest.mock import patch
 

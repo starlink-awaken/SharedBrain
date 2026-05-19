@@ -5,6 +5,7 @@ Domain: All
 Status: ACTIVE
 Version: 2.0.0
 Updated: 2026-03-31
+Authority: docs/AGENTS.md
 ---
 
 # 架构迁移指南
@@ -445,7 +446,7 @@ MutationValidator = spore.mutation_validator()
 
 - [Facade模式](../20-architecture/facade-pattern.md) - Facade详细文档
 - [Gateway模式](../20-architecture/gateway-pattern.md) - Gateway详细文档
-- [ADR-0003](../../99-internal/03-adrs/0003-td-023-facade-migration.md) - 架构决策记录
+- ADR-0003 - 架构决策记录
 
 ## 获取帮助
 

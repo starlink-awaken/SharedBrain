@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tracing ≡ Module
+# 内涵 ≝ {Tracing}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Tracing)}
+# 功能 ⊢ {Init_Tracing, Execute_Tracing, Validate_Tracing}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: infrastructure
 # status: active
 # ---
-from __future__ import annotations
 
 """OpenTelemetry initialisation for SharedBrain B-OS.
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -15,8 +17,16 @@ Tags:
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gate Review ≡ Module
+# 内涵 ≝ {Gate, Review}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, GateReview)}
+# 功能 ⊢ {Gate_Review, Init_Gate, Validate_Review}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import subprocess
 import sys

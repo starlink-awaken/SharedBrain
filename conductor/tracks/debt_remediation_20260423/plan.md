@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Comprehensive Iteration & Debt Remediation
 
 ## Phase 1: CI/CD Enforcement Phase 1: CI/CD Enforcement & Setup Setup [checkpoint: $SHA]

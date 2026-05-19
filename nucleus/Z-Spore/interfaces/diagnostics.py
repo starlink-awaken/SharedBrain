@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Diagnostics ≡ Module
+# 内涵 ≝ {Diagnostics}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Diagnostics)}
+# 功能 ⊢ {Init_Diagnostics, Execute_Diagnostics, Validate_Diagnostics}
+# =============================================================================
 
-from __future__ import annotations
+
 
 """System diagnostics and health checks for SharedBrain B-OS."""
 

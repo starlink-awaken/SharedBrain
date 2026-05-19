@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
 Summary: Unit tests for RuntimeDifferentiator — dynamic organ specialization engine.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Runtime Differentiator ≡ Test
+# 内涵 ≝ {Test, Runtime, Differentiator}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestRuntimeDifferentiator)}
+# 功能 ⊢ {Test_Runtime, Runtime_Differentiator, Differentiator_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from types import SimpleNamespace
 

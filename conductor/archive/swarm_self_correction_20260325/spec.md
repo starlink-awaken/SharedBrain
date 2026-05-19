@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Swarm Self-Correction (Hive Immune RCA) - (TRK-042-EVO)
 
 ## Overview

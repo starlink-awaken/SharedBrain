@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,8 +17,16 @@ Tags:
 - context
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Preference Store ≡ Module
+# 内涵 ≝ {Preference, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PreferenceStore)}
+# 功能 ⊢ {Preference_Store, Init_Preference, Validate_Store}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -34,7 +44,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
         def validate_internal_state(self) -> bool:
@@ -110,8 +120,8 @@ class PreferenceStore(BaseMembrane):
     def __init__(
         self,
         db_path: str | None = None,
-        holo_memory=None,
-        fact_graph=None,
+        holo_memory: object | None = None,
+        fact_graph: object | None = None,
         provider: SQLiteRelationalProvider | None = None,
         metadata_path: str = "organs/D-Memory/organs/preference_store.py",
     ) -> None:
@@ -136,7 +146,7 @@ class PreferenceStore(BaseMembrane):
     def set(
         self,
         key: str,
-        value: Any,
+        value: object,
         confidence: float = 0.8,
         source: str = "explicit",
         tags: list[str] | None = None,
@@ -164,7 +174,7 @@ class PreferenceStore(BaseMembrane):
         self._persist_preference(entry)
         self._log(f"Preference set: {key}={value} (conf={confidence:.2f}, source={source})")
 
-    def get(self, key: str, default: Any = None) -> Any | None:
+    def get(self, key: str, default: object | None = None) -> object | None:
         """Retrieve a preference value."""
         entry = self._preferences.get(key)
         if entry is None:
@@ -218,7 +228,7 @@ class PreferenceStore(BaseMembrane):
     # Preference Inference
     # ------------------------------------------------------------------
 
-    def observe(self, behavior: str, value: Any, weight: float = 1.0) -> None:
+    def observe(self, behavior: str, value: object, weight: float = 1.0) -> None:
         """Record observed behavior for preference inference.
 
         Args:
@@ -365,7 +375,7 @@ class PreferenceStore(BaseMembrane):
         scored.sort(key=lambda x: x[0], reverse=True)
         return scored
 
-    def _compute_match_score(self, option: dict[str, Any], pref_value: Any) -> float:
+    def _compute_match_score(self, option: dict[str, Any], pref_value: object) -> float:
         """Compute how well an option matches a preference value."""
         # Direct value match
         for field_name in ["preferred_value", "value", "name", "id"]:
@@ -602,8 +612,8 @@ _preference_store_singleton: PreferenceStore | None = None
 
 def get_preference_store(
     db_path: str | None = None,
-    holo_memory=None,
-    fact_graph=None,
+    holo_memory: object | None = None,
+    fact_graph: object | None = None,
     provider: SQLiteRelationalProvider | None = None,
 ) -> PreferenceStore:
     """Get the global PreferenceStore singleton."""

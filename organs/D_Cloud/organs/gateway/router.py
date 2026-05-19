@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Cloud/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -51,7 +52,7 @@ class Route:
     priority: int = 100
     strip_prefix: bool = False
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """编译路径模式为正则表达式"""
         # 将通配符路径转换为正则表达式
         pattern = self.path
@@ -102,7 +103,7 @@ class Router(BaseMembrane):
     4. 服务发现 - 解析目标服务地址
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """初始化路由器"""
         super().__init__(metadata_path="organs/D_Cloud/organs/gateway/router.py")
         self._routes: list[Route] = []

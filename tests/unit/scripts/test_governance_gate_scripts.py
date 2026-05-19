@@ -35,6 +35,9 @@ GROWTH_BASELINE_MODULE_PATH = (
 GROWTH_LANE_TRUTHS_MODULE_PATH = (
     PROJECT_ROOT / "scripts" / "governance" / "validate_growth_lane_truths.py"
 )
+ECOSYSTEM_TRUTHS_MODULE_PATH = (
+    PROJECT_ROOT / "scripts" / "governance" / "validate_ecosystem_truths.py"
+)
 
 
 def _load_enforce_module():
@@ -79,6 +82,13 @@ def _load_growth_lane_truths_module():
     return load_module_from_path(
         "validate_growth_lane_truths_under_test",
         GROWTH_LANE_TRUTHS_MODULE_PATH,
+    )
+
+
+def _load_ecosystem_module():
+    return load_module_from_path(
+        "validate_ecosystem_truths_under_test",
+        ECOSYSTEM_TRUTHS_MODULE_PATH,
     )
 
 
@@ -177,7 +187,7 @@ def _write_valid_growth_baseline(path: Path) -> None:
                         "last_reviewed": "2026-05-15",
                     },
                     {
-                        "surface": "ecosystem-extension-lifecycle",
+                        "surface": "ecosystem-plugin-lifecycle",
                         "maturity": "usable-but-narrow",
                         "owner_domain": "D-Gateway",
                         "truth_source": "docs/01-users/03-guides/extension-dev.md",
@@ -245,7 +255,7 @@ def _write_valid_growth_lane_truths(truth_dir: Path) -> None:
             {
                 "artifact": "ecosystem-readiness-policy",
                 "version": 1,
-                "scope": ["extension", "mcp"],
+                "scope": ["plugin", "mcp"],
                 "readiness_levels": {"r3-production": {"intent": "prod"}},
             },
             ensure_ascii=False,
@@ -313,11 +323,540 @@ def _write_valid_growth_lane_truths(truth_dir: Path) -> None:
                 "artifact": "role-ecosystem-packaging",
                 "version": 1,
                 "roles": {"operator": {}},
+                "ecosystem_surfaces": {
+                    "plugin": {
+                        "maturity": "emerging",
+                        "rollout_policy": "core fallback remains available",
+                        "command_surfaces": ["ext", "plugin"],
+                    },
+                    "mcp": {
+                        "maturity": "emerging",
+                        "rollout_policy": "bounded bridge only",
+                        "command_surfaces": ["mcp", "call"],
+                    },
+                },
             },
             ensure_ascii=False,
         ),
         encoding="utf-8",
     )
+
+
+def _write_valid_ecosystem_surface_manifest(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-surface-manifest",
+                "version": 1,
+                "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+                "required_fields": [
+                    "journey_id",
+                    "primary_actor",
+                    "entrypoint",
+                    "starter_sample_ref",
+                    "starter_mode",
+                    "starter_steps",
+                    "smoke_commands",
+                    "success_condition",
+                    "fallback_target",
+                    "rollback_ref",
+                    "readiness_ref",
+                    "proof_bundle_ref",
+                    "proof_artifacts",
+                    "boundary_note",
+                    "choose_when",
+                    "starter_outcome",
+                    "next_actions",
+                    "risk_note",
+                ],
+                "surfaces": {
+                    "plugin": {
+                        "journey_id": "plugin-min-supported-journey",
+                        "primary_actor": "builder",
+                        "entrypoint": "docs/README.md",
+                        "starter_sample_ref": "config/plugins/examples/",
+                        "starter_mode": "directory_sample",
+                        "starter_steps": ["discover", "install", "verify", "activate"],
+                        "smoke_commands": ["bos ext validate", "bos ext activate"],
+                        "success_condition": "starter works",
+                        "fallback_target": "core",
+                        "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+                        "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "proof_artifacts": ["analysis/plugin.log"],
+                        "boundary_note": "ecosystem growth surface",
+                        "choose_when": "Choose plugin for the fastest local extension packaging path.",
+                        "starter_outcome": "A validated local extension directory is ready for activation.",
+                        "next_actions": [
+                            "Copy the plugin starter into your workspace.",
+                            "Edit the starter metadata and implementation.",
+                            "Run validation before activation.",
+                        ],
+                        "risk_note": "Do not present plugin packaging as runtime core.",
+                    },
+                    "mcp": {
+                        "journey_id": "mcp-min-supported-journey",
+                        "primary_actor": "builder",
+                        "entrypoint": "docs/api.md",
+                        "starter_sample_ref": "demos/examples/ecosystem/mcp_minimal/",
+                        "starter_mode": "directory_sample",
+                        "starter_steps": ["start", "health-check", "list-resources", "invoke-bounded-request"],
+                        "smoke_commands": ["curl /health", "resources/list", "prompts/get"],
+                        "success_condition": "bounded bridge works",
+                        "fallback_target": "core",
+                        "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+                        "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "proof_artifacts": ["analysis/mcp.log"],
+                        "boundary_note": "bounded bridge",
+                        "choose_when": "Choose mcp for a bounded external tool bridge.",
+                        "starter_outcome": "A healthy MCP endpoint responds for the starter route.",
+                        "next_actions": [
+                            "Start the bounded MCP starter service.",
+                            "Run the health check before listing resources.",
+                            "Verify the prompt or resource flow before wider rollout.",
+                        ],
+                        "risk_note": "Keep the CLI or API fallback reachable; MCP is not the only path.",
+                    },
+                    "federation": {
+                        "journey_id": "federation-min-supported-journey",
+                        "primary_actor": "operator",
+                        "entrypoint": "docs/federation.md",
+                        "starter_sample_ref": "demos/examples/ecosystem/federation_single_node/",
+                        "starter_mode": "directory_sample",
+                        "starter_steps": ["single-node-baseline", "promotion-review"],
+                        "smoke_commands": ["bos health", "bos pulse --follow --metrics --slo"],
+                        "success_condition": "single-node starter works",
+                        "fallback_target": "single-node",
+                        "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+                        "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "proof_artifacts": ["analysis/federation.log"],
+                        "boundary_note": "single-node-first",
+                        "choose_when": "Choose federation when promotion and rollback governance matter more than local speed.",
+                        "starter_outcome": "A single-node baseline is ready for promotion review with evidence.",
+                        "next_actions": [
+                            "Start from the single-node baseline.",
+                            "Review promotion and rollback evidence before tier rollout.",
+                            "Check health and governance state before escalating trust.",
+                        ],
+                        "risk_note": "Do not bypass promotion controls or describe federation as runtime core.",
+                    },
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_ecosystem_supported_journeys(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-supported-journeys",
+                "version": 1,
+                "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+                "surface_manifest_ref": "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+                "starter_kit_baseline_ref": "docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
+                "journeys": [
+                    {
+                        "surface": "plugin",
+                        "journey_id": "plugin-min-supported-journey",
+                        "primary_actor": "builder",
+                        "entrypoint": "docs/README.md",
+                        "starter_sample_ref": "config/plugins/examples/",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "steps": ["discover", "install", "verify", "activate"],
+                        "smoke_commands": ["bos ext validate", "bos ext activate"],
+                        "success_condition": "starter works",
+                        "fallback_target": "core",
+                        "proof_artifacts": ["analysis/plugin.log"],
+                    },
+                    {
+                        "surface": "mcp",
+                        "journey_id": "mcp-min-supported-journey",
+                        "primary_actor": "builder",
+                        "entrypoint": "docs/api.md",
+                        "starter_sample_ref": "demos/examples/ecosystem/mcp_minimal/",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "steps": ["start", "health-check", "list-resources", "invoke-bounded-request"],
+                        "smoke_commands": ["curl /health", "resources/list", "prompts/get"],
+                        "success_condition": "bounded bridge works",
+                        "fallback_target": "core",
+                        "proof_artifacts": ["analysis/mcp.log"],
+                    },
+                    {
+                        "surface": "federation",
+                        "journey_id": "federation-min-supported-journey",
+                        "primary_actor": "operator",
+                        "entrypoint": "docs/federation.md",
+                        "starter_sample_ref": "demos/examples/ecosystem/federation_single_node/",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "steps": ["single-node-baseline", "promotion-review"],
+                        "smoke_commands": ["bos health", "bos pulse --follow --metrics --slo"],
+                        "success_condition": "single-node starter works",
+                        "fallback_target": "single-node",
+                        "proof_artifacts": ["analysis/federation.log"],
+                    },
+                ],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_ecosystem_adoption_gate(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-adoption-gate",
+                "version": 1,
+                "surface_manifest_ref": "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+                "rollout_classes": {
+                    "recommended-default-trial": {"intent": "recommended"},
+                    "limited-trial": {"intent": "limited"},
+                    "experimental-only": {"intent": "experimental"},
+                },
+                "surfaces": {
+                    "plugin": {
+                        "adoption_class": "recommended-default-trial",
+                        "journey_id": "plugin-min-supported-journey",
+                        "scorecard": {"builder": 5, "operator": 4, "governance": 4},
+                        "promotion_criteria": ["starter/sample route available"],
+                        "required_truth_refs": [
+                            "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+                            "docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
+                        ],
+                    },
+                    "mcp": {
+                        "adoption_class": "limited-trial",
+                        "journey_id": "mcp-min-supported-journey",
+                        "scorecard": {"builder": 4, "operator": 3, "governance": 4},
+                        "promotion_criteria": ["bounded starter route available"],
+                        "required_truth_refs": [
+                            "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+                            "docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
+                        ],
+                    },
+                    "federation": {
+                        "adoption_class": "experimental-only",
+                        "journey_id": "federation-min-supported-journey",
+                        "scorecard": {"builder": 2, "operator": 4, "governance": 5},
+                        "promotion_criteria": ["single-node starter and governance approval path exist"],
+                        "required_truth_refs": [
+                            "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+                            "docs/04-releases/_truth/ecosystem-starter-kit-baseline.json",
+                        ],
+                    },
+                },
+                "release_readiness_checklist": ["runtime_core_default_path unchanged"],
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_ecosystem_starter_kit_baseline(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-starter-kit-baseline",
+                "version": 1,
+                "surface_manifest_ref": "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+                "required_fields": [
+                    "journey_id",
+                    "primary_actor",
+                    "entrypoint",
+                    "starter_sample_ref",
+                    "starter_mode",
+                    "starter_steps",
+                    "smoke_commands",
+                    "rollback_ref",
+                    "readiness_ref",
+                    "proof_bundle_ref",
+                    "proof_artifacts",
+                    "boundary_note",
+                ],
+                "starter_modes": {
+                    "directory_sample": "Directory starter",
+                    "entrypoint_as_starter": "Doc starter",
+                },
+                "surfaces": {
+                    "plugin": {
+                        "journey_id": "plugin-min-supported-journey",
+                        "primary_actor": "builder",
+                        "entrypoint": "docs/README.md",
+                        "starter_sample_ref": "config/plugins/examples/",
+                        "starter_mode": "directory_sample",
+                        "starter_steps": ["discover", "install", "verify", "activate"],
+                        "smoke_commands": ["bos ext validate", "bos ext activate"],
+                        "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+                        "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "proof_artifacts": ["analysis/plugin.log"],
+                        "boundary_note": "ecosystem growth surface",
+                    },
+                    "mcp": {
+                        "journey_id": "mcp-min-supported-journey",
+                        "primary_actor": "builder",
+                        "entrypoint": "docs/api.md",
+                        "starter_sample_ref": "demos/examples/ecosystem/mcp_minimal/",
+                        "starter_mode": "directory_sample",
+                        "starter_steps": ["start", "health-check", "list-resources", "invoke-bounded-request"],
+                        "smoke_commands": ["curl /health", "resources/list", "prompts/get"],
+                        "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+                        "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "proof_artifacts": ["analysis/mcp.log"],
+                        "boundary_note": "bounded bridge",
+                    },
+                    "federation": {
+                        "journey_id": "federation-min-supported-journey",
+                        "primary_actor": "operator",
+                        "entrypoint": "docs/federation.md",
+                        "starter_sample_ref": "demos/examples/ecosystem/federation_single_node/",
+                        "starter_mode": "directory_sample",
+                        "starter_steps": ["single-node-baseline", "promotion-review"],
+                        "smoke_commands": ["bos health", "bos pulse --follow --metrics --slo"],
+                        "rollback_ref": "docs/03-operations/ecosystem-rollback-runbook.md",
+                        "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
+                        "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
+                        "proof_artifacts": ["analysis/federation.log"],
+                        "boundary_note": "single-node-first",
+                    },
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_ecosystem_scenario_proof_bundle(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-scenario-proof-bundle",
+                "version": 1,
+                "purpose": "Proof bundle for ecosystem scenarios",
+                "surfaces": {
+                    "plugin": {
+                        "journey_id": "plugin-min-supported-journey",
+                        "success_evidence": {
+                            "description": "ok",
+                            "success_condition": "ok",
+                            "smoke_commands": ["bos ext validate"],
+                            "proof_artifacts": ["analysis/plugin.log"],
+                        },
+                        "fail_close_evidence": {
+                            "contract_ref": "docs/contract.json",
+                            "triggers": ["validation failure"],
+                            "rollback_target": "core",
+                        },
+                        "rollback_evidence": {
+                            "runbook_ref": "docs/runbook.md",
+                            "runbook_section": "## Plugin",
+                            "verification_commands": ["bos ext deactivate"],
+                            "fallback_target": "core",
+                        },
+                    },
+                    "mcp": {
+                        "journey_id": "mcp-min-supported-journey",
+                        "success_evidence": {
+                            "description": "ok",
+                            "success_condition": "ok",
+                            "smoke_commands": ["curl /health"],
+                            "proof_artifacts": ["analysis/mcp.log"],
+                        },
+                        "fail_close_evidence": {
+                            "contract_ref": "docs/contract.json",
+                            "triggers": ["health check failure"],
+                            "rollback_target": "core",
+                        },
+                        "rollback_evidence": {
+                            "runbook_ref": "docs/runbook.md",
+                            "runbook_section": "## MCP",
+                            "verification_commands": ["bos mcp stop"],
+                            "fallback_target": "core",
+                        },
+                    },
+                    "federation": {
+                        "journey_id": "federation-min-supported-journey",
+                        "success_evidence": {
+                            "description": "ok",
+                            "success_condition": "ok",
+                            "smoke_commands": ["bos health"],
+                            "proof_artifacts": ["analysis/federation.log"],
+                        },
+                        "fail_close_evidence": {
+                            "contract_ref": "docs/contract.json",
+                            "triggers": ["slo burn"],
+                            "rollback_target": "single-node",
+                        },
+                        "rollback_evidence": {
+                            "runbook_ref": "docs/runbook.md",
+                            "runbook_section": "## Federation",
+                            "verification_commands": ["bos pulse --follow --metrics --slo"],
+                            "fallback_target": "single-node",
+                        },
+                    },
+                },
+                "operator_acceptance_view": {
+                    "description": "Readiness checklist",
+                    "required_checks": ["smoke green"],
+                    "ssot_refs": ["docs/04-releases/_truth/ecosystem-surface-manifest.json"],
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_ecosystem_operator_readiness(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-operator-readiness",
+                "version": 1,
+                "surface_manifest_ref": "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+                "required_fields": [
+                    "surface",
+                    "journey_id",
+                    "readiness_level",
+                    "owner",
+                    "on_call",
+                    "default_path",
+                    "fallback_path",
+                    "fail_close_mode",
+                    "proof_artifacts",
+                    "rollback_rehearsed",
+                    "operator_runbook",
+                    "governance_approval_record",
+                ],
+                "production_critical_requires": [
+                    "readiness_level = r3-production",
+                    "rollback_rehearsed = true",
+                    "operator_runbook present",
+                    "governance_approval_record present",
+                    "proof_artifacts present",
+                ],
+                "surfaces": {
+                    "plugin": {
+                        "journey_id": "plugin-min-supported-journey",
+                        "readiness_level": "r1-pilot",
+                        "owner": "D-Gateway",
+                        "on_call": "gateway-oncall",
+                        "default_path": "bos ext discover -> activate",
+                        "fallback_path": "bos task <task>",
+                        "fail_close_mode": "conditional",
+                        "proof_artifacts": ["docs/04-releases/_truth/plugin-lifecycle-productization.json"],
+                        "rollback_rehearsed": True,
+                        "operator_runbook": "docs/03-operations/ecosystem-rollback-runbook.md#plugin-rollback-path",
+                        "governance_approval_record": "Approval: plugin r1-pilot",
+                    },
+                    "mcp": {
+                        "journey_id": "mcp-min-supported-journey",
+                        "readiness_level": "r1-pilot",
+                        "owner": "D-Gateway",
+                        "on_call": "gateway-oncall",
+                        "default_path": "bos mcp start -> curl /health",
+                        "fallback_path": "bos call <uri>",
+                        "fail_close_mode": "conditional",
+                        "proof_artifacts": ["analysis/wave5_evidence/S14_mcp_synapse_hello.log"],
+                        "rollback_rehearsed": True,
+                        "operator_runbook": "docs/03-operations/ecosystem-rollback-runbook.md#mcp-rollback-path",
+                        "governance_approval_record": "Approval: mcp r1-pilot",
+                    },
+                    "federation": {
+                        "journey_id": "federation-min-supported-journey",
+                        "readiness_level": "r0-experimental",
+                        "owner": "D-Execution",
+                        "on_call": "execution-oncall",
+                        "default_path": "single-node -> bos health",
+                        "fallback_path": "demote to single-node",
+                        "fail_close_mode": "conditional",
+                        "proof_artifacts": ["analysis/wave5_evidence/S11_federation_multinode.log"],
+                        "rollback_rehearsed": True,
+                        "operator_runbook": "docs/03-operations/ecosystem-rollback-runbook.md#federation-rollback-path",
+                        "governance_approval_record": "Approval: federation r0-experimental",
+                    },
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_ecosystem_decision_rubric(path: Path) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-decision-rubric",
+                "version": 1,
+                "runtime_core_default_path": "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers",
+                "use_cases": {
+                    "local_extension": {
+                        "recommended_target": "plugin",
+                        "rationale": "Use plugin for local package-style extension flows with explicit lifecycle control.",
+                        "why_not": [
+                            "mcp is a bridge, not the fastest local packaging path",
+                            "federation is about topology rollout, not local extension packaging",
+                        ],
+                        "rollout_posture": "Start with a bounded pilot and keep fallback to the core task/call route.",
+                        "next_suggested_command": "bos ecosystem show plugin",
+                    },
+                    "external_bridge": {
+                        "recommended_target": "mcp",
+                        "rationale": "Use mcp for a bounded external tool or prompt bridge.",
+                        "why_not": [
+                            "plugin assumes local package lifecycle rather than external bridge semantics",
+                            "federation is about topology trust expansion, not request bridging",
+                        ],
+                        "rollout_posture": "Keep CLI or API fallback reachable while the bridge is piloted.",
+                        "next_suggested_command": "bos ecosystem show mcp",
+                    },
+                    "topology_rollout": {
+                        "recommended_target": "federation",
+                        "rationale": "Use federation when the decision is about operator-controlled topology promotion.",
+                        "why_not": [
+                            "plugin does not solve multi-tier rollout governance",
+                            "mcp is a bridge surface, not a topology promotion surface",
+                        ],
+                        "rollout_posture": "Start from single-node and promote only with approval and rollback evidence.",
+                        "next_suggested_command": "bos ecosystem show federation",
+                    },
+                    "stay_core": {
+                        "recommended_target": "runtime_core",
+                        "rationale": "Stay on the runtime core path when the workflow does not need packaging, bridge, or topology-specific semantics.",
+                        "why_not": [
+                            "plugin adds lifecycle packaging you do not need",
+                            "mcp and federation add bounded surfaces you do not need for a core workflow",
+                        ],
+                        "rollout_posture": "Use the default runtime path as the primary route.",
+                        "next_suggested_command": "bos task <task>",
+                    },
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _write_valid_ecosystem_truth_bundle(truth_dir: Path) -> None:
+    truth_dir.mkdir(parents=True, exist_ok=True)
+    _write_valid_ecosystem_surface_manifest(truth_dir / "ecosystem-surface-manifest.json")
+    _write_valid_ecosystem_supported_journeys(truth_dir / "ecosystem-supported-journeys.json")
+    _write_valid_ecosystem_adoption_gate(truth_dir / "ecosystem-adoption-gate.json")
+    _write_valid_ecosystem_starter_kit_baseline(truth_dir / "ecosystem-starter-kit-baseline.json")
+    _write_valid_ecosystem_scenario_proof_bundle(truth_dir / "ecosystem-scenario-proof-bundle.json")
+    _write_valid_ecosystem_operator_readiness(truth_dir / "ecosystem-operator-readiness.json")
+    _write_valid_ecosystem_decision_rubric(truth_dir / "ecosystem-decision-rubric.json")
 
 
 def test_enforce_wave_b_gate_hard_mode_fails_on_missing_metric() -> None:
@@ -903,7 +1442,273 @@ def test_validate_growth_lane_truths_passes_for_valid_truth_artifacts(tmp_path: 
     assert payload["violations"] == []
 
 
-def test_product_governance_scorecard_fails_when_any_gate_fails(tmp_path: Path) -> None:
+def test_validate_growth_lane_truths_fails_on_extension_machine_key_drift(tmp_path: Path) -> None:
+    module = _load_growth_lane_truths_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_growth_lane_truths(truth_dir)
+
+    readiness_policy = truth_dir / "ecosystem-readiness-policy.json"
+    readiness_payload = json.loads(readiness_policy.read_text(encoding="utf-8"))
+    readiness_payload["scope"] = ["extension", "mcp"]
+    readiness_policy.write_text(json.dumps(readiness_payload, ensure_ascii=False), encoding="utf-8")
+
+    payload = module.validate_growth_lane_truths(truth_dir=truth_dir, strict=True)
+
+    assert payload["status"] == "fail"
+    assert payload["exit_code"] == 3
+    assert any("unknown ecosystem surfaces" in issue["reason"] for issue in payload["violations"])
+
+
+def test_validate_ecosystem_truths_fails_on_missing_adoption_gate(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    (truth_dir / "ecosystem-adoption-gate.json").unlink()
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=True,
+    )
+
+    assert payload["status"] == "fail"
+    assert payload["exit_code"] == 4
+    assert "ecosystem-adoption-gate.json" in payload["missing_artifacts"]
+
+
+def test_validate_ecosystem_truths_fails_on_missing_starter_kit(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    (truth_dir / "ecosystem-starter-kit-baseline.json").unlink()
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=True,
+    )
+
+    assert payload["status"] == "fail"
+    assert payload["exit_code"] == 4
+    assert "ecosystem-starter-kit-baseline.json" in payload["missing_artifacts"]
+
+
+def test_validate_ecosystem_truths_fails_on_missing_surface_manifest(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    (truth_dir / "ecosystem-surface-manifest.json").unlink()
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=True,
+    )
+
+    assert payload["status"] == "fail"
+    assert payload["exit_code"] == 4
+    assert "ecosystem-surface-manifest.json" in payload["missing_artifacts"]
+
+
+def test_validate_ecosystem_truths_fails_on_missing_decision_rubric(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    (truth_dir / "ecosystem-decision-rubric.json").unlink()
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert "ecosystem-decision-rubric.json" in payload["missing_artifacts"]
+
+
+def test_validate_ecosystem_truths_fails_on_invalid_adoption_gate_structure(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    (truth_dir / "ecosystem-adoption-gate.json").write_text(
+        json.dumps({"artifact": "ecosystem-adoption-gate", "version": 1}, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert payload["violations"]
+    assert any("surfaces" in issue["reason"] for issue in payload["violations"])
+
+
+def test_validate_ecosystem_truths_fails_on_surface_manifest_journey_mismatch(
+    tmp_path: Path,
+) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    manifest_path = truth_dir / "ecosystem-surface-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["surfaces"]["plugin"]["journey_id"] = "plugin-mismatch"
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=True,
+    )
+
+    assert payload["status"] == "fail"
+    assert any(
+        "surface-manifest vs supported-journeys" in issue["reason"]
+        for issue in payload["violations"]
+    )
+
+
+def test_validate_ecosystem_truths_enforces_starter_kit_required_fields(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    (truth_dir / "ecosystem-starter-kit-baseline.json").write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-starter-kit-baseline",
+                "version": 1,
+                "required_fields": ["journey_id", "primary_actor"],
+                "surfaces": {
+                    "plugin": {
+                        "journey_id": "plugin-min-supported-journey",
+                        "primary_actor": "builder",
+                    }
+                },
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert payload["violations"] or payload["structural_issues"]
+
+
+def test_validate_ecosystem_truths_enforces_surface_manifest_guidance_fields(
+    tmp_path: Path,
+) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    manifest_path = truth_dir / "ecosystem-surface-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    del manifest["surfaces"]["plugin"]["choose_when"]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert any("missing keys: choose_when" in issue["reason"] for issue in payload["violations"])
+
+
+def test_validate_ecosystem_truths_enforces_exactly_three_next_actions(
+    tmp_path: Path,
+) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    manifest_path = truth_dir / "ecosystem-surface-manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["surfaces"]["plugin"]["next_actions"] = ["only one step"]
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert any(
+        "next_actions must contain exactly 3 entries" in issue["reason"]
+        for issue in payload["violations"]
+    )
+
+
+def test_validate_ecosystem_truths_rejects_unknown_recommended_target(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    rubric_path = truth_dir / "ecosystem-decision-rubric.json"
+    rubric = json.loads(rubric_path.read_text(encoding="utf-8"))
+    rubric["use_cases"]["local_extension"]["recommended_target"] = "committee"
+    rubric_path.write_text(json.dumps(rubric, ensure_ascii=False), encoding="utf-8")
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert any("invalid recommended_target" in issue["reason"] for issue in payload["violations"])
+
+
+def test_validate_ecosystem_truths_enforces_scenario_proof_surface_entries(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+    (truth_dir / "ecosystem-scenario-proof-bundle.json").write_text(
+        json.dumps(
+            {
+                "artifact": "ecosystem-scenario-proof-bundle",
+                "version": 1,
+                "surfaces": {},
+                "operator_acceptance_view": {"description": "empty", "required_checks": [], "ssot_refs": []},
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+
+    payload = module.validate_ecosystem_truths(
+        truth_dir=truth_dir,
+        strict=True,
+        check_paths=False,
+    )
+
+    assert payload["status"] == "fail"
+    assert any("surfaces" in issue.get("reason", "") for issue in payload.get("violations", []))
+
+
+def test_validate_ecosystem_truths_passes_for_valid_artifacts(tmp_path: Path) -> None:
+    module = _load_ecosystem_module()
+    truth_dir = tmp_path / "_truth"
+    _write_valid_ecosystem_truth_bundle(truth_dir)
+
+    payload = module.validate_ecosystem_truths(truth_dir=truth_dir, strict=True)
+
+    assert payload["status"] == "pass"
+    assert payload["exit_code"] == 0
+    assert payload["missing_artifacts"] == []
+    assert payload["structural_issues"] == []
+
+
+def test_product_governance_scorecard_fails_on_ecosystem_truth_semantic_violation(
+    tmp_path: Path,
+) -> None:
     module = _load_scorecard_module()
     baseline = tmp_path / "baseline.json"
     registry = tmp_path / "registry.json"
@@ -911,13 +1716,26 @@ def test_product_governance_scorecard_fails_when_any_gate_fails(tmp_path: Path) 
     change_slice = tmp_path / "change-slice-baseline.json"
     growth_baseline = tmp_path / "growth-consistency-baseline.json"
     growth_lane_truths_dir = tmp_path / "_truth"
+    ecosystem_adoption_gate = tmp_path / "ecosystem-adoption-gate.json"
+    ecosystem_starter_kit = tmp_path / "ecosystem-starter-kit-baseline.json"
+    ecosystem_proof_bundle = tmp_path / "ecosystem-scenario-proof-bundle.json"
+    ecosystem_operator_readiness = tmp_path / "ecosystem-operator-readiness.json"
     fragments_dir.mkdir()
 
     _write_valid_baseline(baseline)
     _write_valid_registry(registry)
+    _write_valid_fragment(fragments_dir / "feature-a.json")
     _write_valid_change_slice_baseline(change_slice)
     _write_valid_growth_baseline(growth_baseline)
     _write_valid_growth_lane_truths(growth_lane_truths_dir)
+    _write_valid_ecosystem_truth_bundle(tmp_path)
+
+    starter_payload = json.loads(ecosystem_starter_kit.read_text(encoding="utf-8"))
+    starter_payload["surfaces"]["mcp"]["starter_mode"] = "broken-mode"
+    ecosystem_starter_kit.write_text(
+        json.dumps(starter_payload, ensure_ascii=False),
+        encoding="utf-8",
+    )
 
     payload = module.build_scorecard(
         baseline_path=baseline,
@@ -926,6 +1744,50 @@ def test_product_governance_scorecard_fails_when_any_gate_fails(tmp_path: Path) 
         change_slice_baseline_path=change_slice,
         growth_consistency_baseline_path=growth_baseline,
         growth_lane_truths_dir=growth_lane_truths_dir,
+        ecosystem_adoption_gate_path=ecosystem_adoption_gate,
+        ecosystem_starter_kit_baseline_path=ecosystem_starter_kit,
+        ecosystem_scenario_proof_bundle_path=ecosystem_proof_bundle,
+        ecosystem_operator_readiness_path=ecosystem_operator_readiness,
+        changed_files=[],
+        strict=True,
+    )
+
+    assert payload["status"] == "fail"
+    assert "ecosystem_truths" in payload["failing_checks"]
+
+
+def test_product_governance_scorecard_fails_when_any_gate_fails(tmp_path: Path) -> None:
+    module = _load_scorecard_module()
+    baseline = tmp_path / "baseline.json"
+    registry = tmp_path / "registry.json"
+    fragments_dir = tmp_path / "_fragments"
+    change_slice = tmp_path / "change-slice-baseline.json"
+    growth_baseline = tmp_path / "growth-consistency-baseline.json"
+    growth_lane_truths_dir = tmp_path / "_truth"
+    ecosystem_adoption_gate = tmp_path / "ecosystem-adoption-gate.json"
+    ecosystem_starter_kit = tmp_path / "ecosystem-starter-kit-baseline.json"
+    ecosystem_proof_bundle = tmp_path / "ecosystem-scenario-proof-bundle.json"
+    ecosystem_operator_readiness = tmp_path / "ecosystem-operator-readiness.json"
+    fragments_dir.mkdir()
+
+    _write_valid_baseline(baseline)
+    _write_valid_registry(registry)
+    _write_valid_change_slice_baseline(change_slice)
+    _write_valid_growth_baseline(growth_baseline)
+    _write_valid_growth_lane_truths(growth_lane_truths_dir)
+    _write_valid_ecosystem_truth_bundle(tmp_path)
+
+    payload = module.build_scorecard(
+        baseline_path=baseline,
+        registry_path=registry,
+        fragments_dir=fragments_dir,
+        change_slice_baseline_path=change_slice,
+        growth_consistency_baseline_path=growth_baseline,
+        growth_lane_truths_dir=growth_lane_truths_dir,
+        ecosystem_adoption_gate_path=ecosystem_adoption_gate,
+        ecosystem_starter_kit_baseline_path=ecosystem_starter_kit,
+        ecosystem_scenario_proof_bundle_path=ecosystem_proof_bundle,
+        ecosystem_operator_readiness_path=ecosystem_operator_readiness,
         changed_files=[],
         strict=True,
     )
@@ -945,6 +1807,10 @@ def test_product_governance_scorecard_passes_when_all_gates_pass(tmp_path: Path)
     change_slice = tmp_path / "change-slice-baseline.json"
     growth_baseline = tmp_path / "growth-consistency-baseline.json"
     growth_lane_truths_dir = tmp_path / "_truth"
+    ecosystem_adoption_gate = tmp_path / "ecosystem-adoption-gate.json"
+    ecosystem_starter_kit = tmp_path / "ecosystem-starter-kit-baseline.json"
+    ecosystem_proof_bundle = tmp_path / "ecosystem-scenario-proof-bundle.json"
+    ecosystem_operator_readiness = tmp_path / "ecosystem-operator-readiness.json"
     fragments_dir.mkdir()
 
     _write_valid_baseline(baseline)
@@ -953,6 +1819,7 @@ def test_product_governance_scorecard_passes_when_all_gates_pass(tmp_path: Path)
     _write_valid_change_slice_baseline(change_slice)
     _write_valid_growth_baseline(growth_baseline)
     _write_valid_growth_lane_truths(growth_lane_truths_dir)
+    _write_valid_ecosystem_truth_bundle(tmp_path)
 
     payload = module.build_scorecard(
         baseline_path=baseline,
@@ -961,6 +1828,10 @@ def test_product_governance_scorecard_passes_when_all_gates_pass(tmp_path: Path)
         change_slice_baseline_path=change_slice,
         growth_consistency_baseline_path=growth_baseline,
         growth_lane_truths_dir=growth_lane_truths_dir,
+        ecosystem_adoption_gate_path=ecosystem_adoption_gate,
+        ecosystem_starter_kit_baseline_path=ecosystem_starter_kit,
+        ecosystem_scenario_proof_bundle_path=ecosystem_proof_bundle,
+        ecosystem_operator_readiness_path=ecosystem_operator_readiness,
         changed_files=[],
         strict=True,
     )
@@ -971,6 +1842,7 @@ def test_product_governance_scorecard_passes_when_all_gates_pass(tmp_path: Path)
     assert payload["passing_checks"] == [
         "capability_baseline",
         "change_slice_baseline",
+        "ecosystem_truths",
         "growth_consistency_baseline",
         "growth_lane_truths",
         "maturity_registry",
@@ -989,6 +1861,10 @@ def test_product_governance_scorecard_main_json_output_is_machine_readable(
     change_slice = tmp_path / "change-slice-baseline.json"
     growth_baseline = tmp_path / "growth-consistency-baseline.json"
     growth_lane_truths_dir = tmp_path / "_truth"
+    ecosystem_adoption_gate = tmp_path / "ecosystem-adoption-gate.json"
+    ecosystem_starter_kit = tmp_path / "ecosystem-starter-kit-baseline.json"
+    ecosystem_proof_bundle = tmp_path / "ecosystem-scenario-proof-bundle.json"
+    ecosystem_operator_readiness = tmp_path / "ecosystem-operator-readiness.json"
     changed_files = tmp_path / "changed-files.json"
     fragments_dir.mkdir()
 
@@ -998,6 +1874,7 @@ def test_product_governance_scorecard_main_json_output_is_machine_readable(
     _write_valid_change_slice_baseline(change_slice)
     _write_valid_growth_baseline(growth_baseline)
     _write_valid_growth_lane_truths(growth_lane_truths_dir)
+    _write_valid_ecosystem_truth_bundle(tmp_path)
     changed_files.write_text(json.dumps(["docs/README.md"], ensure_ascii=False), encoding="utf-8")
 
     exit_code = module.main(
@@ -1014,6 +1891,14 @@ def test_product_governance_scorecard_main_json_output_is_machine_readable(
             str(growth_baseline),
             "--growth-lane-truths-dir",
             str(growth_lane_truths_dir),
+            "--ecosystem-adoption-gate",
+            str(ecosystem_adoption_gate),
+            "--ecosystem-starter-kit-baseline",
+            str(ecosystem_starter_kit),
+            "--ecosystem-scenario-proof-bundle",
+            str(ecosystem_proof_bundle),
+            "--ecosystem-operator-readiness",
+            str(ecosystem_operator_readiness),
             "--changed-files-json",
             str(changed_files),
             "--strict",

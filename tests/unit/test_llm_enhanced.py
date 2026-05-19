@@ -8,8 +8,18 @@ Version: 1.0.0
 Owner: '@Engineer-WS-F'
 Layer: tests/unit
 Summary: 'Unit tests for WS-F LLM enhanced features: summarizer, intent cache, prompt templates, OODA audit, EU cost tracking.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Llm Enhanced ≡ Test
+# 内涵 ≝ {Test, Llm, Enhanced}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestLlmEnhanced)}
+# 功能 ⊢ {Test_Llm, Llm_Enhanced, Enhanced_Init}
+# =============================================================================
+
 # =============================================================================
 # Tests for Workstream F: LLM Enhanced Features
 # Covers: ResultSummarizer, IntentCache, PromptTemplateRegistry, OODAAuditLog,

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -17,7 +19,6 @@ Summary: Import-safe integration coverage for CliAvatarWorker message polling.
 # 功能 ⊢ {Import_Safe, Receive_Task, Polling_Loop}
 # =============================================================================
 
-from __future__ import annotations
 
 import asyncio
 import logging

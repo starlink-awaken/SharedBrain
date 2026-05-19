@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Acceptance Matrix ≡ Test
+# 内涵 ≝ {Test, Acceptance, Matrix}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAcceptanceMatrix)}
+# 功能 ⊢ {Test_Acceptance, Acceptance_Matrix, Matrix_Init}
+# =============================================================================
+
 """
 Wave 3 — Task F2: 8-Point Acceptance Matrix
 =============================================
@@ -12,7 +32,6 @@ AC7  HoloMemoryInjector.inject_into_context() adds "memory_slices" key
 AC8  "agent_cli" is a valid handler_type in Hatcher
 """
 
-from __future__ import annotations
 
 # ---------------------------------------------------------------------------
 # Stub injection MUST run before any organ imports

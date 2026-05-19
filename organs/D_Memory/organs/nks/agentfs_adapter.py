@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -21,7 +23,6 @@ Authority: organs/D-Memory/AGENTS.md
 # 功能 ⊢ {Agentfs_Adapter, Init_Agentfs, Validate_Adapter}
 # =============================================================================
 
-from __future__ import annotations
 
 from pathlib import Path
 
@@ -45,7 +46,7 @@ class AgentFSAdapter:
         self,
         root_dir: str | Path,
         db_path: str | Path | None = None,
-    ):
+    ) -> None:
         self._fs = AgentFileSystem(str(root_dir), str(db_path) if db_path else None)
 
     # --- File operations (delegate to AgentFileSystem) ---

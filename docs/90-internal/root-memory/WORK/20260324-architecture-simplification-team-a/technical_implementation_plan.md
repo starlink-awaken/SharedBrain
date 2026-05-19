@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Architecture Simplification Technical Implementation Plan
 **Date**: 2026-03-24
 **Team": Team A (Architecture Simplification)

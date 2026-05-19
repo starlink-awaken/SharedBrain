@@ -1,4 +1,24 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Document ≡ Module
+# 内涵 ≝ {Document}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Document)}
+# 功能 ⊢ {Init_Document, Execute_Document, Validate_Document}
+# =============================================================================
+
 # ---
 # Type: Module
 # Status: ACTIVE
@@ -21,10 +41,10 @@ Usage:
     references = doc.extract_references()
 """
 
-from __future__ import annotations
 
 import re
 from abc import ABC, abstractmethod
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
@@ -206,13 +226,37 @@ class IDocument(Protocol):
         ...
 
 
+UpdateEventNotifier = Callable[[str, Path], None]
+
+
+def _publish_document_update_event(stage: str, path: Path) -> None:
+    if BosEvent is None or EventType is None:
+        return
+
+    event_type = {
+        "before": EventType.DOC_BEFORE_UPDATE,
+        "after": EventType.DOC_AFTER_UPDATE,
+    }[stage]
+    get_event_bus().publish_sync(BosEvent(
+        event_type=event_type,
+        source="d-logos",
+        target=None,
+        payload={"doc_id": str(path), "path": str(path)},
+    ))
+
+
 class BaseDocument(ABC):
     """文档基类 - 提供通用实现"""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(
+        self,
+        path: Path,
+        update_event_notifier: UpdateEventNotifier | None = None,
+    ) -> None:
         self._path = path
         self._content: str | None = None
         self._metadata: DocumentMetadata | None = None
+        self._update_event_notifier = update_event_notifier or _publish_document_update_event
 
     @property
     def path(self) -> Path:
@@ -244,22 +288,10 @@ class BaseDocument(ABC):
 
     def update_metadata(self, metadata: DocumentMetadata) -> None:
         """更新元数据并重新保存，触发 BEFORE_DOC_UPDATE / AFTER_DOC_UPDATE 事件"""
-        if BosEvent is not None and EventType is not None:
-            get_event_bus().publish_sync(BosEvent(
-                event_type=EventType.DOC_BEFORE_UPDATE,
-                source="d-logos",
-                target=None,
-                payload={"doc_id": str(self._path), "path": str(self._path)},
-            ))
+        self._update_event_notifier("before", self._path)
         self._metadata = metadata
         self.save()
-        if BosEvent is not None and EventType is not None:
-            get_event_bus().publish_sync(BosEvent(
-                event_type=EventType.DOC_AFTER_UPDATE,
-                source="d-logos",
-                target=None,
-                payload={"doc_id": str(self._path), "path": str(self._path)},
-            ))
+        self._update_event_notifier("after", self._path)
 
     def save(self) -> None:
         """保存文档"""

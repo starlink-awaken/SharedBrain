@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # B-OS Dispatch 机制修复报告
 
 **日期:** 2026-03-21

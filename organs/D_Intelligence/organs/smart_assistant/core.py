@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Smart Assistant core - Main orchestrator
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Core ≡ Module
+# 内涵 ≝ {Core}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Core)}
+# 功能 ⊢ {Init_Core, Execute_Core, Validate_Core}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time
@@ -22,7 +32,7 @@ from .command_parser import CommandParser, ParsedCommand
 from .context_manager import ContextManager, ConversationContext
 from .governance_integration import GovernanceIntegration
 from .recommendation_engine import RecommendationEngine
-from .session_manager import SessionManager
+from .session_manager import AssistantSession, SessionManager
 from .types import CommandType
 
 logger = logging.getLogger(__name__)
@@ -215,7 +225,7 @@ class SmartAssistant:
     async def _execute_command(
         self,
         parsed: ParsedCommand,
-        session: Any,
+        session: AssistantSession,
         conversation: ConversationContext | None
     ) -> AssistantResponse:
         """Execute a parsed command."""
@@ -254,7 +264,7 @@ class SmartAssistant:
     def _handle_greeting(
         self,
         parsed: ParsedCommand,
-        session: Any,
+        session: AssistantSession,
         conversation: ConversationContext | None,
         assistant: SmartAssistant
     ) -> AssistantResponse:
@@ -273,7 +283,7 @@ class SmartAssistant:
     def _handle_unknown(
         self,
         parsed: ParsedCommand,
-        session: Any,
+        session: AssistantSession,
         conversation: ConversationContext | None,
         assistant: SmartAssistant
     ) -> AssistantResponse:

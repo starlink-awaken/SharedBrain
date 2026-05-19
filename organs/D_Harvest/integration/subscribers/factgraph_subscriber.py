@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Factgraph Subscriber ≡ Module
+# 内涵 ≝ {Factgraph, Subscriber}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FactgraphSubscriber)}
+# 功能 ⊢ {Factgraph_Subscriber, Init_Factgraph, Validate_Subscriber}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration
@@ -15,7 +35,6 @@ FactGraph Subscriber — 将知识事件实时导入FactGraph
 - 幂等性：通过factgraph_synced标记避免重复导入
 """
 
-from __future__ import annotations
 
 import asyncio
 import json
@@ -40,17 +59,17 @@ class FactGraphLike:
 
     def add_facts(
         self,
-        facts: list[tuple[str, str, str, dict[str, Any]]],
+        facts: list[tuple[str, str, str, dict[str, object]]],
         _remote_sync: bool = False,
-    ) -> Any: ...
+    ) -> object: ...
 
     def add_fact(
         self,
         subject: str,
         predicate: str,
         obj: str,
-        metadata: dict[str, Any] | None = None,
-    ) -> Any: ...
+        metadata: dict[str, object] | None = None,
+    ) -> object: ...
 
 
 # =============================================================================
@@ -91,8 +110,8 @@ class FactGraphSubscriber(BaseSubscriber):
         factgraph: FactGraphLike | None = None,
         batch_size: int = 100,
         batch_timeout: float = 1.0,
-        knowledge_store=None,  # 用于标记同步状态
-    ):
+        knowledge_store: object | None = None,  # 用于标记同步状态
+    ) -> None:
         """
         初始化订阅者
 

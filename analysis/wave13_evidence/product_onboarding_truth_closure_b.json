@@ -1,0 +1,26 @@
+{
+  "todo_id": "w13-lane-e-onboarding-truth-closure",
+  "lane": "Wave-13 Lane E",
+  "status": "implemented",
+  "scope_completed": [
+    "Aligned onboarding entrypoints to canonical root QUICKSTART path across README/docs indexes/overview",
+    "Normalized canonical onboarding commands to bin/bos form and added pulse stream monitor step",
+    "Extended docs truth boundary test coverage for canonical onboarding links and command invariants"
+  ],
+  "files_touched": [
+    "README.md",
+    "QUICKSTART.md",
+    "docs/README.md",
+    "docs/01-users/README.md",
+    "docs/00-overview/README.md",
+    "tests/unit/test_docs_truth_boundaries.py"
+  ],
+  "residual_risks": [
+    "Other non-onboarding docs may still reference legacy onboarding paths or non-canonical command variants outside validated scope",
+    "Repository contains broad pre-existing unstaged changes, so integration risk remains if unrelated docs are concurrently edited"
+  ],
+  "validation_targets": [
+    ".venv/bin/python -m pytest tests/unit/test_docs_truth_boundaries.py tests/unit/test_public_docs_quality.py -q",
+    ".venv/bin/ruff check README.md QUICKSTART.md docs/README.md docs/01-users/README.md docs/00-overview/README.md tests/unit/test_docs_truth_boundaries.py"
+  ]
+}

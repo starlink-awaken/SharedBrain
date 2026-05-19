@@ -1,18 +1,39 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Harness Metrics Fallback Typehints ≡ Test
+# 内涵 ≝ {Test, Harness, Metrics, Fallback, Typehints}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestHarnessMetricsFallbackTypehints)}
+# 功能 ⊢ {Test_Harness, Harness_Metrics, Metrics_Init}
+# =============================================================================
+
 # ---
 # domain: nucleus
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import builtins
-import importlib.util
 import types
 import typing
 from pathlib import Path
 
+from tests.unit.bootstrap import ensure_project_root_on_sys_path, load_module_from_path
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 MODULE_PATH = PROJECT_ROOT / "nucleus/Z-Microkernel/infrastructure/monitoring/harness_metrics.py"
+ensure_project_root_on_sys_path(PROJECT_ROOT)
 
 
 def _load_harness_metrics_without_prometheus(monkeypatch):
@@ -25,14 +46,10 @@ def _load_harness_metrics_without_prometheus(monkeypatch):
 
     monkeypatch.setattr(builtins, "__import__", fake_import)
 
-    spec = importlib.util.spec_from_file_location(
+    return load_module_from_path(
         "test_harness_metrics_without_prometheus",
         MODULE_PATH,
     )
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
 
 
 def test_mock_metric_labels_type_hints_resolve_without_prometheus(monkeypatch) -> None:

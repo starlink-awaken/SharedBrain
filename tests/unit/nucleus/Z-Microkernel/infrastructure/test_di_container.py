@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Di Container ≡ Test
+# 内涵 ≝ {Test, Di, Container}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDiContainer)}
+# 功能 ⊢ {Test_Di, Di_Container, Container_Init}
+# =============================================================================
+
 """
 Tests for nucleus.Z-Microkernel.infrastructure.di_container
 
 Coverage for the lightweight DI container in infrastructure layer.
 """
 
-from __future__ import annotations
 
 import threading
 

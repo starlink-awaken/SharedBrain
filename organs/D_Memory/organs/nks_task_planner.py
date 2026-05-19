@@ -33,6 +33,7 @@ Authority: organs/D-Memory/AGENTS.md
 import importlib
 import logging
 import uuid
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
@@ -121,8 +122,8 @@ class NKSTaskPlanner(BaseMembrane):
     def plan_and_execute(
         self,
         tasks: list[dict[str, Any]],
-        worker_fn: Any = None,
-    ) -> list[Any]:
+        worker_fn: Callable[[dict[str, Any]], object] | None = None,
+    ) -> list[object]:
         """Execute *tasks* in parallel with ConsensusMonitor early stopping.
 
         Parameters
@@ -161,7 +162,7 @@ class NKSTaskPlanner(BaseMembrane):
 
         # Minimal TaskResult-like stub for on_result()
         class _Result:
-            def __init__(self, worker_id: str, success: bool, output: Any = None) -> None:
+            def __init__(self, worker_id: str, success: bool, output: object = None) -> None:
                 self.worker_id = worker_id
                 self.success = success
                 self.output = output
@@ -171,7 +172,7 @@ class NKSTaskPlanner(BaseMembrane):
             def worker_fn(t: dict) -> dict:  # type: ignore[misc]
                 return t
 
-        results: list[Any] = []
+        results: list[object] = []
         early_stopped = False
 
         with ThreadPoolExecutor(max_workers=self.max_workers) as pool:
@@ -235,7 +236,7 @@ class NKSTaskPlanner(BaseMembrane):
 
     # ─── Internal helpers ─────────────────────────────────────────────────────
 
-    def _build_consensus_monitor(self, worker_ids: list[str]) -> Any | None:
+    def _build_consensus_monitor(self, worker_ids: list[str]) -> object | None:
         """Instantiate a ConsensusMonitor via importlib (soft dependency).
 
         Returns ``None`` if the module is unavailable so callers can skip

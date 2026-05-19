@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Knowledge Injector ≡ Test
+# 内涵 ≝ {Test, Memory, Knowledge, Injector}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestMemoryKnowledgeInjector)}
+# 功能 ⊢ {Test_Memory, Memory_Knowledge, Knowledge_Init}
+# =============================================================================
+
 """
 Tests for HoloMemoryInjector and KnowledgeInjector.
 
@@ -7,7 +27,6 @@ Coverage:
 - WorkerContext: serialization with new fields
 """
 
-from __future__ import annotations
 
 import json
 from pathlib import Path

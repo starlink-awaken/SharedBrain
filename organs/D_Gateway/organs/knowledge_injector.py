@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """
 ---
 Type: Organ
@@ -18,7 +29,6 @@ KnowledgeInjector — injects NKS knowledge graph context into worker spawn payl
 Wraps NKSMCPBridge to extract role-relevant knowledge without requiring full NKS startup.
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -38,7 +48,7 @@ try:
 except ImportError:
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -182,7 +192,7 @@ class KnowledgeInjector(BaseMembrane):
         ctx = injector.inject_into_context({}, role_id="coder")
     """
 
-    def __init__(self, nks_bridge: Any | None = None) -> None:
+    def __init__(self, nks_bridge: object | None = None) -> None:
         """Initialise the injector.
 
         Args:

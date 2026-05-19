@@ -1,16 +1,36 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Import Fail Fast ≡ Test
+# 内涵 ≝ {Test, Memory, Import, Fail, Fast}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemoryImportFailFast)}
+# 功能 ⊢ {Test_Memory, Memory_Import, Import_Init}
+# =============================================================================
+
 # ---
 # domain: D-Memory
 # layer: unit test
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 import sys
 import types
 from pathlib import Path
 
 import pytest
+
+from tests.unit.bootstrap import load_module_from_path
 
 
 def _assert_module_fails_fast(
@@ -36,14 +56,13 @@ def _assert_module_fails_fast(
     monkeypatch.delitem(sys.modules, module_name, raising=False)
     monkeypatch.setattr("builtins.__import__", _failing_import)
 
-    spec = importlib.util.spec_from_file_location(module_name, module_path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    monkeypatch.setitem(sys.modules, module_name, module)
-
-    with pytest.raises(RuntimeError, match=expected_message):
-        spec.loader.exec_module(module)  # type: ignore[union-attr]
+    try:
+        with pytest.raises(RuntimeError, match=expected_message):
+            load_module_from_path(module_name, module_path)
+    finally:
+        # Keep fail-fast tests isolated from later import-coverage checks for this module.
+        if module_name == "nucleus.Z_Microkernel.organs.federated_slo_manager":
+            sys.modules.pop(module_name, None)
 
 
 def _assert_module_imports_without_base_membrane_dependency(
@@ -63,12 +82,8 @@ def _assert_module_imports_without_base_membrane_dependency(
     monkeypatch.delitem(sys.modules, module_name, raising=False)
     monkeypatch.setattr("builtins.__import__", _failing_import)
 
-    spec = importlib.util.spec_from_file_location(module_name, module_path)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    monkeypatch.setitem(sys.modules, module_name, module)
-    spec.loader.exec_module(module)  # type: ignore[union-attr]
+    module = load_module_from_path(module_name, module_path)
+    assert module is not None
 
 
 def test_knowledge_linker_import_fails_fast_when_base_membrane_missing(
@@ -460,14 +475,13 @@ def test_unified_control_plane_import_fails_fast_when_base_membrane_missing(
     )
 
 
-def test_federated_slo_manager_import_fails_fast_when_base_membrane_missing(
+def test_federated_slo_manager_import_does_not_require_base_membrane(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _assert_module_fails_fast(
+    _assert_module_imports_without_base_membrane_dependency(
         monkeypatch,
         module_name="nucleus.Z_Microkernel.organs.federated_slo_manager",
         relative_path="nucleus/Z_Microkernel/organs/federated_slo_manager.py",
-        expected_message="FederatedSLOManager requires BaseMembrane",
     )
 
 

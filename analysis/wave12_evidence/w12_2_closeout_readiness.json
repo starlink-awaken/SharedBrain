@@ -1,0 +1,23 @@
+{
+  "wave": "wave12.2",
+  "todo_id": "w12-2-closeout-readiness",
+  "generated_at": "2026-05-11T10:20:00Z",
+  "readiness_status": "ready",
+  "completed_todos": [
+    "w12-2-kpi-burndown-gate",
+    "w12-2-product-onboarding-stability-check",
+    "w12-2-td002-typing-slice-a"
+  ],
+  "blocking_issues": [],
+  "evidence_files": [
+    "analysis/wave12_evidence/w12_2_kpi_burndown_gate.json",
+    "analysis/wave12_evidence/product_onboarding_stability_check.json",
+    "analysis/wave12_evidence/td002_typing_hotspots_current.json",
+    "analysis/wave12_evidence/next_wave_backlog.json"
+  ],
+  "recommended_next_wave_trigger": {
+    "decision": "trigger_wave12_3_on_or_after_2026-05-25",
+    "rationale": "All Wave12.2 closeout prerequisites are marked done and KPI gate passed via waiver with owner/date.",
+    "source": "analysis/wave12_evidence/w12_2_kpi_burndown_gate.json"
+  }
+}

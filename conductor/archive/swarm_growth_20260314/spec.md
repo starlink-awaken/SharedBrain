@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: SharedBrain 全域进阶 — 群体智能、主权审计与神经生长 (Swarm & Growth)
 
 ## 1. Overview

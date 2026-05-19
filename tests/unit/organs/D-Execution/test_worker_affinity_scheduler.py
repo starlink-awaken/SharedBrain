@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
@@ -10,8 +12,16 @@ Version: 1.0.0
 Authority: organs/D-Execution/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Worker Affinity Scheduler ≡ Test
+# 内涵 ≝ {Test, Worker, Affinity, Scheduler}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestWorkerAffinityScheduler)}
+# 功能 ⊢ {Test_Worker, Worker_Affinity, Affinity_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import threading
 import unittest

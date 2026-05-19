@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,22 +11,34 @@ Summary: D-Gateway owned BOS-URI registration seam for URIRouter gateway routes.
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
-from typing import Any
+from typing import Protocol
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
 
-def register_gateway_routes(router: Any) -> None:
+class _GatewayRouter(Protocol):
+    def register(self, domain: str, route: str, handler: object) -> None: ...
+
+
+def register_gateway_routes(router: _GatewayRouter) -> None:
     """Register all gateway endpoints locally to avoid direct import coupling."""
 
-    async def _p2p_handler(uri: str, params: dict | None = None) -> Any:
+    async def _p2p_handler(uri: str, params: dict | None = None) -> object:
         try:
             p2p_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
             p2p = p2p_module.get_p2p()
@@ -53,7 +67,7 @@ def register_gateway_routes(router: Any) -> None:
             _log.error(f"[D-Gateway URI] p2p_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _federation_handler(uri: str, params: dict | None = None) -> Any:
+    async def _federation_handler(uri: str, params: dict | None = None) -> object:
         try:
             federation_module = importlib.import_module("organs.D_Gateway.organs.federation_router")
             router_instance = federation_module.FederationRouter()
@@ -74,7 +88,7 @@ def register_gateway_routes(router: Any) -> None:
             _log.error(f"[D-Gateway URI] federation_handler error: {exc}")
             return {"status": "error", "message": str(exc)}
 
-    async def _swarm_handler(uri: str, params: dict | None = None) -> Any:
+    async def _swarm_handler(uri: str, params: dict | None = None) -> object:
         try:
             p2p_module = importlib.import_module("organs.D_Gateway.organs.p2p_discovery")
             p2p = p2p_module.get_p2p()
@@ -88,7 +102,7 @@ def register_gateway_routes(router: Any) -> None:
             return {"status": "error", "message": str(exc)}
 
     # ── [Omega] Federated Healing Coordinator ─────────────────────────────
-    async def _healing_handler(uri: str, params: dict | None = None) -> Any:
+    async def _healing_handler(uri: str, params: dict | None = None) -> object:
         """Routes to FederatedHealingCoordinator via BaseMembrane.call()."""
         try:
             mod = importlib.import_module(
@@ -111,7 +125,7 @@ def register_gateway_routes(router: Any) -> None:
             _log.error("[D-Gateway URI] healing_handler error: %s", exc)
             return {"status": "error", "message": str(exc)}
 
-    async def _memory_handler(uri: str, params: dict | None = None) -> Any:
+    async def _memory_handler(uri: str, params: dict | None = None) -> object:
         """Handle bos://gateway/memory/* actions - memory sync operations.
 
         通过 EventBus 解耦，直接发布事件而非直接导入 D-Memory。
@@ -213,7 +227,7 @@ def register_gateway_routes(router: Any) -> None:
     router.register("gateway", "memory/status", _memory_handler)
 
     # ── [v1.4] Memory Flow Tracker ─────────────────────────────────────────────
-    async def _flow_handler(uri: str, params: dict | None = None) -> Any:
+    async def _flow_handler(uri: str, params: dict | None = None) -> object:
         """Handle bos://gateway/memory/flow/* actions - memory flow monitoring."""
         try:
             from organs.D_Memory.organs.holo_memory import HoloMemory

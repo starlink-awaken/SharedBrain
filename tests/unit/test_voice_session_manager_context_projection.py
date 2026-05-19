@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: tests/unit
 Summary: "Voice session join-point tests for continuity context projection."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Voice Session Manager Context Projection ≡ Test
+# 内涵 ≝ {Test, Voice, Session, Manager, Context, Projection}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestVoiceSessionManagerContextProjection)}
+# 功能 ⊢ {Test_Voice, Voice_Session, Session_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from types import SimpleNamespace
 from unittest.mock import patch

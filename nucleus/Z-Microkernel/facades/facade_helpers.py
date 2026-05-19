@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Facade Helpers ≡ Module
+# 内涵 ≝ {Facade, Helpers}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, FacadeHelpers)}
+# 功能 ⊢ {Facade_Helpers, Init_Facade, Validate_Helpers}
+# =============================================================================
+
 """
 ---
 Type: Infrastructure
@@ -12,7 +32,6 @@ Provides helper functions for common facade usage patterns
 to reduce boilerplate code in organs.
 """
 
-from __future__ import annotations
 
 import functools
 import logging

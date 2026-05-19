@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L0
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Market Config ≡ Test
+# 内涵 ≝ {Test, Market, Config}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMarketConfig)}
+# 功能 ⊢ {Test_Market, Market_Config, Config_Init}
+# =============================================================================
+
 import json
 from unittest.mock import patch
 

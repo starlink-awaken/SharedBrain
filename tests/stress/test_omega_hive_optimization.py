@@ -5,8 +5,18 @@ Status: ACTIVE
 Version: 1.1.0
 Layer: Cross-Node
 Summary: 'Hive Market Optimization Test: Verifying anti-starvation and dynamic pricing.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Omega Hive Optimization ≡ Test
+# 内涵 ≝ {Test, Omega, Hive, Optimization}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestOmegaHiveOptimization)}
+# 功能 ⊢ {Test_Omega, Omega_Hive, Hive_Init}
+# =============================================================================
+
 
 import asyncio
 from unittest.mock import patch

@@ -229,4 +229,4 @@ If you learn something useful:
 
 ---
 
-*Next: See [COMMUNICATION.md](COMMUNICATION.md) for communication protocols*
+*Next: See [TOOLS.md](TOOLS.md) for operational protocols*

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,7 +27,6 @@ Summary: 'Authority chain verification and event ripple emission for B-OS physic
 #   2. emit_ripple(path, event)     — 将一次物理写操作广播为系统事件，写入事件日志。
 # 层级: L3 (微内核原语)，仅供 SyscallGateway / CapabilityMesh / WorkerOrchestrator 调用。
 
-from __future__ import annotations
 
 import json
 import logging

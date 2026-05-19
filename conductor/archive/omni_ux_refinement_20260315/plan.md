@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 全域体验升维与架构淬炼 (Omni-UX & Architecture Refinement)
 
 ## Phase 1: 基础设施层与 Lifecycle 淬炼 (Daemon & Init)

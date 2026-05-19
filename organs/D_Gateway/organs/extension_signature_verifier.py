@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -12,7 +14,6 @@ Authority: organs/D-Gateway/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -81,7 +82,7 @@ class ExtensionSignatureVerifier(BaseMembrane):
     TRUST_STORE_PATH = Path("config/trust_store")
     ALGORITHMS = ["ed25519", "rsa-pss-sha256"]
 
-    def __init__(self, trust_store_path: Path | None = None):
+    def __init__(self, trust_store_path: Path | None = None) -> None:
         super().__init__(
             metadata_path="organs/D-Gateway/organs/extension_signature_verifier.py"
         )

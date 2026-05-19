@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Mcp Client ≡ Test
+# 内涵 ≝ {Test, Mcp, Client}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestMcpClient)}
+# 功能 ⊢ {Test_Mcp, Mcp_Client, Client_Init}
+# =============================================================================
+
 from unittest.mock import AsyncMock, patch
 
 import pytest

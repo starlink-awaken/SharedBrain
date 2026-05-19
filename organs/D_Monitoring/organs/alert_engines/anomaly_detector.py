@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Anomaly Detector ≡ Module
+# 内涵 ≝ {Anomaly, Detector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AnomalyDetector)}
+# 功能 ⊢ {Anomaly_Detector, Init_Anomaly, Validate_Detector}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -19,7 +39,6 @@ Provides intelligent anomaly detection capabilities:
 - Adaptive baseline computation
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -197,7 +216,7 @@ class AnomalyDetector(BaseMembrane):
         with managed_connection(sqlite3.connect(self._db_path)) as conn:
             conn.executescript(_DDL)
 
-    def _conn(self):
+    def _conn(self) -> object:
         """Get a managed database connection."""
         return managed_connection(sqlite3.connect(self._db_path))
 

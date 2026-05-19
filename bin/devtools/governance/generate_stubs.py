@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Generate Stubs ≡ Module
+# 内涵 ≝ {Generate, Stubs}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, GenerateStubs)}
+# 功能 ⊢ {Generate_Stubs, Init_Generate, Validate_Stubs}
+# =============================================================================
+
 import subprocess
 from pathlib import Path
 

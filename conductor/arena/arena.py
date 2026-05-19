@@ -10,6 +10,15 @@ Layer: L3
 Summary: Backward-compatible import shim for the arena harness now owned by D-Execution
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Arena ≡ Module
+# 内涵 ≝ {Arena}
+# 外延 ≝ {e | e ∈ Conductor ∧ implements(e, Arena)}
+# 功能 ⊢ {Init_Arena, Execute_Arena, Validate_Arena}
+# =============================================================================
+
 
 try:
     from organs.D_Execution.organs.arena_harness import (

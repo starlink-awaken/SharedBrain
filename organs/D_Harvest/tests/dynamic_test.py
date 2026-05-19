@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dynamic Test ≡ Test
+# 内涵 ≝ {Dynamic, Test}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DynamicTest)}
+# 功能 ⊢ {Dynamic_Test, Init_Dynamic, Validate_Test}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Dynamic import test for D-Harvest components
@@ -13,9 +32,10 @@ import asyncio
 import importlib.util
 import sys
 from pathlib import Path
+from types import ModuleType
 
 
-def import_module_from_path(module_name, file_path):
+def import_module_from_path(module_name: str, file_path: Path) -> ModuleType:
     """Import a module from a file path"""
     spec = importlib.util.spec_from_file_location(module_name, file_path)
     if spec is None:
@@ -27,7 +47,7 @@ def import_module_from_path(module_name, file_path):
     return module
 
 
-async def test_harvest_cycle():
+async def test_harvest_cycle() -> bool:
     """Test complete harvest cycle using dynamic imports"""
 
     # Import modules dynamically - fix path calculation
@@ -76,7 +96,7 @@ async def test_harvest_cycle():
     return True
 
 
-async def test_quality_gate():
+async def test_quality_gate() -> bool:
     """Test quality gate with dynamic imports"""
 
     project_root = Path(__file__).parent.parent.parent.parent
@@ -107,7 +127,7 @@ async def test_quality_gate():
     return len(validated) > 0
 
 
-async def main():
+async def main() -> int:
     """Run all tests"""
     print("=" * 60)
     print("🧪 D-Harvest Component Tests")

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Swarm State Store ≡ Module
+# 内涵 ≝ {Swarm, State, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SwarmStateStore)}
+# 功能 ⊢ {Swarm_State, State_Store, Store_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
@@ -5,7 +25,6 @@
 # ---
 """SQLite WAL-based persistence for swarm worker state."""
 
-from __future__ import annotations
 
 import json
 import logging

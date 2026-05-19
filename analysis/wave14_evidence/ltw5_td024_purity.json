@@ -1,0 +1,69 @@
+{
+  "todo_id": "ltw5-lane-td024-purity",
+  "wave": "wave14",
+  "lane": "LTW5",
+  "batch": "bounded residual remediation",
+  "goal": "Remove remaining import-time environment/path side effects in a safe, bounded script set and extend purity guards.",
+  "offenders_selected": [
+    {
+      "file": "scripts/update_coffee_consensus.py",
+      "residual": "module-scope sys.path.append(...) and import-time FactGraph import"
+    },
+    {
+      "file": "scripts/verify_coffee_consensus.py",
+      "residual": "module-scope sys.path.append(...) and import-time FactGraph import"
+    },
+    {
+      "file": "scripts/update_source_reputation.py",
+      "residual": "module-scope sys.path.append(...) and import-time ReputationLedger import"
+    },
+    {
+      "file": "scripts/verify_knowledge_injection.py",
+      "residual": "module-scope sys.path.append(...) and import-time FactGraph import"
+    }
+  ],
+  "changes": [
+    {
+      "file": "scripts/update_coffee_consensus.py",
+      "before": "mutated sys.path at import time and imported FactGraph at module scope",
+      "after": "uses bootstrap loader pattern; calls ensure_project_root_on_sys_path() in main(); imports FactGraph in main()"
+    },
+    {
+      "file": "scripts/verify_coffee_consensus.py",
+      "before": "mutated sys.path at import time and imported FactGraph at module scope",
+      "after": "uses bootstrap loader pattern; calls ensure_project_root_on_sys_path() in main(); imports FactGraph in main()"
+    },
+    {
+      "file": "scripts/update_source_reputation.py",
+      "before": "mutated sys.path at import time and imported ReputationLedger at module scope",
+      "after": "uses bootstrap loader pattern; calls ensure_project_root_on_sys_path() in main(); imports ReputationLedger in main()"
+    },
+    {
+      "file": "scripts/verify_knowledge_injection.py",
+      "before": "mutated sys.path at import time and imported FactGraph at module scope",
+      "after": "uses bootstrap loader pattern; calls ensure_project_root_on_sys_path() in main(); imports FactGraph in main()"
+    },
+    {
+      "file": "tests/unit/bin/test_scripts_env_purity.py",
+      "before": "covered DB/FS import-time side effects and bootstrap-invocation checks for prior batches",
+      "after": "adds test_td024_batch_d_scripts_avoid_import_time_sys_path_mutation guarding selected scripts against module-scope sys.path.append"
+    }
+  ],
+  "validation": {
+    "focused_pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_scripts_env_purity.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no",
+      "status": "pass",
+      "result": "4 passed in 0.09s"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check scripts/update_coffee_consensus.py scripts/verify_coffee_consensus.py scripts/update_source_reputation.py scripts/verify_knowledge_injection.py tests/unit/bin/test_scripts_env_purity.py",
+      "status": "pass",
+      "result": "All checks passed"
+    },
+    "full_unit": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --continue-on-collection-errors --tb=no",
+      "status": "pass",
+      "result": "14327 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed in 693.50s (0:11:33)"
+    }
+  }
+}

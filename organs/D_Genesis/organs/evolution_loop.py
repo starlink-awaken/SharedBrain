@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,8 +17,16 @@ Tags:
 - audit
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Loop ≡ Module
+# 内涵 ≝ {Evolution, Loop}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, EvolutionLoop)}
+# 功能 ⊢ {Evolution_Loop, Init_Evolution, Validate_Loop}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 import difflib
@@ -67,7 +77,7 @@ def _load_harvest_bridge_class() -> type[Any] | None:
 class LLMProvider(Protocol):
     """Protocol for pluggable LLM provider interface."""
 
-    def call(self, prompt: str, **kwargs: Any) -> dict[str, Any]: ...
+    def call(self, prompt: str, **kwargs: object) -> dict[str, Any]: ...
 
 
 # ---------------------------------------------------------------------------

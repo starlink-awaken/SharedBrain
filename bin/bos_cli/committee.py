@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
 """bos committee — Committee management CLI for B-OS governance.
 
 Commands
@@ -8,7 +19,6 @@ bos committee info <domain>     show roles and responsibilities
 bos committee deliberate        run a deliberation template
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

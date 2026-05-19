@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # D-*/organs 架构重组详细计划 (v2)
 
 ## Context

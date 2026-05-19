@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Worker Billing ≡ Worker
+# 内涵 ≝ {Worker, Billing}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, WorkerBilling)}
+# 功能 ⊢ {Worker_Billing, Init_Worker, Validate_Billing}
+# =============================================================================
+
 # ---
 # domain: D-Economy
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import sqlite3

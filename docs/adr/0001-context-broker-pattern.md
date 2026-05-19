@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ADR-0001: Context Broker Pattern (bos:// URI Routing)
 
 **状态:** Accepted  
@@ -77,6 +82,6 @@ result = await broker.call("bos://D-Memory/store/get", {"key": "..."})
 
 ## 参考
 
-- [BOS URI Specification](../../docs/60-api/bos-uri-spec.md)
-- [Migration Guide](../../docs/40-operations/broker-migration.md)
+- BOS URI Specification
+- Migration Guide
 - [PR #123: Implement Context Broker](https://github.com/starlink-awaken/SharedBrain/pull/123)

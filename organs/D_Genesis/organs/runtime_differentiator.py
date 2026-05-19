@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,8 +17,16 @@ Tags:
 - specialization
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Runtime Differentiator ≡ Module
+# 内涵 ≝ {Runtime, Differentiator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RuntimeDifferentiator)}
+# 功能 ⊢ {Runtime_Differentiator, Init_Runtime, Validate_Differentiator}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import operator
@@ -157,7 +167,7 @@ class RuntimeDifferentiator:
         self,
         organ_id: str,
         spec: OrganSpecialization,
-        organ_instance: Any = None,
+        organ_instance: object | None = None,
     ) -> bool:
         """Apply *spec* to an organ, storing original config for rollback.
 
@@ -193,7 +203,7 @@ class RuntimeDifferentiator:
             logger.info("Applied specialization %r to organ %s", spec.name, organ_id)
             return True
 
-    def rollback(self, organ_id: str, organ_instance: Any = None) -> bool:
+    def rollback(self, organ_id: str, organ_instance: object | None = None) -> bool:
         """Revert *organ_id* to its pre-specialization state."""
         with self._lock:
             spec = self._specializations.pop(organ_id, None)
@@ -242,7 +252,7 @@ class RuntimeDifferentiator:
         self,
         organ_id: str,
         context: RuntimeContext,
-        organ_instance: Any = None,
+        organ_instance: object | None = None,
     ) -> dict[str, Any]:
         """Evaluate → apply (if triggered) → return summary."""
         spec = self.evaluate(organ_id, context)

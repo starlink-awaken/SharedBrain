@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import ast
 import json
@@ -14,14 +16,13 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -64,7 +65,7 @@ class SemanticCompilerV3(BaseMembrane):
             "edges": [],
         }
 
-    def compile_workspace(self):
+    def compile_workspace(self) -> None:
         _log.info("📑 [Compiler v3.0] 启动全域语义图谱编译 (Multi-Layer Mode)...")
 
         # 1. 物理结构扫描 (Structural Layer)
@@ -91,7 +92,7 @@ class SemanticCompilerV3(BaseMembrane):
             f"✅ [Compiler v3.0] 编译完成。节点: {len(self.graph['nodes'])}, 关系: {len(self.graph['edges'])}"
         )
 
-    def _scan_structure(self):
+    def _scan_structure(self) -> None:
         """建立 FS 层级关系"""
         for p in self.root.rglob("*"):
             if ".git" in str(p) or "__pycache__" in str(p):
@@ -112,7 +113,7 @@ class SemanticCompilerV3(BaseMembrane):
                 parent_rel = str(p.parent.relative_to(self.root))
                 self.graph["edges"].append({"from": parent_rel, "to": node_id, "type": "CONTAINS"})
 
-    def _parse_python_logic(self, p: Path, node: dict):
+    def _parse_python_logic(self, p: Path, node: dict[str, object]) -> None:
         rel_path = str(p.relative_to(self.root))
         try:
             content = p.read_text(errors="ignore")
@@ -161,7 +162,7 @@ class SemanticCompilerV3(BaseMembrane):
                 return line.strip("# ").strip()
         return ""
 
-    def _parse_markdown_meta(self, p: Path, node: dict):
+    def _parse_markdown_meta(self, p: Path, node: dict[str, object]) -> None:
         content = p.read_text(errors="ignore")
         node["summary"] = self._extract_summary(content)
 
@@ -172,7 +173,7 @@ class SemanticCompilerV3(BaseMembrane):
                 {"from": str(p.relative_to(self.root)), "to": link, "type": "REFERENCES"}
             )
 
-    def _add_dependency(self, source: str, module_name: str):
+    def _add_dependency(self, source: str, module_name: str) -> None:
         # 简单启发式：如果是项目内模块
         module_name.replace(".", "/") + ".py"
         self.graph["edges"].append(

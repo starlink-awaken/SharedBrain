@@ -1,18 +1,21 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 from abc import ABC, abstractmethod
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
-from typing import Any
+from typing import TypedDict
 
 from organs.D_Memory.organs.storage_dal import SQLiteRelationalProvider
 
@@ -46,6 +49,17 @@ Authority: organs/D-Memory/AGENTS.md
 _log = logging.getLogger(__name__)
 
 
+class RoleRuntimeStatePayload(TypedDict):
+    role_id: str
+    current_worker: str | None
+    current_task_id: str | None
+    session_id: str | None
+    last_active: str
+    binding_strategy: str
+    accumulated_load: float
+    version: int
+
+
 @dataclass
 class RoleRuntimeState:
     """
@@ -70,7 +84,7 @@ class RoleRuntimeState:
     accumulated_load: float = 0.0
     version: int = 1  # 用于乐观锁
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> RoleRuntimeStatePayload:
         return {
             "role_id": self.role_id,
             "current_worker": self.current_worker,
@@ -83,32 +97,60 @@ class RoleRuntimeState:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> RoleRuntimeState:
-        last_active = data["last_active"]
-        if isinstance(last_active, str):
-            if last_active.endswith("Z"):
-                last_active = datetime.fromisoformat(last_active.replace("Z", "+00:00"))
-            elif "+" in last_active or last_active.count("-") > 2:
-                last_active = datetime.fromisoformat(last_active)
+    def from_dict(cls, data: Mapping[str, object]) -> RoleRuntimeState:
+        role_id_raw = data.get("role_id")
+        if not isinstance(role_id_raw, str):
+            raise TypeError("role_id must be a string")
+
+        last_active_raw = data.get("last_active")
+        if isinstance(last_active_raw, str):
+            if last_active_raw.endswith("Z"):
+                last_active = datetime.fromisoformat(last_active_raw.replace("Z", "+00:00"))
+            elif "+" in last_active_raw or last_active_raw.count("-") > 2:
+                last_active = datetime.fromisoformat(last_active_raw)
             else:
-                last_active = datetime.fromisoformat(last_active).replace(tzinfo=UTC)
+                last_active = datetime.fromisoformat(last_active_raw).replace(tzinfo=UTC)
+        elif isinstance(last_active_raw, datetime):
+            last_active = last_active_raw
+        else:
+            raise TypeError("last_active must be an ISO timestamp string or datetime")
+
+        current_worker_raw = data.get("current_worker")
+        current_task_id_raw = data.get("current_task_id")
+        session_id_raw = data.get("session_id")
+        binding_strategy_raw = data.get("binding_strategy", "on_demand")
+        accumulated_load_raw = data.get("accumulated_load", 0.0)
+        version_raw = data.get("version", 1)
+
+        if current_worker_raw is not None and not isinstance(current_worker_raw, str):
+            raise TypeError("current_worker must be a string or None")
+        if current_task_id_raw is not None and not isinstance(current_task_id_raw, str):
+            raise TypeError("current_task_id must be a string or None")
+        if session_id_raw is not None and not isinstance(session_id_raw, str):
+            raise TypeError("session_id must be a string or None")
+        if not isinstance(binding_strategy_raw, str):
+            raise TypeError("binding_strategy must be a string")
+        if not isinstance(accumulated_load_raw, int | float):
+            raise TypeError("accumulated_load must be numeric")
+        if not isinstance(version_raw, int):
+            raise TypeError("version must be an int")
 
         return cls(
-            role_id=data["role_id"],
-            current_worker=data.get("current_worker"),
-            current_task_id=data.get("current_task_id"),
-            session_id=data.get("session_id"),
+            role_id=role_id_raw,
+            current_worker=current_worker_raw,
+            current_task_id=current_task_id_raw,
+            session_id=session_id_raw,
             last_active=last_active,
-            binding_strategy=data.get("binding_strategy", "on_demand"),
-            accumulated_load=data.get("accumulated_load", 0.0),
-            version=data.get("version", 1),
+            binding_strategy=binding_strategy_raw,
+            accumulated_load=float(accumulated_load_raw),
+            version=version_raw,
         )
 
     def is_active(self) -> bool:
         """检查是否有活跃的会话"""
         return self.session_id is not None and self.current_worker is not None
 
-    def clear(self):
+    def clear(self) -> None:
         """清空运行时状态"""
         self.current_worker = None
         self.current_task_id = None
@@ -154,7 +196,7 @@ class RoleRuntimeStateStorage(ABC):
 class InMemoryRoleRuntimeStateStorage(RoleRuntimeStateStorage):
     """内存版运行时状态存储"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._states: dict[str, RoleRuntimeState] = {}
 
     def get(self, role_id: str) -> RoleRuntimeState | None:
@@ -183,13 +225,13 @@ class InMemoryRoleRuntimeStateStorage(RoleRuntimeStateStorage):
 class SQLiteRoleRuntimeStateStorage(RoleRuntimeStateStorage):
     """基于 SQLite 的角色运行时状态持久化存储"""
 
-    def __init__(self, db_path: str = "data/db/organs/memory/role_state.db"):
+    def __init__(self, db_path: str = "data/db/organs/memory/role_state.db") -> None:
         import os
 
         self.db_path = os.path.abspath(os.path.join(os.environ.get("BOS_ROOT", "."), db_path))
         self._init_db()
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         from nucleus.Z_Microkernel.infrastructure.storage.persistence_provider import (
             PersistenceProvider,
         )
@@ -284,7 +326,7 @@ class RoleCheckpointStorage:
         role_checkpoints(id TEXT PK, role_id TEXT, state_json TEXT, created_at TEXT)
     """
 
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None) -> None:
         import os
 
         if db_path is None:
@@ -333,7 +375,7 @@ class RoleCheckpointStorage:
             return None
         return RoleRuntimeState.from_dict(json.loads(row["state_json"]))
 
-    def list_checkpoints(self, role_id: str) -> list[dict]:
+    def list_checkpoints(self, role_id: str) -> list[dict[str, str]]:
         """列出某 role 的所有快照（按 created_at 倒序）。"""
         rows = self._provider.fetch_all(
             "SELECT id, role_id, created_at FROM role_checkpoints "
@@ -347,4 +389,5 @@ class RoleCheckpointStorage:
     def delete_checkpoint(self, checkpoint_id: str) -> bool:
         """删除快照；返回是否实际删除。"""
         res = self._provider.execute("DELETE FROM role_checkpoints WHERE id=?", (checkpoint_id,))
-        return res.rowcount > 0
+        rowcount = getattr(res, "rowcount", 0)
+        return isinstance(rowcount, int) and rowcount > 0

@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import importlib
 import logging
@@ -14,7 +16,7 @@ import os
 import sqlite3
 import time
 import uuid
-from typing import Any
+from collections.abc import Callable
 
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
@@ -55,13 +57,13 @@ except ImportError:
         def __init__(self, _name: str) -> None:
             self._name = _name
 
-        def tool(self):  # type: ignore[no-untyped-def]
-            def decorator(func):  # type: ignore[no-untyped-def]
+        def tool(self) -> Callable[[Callable[..., object]], Callable[..., object]]:  # type: ignore[no-untyped-def]
+            def decorator(func: Callable[..., object]) -> Callable[..., object]:  # type: ignore[no-untyped-def]
                 return func
 
             return decorator
 
-        def run(self, *args, **kwargs) -> None:  # type: ignore[no-untyped-def]
+        def run(self, *args: object, **kwargs: object) -> None:  # type: ignore[no-untyped-def]
             raise RuntimeError("mcp[cli] is not installed. Run: pip install 'mcp[cli]>=1.3.0'")
 
 
@@ -82,7 +84,7 @@ def _get_connection(max_retries: int = 5) -> sqlite3.Connection:
             conn.execute("PRAGMA busy_timeout=30000")
             conn.isolation_level = None  # Set to None to execute PRAGMA
             try:
-                conn.execute("PRAGMA journal_mode=DELETE")
+                conn.execute("PRAGMA journal_mode=WAL")
             except sqlite3.OperationalError:
                 pass  # Ignore if already in other mode
             conn.isolation_level = ""  # Restore autocommit
@@ -115,7 +117,7 @@ def _get_connection(max_retries: int = 5) -> sqlite3.Connection:
     raise sqlite3.OperationalError(f"Database locked after {max_retries} retries")
 
 
-def _load_cross_domain_attr(module_path: str, attr_name: str) -> Any:
+def _load_cross_domain_attr(module_path: str, attr_name: str) -> object:
     """Load a cross-organ attribute lazily while preserving import-safe failures."""
     try:
         module = importlib.import_module(module_path)
@@ -124,7 +126,7 @@ def _load_cross_domain_attr(module_path: str, attr_name: str) -> Any:
         raise ImportError(f"Unable to load {attr_name} from {module_path}") from exc
 
 
-def _load_optional_cross_domain_attr(module_path: str, attr_name: str) -> Any | None:
+def _load_optional_cross_domain_attr(module_path: str, attr_name: str) -> object | None:
     try:
         return _load_cross_domain_attr(module_path, attr_name)
     except ImportError:
@@ -207,7 +209,7 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
 
 
 # [PB-5] Lazy import — avoid cross-organ module-level coupling.
-def _get_global_forge() -> Any | None:
+def _get_global_forge() -> object | None:
     """Lazy import to avoid cross-organ coupling with D-Genesis."""
     return _load_optional_cross_domain_attr(
         "organs.D_Genesis.organs.evolution_forge",
@@ -636,13 +638,13 @@ def run(transport: str = "stdio", port: int | None = None) -> None:
 if __name__ == "__main__":
     import argparse
 
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except (ImportError, ModuleNotFoundError):
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except (ImportError, ModuleNotFoundError):
 
-    class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
-            pass
+        class BaseMembrane:  # type: ignore[no-redef]
+            def __init__(self, *args: object, **kwargs: object) -> None:
+                pass
 
     parser = argparse.ArgumentParser(description="B-OS MCP Server")
     parser.add_argument(

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,10 +9,20 @@ Authority: nucleus/Z-Microkernel/infrastructure/bos_daemon/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Daemon Api Compat ≡ Test
+# 内涵 ≝ {Test, Daemon, Api, Compat}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestDaemonApiCompat)}
+# 功能 ⊢ {Test_Daemon, Daemon_Api, Api_Init}
+# =============================================================================
 
-from __future__ import annotations
 
-from fastapi.testclient import TestClient
+
+import pytest
+
+TestClient = pytest.importorskip("fastapi.testclient").TestClient
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import api as daemon_api
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import control_plane as daemon_control_plane
@@ -1578,6 +1590,52 @@ def test_approval_pending_show_returns_specific_proposal(monkeypatch):
     assert payload["proposal"]["ownership"]["runtime_owner"].endswith(
         "infrastructure/bos_daemon/control_plane.py"
     )
+
+
+def test_approval_pending_show_ignores_non_queued_and_non_proposal_records(monkeypatch):
+    bridge = DurableMessageBridge(EventStore())
+    monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+
+    queued_record, _ = bridge.stage_delivery(
+        source_id="governance:hive-federation",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={
+            "proposal_id": "proposal-hidden-1",
+            "work_id": "gate:bos://hive/federate/init_round",
+            "requested_by": "governance:hive-federation",
+            "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+            "created_at": "2026-03-30T00:00:00+00:00",
+            "payload": {
+                "uri": "bos://hive/federate/init_round",
+                "params": {"participant_twin_ids": ["family-alpha", "family-beta"]},
+                "approval_type": "governance",
+                "governance_scope": "cluster",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            },
+            "approval_required": True,
+        },
+    )
+    bridge.ack_delivery(
+        message_id=queued_record["message_id"],
+        target_id="governance:approval-router",
+    )
+    bridge.stage_delivery(
+        source_id="governance:hive-federation",
+        target_id="governance:approval-router",
+        topic="control_plane.decisions",
+        payload={
+            "proposal_id": "proposal-hidden-1",
+            "outcome": "approved",
+        },
+    )
+
+    client = TestClient(daemon_api.app)
+    response = client.get("/approval/pending/proposal-hidden-1")
+
+    payload = response.json()
+    assert response.status_code == 404
+    assert payload["error"]["code"] == "proposal_not_found"
 
 
 def test_approval_pending_lists_memory_proposal_metadata(monkeypatch):

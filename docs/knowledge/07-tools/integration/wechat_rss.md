@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 微信公众号 RSS 订阅方案汇总
 
 ## 核心观点

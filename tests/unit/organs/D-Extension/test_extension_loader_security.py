@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Security seam regression coverage for extension loading and validation.
 Authority: tests/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Extension Loader Security ≡ Test
+# 内涵 ≝ {Test, Extension, Loader, Security}
+# 外延 ≝ {e | e ∈ D-Extension ∧ implements(e, TestExtensionLoaderSecurity)}
+# 功能 ⊢ {Test_Extension, Extension_Loader, Loader_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from organs.D_Extension.organs.core import extension_loader as loader_module
 from organs.D_Immunity.organs.extension_security_validator import (

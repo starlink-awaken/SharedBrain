@@ -1,0 +1,13 @@
+{
+  "id": "ecos-recovery-fail-1778689482",
+  "topic": "state.changed",
+  "publisher": "SSB_CLIENT",
+  "payload": "{\"summary\": \"---\", \"detail\": \"---\\nfail_id: FAIL-2026-05-14-003\\ndate: \\\"2026-05-14\\\"\\nseverity: LOW\\ndomain: 执行\\nstatus: OPEN\\nreported_by: TEST\\n---\\n\\n# Test failure for SSB validation\\n\\n## 失败描述\\n\\nThis is a test failure.\\n\\n## 相关文档\\n\\n- 关联 Event: 4ab2c46d-c55d-4551-88a0-5a6842d3853f\\n\", \"payload\": \"{\\\"summary\\\": \\\"---\\\", \\\"detail\\\": \\\"---\\\\nfail_id: FAIL-2026-05-14-003\\\\ndate: \\\\\\\"2026-05-14\\\\\\\"\\\\nseverity: LOW\\\\ndomain: 执行\\\\nstatus: OPEN\\\\nreported_by: TEST\\\\n---\\\\n\\\\n# Test failure for SSB validation\\\\n\\\\n## 失败描述\\\\n\\\\nThis is a test failure.\\\\n\\\\n## 相关文档\\\\n\\\\n- 关联 Event: 4ab2c46d-c55d-4551-88a0-5a6842d3853f\\\\n\\\", \\\"risk_level\\\": \\\"MED\\\", \\\"action_required\\\": \\\"NONE\\\"}\", \"ecos_seq\": 8, \"ecos_timestamp\": \"2026-05-14T00:24:42.038512+08:00\"}",
+  "published_at": "2026-05-14T00:24:42.038512+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "recovery-fail-1778689482"
+  }
+}

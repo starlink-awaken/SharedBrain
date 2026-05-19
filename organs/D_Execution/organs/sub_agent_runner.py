@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'SubAgentRunner: Orchestrates the parallel execution of specialized sub-tasks.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sub Agent Runner ≡ Agent
+# 内涵 ≝ {Sub, Agent, Runner}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SubAgentRunner)}
+# 功能 ⊢ {Sub_Agent, Agent_Runner, Runner_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import inspect

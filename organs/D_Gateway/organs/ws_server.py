@@ -46,7 +46,7 @@ else:
     Subprotocol: TypeAlias = str
 
 
-def _missing_serve(*args: Any, **kwargs: Any) -> NoReturn:
+def _missing_serve(*args: object, **kwargs: object) -> NoReturn:
     raise RuntimeError("websockets library not installed")
 
 
@@ -72,7 +72,7 @@ else:
     except ImportError:
 
         class BaseMembraneBase:
-            def __init__(self, *args: Any, **kwargs: Any) -> None:
+            def __init__(self, *args: object, **kwargs: object) -> None:
                 pass
 
 

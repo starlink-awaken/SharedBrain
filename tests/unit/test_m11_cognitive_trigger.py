@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M11 Cognitive Trigger ≡ Test
+# 内涵 ≝ {Test, M11, Cognitive, Trigger}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM11CognitiveTrigger)}
+# 功能 ⊢ {Test_M11, M11_Cognitive, Cognitive_Init}
+# =============================================================================
+
 """
 Unit tests for CognitiveTrigger — M11 Monitor→CognitiveLoop bridge.
 
@@ -9,7 +29,6 @@ Tests cover:
 - Idempotent attach (calling twice doesn't double-trigger)
 """
 
-from __future__ import annotations
 
 import time
 from unittest.mock import MagicMock, patch

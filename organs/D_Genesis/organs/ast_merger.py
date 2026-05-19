@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'Safe Python AST-level code merger with rollback support for autonomous evolution.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ast Merger ≡ Module
+# 内涵 ≝ {Ast, Merger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AstMerger)}
+# 功能 ⊢ {Ast_Merger, Init_Ast, Validate_Merger}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 import difflib

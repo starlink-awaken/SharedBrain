@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # AutoHarness：自动生成Harness代码让小模型超越大模型
 
 来源: https://zhuanlan.zhihu.com/p/2016839356833341880

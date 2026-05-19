@@ -1,0 +1,35 @@
+{
+  "wave": "wave-13",
+  "lane": "lane-f",
+  "task": "w13-lane-f-ops-gov-workflow-productization-b",
+  "batch": "B",
+  "focus": "Ops/governance/workflow productized command journey closure",
+  "changes": {
+    "docs_updated": [
+      "docs/03-operations/ops-governance-workflow.md",
+      "docs/40-operations/46-runbook.md",
+      "docs/40-operations/47-ops-governance-workflow.md"
+    ],
+    "tests_updated": [
+      "tests/unit/test_public_docs_quality.py"
+    ]
+  },
+  "productization_outcomes": [
+    "Canonical workflow now explicitly links canonical and compatibility runbook/workflow surfaces.",
+    "Canonical workflow includes executable command chain for incident/governance closure.",
+    "Compatibility docs explicitly route operators back to canonical runbook/workflow."
+  ],
+  "validation": {
+    "commands": [
+      {
+        "cmd": ".venv/bin/python -m pytest tests/unit/test_public_docs_quality.py -q",
+        "status": "pass",
+        "evidence": "5 passed"
+      },
+      {
+        "cmd": ".venv/bin/ruff check tests/unit/test_public_docs_quality.py",
+        "status": "pass"
+      }
+    ]
+  }
+}

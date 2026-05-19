@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Crystallization Gate ≡ Module
+# 内涵 ≝ {Crystallization, Gate}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CrystallizationGate)}
+# 功能 ⊢ {Crystallization_Gate, Init_Crystallization, Validate_Gate}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -28,7 +48,6 @@ CrystallizationGate ≝ Organ
 }
 """
 
-from __future__ import annotations
 
 import logging
 import time
@@ -66,7 +85,7 @@ _CRYSTALLIZATION_GATE_OPERATIONAL_ERRORS = (
     ValueError,
 )
 
-def _get_audit_severity_enum() -> Any | None:
+def _get_audit_severity_enum() -> object | None:
     try:
         module = import_module("organs.D_Governance.organs.audit_trail")
     except (AttributeError, ImportError, ModuleNotFoundError):
@@ -168,10 +187,10 @@ class CrystallizationGate(BaseMembrane):
 
     def __init__(
         self,
-        audit_trail: Any | None = None,
-        archetype_mutator: Any | None = None,
+        audit_trail: object | None = None,
+        archetype_mutator: object | None = None,
         metadata_path: str = __file__,
-    ):
+    ) -> None:
         super().__init__(metadata_path=metadata_path)
         self._audit = audit_trail
         self._mutator = archetype_mutator

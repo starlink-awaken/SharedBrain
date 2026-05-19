@@ -13,6 +13,15 @@ Summary: 'DocEvolutionHelper — creates structured Markdown documents within th
 Authority: organs/D-Genesis/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Doc Evolution Helper ≡ Module
+# 内涵 ≝ {Doc, Evolution, Helper}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DocEvolutionHelper)}
+# 功能 ⊢ {Doc_Evolution, Evolution_Helper, Helper_Init}
+# =============================================================================
+
 import argparse
 import logging
 from datetime import datetime

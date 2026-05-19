@@ -33,7 +33,6 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import Enum, StrEnum
 from pathlib import Path
-from typing import Any
 
 
 class DecisionStatus(Enum):
@@ -51,7 +50,7 @@ class DecisionResult:
     status: DecisionStatus
     reason: str = ""
     decided_by: str = ""
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 _log = logging.getLogger(__name__)
@@ -108,13 +107,13 @@ class AuditEntry:
     operation_type: OperationType
     actor: str  # User or system that performed the operation
     target: str  # Resource or object affected
-    changes: dict[str, Any]  # What changed
+    changes: dict[str, object]  # What changed
     timestamp: str
     severity: AuditSeverity
-    metadata: dict[str, Any] | None = None  # Additional context
+    metadata: dict[str, object] | None = None  # Additional context
     correlation_id: str | None = None  # Link related operations
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "id": self.id,
             "operation_type": self.operation_type.value,
@@ -138,8 +137,8 @@ class ChangeDelta:
     """Represents a specific change within an audit entry."""
 
     field: str
-    old_value: Any
-    new_value: Any
+    old_value: object
+    new_value: object
 
 
 # ---------------------------------------------------------------------------
@@ -160,7 +159,7 @@ class ComplianceReport:
     critical_events: list[AuditEntry]
     generated_at: str
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "report_id": self.report_id,
             "start_date": self.start_date,
@@ -277,9 +276,9 @@ class AuditTrail:
         operation_type: OperationType,
         actor: str,
         target: str,
-        changes: dict[str, Any],
+        changes: dict[str, object],
         severity: AuditSeverity = AuditSeverity.INFO,
-        metadata: dict[str, Any] | None = None,
+        metadata: dict[str, object] | None = None,
         correlation_id: str | None = None,
     ) -> AuditEntry:
         """Log a governance operation to the audit trail."""
@@ -333,8 +332,8 @@ class AuditTrail:
         actor: str,
         target: str,
         field: str,
-        old_value: Any,
-        new_value: Any,
+        old_value: object,
+        new_value: object,
         severity: AuditSeverity = AuditSeverity.INFO,
         correlation_id: str | None = None,
     ) -> AuditEntry:
@@ -515,7 +514,7 @@ class AuditTrail:
         _log.warning("[AuditTrail] purged %d entries before %s", deleted, before_date)
         return deleted
 
-    def get_statistics(self) -> dict[str, Any]:
+    def get_statistics(self) -> dict[str, object]:
         """Get statistics about the audit trail."""
         with self._connect() as conn:
             total = conn.execute("SELECT COUNT(*) FROM audit_entries").fetchone()[0]
@@ -577,7 +576,7 @@ class AuditTrail:
         )
         return entry.id
 
-    def query_decisions(self, filters: dict[str, Any]) -> list[DecisionResult]:
+    def query_decisions(self, filters: dict[str, object]) -> list[DecisionResult]:
         """Query stored decisions matching the given filters.
 
         Satisfies :meth:`IDecisionAuditor.query_decisions`.

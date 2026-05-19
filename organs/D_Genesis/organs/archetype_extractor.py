@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -18,7 +20,6 @@ Tags:
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -231,7 +232,7 @@ class ArchetypeExtractor(BaseMembrane):
     # ── Core domain logic ────────────────────────────────────────────────────
 
     def generate_fix_patch(
-        self, error_context: str, source_code: str, gateway: Any = None
+        self, error_context: str, source_code: str, gateway: object | None = None
     ) -> dict[str, Any]:
         """Generate a code fix patch for a broken component.
 
@@ -274,7 +275,7 @@ class ArchetypeExtractor(BaseMembrane):
         return {"status": "error", "message": response.get("message")}
 
     def distill_archetype(
-        self, sample_codes: list[str], component_name: str, gateway: Any = None
+        self, sample_codes: list[str], component_name: str, gateway: object | None = None
     ) -> str:
         """Distil a reusable archetype from multiple heterogeneous code samples.
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -9,8 +11,16 @@ Layer: L3
 Summary: "Base vector backend abstractions and vector search result schema."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Base ≡ Module
+# 内涵 ≝ {Base}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Base)}
+# 功能 ⊢ {Init_Base, Execute_Base, Validate_Base}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
@@ -46,7 +56,7 @@ class VectorStoreBackend(ABC):
     def add(
         self,
         entry_id: str,
-        vector: list[float] | Any,
+        vector: object,
         content: str,
         metadata: dict[str, Any] | None = None,
     ) -> None:
@@ -64,7 +74,7 @@ class VectorStoreBackend(ABC):
     @abstractmethod
     def search(
         self,
-        query_vector: list[float] | Any,
+        query_vector: object,
         limit: int = 5,
         min_similarity: float = 0.0,
     ) -> list[VectorSearchResult]:

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,8 +13,16 @@ Tags: [extension, market, client, facade, compatibility]
 Authority: organs/D-Gateway/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Extension Market Client ≡ Client
+# 内涵 ≝ {Extension, Market, Client}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ExtensionMarketClient)}
+# 功能 ⊢ {Extension_Market, Market_Client, Client_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from ._extension_market import (
     DownloadResult,

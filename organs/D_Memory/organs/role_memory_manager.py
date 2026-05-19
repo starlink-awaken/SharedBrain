@@ -1,18 +1,21 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
 import uuid
+from collections.abc import Mapping
 from datetime import UTC, datetime
-from typing import Any
+from typing import TypeAlias
 
 from nucleus.Z_Spore.interfaces.memory_mount import MemoryMount
 from organs.D_Memory.organs.storage_dal import SQLiteError, SQLiteRelationalProvider
@@ -58,13 +61,17 @@ logger = logging.getLogger(__name__)
 # Configure logging
 logger = logging.getLogger(__name__)
 
+JSONScalar: TypeAlias = str | int | float | bool | None
+JSONValue: TypeAlias = JSONScalar | list["JSONValue"] | dict[str, "JSONValue"]
+MemoryMetadata: TypeAlias = Mapping[str, JSONValue]
+
 
 class RoleMemoryManager(BaseMembrane):
     """
     Manages loading, saving, and syncing role memories.
     """
 
-    def __init__(self, db_path: str):
+    def __init__(self, db_path: str) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/role_memory_manager.py")
         self.db_path = db_path
         self._provider = SQLiteRelationalProvider(db_path)
@@ -78,7 +85,7 @@ class RoleMemoryManager(BaseMembrane):
         except (SQLiteError, OSError):
             return False
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """Ensure memory tables exist"""
         try:
             # Enable WAL mode
@@ -183,7 +190,12 @@ class RoleMemoryManager(BaseMembrane):
         )
         return memory.memory_id
 
-    def add_working_memory(self, role_id: str, content: Any, metadata: dict = None) -> str:
+    def add_working_memory(
+        self,
+        role_id: str,
+        content: JSONValue,
+        metadata: MemoryMetadata | None = None,
+    ) -> str:
         """Helper to add working memory"""
         memory_id = str(uuid.uuid4())
         item = MemoryItem(
@@ -193,11 +205,16 @@ class RoleMemoryManager(BaseMembrane):
             content=content,
             created_at=datetime.now(UTC),
             updated_at=datetime.now(UTC),
-            metadata=metadata or {},
+            metadata=dict(metadata or {}),
         )
         return self.save_memory(item)
 
-    def add_episodic_memory(self, role_id: str, content: Any, metadata: dict = None) -> str:
+    def add_episodic_memory(
+        self,
+        role_id: str,
+        content: JSONValue,
+        metadata: MemoryMetadata | None = None,
+    ) -> str:
         """Helper to add episodic memory"""
         memory_id = str(uuid.uuid4())
         item = MemoryItem(
@@ -207,11 +224,11 @@ class RoleMemoryManager(BaseMembrane):
             content=content,
             created_at=datetime.now(UTC),
             updated_at=datetime.now(UTC),
-            metadata=metadata or {},
+            metadata=dict(metadata or {}),
         )
         return self.save_memory(item)
 
-    def clear_working_memory(self, role_id: str):
+    def clear_working_memory(self, role_id: str) -> None:
         """Clear working memory for a role (e.g. on session end if transient)"""
         # Strategy: archive it to episodic or just delete?
         # For now, let's keep it but maybe mark as archived in metadata?
@@ -408,7 +425,7 @@ class RoleMemoryManager(BaseMembrane):
             },
         }
 
-    def _row_to_memory(self, row) -> MemoryItem:
+    def _row_to_memory(self, row: Mapping[str, object]) -> MemoryItem:
         data = dict(row)
         return MemoryItem(
             memory_id=data["memory_id"],

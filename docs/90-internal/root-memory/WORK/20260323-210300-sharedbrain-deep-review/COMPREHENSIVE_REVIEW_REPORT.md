@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain 知识流集成 - 全面深度Review报告
 
 **Review日期**: 2026-03-23

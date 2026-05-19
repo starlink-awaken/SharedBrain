@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Architectural Audit and Roadmap (B-OS Gamma Epoch)
 
 ## Overview

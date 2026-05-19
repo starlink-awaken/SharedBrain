@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -15,8 +17,16 @@ Tags:
 Authority: docs/improvement_plan_unified.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ai Assisted Committee ≡ Module
+# 内涵 ≝ {Ai, Assisted, Committee}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AiAssistedCommittee)}
+# 功能 ⊢ {Ai_Assisted, Assisted_Committee, Committee_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time
@@ -27,7 +37,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
 
 

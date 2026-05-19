@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Knowledge 自动收割与持久化存储池 - 实施方案
 
 ## Context

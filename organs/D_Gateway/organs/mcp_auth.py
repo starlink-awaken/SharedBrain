@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Auth ≡ Module
+# 内涵 ≝ {Mcp, Auth}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, McpAuth)}
+# 功能 ⊢ {Mcp_Auth, Init_Mcp, Validate_Auth}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -10,7 +30,6 @@ Provides JWT-like token validation with TTL expiration checking
 for SharedBrain SOVEREIGN_KEY based authentication.
 """
 
-from __future__ import annotations
 
 import base64
 import hashlib

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -15,8 +17,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Economy ≡ Module
+# 内涵 ≝ {Economy}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Economy)}
+# 功能 ⊢ {Init_Economy, Execute_Economy, Validate_Economy}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # B-OS Economy CLI Surface

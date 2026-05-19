@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Domain: Z-Microkernel
 Status: ACTIVE
 Version: 1.0.0
 Summary: MarketConfig facade for L2 organs
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Market Config Facade ≡ Module
+# 内涵 ≝ {Market, Config, Facade}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MarketConfigFacade)}
+# 功能 ⊢ {Market_Config, Config_Facade, Facade_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from dataclasses import dataclass

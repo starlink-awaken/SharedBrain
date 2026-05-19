@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: SharedBrain Omni-Blueprint Realization (TRK-019-OMEGA)
 
 ## Phase 1: 物理内核加固 (Physical ## Phase 1: 物理内核加固 (Physical & Kernel Hardening) Kernel Hardening) [checkpoint: 78df4e2]

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Security Utils ≡ Module
+# 内涵 ≝ {Security, Utils}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SecurityUtils)}
+# 功能 ⊢ {Security_Utils, Init_Security, Validate_Utils}
+# =============================================================================
+
 """
 ---
 Type: Security Utility
@@ -26,11 +46,12 @@ Usage:
     exec(code, globals_dict, local_ns)
 """
 
-from __future__ import annotations
 
 import ast
 import io
-from typing import Any
+from collections.abc import Callable
+from types import ModuleType
+from typing import TextIO
 
 # Safe builtins for code execution
 # Excludes dangerous functions: __import__, open, eval, exec, __loader__, __spec__
@@ -101,11 +122,11 @@ SAFE_MODULES = {
 
 def safe_import(
     name: str,
-    globals: dict[str, Any] | None = None,
-    locals: dict[str, Any] | None = None,
+    globals: dict[str, object] | None = None,
+    locals: dict[str, object] | None = None,
     fromlist: tuple[str, ...] = (),
     level: int = 0,
-) -> Any:
+) -> ModuleType:
     """受限的 __import__，仅允许白名单中的模块。"""
     if name in SAFE_MODULES:
         import importlib
@@ -192,15 +213,15 @@ def _validate_exec_ast(code: str) -> None:
             _validate_assignment_target(node.target)
 
 
-def _build_safe_print(stdout_capture: io.StringIO | None) -> Any:
+def _build_safe_print(stdout_capture: io.StringIO | None) -> Callable[..., None]:
     if stdout_capture is None:
         return print
 
     def _safe_print(
-        *values: Any,
+        *values: object,
         sep: str = " ",
         end: str = "\n",
-        file: Any = None,
+        file: TextIO | None = None,
         flush: bool = False,
     ) -> None:
         if file is not None:
@@ -214,7 +235,9 @@ def _build_safe_print(stdout_capture: io.StringIO | None) -> Any:
     return _safe_print
 
 
-def get_safe_execution_globals(print_fn: Any | None = None) -> dict[str, object]:
+def get_safe_execution_globals(
+    print_fn: Callable[..., None] | None = None,
+) -> dict[str, object]:
     """
     Return a safe globals dictionary for exec() calls.
 
@@ -239,9 +262,9 @@ def get_safe_execution_globals(print_fn: Any | None = None) -> dict[str, object]
 
 def safe_exec_sandbox(
     code: str,
-    local_ns: dict[str, Any] | None = None,
+    local_ns: dict[str, object] | None = None,
     capture_stdout: bool = False,
-) -> dict[str, Any]:
+) -> dict[str, object]:
     """
     在受限的 AST + builtin allowlist 中执行 Python 代码。
 

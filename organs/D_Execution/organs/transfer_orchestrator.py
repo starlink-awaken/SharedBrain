@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Transfer Orchestrator ≡ Orchestrator
+# 内涵 ≝ {Transfer, Orchestrator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TransferOrchestrator)}
+# 功能 ⊢ {Transfer_Orchestrator, Init_Transfer, Validate_Orchestrator}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Continuity transfer-orchestrator surface."""
 

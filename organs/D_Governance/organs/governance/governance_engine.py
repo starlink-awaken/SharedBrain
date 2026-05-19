@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Governance Engine ≡ Engine
+# 内涵 ≝ {Governance, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GovernanceEngine)}
+# 功能 ⊢ {Governance_Engine, Init_Governance, Validate_Engine}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Governance governance engine surface."""
 

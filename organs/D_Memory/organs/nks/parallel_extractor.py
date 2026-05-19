@@ -53,7 +53,7 @@ except ImportError:
     class tqdm:  # type: ignore[no-redef]
         """Dummy progress bar when tqdm is not available."""
 
-        def __init__(self, total: int = 0, desc: str = "", **kwargs: Any):
+        def __init__(self, total: int = 0, desc: str = "", **kwargs: object) -> None:
             self.total = total
             self.desc = desc
             self.n = 0
@@ -66,10 +66,10 @@ except ImportError:
         def close(self) -> None:
             pass
 
-        def __enter__(self):
+        def __enter__(self) -> tqdm:
             return self
 
-        def __exit__(self, *args: Any) -> None:
+        def __exit__(self, *args: object) -> None:
             _log.info("[{self.desc}] Completed {self.n}/{self.total} items")
 
 
@@ -134,7 +134,7 @@ def _ping_test_func() -> bool:
     return True
 
 
-def _init_worker():
+def _init_worker() -> None:
     """Initialize worker process by validating importability."""
     import_module("organs.D_Memory.organs.nks")
 
@@ -242,7 +242,7 @@ class ParallelExtractor(BaseMembrane):
         >>> _log.info("Extracted {len(result.entities)} entities")
     """
 
-    def __init__(self, max_workers: int | None = None):
+    def __init__(self, max_workers: int | None = None) -> None:
         """Initialize ParallelExtractor.
 
         Args:
@@ -479,7 +479,7 @@ class ParallelExtractor(BaseMembrane):
         return result
 
     def _extract_single(
-        self, file_path: str, extractor: Any
+        self, file_path: str, extractor: object
     ) -> tuple[list[CandidateEntity], list[CandidateRelation], str | None]:
         """Extract from single file.
 

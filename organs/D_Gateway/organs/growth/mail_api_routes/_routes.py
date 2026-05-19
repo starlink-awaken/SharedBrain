@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#  Routes ≡ Module
+# 内涵 ≝ {, Routes}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Routes)}
+# 功能 ⊢ {Init_ Routes, Execute_ Routes, Validate_ Routes}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -6,7 +26,6 @@
 """
 MailAPIRoutes — optimized mail endpoints with <200ms response guarantee.
 """
-from __future__ import annotations
 
 import asyncio
 import logging
@@ -492,7 +511,7 @@ class MailAPIRoutes(BaseMembrane):
         """Handle BOS-URI calls."""
         params = params or {}
 
-        async def async_call():
+        async def async_call() -> dict[str, object]:
             if action == "today":
                 return await self.get_mail_today(
                     category=params.get("category"),

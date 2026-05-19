@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Monitoring
@@ -5,19 +7,28 @@ layer: organ
 status: active
 Version: 1.1.0
 Summary: "Prometheus Metrics Exporter - Full Domain Mapping (RFC-035)."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Grafana Exporter ≡ Module
+# 内涵 ≝ {Grafana, Exporter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GrafanaExporter)}
+# 功能 ⊢ {Grafana_Exporter, Init_Grafana, Validate_Exporter}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import json
 import logging
 import threading
 import time
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+from organs.D_Monitoring.organs.system_status import collect_system_status
 
 _log = logging.getLogger(__name__)
 
@@ -38,8 +49,8 @@ except ImportError as exc:
             name: str,
             documentation: str,
             label_names: list[str] | None = None,
-            registry: Any | None = None,
-            **_: Any,
+            registry: object | None = None,
+            **_: object,
         ) -> None:
             self.name = name
             self.documentation = documentation
@@ -48,7 +59,7 @@ except ImportError as exc:
             self._value = 0.0
             self._children: dict[tuple[tuple[str, str], ...], _NoOpMetric] = {}
 
-        def labels(self, **labels: Any) -> _NoOpMetric:
+        def labels(self, **labels: object) -> _NoOpMetric:
             key = tuple(sorted((key, str(value)) for key, value in labels.items()))
             child = self._children.get(key)
             if child is None:
@@ -68,10 +79,10 @@ except ImportError as exc:
     Counter = Gauge = Histogram = _NoOpMetric
 
     class CollectorRegistry:  # type: ignore[no-redef]
-        def __init__(self, *args: Any, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
-    def start_http_server(_port: int, *args: Any, **kwargs: Any) -> None:
+    def start_http_server(_port: int, *args: object, **kwargs: object) -> None:
         raise RuntimeError(f"prometheus_client unavailable: {_PROMETHEUS_IMPORT_ERROR}")
 
 
@@ -86,7 +97,7 @@ class GrafanaExporter(BaseMembrane):
         self,
         port: int = 9090,
         dashboard_title: str = _DEFAULT_DASHBOARD_TITLE,
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Monitoring/organs/grafana_exporter.py")
         self.port = port
         self.dashboard_title = dashboard_title
@@ -169,7 +180,7 @@ class GrafanaExporter(BaseMembrane):
             cls._instance = cls(port=port, dashboard_title=dashboard_title)
         return cls._instance
 
-    def start(self):
+    def start(self) -> None:
         """启动独立的 Prometheus HTTP Server。"""
         if self._running:
             return
@@ -193,14 +204,12 @@ class GrafanaExporter(BaseMembrane):
         except (OSError, RuntimeError) as e:
             _log.error(f"❌ [GrafanaExporter] Failed to start metrics server: {e}")
 
-    def _poll_metrics(self):
+    def _poll_metrics(self) -> None:
         """轮询底层的存储和引擎，同步到 Prometheus。"""
         while self._running:
             try:
                 # 采样全域成熟度与健康度 (RFC-034/035)
                 try:
-                    from bin.bos_cli.status import collect_system_status
-
                     status = collect_system_status(verbose=False)
                     for domain in status.get("domains", []):
                         name = domain["name"]

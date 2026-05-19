@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # OpenAI Harness Engineering：三次历史性模式重现
 
 来源: https://zhuanlan.zhihu.com/p/2017913576703173507

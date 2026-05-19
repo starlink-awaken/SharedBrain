@@ -1,19 +1,20 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
 import os
 import re
 from pathlib import Path
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.facades import get_path_resolver
@@ -21,7 +22,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -51,7 +52,7 @@ _log = logging.getLogger(__name__)
 
 
 class RuleMatrixCompiler(BaseMembrane):
-    def __init__(self, root_dir=None) -> None:
+    def __init__(self, root_dir: str | os.PathLike[str] | None = None) -> None:
         super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.rule_dirs = [
@@ -68,7 +69,7 @@ class RuleMatrixCompiler(BaseMembrane):
             "rules": [],
         }
 
-    def compile(self):
+    def compile(self) -> None:
         _log.info("📜 [RuleMatrix] 启动规则矩阵物理降维萃取...")
         for rule_dir in self.rule_dirs:
             if not rule_dir.exists():
@@ -87,7 +88,7 @@ class RuleMatrixCompiler(BaseMembrane):
         _log.info(f"✅ [RuleMatrix] 编译完成，萃取 {len(self.matrix['rules'])} 条核心法则。")
         _log.info(f"  └─ 存储坐标: {out_path.relative_to(self.root)}")
 
-    def _parse_rule_file(self, md_file: Path):
+    def _parse_rule_file(self, md_file: Path) -> None:
         content = md_file.read_text(encoding="utf-8", errors="ignore")
 
         # 1. 提取 Frontmatter

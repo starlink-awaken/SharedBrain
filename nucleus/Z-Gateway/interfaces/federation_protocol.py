@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federation Protocol ≡ Module
+# 内涵 ≝ {Federation, Protocol}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, FederationProtocol)}
+# 功能 ⊢ {Federation_Protocol, Init_Federation, Validate_Protocol}
+# =============================================================================
+
 """
 ---
 Type: Interface
@@ -15,7 +35,6 @@ Keywords: [federation, protocol, p2p, distributed]
 定义FamilyHiveNetwork和CollectiveMind的通信协议
 """
 
-from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import AsyncIterator

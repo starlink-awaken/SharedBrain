@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Agent Daemon Base ≡ Daemon
+# 内涵 ≝ {Agent, Daemon, Base}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AgentDaemonBase)}
+# 功能 ⊢ {Agent_Daemon, Daemon_Base, Base_Init}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: engine
@@ -10,7 +30,6 @@ re-exports AgentDaemonBase so existing organs.D_Execution.organs.engine
 import paths continue to work without modification.
 """
 
-from __future__ import annotations
 
 # Use SporeGateway for architecture-compliant access to Z-Spore components
 try:

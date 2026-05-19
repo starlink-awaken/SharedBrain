@@ -12,11 +12,13 @@ Responsibility: Single — spawn parallel worker batches and wire ConsensusMonit
 for early stopping. Does NOT handle individual worker lifecycle.
 """
 
+
 from __future__ import annotations
 
 import logging
 import uuid
-from typing import TYPE_CHECKING, Any
+from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from nucleus.Z_Spore.interfaces.swarm import WorkerHandle
@@ -37,10 +39,10 @@ class ParallelDispatch:
     def __init__(
         self,
         *,
-        spawn_fn: Any,  # SwarmLifecycleManager.spawn
-        ensure_consensus_monitor_fn: Any,  # SwarmLifecycleManager._ensure_consensus_monitor
-        get_consensus_monitor: Any,  # lambda returning _consensus_monitor
-        events_emit: Any,  # SwarmEventEmitter.emit
+        spawn_fn: Callable[..., WorkerHandle],  # SwarmLifecycleManager.spawn
+        ensure_consensus_monitor_fn: Callable[[], None],  # SwarmLifecycleManager._ensure_consensus_monitor
+        get_consensus_monitor: Callable[[], object | None],  # lambda returning _consensus_monitor
+        events_emit: Callable[[str, dict[str, object]], None],  # SwarmEventEmitter.emit
     ) -> None:
         self._spawn = spawn_fn
         self._ensure_cm = ensure_consensus_monitor_fn

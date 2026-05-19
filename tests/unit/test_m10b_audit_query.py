@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10b Audit Query ≡ Test
+# 内涵 ≝ {Test, M10b, Audit, Query}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10bAuditQuery)}
+# 功能 ⊢ {Test_M10b, M10b_Audit, Audit_Init}
+# =============================================================================
+
 """
 tests/unit/test_m10b_audit_query.py
 
 ≥20 tests for AuditQueryEngine — Phase 10B Workstream DATA (M10B-3).
 """
 
-from __future__ import annotations
 
 import time
 from datetime import UTC, datetime

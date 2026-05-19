@@ -1,4 +1,22 @@
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Run Baseline Scan ≡ Module
+# 内涵 ≝ {Run, Baseline, Scan}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, RunBaselineScan)}
+# 功能 ⊢ {Run_Baseline, Baseline_Scan, Scan_Init}
+# =============================================================================
+
 """Baseline Scan Script - Quick analysis of documentation quality"""
 
 import json

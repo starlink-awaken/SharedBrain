@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Exceptions ≡ Module
+# 内涵 ≝ {Exceptions}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Exceptions)}
+# 功能 ⊢ {Init_Exceptions, Execute_Exceptions, Validate_Exceptions}
+# =============================================================================
+
 """
 ---
 Type: Interface
@@ -17,7 +37,6 @@ Built-in defaults: 'NOT_FOUND' for EntityNotFoundError,
 'TRANSACTION_FAILED' for TransactionFailedError.
 """
 
-from __future__ import annotations
 
 __all__ = [
     "BosError",

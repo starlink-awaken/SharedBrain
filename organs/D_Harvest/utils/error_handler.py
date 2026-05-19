@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Error Handler ≡ Handler
+# 内涵 ≝ {Error, Handler}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ErrorHandler)}
+# 功能 ⊢ {Error_Handler, Init_Error, Validate_Handler}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 统一错误处理器 - 集成错误分类和结构化日志

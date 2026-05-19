@@ -102,6 +102,7 @@ nav:
       - CLI 指南: 01-users/03-guides/cli-guide.md
       - Holo Swarm: 01-users/03-guides/holo-swarm.md
       - 扩展开发: 01-users/03-guides/extension-dev.md
+      - 规范路由表: 01-users/03-guides/canonical-routing-table.md
     - 常见问题:
       - FAQ: 01-users/04-faq/faq.md
       - 术语表: 01-users/04-faq/glossary.md

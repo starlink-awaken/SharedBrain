@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -7,10 +9,10 @@ Owner: "@CloudArchitect"
 Layer: L3
 Domain: D-Cloud
 Summary: "QuotaEnforcer — Enforces resource quotas and rate limits for tenants."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -36,7 +38,7 @@ __all__ = ["QuotaEnforcer", "QuotaExceededError", "RateLimitExceededError"]
 class QuotaExceededError(PermissionError):
     """配额超出错误"""
 
-    def __init__(self, resource_type: str, requested: float, allowed: float, tenant_id: str):
+    def __init__(self, resource_type: str, requested: float, allowed: float, tenant_id: str) -> None:
         self.resource_type = resource_type
         self.requested = requested
         self.allowed = allowed
@@ -50,7 +52,7 @@ class QuotaExceededError(PermissionError):
 class RateLimitExceededError(PermissionError):
     """速率限制超出错误"""
 
-    def __init__(self, endpoint: str, retry_after: int, tenant_id: str):
+    def __init__(self, endpoint: str, retry_after: int, tenant_id: str) -> None:
         self.endpoint = endpoint
         self.retry_after = retry_after
         self.tenant_id = tenant_id
@@ -88,7 +90,7 @@ class QuotaEnforcer(BaseMembrane):
 
     DEFAULT_WINDOW_SECONDS = 60  # 速率限制窗口大小（秒）
 
-    def __init__(self, tenant_manager: TenantManager | None = None):
+    def __init__(self, tenant_manager: TenantManager | None = None) -> None:
         """初始化配额强制执行器
 
         Args:

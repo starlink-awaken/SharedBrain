@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -9,8 +11,16 @@ Summary: Shared import bootstrap helpers for D-Logos root scripts.
 Authority: organs/D-Logos/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bootstrap ≡ Module
+# 内涵 ≝ {Bootstrap}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Bootstrap)}
+# 功能 ⊢ {Init_Bootstrap, Execute_Bootstrap, Validate_Bootstrap}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 import sys

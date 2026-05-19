@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # =============================================================================
 # tests/integration/test_phase3_advanced_features.py
 # Phase 3 高级特性集成测试
@@ -15,8 +17,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Keywords: [phase3, integration, adaptive-freshness, crdt-sync]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Phase3 Advanced Features ≡ Test
+# 内涵 ≝ {Test, Phase3, Advanced, Features}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPhase3AdvancedFeatures)}
+# 功能 ⊢ {Test_Phase3, Phase3_Advanced, Advanced_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 import tempfile

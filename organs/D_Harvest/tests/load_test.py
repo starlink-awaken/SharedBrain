@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Load Test ≡ Test
+# 内涵 ≝ {Load, Test}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LoadTest)}
+# 功能 ⊢ {Load_Test, Init_Load, Validate_Test}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 FactGraph load testing utility
@@ -14,6 +33,7 @@ import asyncio
 import logging
 import time
 from datetime import UTC, datetime
+from types import ModuleType
 from typing import Any
 
 _log = logging.getLogger(__name__)
@@ -26,7 +46,7 @@ class FactGraphLoadTest:
     Validates sustained write performance under harvest-like load.
     """
 
-    def __init__(self, fact_graph_path: str = "organs/D-Memory/organs/fact_graph.py"):
+    def __init__(self, fact_graph_path: str = "organs/D-Memory/organs/fact_graph.py") -> None:
         """
         Initialize load tester
 
@@ -36,7 +56,7 @@ class FactGraphLoadTest:
         self.fact_graph_path = fact_graph_path
         self._fact_graph = None
 
-    def _get_fact_graph(self):
+    def _get_fact_graph(self) -> ModuleType:
         """Lazy import FactGraph"""
         if self._fact_graph is None:
             import importlib.util

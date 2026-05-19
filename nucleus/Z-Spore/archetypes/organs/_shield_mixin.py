@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -9,8 +11,16 @@ Layer: L0-L2
 Summary: 'ILS SHIELD mixin archetype for hashing, signing, verification, and encoding.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+#  Shield Mixin ≡ Module
+# 内涵 ≝ {, Shield, Mixin}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ShieldMixin)}
+# 功能 ⊢ {Shield_Mixin, Init_Shield, Validate_Mixin}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import base64
 import hashlib

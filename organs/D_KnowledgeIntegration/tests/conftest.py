@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Conftest ≡ Test
+# 内涵 ≝ {Conftest}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Conftest)}
+# 功能 ⊢ {Init_Conftest, Execute_Conftest, Validate_Conftest}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -9,7 +29,6 @@ pytest配置和fixtures
 为D_KnowledgeIntegration提供测试基础设施。
 """
 
-from __future__ import annotations
 
 import logging
 import tempfile
@@ -21,7 +40,7 @@ import pytest
 _log = logging.getLogger(__name__)
 
 
-def pytest_configure(config):
+def pytest_configure(config: pytest.Config) -> None:
     """配置pytest标记"""
     config.addinivalue_line("markers", "asyncio: mark test as an asyncio test")
     config.addinivalue_line("markers", "integration: mark test as integration test")
@@ -48,11 +67,11 @@ def temp_db(temp_dir: Path) -> Path:
 
 
 @pytest.fixture
-def mock_factgraph():
+def mock_factgraph() -> object:
     """Mock FactGraph fixture"""
 
     class MockFactGraph:
-        def __init__(self, db_path: str = None):
+        def __init__(self, db_path: str | None = None) -> None:
             self.data = []
 
         def add_fact(self, sub: str, pred: str, obj: str, metadata: dict = None) -> str:
@@ -86,7 +105,7 @@ def mock_factgraph():
 
 
 @pytest.fixture
-def sample_knowledge():
+def sample_knowledge() -> list[dict[str, object]]:
     """示例知识数据fixture"""
     return [
         {

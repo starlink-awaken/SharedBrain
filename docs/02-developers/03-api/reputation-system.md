@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Reputation System API
 
 **Component**: D-Economy | **Track**: TRK-014 | **Version**: 1.0.0
@@ -334,6 +339,6 @@ if anomalies:
 
 ## See Also
 
-- [Cognitive Functions API](cognitive_functions.md) - Overview of all cognitive function APIs
-- [AgentMatcher API](../D-Execution/agent_matcher.md) - Reputation-weighted agent matching
-- [Operations Manual](../40-operations/cognitive_functions_ops.md) - Circuit breaker management
+- Cognitive Functions API - Overview of all cognitive function APIs
+- AgentMatcher API - Reputation-weighted agent matching
+- Operations Manual - Circuit breaker management

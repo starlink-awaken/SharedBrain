@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # D-Execution Code Map
 
 > Task execution and orchestration system
@@ -164,7 +169,7 @@ print(f"Status: {task.status}, Worker: {task.worker_id}")
 ## API Documentation
 
 - [Worker Pool API](../02-developers/03-api/62-worker-pool-scaling-guide.md)
-- [A2A Protocol](../20-architecture/protocols/)
+- A2A Protocol
 
 ## Related Architecture
 

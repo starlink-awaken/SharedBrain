@@ -1,0 +1,64 @@
+{
+  "todo_id": "td002p2-lane-c-planner-mapping",
+  "lane": "C",
+  "scope": [
+    "organs/D_Execution/organs/nks_task_planner.py",
+    "organs/D_Execution/organs/mapping_engine.py"
+  ],
+  "tdd": {
+    "red": {
+      "command": ".venv/bin/python -m pytest tests/unit/organs/D-Execution/test_nks_task_planner.py tests/unit/organs/D-Execution/test_mapping_engine_semantic.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no",
+      "result": "2 failed, 25 passed",
+      "failures": [
+        "test_bos_uri_analyze_task_rejects_non_list_modified_files",
+        "test_create_mapping_rejects_invalid_entities_contract"
+      ]
+    },
+    "green": {
+      "command": ".venv/bin/python -m pytest tests/unit/organs/D-Execution/test_nks_task_planner.py tests/unit/organs/D-Execution/test_mapping_engine_semantic.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no",
+      "result": "27 passed"
+    }
+  },
+  "typing_hardening": {
+    "nks_task_planner": [
+      "Added Protocol contracts: ImpactReportLike, ImpactAnalyzerLike, QueryEngineLike",
+      "Added AnalyzeTaskParams TypedDict for BOS handler contract",
+      "Added fail-close list[str] validation for modified_files"
+    ],
+    "mapping_engine": [
+      "Added TypedDict contracts: KnowledgeEntity, KnowledgeRelation, KnowledgePayload, MappingContext",
+      "Added fail-close payload/context validators for create_mapping entrypoint",
+      "Updated internal mapping signatures to typed payload structures"
+    ],
+    "pyi_synced": [
+      "organs/D_Execution/organs/nks_task_planner.pyi",
+      "organs/D_Execution/organs/mapping_engine.pyi"
+    ]
+  },
+  "any_delta": {
+    "organs/D_Execution/organs/nks_task_planner.py": {
+      "before": 37,
+      "after": 31,
+      "delta": -6
+    },
+    "organs/D_Execution/organs/mapping_engine.py": {
+      "before": 28,
+      "after": 7,
+      "delta": -21
+    },
+    "total_delta": -27
+  },
+  "validation": {
+    "pytest_scoped": {
+      "command": ".venv/bin/python -m pytest tests/unit/organs/D-Execution -q --timeout=60 --override-ini=\"addopts=\" --tb=no -k \"nks_task_planner or mapping_engine or worker_dispatcher\"",
+      "result": "27 passed, 8 skipped, 2120 deselected"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check organs/D_Execution/organs/nks_task_planner.py organs/D_Execution/organs/mapping_engine.py organs/D_Execution/organs/nks_task_planner.pyi organs/D_Execution/organs/mapping_engine.pyi tests/unit/organs/D-Execution/test_nks_task_planner.py tests/unit/organs/D-Execution/test_mapping_engine_semantic.py",
+      "result": "All checks passed"
+    }
+  },
+  "notes": [
+    "LSP diagnostics tool was unavailable in this environment (server exited code 1); lint and tests were used for verification."
+  ]
+}

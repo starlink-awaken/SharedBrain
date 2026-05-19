@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Epoch Delta Core Evolution
 
 ## Phase 1: Multi-Process Orchestration & IPC

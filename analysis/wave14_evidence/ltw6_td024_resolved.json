@@ -1,0 +1,46 @@
+{
+  "todo_id": "ltw6-lane-td024-batch-e",
+  "wave": "wave14",
+  "lane": "LTW6",
+  "debt": "TD-024",
+  "generated_at": "2026-05-13T03:50:48Z",
+  "scope": {
+    "files_refactored": [
+      "scripts/test_phase4_stress.py",
+      "scripts/trigger_hitl_intervention.py",
+      "scripts/robustness_regression.py",
+      "scripts/hot_reload_telomere_scorer.py",
+      "scripts/execute_evolved_analysis.py",
+      "scripts/verify_resilience_final.py",
+      "scripts/simulate_registry_failure.py",
+      "scripts/simulate_brain_failure.py",
+      "scripts/dgenesis/test_bridge.py",
+      "tests/unit/bin/test_scripts_env_purity.py"
+    ],
+    "changes": [
+      "remove remaining module-scope sys.path mutations in scripts long-tail set",
+      "switch script bootstrap to shared scripts.bootstrap helper pattern",
+      "add repository-wide scripts module-scope side-effect fail-close guard"
+    ]
+  },
+  "residual_audit": {
+    "module_scope_sys_path_mutations_in_scripts": {
+      "command": "python3 AST scan over scripts/**/*.py for sys.path.{insert,append,extend,pop} at module scope",
+      "result": "0"
+    },
+    "module_scope_db_fs_bootstrap_side_effects_in_scripts": {
+      "command": "python3 AST scan over scripts/**/*.py for sqlite3.connect, os.makedirs, sys.path mutations at module scope",
+      "result": "0"
+    }
+  },
+  "focused_validation": {
+    "ruff": {
+      "command": ".venv/bin/ruff check scripts/test_phase4_stress.py scripts/trigger_hitl_intervention.py scripts/robustness_regression.py scripts/hot_reload_telomere_scorer.py scripts/execute_evolved_analysis.py scripts/verify_resilience_final.py scripts/simulate_registry_failure.py scripts/simulate_brain_failure.py scripts/dgenesis/test_bridge.py tests/unit/bin/test_scripts_env_purity.py",
+      "result": "pass"
+    },
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/bin/test_scripts_env_purity.py scripts/dgenesis/test_bridge.py tests/unit/test_script_artifact_hygiene.py -q --timeout=60 --override-ini=\"addopts=\" --tb=no",
+      "result": "pass (47 passed)"
+    }
+  }
+}

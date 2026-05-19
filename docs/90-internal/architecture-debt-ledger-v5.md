@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Architecture Debt Ledger v5
 
 > Independent fresh review — no references to prior ledgers.

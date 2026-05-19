@@ -1,9 +1,30 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Alert Rule Validator ≡ Test
+# 内涵 ≝ {Test, Alert, Rule, Validator}
+# 外延 ≝ {e | e ∈ D-Monitoring ∧ implements(e, TestAlertRuleValidator)}
+# 功能 ⊢ {Test_Alert, Alert_Rule, Rule_Init}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
+
+from pathlib import Path
 
 import pytest
 
@@ -164,3 +185,18 @@ class TestMembraneContract:
         validator.register_rule(_rule())
         validator.shutdown()
         assert validator.list_rules() == []
+
+    def test_plain_helper_does_not_expose_membrane_attrs(self, validator: AlertRuleValidator):
+        assert not hasattr(validator, "organ_id")
+        assert not hasattr(validator, "organ_name")
+        assert not hasattr(validator, "metadata_path")
+        assert not hasattr(validator, "status")
+
+
+class TestImportHygiene:
+    def test_source_no_longer_mentions_basemembrane(self):
+        source = (
+            Path(__file__).resolve().parents[4]
+            / "organs/D_Monitoring/organs/alerting/alert_rule_validator.py"
+        )
+        assert "BaseMembrane" not in source.read_text(encoding="utf-8")

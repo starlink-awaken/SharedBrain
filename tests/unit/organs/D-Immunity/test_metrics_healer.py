@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Metrics Healer ≡ Test
+# 内涵 ≝ {Test, Metrics, Healer}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestMetricsHealer)}
+# 功能 ⊢ {Test_Metrics, Metrics_Healer, Healer_Init}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: test
 # status: active
 # summary: "Unit tests for MetricsSelfHealer (metrics-based anomaly detection & remediation)."
 # ---
-from __future__ import annotations
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 

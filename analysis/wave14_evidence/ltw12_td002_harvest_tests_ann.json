@@ -1,0 +1,49 @@
+{
+  "task": "TD-002 LTW12 lane C D_Harvest test hotspots ANN reduction",
+  "targets": [
+    "organs/D_Harvest/tests/integration/test_concurrent_harvest.py",
+    "organs/D_Harvest/tests/test_sync_event_bus.py",
+    "organs/D_Harvest/tests/test_enhancements.py",
+    "organs/D_Harvest/tests/test_realtime_sync_integration.py"
+  ],
+  "before": {
+    "organs/D_Harvest/tests/integration/test_concurrent_harvest.py": 42,
+    "organs/D_Harvest/tests/test_sync_event_bus.py": 42,
+    "organs/D_Harvest/tests/test_enhancements.py": 41,
+    "organs/D_Harvest/tests/test_realtime_sync_integration.py": 32,
+    "total": 157
+  },
+  "after": {
+    "organs/D_Harvest/tests/integration/test_concurrent_harvest.py": 0,
+    "organs/D_Harvest/tests/test_sync_event_bus.py": 0,
+    "organs/D_Harvest/tests/test_enhancements.py": 0,
+    "organs/D_Harvest/tests/test_realtime_sync_integration.py": 0,
+    "total": 0
+  },
+  "delta": {
+    "total_reduction": 157
+  },
+  "changed_files": [
+    "organs/D_Harvest/tests/integration/test_concurrent_harvest.py",
+    "organs/D_Harvest/tests/test_sync_event_bus.py",
+    "organs/D_Harvest/tests/test_enhancements.py",
+    "organs/D_Harvest/tests/test_realtime_sync_integration.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN",
+      "result": "pass (0 ANN warnings)"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets>",
+      "result": "pass"
+    },
+    {
+      "command": ".venv/bin/pytest -q <targets>",
+      "result": "failed (3 failures in test_enhancements integration tests)"
+    }
+  ],
+  "blockers": [
+    "Focused pytest run reports pre-existing functional failures in organs/D_Harvest/tests/test_enhancements.py where mocked source is a dict and harvest_cycle expects source.type attribute."
+  ]
+}

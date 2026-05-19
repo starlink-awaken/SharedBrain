@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Leviathan Dashboard Evolution (TRK-034-DASHBOARD)
 
 ## Phase 1: Prometheus 监控暴露层 (Metrics Exporter)

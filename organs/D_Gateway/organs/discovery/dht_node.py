@@ -9,6 +9,15 @@ Domain: D-Gateway
 Summary: "Kademlia DHT node for decentralized discovery and fact relay."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dht Node ≡ Module
+# 内涵 ≝ {Dht, Node}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DhtNode)}
+# 功能 ⊢ {Dht_Node, Init_Dht, Validate_Node}
+# =============================================================================
+
 
 import asyncio
 import json
@@ -26,7 +35,7 @@ class DHTNode:
     Provides Ping, Store, Find_Node, Find_Value RPCs.
     """
 
-    def __init__(self, node_id: str, host: str, port: int, k: int = 20):
+    def __init__(self, node_id: str, host: str, port: int, k: int = 20) -> None:
         self.node_id = node_id
         self.host = host
         self.port = port
@@ -35,7 +44,7 @@ class DHTNode:
         self.server: asyncio.AbstractServer | None = None
         self.running = False
 
-    async def start(self):
+    async def start(self) -> None:
         """Start the DHT RPC server (TCP-based for reliability in this prototype)."""
         self.server = await asyncio.start_server(self._handle_rpc, self.host, self.port)
         self.running = True
@@ -43,13 +52,13 @@ class DHTNode:
         async with self.server:
             await self.server.serve_forever()
 
-    async def stop(self):
+    async def stop(self) -> None:
         self.running = False
         if self.server:
             self.server.close()
             await self.server.wait_closed()
 
-    async def _handle_rpc(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
+    async def _handle_rpc(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         """Handle incoming RPC requests."""
         data = await reader.read(4096)
         if not data:
@@ -192,7 +201,7 @@ class DHTNode:
             _log.debug(f"[DHT] Failed to call RPC {rpc_data.get('rpc')} on {host}:{port}: {e}")
             return None
 
-    async def bootstrap(self, seeds: list[dict[str, Any]]):
+    async def bootstrap(self, seeds: list[dict[str, Any]]) -> bool:
         """Join the network by bootstrapping from seed nodes and performing recursive lookup."""
         success = False
         for seed in seeds:
@@ -247,7 +256,7 @@ class DHTNode:
 
         return closest
 
-    async def broadcast_facts(self, facts: list[dict[str, Any]]):
+    async def broadcast_facts(self, facts: list[dict[str, Any]]) -> None:
         """[PB-5] Broadcast facts to known neighbors."""
         peers = self.routing_table.get_all_peers()
         if not peers:

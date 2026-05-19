@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
 Status: ACTIVE
 Version: 1.0.0
 Summary: Gossip Protocol for node state broadcast.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gossip ≡ Module
+# 内涵 ≝ {Gossip}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Gossip)}
+# 功能 ⊢ {Init_Gossip, Execute_Gossip, Validate_Gossip}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import random

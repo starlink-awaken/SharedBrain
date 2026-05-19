@@ -124,7 +124,7 @@ class ImpactAnalyzer(BaseMembrane):
     DEFAULT_MAX_DEPTH = 5
     DEFAULT_TEST_PATTERNS = ["test_*.py", "*_test.py"]
 
-    def __init__(self, graph_store: GraphStore | None = None, db_path: str | None = None):
+    def __init__(self, graph_store: GraphStore | None = None, db_path: str | None = None) -> None:
         """
         Initialize ImpactAnalyzer.
 
@@ -503,7 +503,7 @@ class ImpactAnalyzer(BaseMembrane):
         """Trace all dependency chains from start_id to any target."""
         chains: list[list[str]] = []
 
-        def dfs(current_id: str, path: list[str], depth: int):
+        def dfs(current_id: str, path: list[str], depth: int) -> None:
             if depth > max_depth:
                 return
 

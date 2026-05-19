@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for canonical release truth across public overview documents
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Release Truthfulness ≡ Test
+# 内涵 ≝ {Test, Release, Truthfulness}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestReleaseTruthfulness)}
+# 功能 ⊢ {Test_Release, Release_Truthfulness, Truthfulness_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import re

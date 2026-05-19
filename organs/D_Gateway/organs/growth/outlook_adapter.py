@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Outlook Adapter ≡ Module
+# 内涵 ≝ {Outlook, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, OutlookAdapter)}
+# 功能 ⊢ {Outlook_Adapter, Init_Outlook, Validate_Adapter}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organs/growth
@@ -10,7 +30,6 @@
 OutlookAdapter - Microsoft Graph API adapter for BOS digital twin.
 """
 
-from __future__ import annotations
 
 import logging
 import os
@@ -158,7 +177,7 @@ class OutlookAdapter:
         bos_dir.mkdir(exist_ok=True)
         return str(bos_dir / "outlook_token_cache.bin")
 
-    def _load_token_cache(self) -> Any:
+    def _load_token_cache(self) -> object:
         cache = SerializableTokenCache()
         if os.path.exists(self._token_cache_path):
             try:

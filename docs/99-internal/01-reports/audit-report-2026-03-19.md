@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain 架构审计报告
 
 **审计日期**: 2026-03-19
@@ -290,9 +295,9 @@ fc56f098b refactor(architecture): unify database paths via ProjectPaths API
 
 ### A. 相关文档
 
-- [路径配置架构文档](ARCHITECTURE/PATH_CONFIGURATION.md)
-- [数据库迁移指南](DATABASE_MIGRATION.md)
-- [RFC-001: Z-Core路径统一](90-internal/governance/adr/RFC-001-unify-zcore-rfc-pipeline-path.md)
+- 路径配置架构文档
+- 数据库迁移指南
+- RFC-001: Z-Core路径统一
 
 ### B. 修改文件清单
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # SharedBrain P0/P1 Simplify Review Report
 
 **Review Date**: 2026-03-23 22:45

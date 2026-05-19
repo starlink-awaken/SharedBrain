@@ -1,0 +1,13 @@
+{
+  "id": "ecos-b7fca841-0a92-4c0d-8d66-",
+  "topic": "state.changed",
+  "publisher": "HERMES",
+  "payload": "{\"summary\": \"Sprint 1 SSB implementation complete — ready for Sprint 2\", \"detail\": \"Sprint 1 deliverables:\\n  - scripts/ssb_client.py: publish/query/get_state/CLI\\n  - scripts/ssb_init.py: init/recover/verify/stats/reset\\n  - LADS/ssb/ecos.db: 9 events, 68KB, 7 indexes, WAL mode\\n\\nDual-write verified:\\n  - HANDOFF → LATEST.md + HISTORY archive ✅\\n  - STATE_CHANGE → STATE.yaml update ✅\\n  - FAILURE → FAILURES/ file creation ✅\\n  - Recovery from files: 9 events restored ✅\\n\\nSTATE.yaml updated to Phase 2 state (phase=2, sprint=1, ssb_ready=true)\\nMinerva MCP: 9 tools connected directly (was wrapper→fixed to venv)\\nNext: Sprint 2 — Perception Layer Capture+Filter\", \"payload\": \"{\\\"summary\\\": \\\"Sprint 1 SSB implementation complete — ready for Sprint 2\\\", \\\"detail\\\": \\\"Sprint 1 deliverables:\\\\n  - scripts/ssb_client.py: publish/query/get_state/CLI\\\\n  - scripts/ssb_init.py: init/recover/verify/stats/reset\\\\n  - LADS/ssb/ecos.db: 9 events, 68KB, 7 indexes, WAL mode\\\\n\\\\nDual-write verified:\\\\n  - HANDOFF → LATEST.md + HISTORY archive ✅\\\\n  - STATE_CHANGE → STATE.yaml update ✅\\\\n  - FAILURE → FAILURES/ file creation ✅\\\\n  - Recovery from files: 9 events restored ✅\\\\n\\\\nSTATE.yaml updated to Phase 2 state (phase=2, sprint=1, ssb_ready=true)\\\\nMinerva MCP: 9 tools connected directly (was wrapper→fixed to venv)\\\\nNext: Sprint 2 — Perception Layer Capture+Filter\\\", \\\"action_required\\\": \\\"NONE\\\", \\\"risk_level\\\": \\\"LOW\\\", \\\"confidence\\\": 1.0, \\\"references\\\": [{\\\"type\\\": \\\"WORKFLOW\\\", \\\"id\\\": \\\"Phase-2-Sprint-1\\\"}, {\\\"type\\\": \\\"FILE\\\", \\\"path\\\": \\\"scripts/ssb_client.py\\\"}, {\\\"type\\\": \\\"FILE\\\", \\\"path\\\": \\\"scripts/ssb_init.py\\\"}]}\", \"ecos_seq\": 10, \"ecos_timestamp\": \"2026-05-14T00:25:38.462792+08:00\"}",
+  "published_at": "2026-05-14T00:25:38.462792+08:00",
+  "processed": 0,
+  "_meta": {
+    "bridge": "ecos-bos-v1",
+    "direction": "ecos_to_bos",
+    "original_id": "b7fca841-0a92-4c0d-8d66-38a67cf39321"
+  }
+}

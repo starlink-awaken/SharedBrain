@@ -1,10 +1,31 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Conductor Strategy ≡ Test
+# 内涵 ≝ {Test, Conductor, Strategy}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestConductorStrategy)}
+# 功能 ⊢ {Test_Conductor, Conductor_Strategy, Strategy_Init}
+# =============================================================================
+
 """Unit tests for conductor/execution_strategy.py (WS-β)."""
 
-from __future__ import annotations
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 
 ensure_project_root_on_sys_path()
+
+from pathlib import Path
 
 import pytest
 
@@ -372,3 +393,18 @@ class TestStrategySelector:
     def test_each_strategy_has_unique_mode(self) -> None:
         modes = [s.mode for s in StrategySelector.ALL_STRATEGIES]
         assert len(modes) == len(set(modes))
+
+
+class TestTypingContracts:
+    def test_strategy_context_coerces_non_dict_items_to_name(self) -> None:
+        ctx = _ctx(workstreams=[7, "trace"])  # type: ignore[list-item]
+        assert ctx.workstreams == [{"name": "7"}, {"name": "trace"}]
+
+    def test_execution_strategy_source_avoids_bare_dict_annotations(self) -> None:
+        source = (
+            Path(__file__).resolve().parents[2]
+            / "organs/D_Governance/organs/execution/execution_strategy.py"
+        ).read_text(encoding="utf-8")
+        assert "# type: ignore[type-arg]" not in source
+        assert "workstreams: list[dict]" not in source
+        assert "constraints: dict = field(default_factory=dict)" not in source

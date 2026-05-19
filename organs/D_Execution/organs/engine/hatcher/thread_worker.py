@@ -1,14 +1,32 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Thread Worker ≡ Worker
+# 内涵 ≝ {Thread, Worker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ThreadWorker)}
+# 功能 ⊢ {Thread_Worker, Init_Thread, Validate_Worker}
+# =============================================================================
+
 # ---
 # domain: D-Execution
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import threading
 from collections.abc import Callable
-from typing import Any
 
 from nucleus.Z_Spore.interfaces.swarm import TaskResult
 
@@ -41,7 +59,7 @@ def _thread_worker(
     task_prompt: str,
     soul_context: dict | None,
     eu_budget: float,
-    result_bus: Any,
+    result_bus: object,
     cancel_event: threading.Event,
 ) -> None:
     """Thread target for in-process swarm workers."""

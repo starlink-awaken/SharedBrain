@@ -7,6 +7,15 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Instance Registry ≡ Test
+# 内涵 ≝ {Test, Instance, Registry}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestInstanceRegistry)}
+# 功能 ⊢ {Test_Instance, Instance_Registry, Registry_Init}
+# =============================================================================
+
 import gc
 
 import pytest
@@ -66,7 +75,7 @@ def test_singleton_behavior():
 
 def test_basemembrane_auto_registration(registry):
     """Verify that BaseMembrane subclasses are auto-registered."""
-    from nucleus.Z_Microkernel.gateways.base_membrane import BaseMembrane
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
     class TestOrgan(BaseMembrane):
         def __init__(self):

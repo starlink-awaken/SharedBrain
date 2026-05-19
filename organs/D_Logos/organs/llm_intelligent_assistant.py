@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Llm Intelligent Assistant ≡ Module
+# 内涵 ≝ {Llm, Intelligent, Assistant}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LlmIntelligentAssistant)}
+# 功能 ⊢ {Llm_Intelligent, Intelligent_Assistant, Assistant_Init}
+# =============================================================================
+
 # ---
 # domain: D-Logos
 # layer: organ
@@ -91,7 +109,7 @@ class LLMIntelligentAssistant(BaseMembrane):
     - Context management
     """
 
-    def __init__(self, llm_provider: str = "local", model_name: str = "default"):
+    def __init__(self, llm_provider: str = "local", model_name: str = "default") -> None:
         metadata_path = "organs/D-Logos/organs/llm_intelligent_assistant.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -398,7 +416,7 @@ class LLMIntelligentAssistant(BaseMembrane):
             "safety_level": suggestion.safety_level,
         }
 
-    def _update_performance_stats(self, response_time: float):
+    def _update_performance_stats(self, response_time: float) -> None:
         """Update performance stats"""
         n = self._performance_stats["queries_processed"]
         avg = self._performance_stats["avg_response_time"]
@@ -406,7 +424,7 @@ class LLMIntelligentAssistant(BaseMembrane):
         self._performance_stats["queries_processed"] += 1
         self._performance_stats["avg_response_time"] = (avg * n + response_time) / (n + 1)
 
-    async def _save_learning_data(self):
+    async def _save_learning_data(self) -> None:
         """Save learning data"""
         pass
 
@@ -429,7 +447,7 @@ class LLMIntelligentAssistant(BaseMembrane):
 class IntentClassifier:
     """Intent classifier"""
 
-    async def load_model(self):
+    async def load_model(self) -> None:
         """Load classification model"""
         self.keyword_patterns = {
             IntentType.QUERY_STATUS: [
@@ -564,7 +582,7 @@ class EntityExtractor:
 class CommandGenerator:
     """Command generator"""
 
-    async def load_templates(self):
+    async def load_templates(self) -> None:
         """Load command templates"""
         self.templates = {
             IntentType.QUERY_STATUS: [
@@ -606,11 +624,11 @@ class CommandGenerator:
 class ContextManager:
     """Context manager"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.contexts: dict[str, ConversationContext] = {}
         self.max_history = 10
 
-    async def initialize(self):
+    async def initialize(self) -> None:
         """Initialize"""
         pass
 
@@ -624,7 +642,7 @@ class ContextManager:
         self.contexts[new_session_id] = context
         return context
 
-    def update_context(self, session_id: str, context: ConversationContext):
+    def update_context(self, session_id: str, context: ConversationContext) -> None:
         """Update context"""
         if len(context.history) > self.max_history:
             context.history = context.history[-self.max_history :]
@@ -643,7 +661,7 @@ class ResponseGenerator:
         return result
 
 
-async def test_llm_assistant():
+async def test_llm_assistant() -> None:
     """Test LLM assistant"""
     print("Testing LLM Intelligent Assistant...")
 

@@ -1,5 +1,24 @@
 from __future__ import annotations
 
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Memory Sifter ≡ Test
+# 内涵 ≝ {Test, Memory, Sifter}
+# 外延 ≝ {e | e ∈ D-Memory ∧ implements(e, TestMemorySifter)}
+# 功能 ⊢ {Test_Memory, Memory_Sifter, Sifter_Init}
+# =============================================================================
+
+
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx

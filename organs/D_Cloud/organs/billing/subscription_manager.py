@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Subscription Manager ≡ Manager
+# 内涵 ≝ {Subscription, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SubscriptionManager)}
+# 功能 ⊢ {Subscription_Manager, Init_Subscription, Validate_Manager}
+# =============================================================================
+
 """
 ---
 Type: SubscriptionManager
@@ -15,7 +35,6 @@ Keywords: [subscription, billing, lifecycle, tier]
 管理租户订阅的创建、升级、降级、取消等全生命周期
 """
 
-from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -81,7 +100,7 @@ class SubscriptionManager:
     - 订阅历史追踪
     """
 
-    def __init__(self, stripe_client: StripeClient | None = None):
+    def __init__(self, stripe_client: StripeClient | None = None) -> None:
         """初始化订阅管理器
 
         Args:

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Prometheus Bridge ≡ Module
+# 内涵 ≝ {Prometheus, Bridge}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, PrometheusBridge)}
+# 功能 ⊢ {Prometheus_Bridge, Init_Prometheus, Validate_Bridge}
+# =============================================================================
+
 # ---
 # domain: D-Monitoring
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """Compatibility facade for the migrated D-Monitoring prometheus_bridge surface."""
 

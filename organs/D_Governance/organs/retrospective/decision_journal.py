@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Decision Journal ≡ Module
+# 内涵 ≝ {Decision, Journal}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DecisionJournal)}
+# 功能 ⊢ {Decision_Journal, Init_Decision, Validate_Journal}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 import uuid
@@ -15,9 +34,9 @@ try:
 except ImportError:
     class BaseMembrane:
         metadata_path = ""
-        def __init__(self): pass
-        def get_status(self): return {"status": "active"}
-        def health_check(self): return True
+        def __init__(self) -> None: pass
+        def get_status(self) -> dict[str, str]: return {"status": "active"}
+        def health_check(self) -> bool: return True
 
 
 @dataclass

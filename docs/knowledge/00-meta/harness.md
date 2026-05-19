@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Harness知识汇总
 
 ## 文章1: MiroMind 开源 MiroFlow 性能超商业模型，这预示着什么？

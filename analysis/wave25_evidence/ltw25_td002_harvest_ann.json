@@ -1,0 +1,44 @@
+{
+  "lane": "LTW25 lane C",
+  "domain": "D_Harvest",
+  "baseline_ann": 48,
+  "final_ann": 22,
+  "reduced": 26,
+  "changed_files": [
+    "organs/D_Harvest/index/vector_pipeline.py",
+    "organs/D_Harvest/integration/subscribers/__init__.py",
+    "organs/D_Harvest/integration/subscribers/worker_subscriber.py",
+    "organs/D_Harvest/integration/sync_event_bus.py",
+    "organs/D_Harvest/integration/vector_sync.py",
+    "organs/D_Harvest/search/bm25_searcher.py",
+    "organs/D_Harvest/sources/lock.py",
+    "organs/D_Harvest/sources/priority.py",
+    "organs/D_Harvest/tests/load_test.py",
+    "organs/D_Harvest/tests/test_debug_parser.py",
+    "organs/D_Harvest/tests/test_simple_fetch.py",
+    "organs/D_Harvest/tests/working_test.py",
+    "organs/D_Harvest/utils/versioning.py"
+  ],
+  "commands": [
+    {
+      "cmd": "python3 -m ruff check organs/D_Harvest --select ANN --output-format json | python3 -c '...'",
+      "result": "baseline ANN total = 48"
+    },
+    {
+      "cmd": "python3 -m ruff check organs/D_Harvest/index/vector_pipeline.py organs/D_Harvest/integration/subscribers/__init__.py organs/D_Harvest/integration/subscribers/worker_subscriber.py organs/D_Harvest/integration/sync_event_bus.py organs/D_Harvest/integration/vector_sync.py organs/D_Harvest/search/bm25_searcher.py organs/D_Harvest/sources/lock.py organs/D_Harvest/sources/priority.py organs/D_Harvest/tests/load_test.py organs/D_Harvest/tests/test_debug_parser.py organs/D_Harvest/tests/test_simple_fetch.py organs/D_Harvest/tests/working_test.py organs/D_Harvest/utils/versioning.py --select ANN",
+      "result": "all checks passed for modified files"
+    },
+    {
+      "cmd": "python3 -m ruff check organs/D_Harvest --select ANN --output-format json | python3 -c '...'",
+      "result": "final ANN total = 22"
+    },
+    {
+      "cmd": "python3 -m pytest organs/D_Harvest/tests/test_source_lock.py -q",
+      "result": "1 passed"
+    }
+  ],
+  "notes": [
+    "Edits were annotation-only: missing return type annotations and ANN401 substitutions from Any to object in function signatures.",
+    "No cross-domain production edits were made outside organs/D_Harvest; evidence artifact written per request."
+  ]
+}

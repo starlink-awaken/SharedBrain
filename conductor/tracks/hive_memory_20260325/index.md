@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track hive_memory_20260325 Context
 
 - [Specification](./spec.md)

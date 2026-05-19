@@ -1,4 +1,23 @@
+from __future__ import annotations
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: docs/archive/legacy_20260428/demos/AGENTS.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bos Demo ≡ Module
+# 内涵 ≝ {Bos, Demo}
+# 外延 ≝ {e | e ∈ Demos ∧ implements(e, BosDemo)}
+# 功能 ⊢ {Bos_Demo, Init_Bos, Validate_Demo}
+# =============================================================================
+
 """B-OS Full Stack Demo — showcases M1-M12 capabilities.
 
 Usage:
@@ -11,7 +30,6 @@ Usage:
     python3 docs/archive/legacy_20260428/demos/tools/bos_demo.py --section doctor
     python3 docs/archive/legacy_20260428/demos/tools/bos_demo.py --section trace
 """
-from __future__ import annotations
 
 import argparse
 import asyncio

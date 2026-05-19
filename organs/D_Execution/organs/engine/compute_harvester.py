@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -22,7 +24,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -52,7 +54,7 @@ _log = logging.getLogger(__name__)
 
 
 class ComputeHarvester(BaseMembrane):
-    def __init__(self, cognitive_db=str(ProjectPaths.get_core_db_path("cognitive.db"))) -> None:
+    def __init__(self, cognitive_db: str = str(ProjectPaths.get_core_db_path("cognitive.db"))) -> None:
         super().__init__()
         self.cognitive_db = cognitive_db
         # 使用环境变量，无默认值（必须在运行时配置）

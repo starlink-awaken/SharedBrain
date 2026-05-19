@@ -1,0 +1,29 @@
+{
+  "todo_id": "w14-e2-td021-import-migrate-c",
+  "batch": "C",
+  "migration_pattern": {
+    "from": [
+      "importlib.util.spec_from_file_location",
+      "importlib.util.module_from_spec"
+    ],
+    "to": "tests.unit.bootstrap.load_module_from_path"
+  },
+  "migrated_files": [
+    "tests/unit/organs/D-Economy/test_economy_import_fail_fast.py",
+    "tests/unit/organs/D-Economy/test_eu_monitor.py",
+    "tests/unit/organs/D-Memory/test_memory_import_fail_fast.py",
+    "tests/unit/organs/D-Memory/test_memory_crystallization_gate.py",
+    "tests/unit/organs/D-Execution/test_planner_state_path_alignment.py",
+    "tests/unit/organs/D-Immunity/test_behavioral_fingerprint.py",
+    "tests/unit/organs/D-Immunity/test_resource_guard.py",
+    "tests/unit/test_devtools_catalog.py"
+  ],
+  "hygiene_guard_updated": "tests/unit/test_legacy_test_import_hygiene.py",
+  "removed_legacy_loader_pattern_count": 18,
+  "validation": {
+    "pytest": ".venv/bin/python -m pytest tests/unit/test_legacy_test_import_hygiene.py -q",
+    "import_topology": ".venv/bin/python bin/check_import_topology.py --include-organ-tests",
+    "ruff": ".venv/bin/ruff check tests/unit/test_legacy_test_import_hygiene.py tests/unit/organs/D-Economy/test_economy_import_fail_fast.py tests/unit/organs/D-Economy/test_eu_monitor.py tests/unit/organs/D-Memory/test_memory_import_fail_fast.py tests/unit/organs/D-Memory/test_memory_crystallization_gate.py tests/unit/organs/D-Execution/test_planner_state_path_alignment.py tests/unit/organs/D-Immunity/test_behavioral_fingerprint.py tests/unit/organs/D-Immunity/test_resource_guard.py tests/unit/test_devtools_catalog.py",
+    "status": "pass"
+  }
+}

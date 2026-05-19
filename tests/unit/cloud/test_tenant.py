@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@CloudArchitect"
 Domain: D-Cloud
 Summary: "Unit tests for D-Cloud tenant management."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Tenant ≡ Test
+# 内涵 ≝ {Test, Tenant}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestTenant)}
+# 功能 ⊢ {Test_Tenant, Init_Test, Validate_Tenant}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import os
 import shutil

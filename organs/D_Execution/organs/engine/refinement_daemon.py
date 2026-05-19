@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 """
 ---
@@ -21,14 +23,13 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # 0. 形式化摘要 ≝
@@ -61,7 +62,7 @@ class RefinementDaemon(BaseMembrane):
         super().__init__()
         self.root = Path(os.environ.get("BOS_ROOT", "."))
 
-    def run_auto_distill(self, task_report):
+    def run_auto_distill(self, task_report: object) -> bool:
         """根据报告内容，决定是否执行萃取"""
         _log.info("\n🧙 [RefinementDaemon] 正在扫描复盘报告中的演化线索...")
 

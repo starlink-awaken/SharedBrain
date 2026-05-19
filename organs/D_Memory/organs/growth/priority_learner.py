@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """邮件优先级学习系统 - 通过贝叶斯学习提升分类准确率。
 
 ---
@@ -35,7 +46,6 @@ Usage::
     priority = learner.classify_priority(email_features)
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -217,7 +227,7 @@ class EmailFeatures:
         return hashlib.md5(feature_str.encode()).hexdigest()[:16]
 
 
-def _parse_dt(value: Any) -> datetime:
+def _parse_dt(value: object) -> datetime:
     """解析日期时间。"""
     if value is None:
         return datetime.now(UTC)

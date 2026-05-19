@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tests
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Copilot'
 Layer: L3
 Summary: 'Unit tests for the enhanced SelfHealer organ.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Self Healer ≡ Test
+# 内涵 ≝ {Test, Self, Healer}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestSelfHealer)}
+# 功能 ⊢ {Test_Self, Self_Healer, Healer_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 

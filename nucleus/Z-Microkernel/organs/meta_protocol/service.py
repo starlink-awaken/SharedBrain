@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -8,7 +10,6 @@ Layer: L3
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -221,7 +222,7 @@ class MetaProtocolService:
         if self._memory is None:
             try:
                 memory_module = importlib.import_module("organs.D_Memory.organs.unified_memory_api")
-                self._memory = memory_module.UnifiedMemoryAPI()
+                self._memory = memory_module.get_default_unified_memory_api()
                 _log.info("D-Memory integration initialized")
             except ImportError:
                 _log.warning("D-Memory not available, knowledge operations will be limited")

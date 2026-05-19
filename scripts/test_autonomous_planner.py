@@ -1,11 +1,30 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Autonomous Planner ≡ Test
+# 内涵 ≝ {Test, Autonomous, Planner}
+# 外延 ≝ {e | e ∈ Scripts ∧ implements(e, TestAutonomousPlanner)}
+# 功能 ⊢ {Test_Autonomous, Autonomous_Planner, Planner_Init}
+# =============================================================================
+
 # ---
 # domain: scripts
 # layer: tool
 # status: active
 # ---
 """Tests for autonomous planner governance boundaries."""
-from __future__ import annotations
 
 import importlib
 

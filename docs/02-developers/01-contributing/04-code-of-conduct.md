@@ -34,7 +34,7 @@ Constraint: "[!!] Root CODE_OF_CONDUCT.md is the canonical community entrypoint"
 
 # Code of Conduct (The B-OS Community Covenant)
 
-> Canonical repository community entrypoint: [`/CODE_OF_CONDUCT.md`](../../CODE_OF_CONDUCT.md)
+> Canonical repository community entrypoint: `/CODE_OF_CONDUCT.md`
 
 As builders of the SharedBrain (B-OS) digital ecosystem, we pledge to maintain a space that is focused, rigorous, and respectful.
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Execution/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -25,7 +26,7 @@ import re
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, Protocol, TypedDict
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.symphony.models import AgentProfile
@@ -151,6 +152,37 @@ class AgentContext:
         }
 
 
+class ImpactReportLike(Protocol):
+    risk_score: float
+    suggested_tests: list[str]
+
+
+class ImpactAnalyzerLike(Protocol):
+    graph_store: object
+
+    def analyze_file_change(self, file_path: str, change_type: str) -> ImpactReportLike: ...
+
+
+class QueryEngineLike(Protocol):
+    def query_related_code(self, file_path: str, depth: int = 2) -> list[str]: ...
+
+    def query_entities_by_file(self, file_path: str) -> list[object]: ...
+
+    def query_call_graph(self, entity_id: str, depth: int = 2) -> object: ...
+
+
+class AnalyzeTaskParams(TypedDict, total=False):
+    task_description: str
+    modified_files: list[str]
+    change_type: str
+
+
+def _require_str_list(value: object, field_name: str) -> list[str]:
+    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+        raise TypeError(f"{field_name} must be list[str]")
+    return value
+
+
 # ---------------------------------------------------------------------------
 # NKSTaskPlanner
 # ---------------------------------------------------------------------------
@@ -168,10 +200,10 @@ class NKSTaskPlanner(BaseMembrane):
 
     def __init__(
         self,
-        impact_analyzer: Any = None,
-        query_engine: Any = None,
+        impact_analyzer: ImpactAnalyzerLike | None = None,
+        query_engine: QueryEngineLike | None = None,
         # Legacy kwargs accepted silently
-        graph_store: Any = None,
+        graph_store: object | None = None,
         db_path: str | None = None,
     ) -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/nks_task_planner.py")
@@ -253,7 +285,7 @@ class NKSTaskPlanner(BaseMembrane):
             )
 
         # Aggregate impact reports for each modified file
-        reports: list[Any] = []
+        reports: list[ImpactReportLike] = []
         all_test_files: list[str] = []
         affected_components: set[str] = set()
         related_code: set[str] = set()
@@ -338,7 +370,7 @@ class NKSTaskPlanner(BaseMembrane):
             related_code=list(related_code),
         )
 
-    def _analyze_file(self, file_path: str, change_type: str) -> Any:
+    def _analyze_file(self, file_path: str, change_type: str) -> ImpactReportLike:
         """Run impact analysis for a single file; return empty ImpactReport on error."""
         try:
             ImpactReport = __import__(
@@ -437,7 +469,7 @@ class NKSTaskPlanner(BaseMembrane):
         results.sort(key=lambda t: t[1], reverse=True)
         return results
 
-    def _score_agent(self, agent: Any, entity_domains: set[str]) -> float:
+    def _score_agent(self, agent: object, entity_domains: set[str]) -> float:
         """Compute an affinity score for an agent given the entity domains."""
         score = 0.0
 
@@ -469,7 +501,7 @@ class NKSTaskPlanner(BaseMembrane):
     def select_tests_for_task(
         self,
         modified_files: list[str],
-        impact_report: Any,
+        impact_report: object,
     ) -> list[str]:
         """
         Select test files for a task given modified files and an impact report.
@@ -573,11 +605,12 @@ class NKSTaskPlanner(BaseMembrane):
     # BOS-URI handlers
     # ------------------------------------------------------------------
 
-    def _handle_analyze_task(self, params: dict[str, Any]) -> dict[str, Any]:
+    def _handle_analyze_task(self, params: AnalyzeTaskParams) -> dict[str, Any]:
         try:
+            modified_files = _require_str_list(params.get("modified_files", []), "modified_files")
             analysis = self.analyze_task(
                 task_description=params.get("task_description", ""),
-                modified_files=params.get("modified_files", []),
+                modified_files=modified_files,
                 change_type=params.get("change_type", "modify"),
             )
             return {"status": "success", "analysis": analysis.to_dict()}
@@ -737,7 +770,7 @@ class NKSTaskPlanner(BaseMembrane):
     # Internals
     # ------------------------------------------------------------------
 
-    def _get_graph_store(self) -> Any:
+    def _get_graph_store(self) -> object | None:
         """Try to obtain the underlying graph store from the impact_analyzer."""
         if self.impact_analyzer is not None and hasattr(self.impact_analyzer, "graph_store"):
             return self.impact_analyzer.graph_store
@@ -751,7 +784,7 @@ class NKSTaskPlanner(BaseMembrane):
 _global_planner: NKSTaskPlanner | None = None
 
 
-def get_global_planner(**kwargs: Any) -> NKSTaskPlanner:
+def get_global_planner(**kwargs: object) -> NKSTaskPlanner:
     """Return the process-wide singleton :class:`NKSTaskPlanner`."""
     global _global_planner
     if _global_planner is None:

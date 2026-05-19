@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
 """bos tenant — Multi-tenant EU quota management CLI.
 
 Commands
@@ -9,7 +20,6 @@ bos tenant reset <id>                        reset EU usage to 0
 bos tenant set-quota <id> <quota>            update quota ceiling
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

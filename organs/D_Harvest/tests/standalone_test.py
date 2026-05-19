@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Standalone Test ≡ Test
+# 内涵 ≝ {Standalone, Test}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, StandaloneTest)}
+# 功能 ⊢ {Standalone_Test, Init_Standalone, Validate_Test}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Standalone integration test - bypasses all Python import issues
@@ -12,9 +31,10 @@ Loads modules directly from files using exec()
 import asyncio
 import sys
 from pathlib import Path
+from types import ModuleType
 
 
-def load_module_from_file(module_name, file_path):
+def load_module_from_file(module_name: str, file_path: Path) -> ModuleType:
     """Load a Python module from a file path using exec"""
     with open(file_path) as f:
         code = f.read()
@@ -28,7 +48,7 @@ def load_module_from_file(module_name, file_path):
     return module
 
 
-async def test_harvest_cycle():
+async def test_harvest_cycle() -> bool:
     """Test complete harvest cycle with direct module loading"""
 
     # Get correct paths
@@ -126,7 +146,7 @@ async def test_harvest_cycle():
     return True
 
 
-async def test_quality_gate():
+async def test_quality_gate() -> bool:
     """Test quality gate validation"""
 
     # Get correct paths
@@ -184,7 +204,7 @@ async def test_quality_gate():
         return False
 
 
-async def main():
+async def main() -> int:
     """Run all tests"""
     print("=" * 60)
     print("🧪 D-Harvest Standalone Integration Tests")

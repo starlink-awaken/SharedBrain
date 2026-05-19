@@ -10,6 +10,15 @@ Compiled-From: []
 Keywords: [billing, models, dataclass, usage, bill]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Models ≡ Module
+# 内涵 ≝ {Models}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Models)}
+# 功能 ⊢ {Init_Models, Execute_Models, Validate_Models}
+# =============================================================================
+
 """计费系统数据模型
 
 定义使用量记录、账单、使用报告等核心数据结构
@@ -66,7 +75,7 @@ class UsageRecord:
     timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, Any] = field(default_factory=dict)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if isinstance(self.timestamp, str):
             self.timestamp = datetime.fromisoformat(self.timestamp)
 
@@ -103,7 +112,7 @@ class UsageReport:
     api_calls: int = 0
     breakdown: list[UsageRecord] = field(default_factory=list)
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if isinstance(self.period_start, str):
             self.period_start = datetime.fromisoformat(self.period_start)
         if isinstance(self.period_end, str):
@@ -153,7 +162,7 @@ class Bill:
     created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     paid_at: datetime | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if isinstance(self.period_start, str):
             self.period_start = datetime.fromisoformat(self.period_start)
         if isinstance(self.period_end, str):

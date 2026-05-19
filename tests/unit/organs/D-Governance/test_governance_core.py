@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: TestSuite
@@ -10,8 +12,16 @@ Keywords: [committee, adr, cognitive-loop, strategy, workflow, audit, governance
 Summary: "Core unit tests for D-Governance: CommitteeFactory, ADR, CognitiveLoop, StrategySelector, WorkflowEngine, AuditQueryEngine"
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Governance Core ≡ Test
+# 内涵 ≝ {Test, Governance, Core}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestGovernanceCore)}
+# 功能 ⊢ {Test_Governance, Governance_Core, Core_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # Unit tests for organs/D_Governance — critical coverage (TEST-01)

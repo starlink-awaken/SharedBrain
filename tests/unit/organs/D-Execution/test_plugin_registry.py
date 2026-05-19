@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -10,8 +12,16 @@ Tags: [plugin, registry, test]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Plugin Registry ≡ Test
+# 内涵 ≝ {Test, Plugin, Registry}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestPluginRegistry)}
+# 功能 ⊢ {Test_Plugin, Plugin_Registry, Registry_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import shutil
 import tempfile

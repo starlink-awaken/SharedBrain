@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Epoch Zeta: 运行时解耦与认知生命周期集成演进
 
 ## Overview

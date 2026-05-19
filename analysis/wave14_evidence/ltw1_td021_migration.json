@@ -1,0 +1,152 @@
+{
+  "todo_id": "ltw1-lane-td021",
+  "migration_wave": "TD-021 long-tail batch D",
+  "migrated_files": [
+    "tests/unit/bin/test_bos_cli.py",
+    "tests/unit/sdk/test_bos_plugin_sdk_cli.py",
+    "tests/unit/organs/D-Genesis/test_archetype_writer_runtime_import.py",
+    "tests/unit/organs/D-Genesis/test_life_compiler_writeback.py",
+    "tests/unit/organs/D-Genesis/test_m10_retrotranscription.py",
+    "tests/unit/organs/D-Execution/test_universal_worker.py",
+    "tests/integration/test_retrotranscription_loop.py"
+  ],
+  "pattern_counts": {
+    "tests/unit/bin/test_bos_cli.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      },
+      "delta": {
+        "spec_from_file_location(": -1,
+        "module_from_spec(": -1,
+        "sys.path.insert(": 0
+      }
+    },
+    "tests/unit/sdk/test_bos_plugin_sdk_cli.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      },
+      "delta": {
+        "spec_from_file_location(": -1,
+        "module_from_spec(": -1,
+        "sys.path.insert(": 0
+      }
+    },
+    "tests/unit/organs/D-Genesis/test_archetype_writer_runtime_import.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      },
+      "delta": {
+        "spec_from_file_location(": -1,
+        "module_from_spec(": -1,
+        "sys.path.insert(": 0
+      }
+    },
+    "tests/unit/organs/D-Genesis/test_life_compiler_writeback.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      },
+      "delta": {
+        "spec_from_file_location(": -1,
+        "module_from_spec(": -1,
+        "sys.path.insert(": 0
+      }
+    },
+    "tests/unit/organs/D-Genesis/test_m10_retrotranscription.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      },
+      "delta": {
+        "spec_from_file_location(": -1,
+        "module_from_spec(": -1,
+        "sys.path.insert(": 0
+      }
+    },
+    "tests/unit/organs/D-Execution/test_universal_worker.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      },
+      "delta": {
+        "spec_from_file_location(": -1,
+        "module_from_spec(": -1,
+        "sys.path.insert(": 0
+      }
+    },
+    "tests/integration/test_retrotranscription_loop.py": {
+      "before": {
+        "spec_from_file_location(": 1,
+        "module_from_spec(": 1,
+        "sys.path.insert(": 0
+      },
+      "after": {
+        "spec_from_file_location(": 0,
+        "module_from_spec(": 0,
+        "sys.path.insert(": 0
+      },
+      "delta": {
+        "spec_from_file_location(": -1,
+        "module_from_spec(": -1,
+        "sys.path.insert(": 0
+      }
+    }
+  },
+  "summary": {
+    "files_migrated": 7,
+    "total_before": {
+      "spec_from_file_location(": 7,
+      "module_from_spec(": 7,
+      "sys.path.insert(": 0
+    },
+    "total_after": {
+      "spec_from_file_location(": 0,
+      "module_from_spec(": 0,
+      "sys.path.insert(": 0
+    },
+    "total_delta": {
+      "spec_from_file_location(": -7,
+      "module_from_spec(": -7,
+      "sys.path.insert(": 0
+    }
+  }
+}

@@ -8,19 +8,31 @@ Version: 1.3.0 (Weighted)
 Owner: "@Builder"
 Layer: L3
 Summary: CommitteeHall — The sovereign deliberation hub for multi-agent governance and RFC management.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Committee Hall ≡ Module
+# 内涵 ≝ {Committee, Hall}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, CommitteeHall)}
+# 功能 ⊢ {Committee_Hall, Init_Committee, Validate_Hall}
+# =============================================================================
+
 
 import logging
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
 from enum import StrEnum
-from typing import Any
+from typing import TypeAlias
 
 from .committee import Committee, CommitteeRole, DecisionAuthority, RoleType
 
 _log = logging.getLogger(__name__)
+AuditLogEntry: TypeAlias = dict[str, str | float]
+RFCMetadata: TypeAlias = dict[str, object]
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Enums
@@ -60,7 +72,7 @@ class RFC:
     rfc_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     status: RFCStatus = RFCStatus.DRAFT
     created_at: float = field(default_factory=time.time)
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: RFCMetadata = field(default_factory=dict)
     votes: dict[str, str] = field(
         default_factory=dict
     )  # role_name -> vote (approve/reject/abstain)
@@ -75,7 +87,7 @@ class RFC:
 class CommitteeHall:
     """The central hub for multi-agent deliberation and RFC management."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._committee = Committee(
             name="Sovereign Evolution Committee",
             purpose="Govern the self-evolution and structural integrity of SharedBrain B-OS",
@@ -83,9 +95,9 @@ class CommitteeHall:
         )
         self._init_sovereign_roles()
         self._rfcs: dict[str, RFC] = {}
-        self._audit_logs: dict[str, list[dict[str, Any]]] = {}
+        self._audit_logs: dict[str, list[AuditLogEntry]] = {}
 
-    def _init_sovereign_roles(self):
+    def _init_sovereign_roles(self) -> None:
         """Initialise the trinity of sovereign roles: @Builder, @Devil, @Sage."""
         self._committee.add_role(
             CommitteeRole(
@@ -122,7 +134,7 @@ class CommitteeHall:
         )
 
     def get_role_names(self) -> list[str]:
-        return self._committee.role_names()
+        return [str(role_name) for role_name in self._committee.role_names()]
 
     def submit_rfc(self, rfc: RFC) -> str:
         self._rfcs[rfc.rfc_id] = rfc
@@ -135,13 +147,13 @@ class CommitteeHall:
     def get_rfc(self, rfc_id: str) -> RFC | None:
         return self._rfcs.get(rfc_id)
 
-    def start_deliberation(self, rfc_id: str):
+    def start_deliberation(self, rfc_id: str) -> None:
         rfc = self.get_rfc(rfc_id)
         if rfc:
             rfc.status = RFCStatus.DELIBERATING
             self._log_event(rfc_id, "DELIBERATION_STARTED", "Deliberation hall opened.")
 
-    async def request_remote_deliberation(self, rfc_id: str):
+    async def request_remote_deliberation(self, rfc_id: str) -> None:
         rfc = self.get_rfc(rfc_id)
         if not rfc:
             return
@@ -162,7 +174,7 @@ class CommitteeHall:
         except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as e:
             _log.error(f"❌ [CommitteeHall] Failed to request remote deliberation: {e}")  # noqa: BLE001
 
-    def cast_vote(self, rfc_id: str, role_name: str, vote: str, perspective: str):
+    def cast_vote(self, rfc_id: str, role_name: str, vote: str, perspective: str) -> None:
         rfc = self.get_rfc(rfc_id)
         if not rfc:
             raise ValueError(f"RFC {rfc_id} not found")
@@ -220,10 +232,10 @@ class CommitteeHall:
         self._log_event(rfc_id, "EVALUATION", f"Result: {rfc.status} (Mode: {mode})")
         return approved
 
-    def get_audit_logs(self, rfc_id: str) -> list[dict[str, Any]]:
+    def get_audit_logs(self, rfc_id: str) -> list[AuditLogEntry]:
         return self._audit_logs.get(rfc_id, [])
 
-    def _log_event(self, rfc_id: str, event_type: str, message: str):
+    def _log_event(self, rfc_id: str, event_type: str, message: str) -> None:
         if rfc_id in self._audit_logs:
             self._audit_logs[rfc_id].append(
                 {"timestamp": time.time(), "type": event_type, "message": message}
@@ -231,7 +243,7 @@ class CommitteeHall:
 
     async def deliberate_with_op2(
         self, rfc_id: str, problem: str = "", perspectives: list[str] | None = None
-    ) -> dict[str, Any]:
+    ) -> dict[str, object]:
         """Integrate op2 multi-perspective analysis for RFC deliberation.
 
         Args:

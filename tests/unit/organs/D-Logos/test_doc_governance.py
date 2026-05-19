@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
 """
 ---
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -378,6 +379,13 @@ class TestIndexAuditor(TestCase):
                 self.assertEqual(issue.severity, AlignmentSeverity.MEDIUM)
                 break
 
+    def test_is_plain_helper_without_membrane_attrs(self):
+        auditor = IndexAuditor()
+        self.assertFalse(hasattr(auditor, "organ_id"))
+        self.assertFalse(hasattr(auditor, "organ_name"))
+        self.assertFalse(hasattr(auditor, "metadata_path"))
+        self.assertFalse(hasattr(auditor, "status"))
+
 
 class TestDocFreshnessScanner(TestCase):
     """Tests for DocFreshnessScanner.scan()."""
@@ -429,6 +437,22 @@ class TestDocFreshnessScanner(TestCase):
             issues = scanner.scan(docs_root, cache_path=None)
         stale = [i for i in issues if i.category == AlignmentCategory.DOC_STALE]
         self.assertEqual(stale, [])
+
+    def test_is_plain_helper_without_membrane_attrs(self):
+        scanner = DocFreshnessScanner()
+        self.assertFalse(hasattr(scanner, "organ_id"))
+        self.assertFalse(hasattr(scanner, "organ_name"))
+        self.assertFalse(hasattr(scanner, "metadata_path"))
+        self.assertFalse(hasattr(scanner, "status"))
+
+
+class TestGovernanceImportHygiene(TestCase):
+    def test_governance_helpers_source_no_longer_mentions_basemembrane(self):
+        source = (
+            Path(__file__).resolve().parents[4]
+            / "organs/D_Logos/organs/_alignment_engine/governance.py"
+        )
+        self.assertNotIn("BaseMembrane", source.read_text(encoding="utf-8"))
 
 
 # ---------------------------------------------------------------------------

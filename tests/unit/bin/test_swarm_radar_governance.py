@@ -1,13 +1,24 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Version: 1.0.0
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Swarm Radar Governance ≡ Test
+# 内涵 ≝ {Test, Swarm, Radar, Governance}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSwarmRadarGovernance)}
+# 功能 ⊢ {Test_Swarm, Swarm_Radar, Radar_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from types import SimpleNamespace
 

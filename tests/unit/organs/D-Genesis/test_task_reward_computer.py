@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,8 +9,16 @@ Authority: organs/D-Genesis/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Task Reward Computer ≡ Test
+# 内涵 ≝ {Test, Task, Reward, Computer}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestTaskRewardComputer)}
+# 功能 ⊢ {Test_Task, Task_Reward, Reward_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 """Unit tests for TaskRewardComputer — all rewards are deterministic."""
 

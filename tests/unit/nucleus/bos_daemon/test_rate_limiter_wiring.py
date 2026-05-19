@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Rate Limiter Wiring ≡ Test
+# 内涵 ≝ {Test, Rate, Limiter, Wiring}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestRateLimiterWiring)}
+# 功能 ⊢ {Test_Rate, Rate_Limiter, Limiter_Init}
+# =============================================================================
+
 """
 Unit tests for TD-023: rate limiter registered at daemon startup.
 
@@ -8,7 +28,6 @@ Tests:
   4. A second call to _register_rate_limiter() overwrites the previous registration
 """
 
-from __future__ import annotations
 
 import importlib
 import sys

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Context Injector ≡ Test
+# 内涵 ≝ {Test, Context, Injector}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestContextInjector)}
+# 功能 ⊢ {Test_Context, Context_Injector, Injector_Init}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: unit test
@@ -10,7 +30,6 @@ Tests the context injection service that enriches Agent prompts with
 knowledge harvested from D-Harvest operations.
 """
 
-from __future__ import annotations
 
 from dataclasses import dataclass
 from typing import Any

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: D-Continuity snapshot integration for Dashboard V2
 Authority: D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Continuity Integration ≡ Module
+# 内涵 ≝ {Continuity, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ContinuityIntegration)}
+# 功能 ⊢ {Continuity_Integration, Init_Continuity, Validate_Integration}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging

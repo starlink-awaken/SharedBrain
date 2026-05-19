@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Nectar Market ≡ Module
+# 内涵 ≝ {Nectar, Market}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, NectarMarket)}
+# 功能 ⊢ {Nectar_Market, Init_Nectar, Validate_Market}
+# =============================================================================
+
 # ---
 # domain: D-Economy
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """NectarMarket — demand/supply-driven dynamic pricing for B-OS Nectar tokens."""
 

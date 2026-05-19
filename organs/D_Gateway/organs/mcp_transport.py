@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Transport ≡ Module
+# 内涵 ≝ {Mcp, Transport}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, McpTransport)}
+# 功能 ⊢ {Mcp_Transport, Init_Mcp, Validate_Transport}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -10,7 +30,6 @@ Handles HTTP request/response, JSON-RPC 2.0 envelope parsing,
 and dispatches method calls through the typed :class:`MCPToolRegistry`.
 """
 
-from __future__ import annotations
 
 import json
 import logging
@@ -74,7 +93,7 @@ _PROTOCOL_HANDLERS: dict[str, Any] = {
 }
 
 
-def _make_delegate(func: Any) -> Any:
+def _make_delegate(func: object) -> object:
     """Create a delegate instance method that forwards to a standalone tool function."""
 
     def delegate(self: _MCPRequestHandler | None, params: dict) -> dict:
@@ -235,15 +254,15 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
 
     # ------------------------------------------------------------------ JSON-RPC helpers
 
-    def _send_rpc_result(self, rpc_id: Any, result: Any) -> None:
+    def _send_rpc_result(self, rpc_id: object, result: object) -> None:
         self._send_json({"jsonrpc": "2.0", "id": rpc_id, "result": result})
 
-    def _send_rpc_error(self, rpc_id: Any, code: int, message: str) -> None:
+    def _send_rpc_error(self, rpc_id: object, code: int, message: str) -> None:
         self._send_json(
             {"jsonrpc": "2.0", "id": rpc_id, "error": {"code": code, "message": message}}
         )
 
-    def _send_json(self, data: Any, status: int = 200) -> None:
+    def _send_json(self, data: object, status: int = 200) -> None:
         body = json.dumps(data).encode("utf-8")
         self.send_response(status)
         self.send_header("Content-Type", "application/json")
@@ -251,7 +270,7 @@ class _MCPRequestHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, fmt: str, *args: Any) -> None:  # noqa: N802
+    def log_message(self, fmt: str, *args: object) -> None:  # noqa: N802
         """Suppress default HTTP access logging (use our logger instead)."""
         _log.debug("[MCPServer] %s", fmt % args)
 

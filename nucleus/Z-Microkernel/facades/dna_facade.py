@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Domain: Z-Microkernel
 Status: ACTIVE
 Version: 1.0.0
 Summary: DNA facade for L2 organs to access L0 DNA
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dna Facade ≡ Module
+# 内涵 ≝ {Dna, Facade}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, DnaFacade)}
+# 功能 ⊢ {Dna_Facade, Init_Dna, Validate_Facade}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from pathlib import Path

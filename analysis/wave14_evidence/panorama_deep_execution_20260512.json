@@ -1,0 +1,89 @@
+{
+  "request": "panorama_and_double_deep_execution",
+  "generated_at": "2026-05-12T17:28:00+08:00",
+  "panorama": {
+    "runtime_main_chain": [
+      "CLI",
+      "daemon/control-plane",
+      "BOS-URI routing",
+      "execution/swarm/workers"
+    ],
+    "architecture_layers": [
+      "organs/D-*",
+      "nucleus/Z-Microkernel",
+      "nucleus/Z-Core",
+      "nucleus/Z-Spore"
+    ],
+    "key_scenarios": [
+      "federation multi-node collaboration",
+      "self-healing and immunity governance",
+      "EU economy and resource scheduling",
+      "knowledge harvest + fact graph + semantic retrieval",
+      "multi-agent orchestration and consensus",
+      "observability and pulse/topology monitoring",
+      "plugin/MCP extension ecosystem"
+    ]
+  },
+  "technical_debt": {
+    "active_count": 4,
+    "active_items": [
+      {
+        "id": "TD-002",
+        "status": "IN_PROGRESS",
+        "priority": "P2",
+        "description": "organs modules typing debt long-tail"
+      },
+      {
+        "id": "TD-021",
+        "status": "PARTIAL",
+        "priority": "P1",
+        "description": "legacy test import-migration long-tail"
+      },
+      {
+        "id": "TD-023",
+        "status": "PARTIAL",
+        "priority": "P1",
+        "description": "package topology/static-analysis long-tail"
+      },
+      {
+        "id": "TD-024",
+        "status": "PARTIAL",
+        "priority": "P1",
+        "description": "test environment purity long-tail"
+      }
+    ]
+  },
+  "product_debt": {
+    "kpi_summary": {
+      "kpi_green": 4,
+      "kpi_total": 4,
+      "overall_status": "GREEN_WITH_RESIDUAL_DEBT"
+    },
+    "active_product_risks": [
+      "canonical/compatibility doc surfaces can drift without guardrails",
+      "command truthfulness across docs requires continuous regression shielding",
+      "residual technical debt can still surface as product reliability drag"
+    ]
+  },
+  "deep_execution": {
+    "pass_1": {
+      "pytest": "14317 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed in 673.61s",
+      "ruff": "pass",
+      "metadata_audit": "pass (1503 files scanned, 0 missing frontmatter)",
+      "layer_isolation": "pass",
+      "import_topology_default": "pass",
+      "import_topology_include_organ_tests": "pass",
+      "import_topology_env_mutations": "pass"
+    },
+    "pass_2": {
+      "pytest": "14317 passed, 103 skipped, 1 xfailed, 1 warning, 5 subtests passed in 681.61s",
+      "ruff": "pass",
+      "metadata_audit": "pass (1503 files scanned, 0 missing frontmatter)",
+      "layer_isolation": "pass",
+      "import_topology_default": "pass",
+      "import_topology_include_organ_tests": "pass",
+      "import_topology_env_mutations": "pass"
+    },
+    "stability_conclusion": "double-run reproducible pass; no gate regression observed"
+  }
+}

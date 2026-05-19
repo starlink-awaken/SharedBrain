@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 架构技术债务台账 V8（全面审查版）
 Generated: 2026-04-07
 Status: **首次审查完成 — 0个问题（全新基线）**

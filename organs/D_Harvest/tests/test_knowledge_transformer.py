@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Knowledge Transformer ≡ Test
+# 内涵 ≝ {Test, Knowledge, Transformer}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestKnowledgeTransformer)}
+# 功能 ⊢ {Test_Knowledge, Knowledge_Transformer, Transformer_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: test
@@ -8,6 +26,8 @@ KnowledgeTransformer 集成测试
 
 验证统一转换器生成的三元组 Schema 一致性。
 """
+from typing import Any
+
 import pytest
 
 from organs.D_Harvest.shared.knowledge_transformer import (
@@ -20,7 +40,7 @@ class TestKnowledgeToTripleTransformer:
     """测试统一转换器"""
 
     @pytest.fixture
-    def sample_item(self):
+    def sample_item(self) -> dict[str, Any]:
         """示例知识条目"""
         return {
             "id": 1,
@@ -33,7 +53,7 @@ class TestKnowledgeToTripleTransformer:
             "metadata": {"author": "张三", "tag": "test"},
         }
 
-    def test_basic_triples_generation(self, sample_item):
+    def test_basic_triples_generation(self, sample_item: dict[str, Any]) -> None:
         """测试基本三元组生成"""
         transformer = KnowledgeToTripleTransformer()
         result = transformer.transform(sample_item)
@@ -51,7 +71,7 @@ class TestKnowledgeToTripleTransformer:
         assert "bos_harvestedAt" in predicates
         assert "bos_visibility" in predicates
 
-    def test_quality_threshold(self, sample_item):
+    def test_quality_threshold(self, sample_item: dict[str, Any]) -> None:
         """测试质量门槛验证"""
         transformer = KnowledgeToTripleTransformer(quality_threshold=0.6)
 
@@ -66,7 +86,7 @@ class TestKnowledgeToTripleTransformer:
         assert not result.success
         assert "below threshold" in result.error
 
-    def test_source_domain_extraction(self, sample_item):
+    def test_source_domain_extraction(self, sample_item: dict[str, Any]) -> None:
         """测试来源域提取"""
         transformer = KnowledgeToTripleTransformer()
         result = transformer.transform(sample_item)
@@ -80,7 +100,7 @@ class TestKnowledgeToTripleTransformer:
         ref_triples = [t for t in result.triples if t.predicate == "dct_sourceRef"]
         assert len(ref_triples) == 1
 
-    def test_metadata_extension(self, sample_item):
+    def test_metadata_extension(self, sample_item: dict[str, Any]) -> None:
         """测试元数据扩展"""
         transformer = KnowledgeToTripleTransformer()
         result = transformer.transform(sample_item)
@@ -89,7 +109,7 @@ class TestKnowledgeToTripleTransformer:
         meta_triples = [t for t in result.triples if t.predicate.startswith("bos_meta_")]
         assert len(meta_triples) == 2  # author, tag
 
-    def test_truncation(self, sample_item):
+    def test_truncation(self, sample_item: dict[str, Any]) -> None:
         """测试内容截断"""
         # 标题截断到 500
         sample_item["title"] = "A" * 1000
@@ -107,7 +127,7 @@ class TestKnowledgeToTripleTransformer:
         assert len(body_triple.object) == 2000
         assert body_triple.metadata.get("truncated") is True
 
-    def test_convenience_function(self, sample_item):
+    def test_convenience_function(self, sample_item: dict[str, Any]) -> None:
         """测试便捷函数"""
         triples = transform_knowledge_item(sample_item, quality_threshold=0.6)
         assert len(triples) > 0
@@ -122,7 +142,7 @@ class TestKnowledgeToTripleTransformer:
 class TestTripleSchemaConsistency:
     """测试三元组 Schema 一致性"""
 
-    def test_schema_matches_importer(self):
+    def test_schema_matches_importer(self) -> None:
         """验证 Schema 与 Organs Importer 对齐"""
         # 参考 Importer 的 Schema:
         # - (knowledge_{id}, "rdf_type", "KnowledgeItem")

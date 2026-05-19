@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Spore Distiller ≡ Test
+# 内涵 ≝ {Test, Spore, Distiller}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestSporeDistiller)}
+# 功能 ⊢ {Test_Spore, Spore_Distiller, Distiller_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: test
 # status: active
 # Version: 1.3.0 (Async Alignment)
 # ---
-from __future__ import annotations
 
 import os
 from unittest.mock import MagicMock, patch

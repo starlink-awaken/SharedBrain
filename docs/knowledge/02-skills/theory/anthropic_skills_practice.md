@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Anthropic内部Skills实践：从几百个实战中学到的经验
 
 来源: https://zhuanlan.zhihu.com/p/2018394500960101675

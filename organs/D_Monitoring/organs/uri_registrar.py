@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Monitoring
 # layer: organ
@@ -14,23 +16,30 @@ Summary: D-Monitoring owned BOS-URI registration seam.
 Authority: organs/D-Monitoring/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Uri Registrar ≡ Module
+# 内涵 ≝ {Uri, Registrar}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, UriRegistrar)}
+# 功能 ⊢ {Uri_Registrar, Init_Uri, Validate_Registrar}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
-from typing import Any
 
 from nucleus.Z_Spore.interfaces.bos_uri import BOSUri
 
 _log = logging.getLogger(__name__)
 
 
-def register_monitoring_routes(router: Any) -> None:
+def register_monitoring_routes(router: object) -> None:
     """Attach D-Monitoring-owned BOS-URI handlers to a router-like object."""
 
     # ── [Omega] Topology Graph ───────────────────────────────────────────
-    async def _topology_handler(uri: str, params: dict | None = None) -> Any:
+    async def _topology_handler(uri: str, params: dict | None = None) -> object:
         """Routes to TopologyGraph via BaseMembrane.call()."""
         try:
             mod = importlib.import_module(

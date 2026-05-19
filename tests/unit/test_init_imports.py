@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Init Imports ≡ Test
+# 内涵 ≝ {Test, Init, Imports}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestInitImports)}
+# 功能 ⊢ {Test_Init, Init_Imports, Imports_Init}
+# =============================================================================
+
 # ---
 # domain: global
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 """Simple import tests to cover __init__ modules that are at 0% coverage."""
 

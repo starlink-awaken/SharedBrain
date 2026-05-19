@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Adapters ≡ Module
+# 内涵 ≝ {Adapters}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Adapters)}
+# 功能 ⊢ {Init_Adapters, Execute_Adapters, Validate_Adapters}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: interfaces/tools
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 from typing import Any
@@ -87,7 +106,7 @@ class TodoistAdapter(TaskSourceAdapter):
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Bearer {self._token}", "Content-Type": "application/json"}
 
-    def _get(self, path: str) -> Any:
+    def _get(self, path: str) -> object:
         import json
         import urllib.request
 
@@ -99,7 +118,7 @@ class TodoistAdapter(TaskSourceAdapter):
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read().decode())
 
-    def _post(self, path: str, data: dict) -> Any:
+    def _post(self, path: str, data: dict) -> object:
         import json
         import urllib.request
 
@@ -113,7 +132,7 @@ class TodoistAdapter(TaskSourceAdapter):
         with urllib.request.urlopen(req, timeout=10) as resp:
             return json.loads(resp.read().decode())
 
-    def _post_json(self, path: str, data: dict[str, Any]) -> Any:
+    def _post_json(self, path: str, data: dict[str, object]) -> object:
         import json
         import urllib.request
 
@@ -409,7 +428,7 @@ class NotionAdapter(TaskSourceAdapter):
             "Notion-Version": "2022-06-28",
         }
 
-    def _post(self, path: str, data: dict) -> Any:
+    def _post(self, path: str, data: dict) -> object:
         import json
         import urllib.request
 

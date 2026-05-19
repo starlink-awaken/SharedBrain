@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Immunity
 # layer: organ
@@ -15,7 +17,15 @@ Constraint: "[!!] TAMPER_EVIDENT_AUDIT"
 Summary: '利维坦审计账本 (重构版)：使用 SHA-256 链式哈希记录全系统动作，确保审计痕迹不可篡改。'
 ---
 """
-from __future__ import annotations
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Ledger ≡ Module
+# 内涵 ≝ {Ledger}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Ledger)}
+# 功能 ⊢ {Init_Ledger, Execute_Ledger, Validate_Ledger}
+# =============================================================================
+
 
 import hashlib
 import json

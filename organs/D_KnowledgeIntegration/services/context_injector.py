@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Context Injector ≡ Module
+# 内涵 ≝ {Context, Injector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ContextInjector)}
+# 功能 ⊢ {Context_Injector, Init_Context, Validate_Injector}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: organ
@@ -10,7 +30,6 @@ HarvestContextInjector — 将收割知识注入 Agent 任务 Prompt
 并构建高保真上下文，供 D-Execution 的任务编排使用。
 """
 
-from __future__ import annotations
 
 import asyncio
 import json
@@ -18,7 +37,6 @@ import logging
 import threading
 import time
 from datetime import UTC, datetime
-from typing import Any
 
 from organs.D_KnowledgeIntegration.core.interfaces import (
     IEnhancedContextInjector,
@@ -56,7 +74,7 @@ class HarvestContextInjector(IEnhancedContextInjector):
     - Level 3: 定期检测FactGraph恢复
     """
 
-    def __init__(self, factgraph: Any) -> None:
+    def __init__(self, factgraph: object) -> None:
         self._factgraph = factgraph
         self._query_service: IKnowledgeQueryService = get_knowledge_query_service(factgraph)
         self._freshness = get_freshness_manager(factgraph)
@@ -405,7 +423,7 @@ class HarvestContextInjector(IEnhancedContextInjector):
         }
 
 
-def get_context_injector(factgraph: Any | None = None) -> HarvestContextInjector:
+def get_context_injector(factgraph: object | None = None) -> HarvestContextInjector:
     """工厂函数：获取 HarvestContextInjector 实例。"""
     if factgraph is None:
         try:

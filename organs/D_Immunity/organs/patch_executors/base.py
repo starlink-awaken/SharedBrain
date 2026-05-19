@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Domain: D-Immunity
 Status: ACTIVE
 Updated: "2026-04-02"
 Summary: Base class for patch executors with backup and rollback support
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Base ≡ Module
+# 内涵 ≝ {Base}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Base)}
+# 功能 ⊢ {Init_Base, Execute_Base, Validate_Base}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field

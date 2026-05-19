@@ -1,6 +1,25 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test A2a Transport ≡ Test
+# 内涵 ≝ {Test, A2a, Transport}
+# 外延 ≝ {e | e ∈ D-Gateway ∧ implements(e, TestA2aTransport)}
+# 功能 ⊢ {Test_A2a, A2a_Transport, Transport_Init}
+# =============================================================================
+
 """Unit tests for organs.D_Gateway.organs.a2a_transport."""
 
-from __future__ import annotations
 
 import threading
 import time

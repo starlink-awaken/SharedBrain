@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Phase 4 Production Readiness Checklist
 
 ## v8.0.0-OMEGA Release Preparation

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,23 +8,26 @@ Authority: tests/AGENTS.md
 Layer: L4
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Planner State Path Alignment ≡ Test
+# 内涵 ≝ {Test, Planner, State, Path, Alignment}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestPlannerStatePathAlignment)}
+# 功能 ⊢ {Test_Planner, Planner_State, State_Init}
+# =============================================================================
 
-from __future__ import annotations
 
-import importlib.util
-import sys
+
 from pathlib import Path
+
+from tests.unit.bootstrap import load_module_from_path
 
 ROOT = Path(__file__).resolve().parents[4]
 
 
 def _load_module(module_name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(module_name, path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[module_name] = module
-    spec.loader.exec_module(module)
-    return module
+    return load_module_from_path(module_name, path)
 
 
 def test_execution_planner_state_uses_repo_root_data_contract() -> None:

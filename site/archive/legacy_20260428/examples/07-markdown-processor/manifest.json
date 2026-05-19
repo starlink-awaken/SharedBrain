@@ -1,0 +1,11 @@
+{
+    "id": "markdown-processor",
+    "name": "Markdown Processor",
+    "version": "1.0.0",
+    "author": "@Prime",
+    "description": "Process and render markdown content with syntax highlighting",
+    "capabilities": ["markdown", "rendering", "syntax-highlighting"],
+    "tags": ["text", "rendering", "productivity"],
+    "eu_cost": 0.5,
+    "entry": "processor.py"
+}

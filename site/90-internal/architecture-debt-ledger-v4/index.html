@@ -1,0 +1,5043 @@
+
+<!doctype html>
+<html lang="zh" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Omni-Sovereign Digital Organism Operating System">
+      
+      
+        <meta name="author" content="@Prime">
+      
+      
+        <link rel="canonical" href="https://starlink-awaken.github.io/SharedBrain/90-internal/architecture-debt-ledger-v4/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.1">
+    
+    
+      
+        <title>Architecture Debt Ledger v4 - SharedBrain B-OS</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#architecture-debt-ledger-v4" class="md-skip">
+          跳转至
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="页眉">
+    <a href="../.." title="SharedBrain B-OS" class="md-header__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            SharedBrain B-OS
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Architecture Debt Ledger v4
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到深色模式"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="切换到深色模式" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="deep-purple" data-md-color-accent="amber"  aria-label="切换到浅色模式"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="切换到浅色模式" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="搜索" placeholder="搜索" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="查找">
+        
+        <button type="reset" class="md-search__icon md-icon" title="清空当前内容" aria-label="清空当前内容" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            正在初始化搜索引擎
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="标签" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../.." class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../01-users/" class="md-tabs__link">
+          
+  
+  
+  用户文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../02-developers/" class="md-tabs__link">
+          
+  
+  
+  开发者文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../03-operations/" class="md-tabs__link">
+          
+  
+  
+  运维文档
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../04-releases/" class="md-tabs__link">
+          
+  
+  
+  发布与路线
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="导航栏" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="SharedBrain B-OS" class="md-nav__button md-logo" aria-label="SharedBrain B-OS" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    SharedBrain B-OS
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/starlink-awaken/SharedBrain" title="前往仓库" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    starlink-awaken/SharedBrain
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    快速开始
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/01-getting-started/02-quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    快速开始
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/01-getting-started/detailed-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    详细入门
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    用户手册
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/02-user-manual/user-manual/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    用户手册
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    操作指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    操作指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/cli-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI 指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/holo-swarm/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Holo Swarm
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/03-guides/canonical-routing-table/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    规范路由表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    常见问题
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    常见问题
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/04-faq/faq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    FAQ
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../01-users/04-faq/glossary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    术语表
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    开发者文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    贡献指南
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    贡献指南
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/01-contributing/03-contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    如何贡献
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/01-contributing/04-code-of-conduct/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    行为准则
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构设计
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    架构设计
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    架构概览
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/system-architecture/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    系统架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/bos-core/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    B-OS 核心
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/02-architecture/functional/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    功能架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API 参考
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    API 参考
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/00-api-versioning-policy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    版本策略
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/60-openapi-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OpenAPI 指南
+  
+
+    
+  </span>
+  
+  
+    
+  
+  
+    <span class="md-status md-status--active"></span>
+  
+
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/60-bos-capabilities-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    能力目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/61-nks-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    NKS API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/62-worker-pool-scaling-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Worker Pool
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/63-llm-provider-integration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    LLM 集成
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/64-tool-registry-and-tool-calling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tool Registry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/65-monitoring-and-observability/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控 API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/66-mcp-resources-and-prompts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MCP 资源
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/03-api/67-memory-api-reference/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory API
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件开发
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    插件开发
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/04-plugin-dev/plugin-migration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    插件迁移
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/04-plugin-dev/extension-dev/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    扩展开发
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    参考文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    参考文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/51-developer-guide/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发者指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/52-devtools-catalog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    开发工具目录
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../02-developers/05-reference/53-architecture-simplified/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    简化架构
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维文档
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    运维文档
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    部署指南
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/bootstrap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bootstrap
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/runbook/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    运维手册
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/health-check/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    健康检查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/monitoring/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    监控看板
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../03-operations/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    故障排查
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布与路线
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    发布与路线
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布首页
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    变更日志
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/roadmap/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    路线图
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/v8.0.0/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    v8.0.0
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/roadmap-phase5/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase 5+
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/_fragments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    发布片段工件
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../04-releases/_maturity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    成熟度注册表
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="目录">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      目录
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#worker-2-d-memory-d-execution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker-2: D-Memory + D-Execution
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="worker-2: D-Memory + D-Execution">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-federated_memorypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. federated_memory.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-crdt_enginepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. crdt_engine.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-hatcherpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. hatcher.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-task_storepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. task_store.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-auctioneerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. auctioneer.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-base_membranepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. base_membrane.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worker-1-d-bus-d-membrane-p2p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker-1: D-Bus + D-Membrane + P2P
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="worker-1: D-Bus + D-Membrane + P2P">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-event_buspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. event_bus.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-base_membranepy-d-membrane" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. base_membrane.py (D-Membrane 扩展)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-microkernel_bus_adapterpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. microkernel_bus_adapter.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-harvest_bus_adapterpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. harvest_bus_adapter.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-p2p_discoverypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. p2p_discovery.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-swarmpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. swarm.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        汇总统计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-10" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        关键风险 (Top 10)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worker-2-d-bus-d-membrane-p2p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker-2: D-Bus + D-Membrane + P2P
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="worker-2: D-Bus + D-Membrane + P2P">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#7-event_buspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. event_bus.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-microkernel_bus_adapterpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. microkernel_bus_adapter.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-harvest_bus_adapterpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. harvest_bus_adapter.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#10-p2p_discoverypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. p2p_discovery.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#11-swarmpy-bos_daemon" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        11. swarm.py (bos_daemon)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-nucleusinterfacesswarmpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        12. nucleus/interfaces/swarm.py (纯接口，无实现问题)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-bus-d-membrane-p2p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        汇总统计 (D-Bus + D-Membrane + P2P)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-memory-d-execution-d-bus-d-membrane-p2p" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        总体统计 (D-Memory + D-Execution + D-Bus + D-Membrane + P2P)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#top-10_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        关键风险 (Top 10)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worker-4-d-immunity-cli" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker-4: D-Immunity + CLI
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="worker-4: D-Immunity + CLI">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-immunity_guardpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. immunity_guard.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-audit_clientpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. audit_client.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-trace_analyzerpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. trace_analyzer.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-api_clientpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. api_client.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-bos_guardpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. bos_guard.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-clean_bootpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. clean_boot.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-mainpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. main.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#8-statuspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. status.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#9-tuiapppy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. tui/app.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worker-4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker-4 汇总统计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        全局汇总统计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worker-4-top-5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        worker-4 关键风险 (Top 5)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/starlink-awaken/SharedBrain/edit/main/docs/90-internal/architecture-debt-ledger-v4.md" title="编辑此页" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="architecture-debt-ledger-v4">Architecture Debt Ledger v4<a class="headerlink" href="#architecture-debt-ledger-v4" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>D-Memory + D-Execution + D-Bus + D-Membrane + P2P 架构债务清单
+Generated: 2026-04-06
+Status: Active</p>
+</blockquote>
+<hr />
+<h2 id="worker-2-d-memory-d-execution">worker-2: D-Memory + D-Execution<a class="headerlink" href="#worker-2-d-memory-d-execution" title="Permanent link">&para;</a></h2>
+<h3 id="1-federated_memorypy">1. federated_memory.py<a class="headerlink" href="#1-federated_memorypy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0 <strong>[DONE]</strong></td>
+<td>崩溃</td>
+<td><strong>无锁的多线程竞态</strong> — <code>CRDTSet._additions</code>/<code>_removals</code> 在多线程环境下无任何锁保护。多个线程同时调用 <code>add()</code>/<code>remove()</code> 会导致 dict/set 内部状态损坏 (RuntimeError: dictionary changed size during iteration 或数据丢失) <strong>[FIX: 在 CRDTSet.<strong>init</strong> 添加 self._lock = threading.Lock()，所有访问 _additions/_removals 的方法 (add/remove/get/merge/values) 均用 with self._lock 保护]</strong></td>
+<td><code>CRDTSet</code> 类 L140-216</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>非原子操作</strong> <strong>[DONE]</strong> — <code>FederatedMemory.apply_sync_data()</code> 中先 <code>get()</code> 再 <code>add()</code> 是非原子的两步操作，两个节点并发同步同一 key 时会产生 lost update</td>
+<td><code>apply_sync_data()</code> L423-449</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>tombstone 合并逻辑错误</strong> <strong>[DONE]</strong> — L189 <code>merged._removals.add(key)</code> 之后还会执行 L191-194 的 LWW 比较，即使 entry 已标记为 deleted 仍可能被 LWW 覆盖，违反了 tombstone 语义</td>
+<td><code>CRDTSet.merge()</code> L188-194</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>缺少线程安全保证</strong> — <code>FederatedMemory</code> 在多线程上下文使用 <code>CRDTSet</code> 但无任何同步机制，代码未说明并发使用约束</td>
+<td><code>FederatedMemory.__init__()</code> L227-236</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>缺少一致性保证文档</strong> — <code>FederatedMemory</code> 声称支持 CRDT 但实际上是 LWW 语义，缺少文档说明多线程使用时的约束</td>
+<td>类文档 L219-223</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>未使用 <code>threading.Lock</code></strong> — <code>CRDTSet</code> 是无锁的纯内存结构，但被 <code>FederatedMemory</code> 在多线程上下文中使用，应加锁或明确说明线程安全要求</td>
+<td><code>CRDTSet</code> L134-216</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="2-crdt_enginepy">2. crdt_engine.py<a class="headerlink" href="#2-crdt_enginepy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0 <strong>[DONE]</strong></td>
+<td>崩溃</td>
+<td><strong>依赖未验证的 storage 参数</strong> — <code>CRDTEngine.__init__</code> 接收 <code>storage, vc_cache, edge_cache</code> 但无任何验证。如果 storage 是 None 或接口不匹配会抛出 AttributeError 崩溃 <strong>[FIX: 在 <strong>init</strong> 添加 None 检查和 hasattr 验证，缺失属性时抛出 ValueError]</strong></td>
+<td><code>CRDTEngine</code> L119-126</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>裸 <code>except Exception</code></strong> — L287 使用 <code>except Exception</code> 捕获所有异常并静默吞掉，会隐藏 <code>add_facts_fn</code> 的类型错误、内存溢出等严重问题</td>
+<td><code>merge_remote_snapshot()</code> L287</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — <code>limit=10000</code> L131 无配置项，批量同步时可能 OOM（修复：已有 [TD-54] 注释说明）</td>
+<td><code>get_diff()</code> L131</td>
+</tr>
+<tr>
+<td>W2-P2-3</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>裸 <code>except</code></strong> — L101-102 <code>except Exception: pass</code> 吞掉所有异常包括 KeyboardInterrupt、SystemExit（修复：替换为特定异常类型 KeyError/TypeError/AttributeError/ValueError）</td>
+<td><code>should_apply_update()</code> L101</td>
+</tr>
+<tr>
+<td>W2-P2-4</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>静默失败</strong> — <code>get_diff()</code> L140-162 中连接失败时返回空列表，调用方无法区分"无数据"和"查询失败"</td>
+<td><code>get_diff()</code> L140</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>无超时控制</strong> — <code>CRDTEngine.get_diff()</code>, <code>generate_sync_snapshot()</code> 等方法无 SQL 查询超时，远程节点可触发长时间查询导致 DoS</td>
+<td>多个方法</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="3-hatcherpy">3. hatcher.py<a class="headerlink" href="#3-hatcherpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0 <strong>[DONE]</strong></td>
+<td>崩溃</td>
+<td><strong>模块级全局状态</strong> — <code>_INTERNAL_THREAD_EXECUTORS</code> L186 是模块级 dict，无锁保护。<code>register_internal_executor()</code> 和 <code>_thread_worker()</code> 并发访问会产生竞态 <strong>[FIX: 添加 _INTERNAL_THREAD_EXECUTORS_LOCK，register 和 lookup 访问均加锁]</strong></td>
+<td><code>_INTERNAL_THREAD_EXECUTORS</code> L186</td>
+</tr>
+<tr>
+<td>W2-P0-2</td>
+<td>P0 <strong>[DONE]</strong></td>
+<td>崩溃</td>
+<td><strong><code>_thread_env</code> 写入 <code>os.environ</code></strong> — L904-905 <code>os.environ.setdefault()</code> 在多线程中修改全局环境，POSIX 环境下其他线程立即可见，导致非确定性行为 <strong>[FIX: 使用 thread-local storage _thread_local_env 替代 os.environ.setdefault]</strong></td>
+<td><code>_hatch_internal_thread()</code> L904-905</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>双重锁检查不一致</strong> <strong>[DONE]</strong> — <code>cancel()</code> L575 和 <code>terminate()</code> L551 分别在锁内外检查 <code>handle</code>，期间 handle 状态可能改变导致 KeyError 或静默 no-op</td>
+<td><code>cancel()</code>/<code>terminate()</code> L551-561</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong><code>thread.ident</code> 可能为 None</strong> — L933 <strong>[DONE]</strong> <code>thread.ident or 0</code> 但 thread.ident 在 start() 前是 None，若在 L927-940 之间发生异常则 ident 未设置就注册</td>
+<td><code>_hatch_internal_thread()</code> L933</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>硬编码 EU 值</strong> — L292 <code>eu_consumed=min(0.1, eu_budget)</code> 硬编码 0.1 EU，未使用 <code>BaseMembrane._EU_COST_PER_SECOND</code> 常量</td>
+<td><code>_thread_worker()</code> L292</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字 5.0s</strong> — L1329 硬编码 join timeout，未提取为类常量</td>
+<td><code>_terminate_thread()</code> L1329</td>
+</tr>
+<tr>
+<td>W2-P2-3</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>动态导入 in hot path</strong> — <code>emit_hatcher_event()</code> L94-100 用 <code>importlib</code> 动态导入，每次调用都有运行时开销（修复：模块级缓存，避免重复导入）</td>
+<td><code>_emit_hatcher_event()</code> L94-100</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>锁粒度过粗</strong> — <code>_hatch_internal_thread()</code> L912-940 整个线程创建和注册都在锁内，spawn 耗时操作阻塞其他 hatch 调用</td>
+<td><code>_hatch_internal_thread()</code> L912</td>
+</tr>
+<tr>
+<td>W2-P3-2</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>重试逻辑阻塞</strong> — <code>_handle_hatch_failure()</code> L1219-1269 使用同步 <code>time.sleep()</code> 阻塞整个线程，重试期间 Hatcher 无法处理其他任务</td>
+<td><code>_handle_hatch_failure()</code> L1240</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="4-task_storepy">4. task_store.py<a class="headerlink" href="#4-task_storepy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0 <strong>[DONE]</strong></td>
+<td>崩溃</td>
+<td><strong>SQLite 连接跨线程共享</strong> — L142 <code>sqlite3.connect(..., check_same_thread=False)</code> 且无连接池，多线程并发读写导致 "database is locked" 或数据损坏 <strong>[FIX: 移除 check_same_thread=False，改为每线程通过 _get_conn() 获取独立连接 (_thread_local)，init 用 _init_conn 引导，close() 关闭所有连接]</strong></td>
+<td><code>TaskStore.__init__()</code> L142</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>迁移破坏数据</strong> <strong>[DONE]</strong> — <code>_auto_migrate_from_legacy()</code> L165/L180 <code>DROP TABLE visions</code> 和 <code>DROP TABLE tasks</code> 是不可逆操作，迁移失败会导致旧数据永久丢失</td>
+<td><code>_auto_migrate_from_legacy()</code> L165, L180</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>非原子 claim</strong> <strong>[DONE]</strong> — <code>claim_next_priority()</code> L321-357 使用 <code>BEGIN IMMEDIATE</code> 事务，但 ROLLBACK 后返回 None 前未提交，若异常发生可能留下不完整状态</td>
+<td><code>claim_next_priority()</code> L338</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>未关闭的连接</strong> (关联P0修复时一并处理) — L140 连接上下文管理器可能未正确关闭连接，长时间运行会耗尽文件描述符</td>
+<td><code>get_diff()</code> L140</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>竞态窗口</strong> (关联P0修复时一并处理) — <code>transition()</code> L280-304 中 <code>self.get(task_id)</code> 和 <code>self.save(record)</code> 之间无原子性保证，其他线程可能在此时修改同一 task</td>
+<td><code>transition()</code> L280-304</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>无死锁检测</strong> — 使用 <code>threading.RLock</code> 但无死锁超时机制，嵌套锁调用可能导致永久等待</td>
+<td>整个类</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="5-auctioneerpy">5. auctioneer.py<a class="headerlink" href="#5-auctioneerpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong><code>submit_bid</code> 无超时/容量限制</strong> <strong>[DONE]</strong> — <code>_active_auctions[task_id]</code> 是无界 list，恶意节点可发送无限 bid 耗尽内存 (OOM DoS)</td>
+<td><code>submit_bid()</code> L118-161</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>非原子 read-modify-write</strong> <strong>[DONE]</strong> — <code>broadcast_rfp()</code> L78-79 先检查 <code>response</code> 再写 <code>_active_auctions</code>，并发广播同一 task_id 会产生竞态导致状态不一致</td>
+<td><code>broadcast_rfp()</code> L77-88</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong><code>get_p2p()</code> 每次调用动态导入</strong> (关联P0修复时一并处理) — L74, L100, L263, L299 每次调用都执行动态导入，无缓存单例</td>
+<td>多处 L74/100/263/299</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — <code>_auction_window=2.0</code> L33 无配置项；重试 budget <code>*0.8</code> L260 无配置（修复：提取为类常量 <code>_DEFAULT_AUCTION_WINDOW</code> 和 <code>_FALLBACK_BUDGET_MULTIPLIER</code>）</td>
+<td><code>__init__()</code> L33, <code>run_auction()</code> L260</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>audit_log 无锁</strong> — <code>_audit_log</code> L44 读写无锁保护，并发访问会产生竞态</td>
+<td><code>get_audit_log()</code> L59-64</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="6-base_membranepy">6. base_membrane.py<a class="headerlink" href="#6-base_membranepy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>sys.modules 猴子补丁</strong> — L44-47 在模块导入时修改 <code>sys.modules</code>，多进程/多解释器环境下产生竞态，且是全局副作用难以测试</td>
+<td><code>_MODULE_ALIASES</code> L39-47</td>
+</tr>
+<tr>
+<td>W2-P0-2</td>
+<td>P0 <strong>[DONE]</strong></td>
+<td>崩溃</td>
+<td><strong>类变量跨实例污染</strong> — <code>_energy_windows</code>/<code>_energy_acc</code>/<code>_rate_limiter_buckets</code> L746-769 是类级别 dict，所有 <code>BaseMembrane</code> 实例共享，多实例环境下隔离失败 <strong>[FIX: <em>rate_limiter_buckets 移至实例变量 (self.<em>rate_limiter_buckets in __init</em></em>)，_energy_windows 和 _energy_acc 已在之前修复为实例变量]</strong></td>
+<td>类变量 L746-769</td>
+</tr>
+<tr>
+<td>W2-P0-3</td>
+<td>P0 <strong>[DONE]</strong></td>
+<td>崩溃</td>
+<td><strong>_AuditCacheManager 竞态</strong> — <code>_cache</code> L162 是类级别 dict，<code>len(cls._cache) &gt; 1000</code> 检查和 <code>clear()</code> L173-174 之间存在竞态窗口 <strong>[FIX: 改用 OrderedDict + popitem(last=False) 逐条淘汰，容量检查和淘汰在同一把锁内原子完成，消除竞态窗口]</strong></td>
+<td><code>_AuditCacheManager</code> L173-174</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>双重异常处理路径</strong> <strong>[DONE]</strong> — <code>_deduct_metabolic_tax()</code> L861 中 <code>_reporting_energy</code> 检查和赋值在锁内，但该变量是类变量而非锁保护的成员，存在内存可见性问题 <strong>[DONE]</strong></td>
+<td><code>_deduct_metabolic_tax()</code> L861</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>EventBus 在同步上下文中静默失败</strong> — <code>emit_event()</code> L607-613 中若获取事件循环失败则静默 pass，无任何日志或错误回退</td>
+<td><code>emit_event()</code> L607-613</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — <code>_DEFAULT_RATE=10.0</code>, <code>_DEFAULT_CAPACITY=20.0</code> (ACCEPTED: 已有注释说明) —, <code>_MAX_EU_PER_WINDOW=50.0</code>, <code>_WINDOW_SIZE_S=60.0</code> L750-770 均为魔法数字</td>
+<td>类变量 L750-770</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>裸 <code>except</code></strong> — L87-89, L303-305 静默吞掉 (ACCEPTED RISK: 安全hook场景为故意行为) ImportError/RuntimeError/OSError，可能隐藏严重配置问题</td>
+<td>多处</td>
+</tr>
+<tr>
+<td>W2-P2-3</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong><code>_SandboxManager</code> 类变量竞态</strong> (关联P0/P1修复时一并处理) — — <code>_active</code>/<code>_ref_count</code> L182-186 虽然用 RWLock 保护，但 <code>activate()</code>/<code>deactivate()</code> 之间无原子性保证</td>
+<td><code>_SandboxManager</code> L188-212</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>全局 hook 注册</strong> — <code>sys.addaudithook</code> 是进程级全局副作用，在测试中难以隔离，且只能注册一次</td>
+<td><code>membrane_audit_hook</code> L295-302</td>
+</tr>
+<tr>
+<td>W2-P3-2</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>动态导入无处不在</strong> — <code>_report_via_uri_router()</code> L68, <code>emit_event()</code> L594, <code>_publish_energy_event()</code> L884 大量动态导入增加启动时间和调试难度</td>
+<td>多处</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="worker-1-d-bus-d-membrane-p2p">worker-1: D-Bus + D-Membrane + P2P<a class="headerlink" href="#worker-1-d-bus-d-membrane-p2p" title="Permanent link">&para;</a></h2>
+<h3 id="1-event_buspy">1. event_bus.py<a class="headerlink" href="#1-event_buspy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong><code>reset_instance()</code> 线程安全问题</strong> — 单例创建使用双重检查锁定但未用 <code>threading.Lock</code> 保护，多线程可能创建多个实例 <strong>[DONE — added _get_instance_lock class var + DCL]</strong></td>
+<td><code>get_instance()</code> L66-75</td>
+</tr>
+<tr>
+<td>W1-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>EventBus 静默丢失事件</strong> — <code>_subscribers</code> 字典在非同步上下文可能被修改，且 <code>subscribe()</code> 后没有确认回调是否真正注册成功 <strong>[DONE]</strong></td>
+<td><code>subscribe()</code> L125-131</td>
+</tr>
+<tr>
+<td>W1-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>混合锁机制</strong> — 同时使用 <code>threading.Lock</code> (同步上下文) (ACCEPTED: 合理设计) — 和 <code>asyncio.Lock</code> (异步上下文)，容易混淆调用方</td>
+<td><code>_subscriber_lock</code>/<code>_async_subscriber_lock</code> L59-63</td>
+</tr>
+<tr>
+<td>W1-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>类型别名混淆</strong> — <code>KernelBus</code>/<code>SharedEventBus</code> 作为别名与原类同名，可能导致类型注解混淆（修复：添加了文档说明别名用途和命名空间约定）</td>
+<td>L214-215</td>
+</tr>
+<tr>
+<td>W1-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>事件分发无优先级</strong> — 所有事件同等对待分发，高频事件可能淹没低频但重要的事件</td>
+<td><code>_distribute_loop()</code> L178-207</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="2-base_membranepy-d-membrane">2. base_membrane.py (D-Membrane 扩展)<a class="headerlink" href="#2-base_membranepy-d-membrane" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>审计 hook 多进程竞态</strong> — <code>sys.addaudithook</code> 在多进程环境下可能重复注册，<code>hasattr</code> 检查不是原子操作</td>
+<td><code>membrane_audit_hook</code> L295-302</td>
+</tr>
+<tr>
+<td>W1-P0-2</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>沙盒路径检查可绕过</strong> — <code>membrane_audit_hook</code> L257-292 中 <code>Z-Microkernel</code>/<code>D-Execution</code>/<code>Z-Spore</code> 路径检查使用 <code>in</code> 匹配，攻击者可通过路径混淆绕过</td>
+<td>L277-281</td>
+</tr>
+<tr>
+<td>W1-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>EventBus 静默失败</strong> — <code>emit_event()</code> L607-613 中若获取事件循环失败则静默 pass，无任何日志或错误回退 <strong>[DONE]</strong></td>
+<td>L607-613</td>
+</tr>
+<tr>
+<td>W1-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>sys.modules 猴子补丁</strong> — L39-47 修改 <code>sys.modules</code> 实现模块别名，违反显式依赖原则 <strong>[ACCEPTED RISK — documented in code]</strong></td>
+<td><code>_MODULE_ALIASES</code> L39-47</td>
+</tr>
+<tr>
+<td>W1-P2-2</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>动态导入热路径</strong> — <code>_report_via_uri_router()</code> (ACCEPTED RISK: avoid circular dep) — L68-89 每次调用都执行动态 import，有运行时开销</td>
+<td>L68-89</td>
+</tr>
+<tr>
+<td>W1-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>全局 hook 副作用</strong> — <code>sys.addaudithook</code> 是进程级全局副作用，测试中难以隔离</td>
+<td><code>membrane_audit_hook</code> L295-302</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="3-microkernel_bus_adapterpy">3. microkernel_bus_adapter.py<a class="headerlink" href="#3-microkernel_bus_adapterpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>通配符注册竞态</strong> — <code>_ZmkBusRef._wildcard_registered</code> 类变量在多实例间共享，初始化顺序可能导致重复订阅或跳过 <strong>[DONE]</strong></td>
+<td>L142-144</td>
+</tr>
+<tr>
+<td>W1-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>BosEvent 发布静默失败</strong> — 若 <code>EventType</code> 映射失败则回退到 <code>SYSTEM_STARTED</code>，调用方无法感知事件类型被篡改</td>
+<td>L166-171</td>
+</tr>
+<tr>
+<td>W1-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>异常吞掉不记录</strong> — <code>_build_eventtype_index()</code> L51-52 中 ImportError 被静默忽略，调试困难（修复：添加 <code>_log.warning</code> 记录 ImportError）</td>
+<td>L51-52</td>
+</tr>
+<tr>
+<td>W1-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>URI→EventType 缓存无过期</strong> — <code>_URI_TO_EVENTTYPE_CACHE</code> 一次性构建后永不更新，若 EventType 枚举扩展需重启</td>
+<td>L35-52</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="4-harvest_bus_adapterpy">4. harvest_bus_adapter.py<a class="headerlink" href="#4-harvest_bus_adapterpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>事件静默丢弃</strong> — <code>publish()</code> L206-211 中总线未运行时仅 log warning 而非抛异常，遵循 CQRS 反模式</td>
+<td>L206-211</td>
+</tr>
+<tr>
+<td>W1-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>双层单例管理</strong> — <code>HarvestBusAdapter</code> (关联P1修复时一并处理) — 和 <code>_HarvestBusState</code> 两层单例，增加复杂度</td>
+<td>L42-60, L150-179</td>
+</tr>
+<tr>
+<td>W1-P2-2</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>重试逻辑阻塞</strong> — <code>_get_harvest_bus()</code> (关联P1修复时一并处理) — L124-134 使用同步 <code>time.sleep()</code>，启动时阻塞调用线程</td>
+<td>L134</td>
+</tr>
+<tr>
+<td>W1-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>初始化延迟硬编码</strong> — <code>_HARVEST_BUS_INIT_DELAY=0.5</code> 无法在运行时调整</td>
+<td>L38-39</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="5-p2p_discoverypy">5. p2p_discovery.py<a class="headerlink" href="#5-p2p_discoverypy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>线程本地 event loop 泄漏</strong> — <code>_thread_local_loop</code> 每个 worker 线程创建 event loop 后永不关闭，长期运行内存泄漏</td>
+<td>L336-351</td>
+</tr>
+<tr>
+<td>W1-P0-2</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>executor 未显式关闭</strong> — <code>ThreadPoolExecutor</code> 在 <code>__init__</code> 创建但从未调用 <code>shutdown()</code>，资源泄漏 <strong>[DONE — shutdown(wait=True) in stop_async() L250-253]</strong></td>
+<td>L120</td>
+</tr>
+<tr>
+<td>W1-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>asyncio.run_until_complete 跨线程</strong> — <code>_do_bootstrap()</code> L208-216 在新线程中创建 event loop 并用 <code>run_until_complete</code>，与主线程 loop 可能冲突</td>
+<td>L208-216</td>
+</tr>
+<tr>
+<td>W1-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong><code>get_event_loop()</code> TOCTOU</strong> — L250-252 检查后到调用前存在竞态窗口，loop 可能被关闭</td>
+<td>L250-252</td>
+</tr>
+<tr>
+<td>W1-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>独立 event loop 管理</strong> — <code>_broadcast_loop</code> (架构级重构，待评估) — L263-304 创建独立 event loop，违背统一 loop 管理原则</td>
+<td>L263-304</td>
+</tr>
+<tr>
+<td>W1-P2-2</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>常量散落</strong> — <code>_NODE_EXPIRY_*</code>, <code>MAX_CONCURRENT_HANDSHAKES</code> (ACCEPTED: 已提取为命名常量) 等常量在模块和类中重复定义</td>
+<td>L56-60</td>
+</tr>
+<tr>
+<td>W1-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>连接池生命周期不清</strong> — <code>_connection_pool</code> 在 <code>start_async()</code> 启动但 shutdown 逻辑分散多处</td>
+<td>L138, L237</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="6-swarmpy">6. swarm.py<a class="headerlink" href="#6-swarmpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W1-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>monitor() 锁外遍历竞态</strong> — <code>monitor()</code> L95-105 在锁外遍历 <code>process_items</code> 后调用 <code>_spawn_worker()</code>，索引 <code>i</code> 可能已被修改 <strong>[DONE — lock wraps entire loop + _spawn_worker call]</strong></td>
+<td>L95-105</td>
+</tr>
+<tr>
+<td>W1-P0-2</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>daemon=False 导致主进程阻塞</strong> — L86-87 <code>daemon=False</code> 会导致主进程退出时被阻塞，而非优雅退出 <strong>[DONE — changed to daemon=True]</strong></td>
+<td>L86-87</td>
+</tr>
+<tr>
+<td>W1-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>SynapseRegistry 心跳失败仅 warn</strong> — L252-257 心跳更新失败升级为 warning 但未触发任何恢复机制，worker 可能被标记 DEAD</td>
+<td>L252-257</td>
+</tr>
+<tr>
+<td>W1-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>模块级全局状态</strong> — <code>_swarm_manager</code> (关联P0修复时一并处理) —, <code>_cli_workers</code>, <code>_process_pool</code> 模块级全局变量无锁保护</td>
+<td>L127-129</td>
+</tr>
+<tr>
+<td>W1-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>异常吞掉不记录</strong> — L300-301 <code>except (OSError, TypeError, ValueError)</code> 后无日志（修复：已添加 <code>logger.error</code> 记录异常）</td>
+<td>L300-301</td>
+</tr>
+<tr>
+<td>W1-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>硬编码 EU 成本</strong> — <code>_EU_COST_PER_SECOND=2.0</code> 硬编码，无法动态调整</td>
+<td>L49</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_1">汇总统计<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>P0</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>federated_memory.py</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>crdt_engine.py</td>
+<td>1</td>
+<td>0</td>
+<td>4</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>hatcher.py</td>
+<td>2</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>9</td>
+</tr>
+<tr>
+<td>task_store.py</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>auctioneer.py</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>base_membrane.py</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>10</td>
+</tr>
+<tr>
+<td>event_bus.py</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>microkernel_bus_adapter.py</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>harvest_bus_adapter.py</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>p2p_discovery.py</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>7</td>
+</tr>
+<tr>
+<td>swarm.py</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td><strong>总计</strong></td>
+<td><strong>13</strong></td>
+<td><strong>17</strong></td>
+<td><strong>25</strong></td>
+<td><strong>13</strong></td>
+<td><strong>68</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="top-10">关键风险 (Top 10)<a class="headerlink" href="#top-10" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>P0</strong>: <code>base_membrane.py</code> 类变量 <code>_energy_windows</code> 等跨实例污染 — 多节点部署时能量计量完全失效</li>
+<li><strong>P0</strong>: <code>hatcher.py</code> 模块级 <code>_INTERNAL_THREAD_EXECUTORS</code> 无锁 — 并发注册/调用崩溃</li>
+<li><strong>P0</strong>: <code>task_store.py</code> SQLite 连接跨线程共享 — 数据库损坏</li>
+<li><strong>P0</strong>: <code>federated_memory.py</code> <code>CRDTSet</code> 无锁 — 多线程 add/remove 崩溃</li>
+<li><strong>P0</strong>: <code>p2p_discovery.py</code> 线程本地 event loop 泄漏 — 长期运行内存耗尽</li>
+<li><strong>P0</strong>: <code>swarm.py</code> monitor() 锁外竞态 — 进程字典损坏</li>
+<li><strong>P0</strong>: <code>base_membrane.py</code> 沙盒路径检查可绕过 — 安全机制失效</li>
+<li><strong>P1</strong>: <code>task_store.py</code> <code>DROP TABLE</code> 不可逆迁移 — 数据永久丢失风险</li>
+<li><strong>P1</strong>: <code>harvest_bus_adapter.py</code> 事件静默丢弃 — 违反 CQRS 原则</li>
+<li><strong>P1</strong>: <code>p2p_discovery.py</code> asyncio.run_until_complete 跨线程 — event loop 冲突</li>
+</ol>
+<hr />
+<h2 id="worker-2-d-bus-d-membrane-p2p">worker-2: D-Bus + D-Membrane + P2P<a class="headerlink" href="#worker-2-d-bus-d-membrane-p2p" title="Permanent link">&para;</a></h2>
+<h3 id="7-event_buspy">7. event_bus.py<a class="headerlink" href="#7-event_buspy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong><code>get_instance()</code> 无锁竞态</strong> — L66-75 <code>if cls._instance is None</code> 检查无锁保护，并发调用 get_instance() 可能创建多个实例或看到 partially constructed 对象</td>
+<td><code>get_instance()</code> L66-75</td>
+</tr>
+<tr>
+<td>W2-P0-2</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong><code>_running</code> 无锁</strong> — L162 <code>_running</code> 写操作无锁保护，<code>start()</code> 和 <code>_distribute_loop()</code> L180 对 <code>_running</code> 的并发读写会产生竞态，导致分发循环在 start() 刚设置前就退出</td>
+<td><code>start()</code> L162 / <code>_distribute_loop()</code> L180</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>subscribe 双重锁不一致</strong> — L129 <code>_subscriber_lock</code> 保护 append，但 L137 <code>_get_subscribers_snapshot()</code> 用 async lock 而 L192 <code>_async_subscriber_lock</code> 读取 dict 不在同一把锁下，存在可见性问题 <strong>[DONE]</strong></td>
+<td><code>subscribe()</code>/<code>_distribute_loop()</code> L129-137/192</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>裸 <code>except Exception</code></strong> — L198-203 吞掉 subscriber 异常，调用方无法感知回调失败（修复：替换为 <code>except* Exception</code> 和 <code>except* BaseException</code> 模式匹配）</td>
+<td><code>_distribute_loop()</code> L198</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>task_done() 位置可疑</strong> — L207 <code>task_done()</code> 在 <code>finally</code> 块中但在 TaskGroup context 之外，实际上 Queue.task_done() 不会被 TaskGroup 异常触发，是多余代码或错误放置（修复：保留 finally 块但添加 P1-FIX 注释说明原因）</td>
+<td><code>_distribute_loop()</code> L206-207</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>无 publisher 端确认</strong> — <code>publish()</code> 纯 fire-and-forget，发送方无法确认消费者是否收到</td>
+<td><code>publish()</code> L143-145</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="8-microkernel_bus_adapterpy">8. microkernel_bus_adapter.py<a class="headerlink" href="#8-microkernel_bus_adapterpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>全局 URI 索引竞态</strong> — <code>_URI_TO_EVENTTYPE_CACHE</code> L31 无锁初始化，<code>_build_eventtype_index()</code> L43-52 虽然加锁但 L42 第一次检查在锁外，存在 TOCTOU</td>
+<td><code>_build_eventtype_index()</code> L41-52</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>静默回退到 SYSTEM_STARTED</strong> — L167-171 当 URI 不匹配任何 EventType 时静默映射到 SYSTEM_STARTED，事件语义丢失</td>
+<td><code>publish()</code> L167-171</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>wildcard 注册无幂等保护</strong> — L142-144 <code>_wildcard_registered</code> 是类变量检查但非原子操作，并发 subscribe() 可能多次注册 <strong>[DONE]</strong></td>
+<td><code>subscribe()</code> L142-144</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong><strong>new</strong> 绕过初始化</strong> — L119-124 (关联P1修复时一并处理) — <code>__new__</code> 中设置 <code>_handlers</code> 但无 <code>__init__</code> 保障，首次实例化外的场景可能状态不一致</td>
+<td><code>__new__()</code> L119-124</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>动态导入无处不在</strong> — L51, L71, L159, L205 每次 publish 都动态导入 EventType，无缓存</td>
+<td>多处</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="9-harvest_bus_adapterpy">9. harvest_bus_adapter.py<a class="headerlink" href="#9-harvest_bus_adapterpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>publish 静默丢弃事件</strong> — L206-211 当 bus 不在 running 状态时直接 return 无任何错误码或日志(仅 warning)，调用方无法区分成功/丢弃</td>
+<td><code>publish()</code> L206-211</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>handlers 读写非原子</strong> — L188-193 <code>subscribe()</code> 中 L189-191 检查和 L193 append 之间无锁保护，并发 subscribe 可能丢失 handler <strong>[DONE]</strong></td>
+<td><code>subscribe()</code> L188-193</td>
+</tr>
+<tr>
+<td>W2-P1-3</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong><strong>new</strong> 强制单例但无 <strong>init</strong></strong> — L175-179 <code>__new__</code> 返回已有实例但原实例的 <code>__init__</code> 不会再次调用，若单例构造参数不同会静默忽略</td>
+<td><code>__new__()</code> L175-179</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>裸 <code>except Exception</code></strong> — L130 <code>_get_harvest_bus()</code> 中捕获所有异常，静默吞掉配置错误（修复：替换为 <code>except (ImportError, RuntimeError, AttributeError)</code> 并保留日志）</td>
+<td><code>_get_harvest_bus()</code> L130</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>state.bridge 读写无原子性</strong> — L267-271 (关联P1修复时一并处理) — <code>if state.bridge is not None</code> 检查和赋值之间无锁，重复 subscribe 可能在 bridge 注册前被多次调用</td>
+<td><code>_ensure_bridge_subscriber()</code> L267-271</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>重试后仍 raise 但无上下文</strong> — L138-140 raise RuntimeError 但原始异常被 <code>from last_error</code> 链保留，然而调用方无法区分"bus 不可达"和"bus 未初始化"</td>
+<td><code>_get_harvest_bus()</code> L138</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="10-p2p_discoverypy">10. p2p_discovery.py<a class="headerlink" href="#10-p2p_discoverypy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>全局单例 <code>_global_p2p</code> 无锁</strong> — L635-645 <code>get_p2p()</code> L638-645 无锁检查，并发初始化产生多个实例，port 绑定冲突</td>
+<td><code>get_p2p()</code> L638-645</td>
+</tr>
+<tr>
+<td>W2-P0-2</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>线程本地 event loop 泄漏</strong> — L339-343 每个 executor 线程创建 event loop 后永不在关闭，导致文件描述符泄漏 (macOS 默认 ulimit 256)</td>
+<td><code>_listen_loop()</code> L339-343</td>
+</tr>
+<tr>
+<td>W2-P0-3</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>ThreadPoolExecutor 未 shutdown</strong> — L121 创建的 <code>_handshake_executor</code> 在 <code>stop_async()</code> 中无任何清理，daemon=True 只是最后手段，不是正确清理</td>
+<td><code>__init__()</code> L121 / <code>stop_async()</code> L233-243</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>socket 资源泄漏</strong> — <code>_broadcast_loop()</code> L266-305 中 <code>sock</code> 在循环外创建但只在 finally 关闭，若循环外异常发生 sock 可能泄漏；<code>_listen_loop()</code> 类似 <strong>[DONE]</strong></td>
+<td><code>_broadcast_loop()</code> L266 / <code>_listen_loop()</code> L307</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>锁内异步操作</strong> — L405-417 <code>_handle_new_node()</code> 在 <code>self.lock</code> (threading.RLock) 内执行 <code>await self._connection_pool.acquire()</code> 等异步 I/O，导致持有锁时间过长，其他线程饥饿</td>
+<td><code>_handle_new_node()</code> L405-443</td>
+</tr>
+<tr>
+<td>W2-P1-3</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong><code>_handle_new_node</code> 双重注册回调</strong> — L404 <code>_fire_discovery_callbacks</code> 在锁外调用后 L405 又进入锁，但此时回调已触发，节点可能未被正确注册</td>
+<td><code>_handle_new_node()</code> L404-417</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>裸 <code>except Exception</code></strong> — L350 <code>_listen_loop()</code> 中握手异常被静默吞掉（修复：替换为 <code>except (OSError, RuntimeError, json.JSONDecodeError, UnicodeDecodeError)</code> 并添加 <code>_log.debug</code>）</td>
+<td><code>_listen_loop()</code> L350</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>ReputationLedger 每轮重建</strong> (需重构循环逻辑) — — L447 <code>_reputation_sync_loop()</code> 每次循环创建新 <code>ReputationLedger()</code> 实例，无复用</td>
+<td><code>_reputation_sync_loop()</code> L447</td>
+</tr>
+<tr>
+<td>W2-P2-3</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — <code>MAX_CONCURRENT_HANDSHAKES=10</code> L61；<code>_max_quality_samples=100</code> L89（修复：已提取为命名常量）</td>
+<td>常量 L61/89</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>bootstrap 新建 event loop 无清理</strong> — L209 <code>_do_bootstrap()</code> 每次重试创建 <code>asyncio.new_event_loop()</code> 后 close，但 loop 创建本身也是资源泄漏</td>
+<td><code>_bootstrap_loop()</code> L209</td>
+</tr>
+<tr>
+<td>W2-P3-2</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>裸 <code>except</code></strong> — L628-629 静默忽略 Synapse 添加失败</td>
+<td><code>bridge_discovery_to_synapse()</code> L628</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="11-swarmpy-bos_daemon">11. swarm.py (bos_daemon)<a class="headerlink" href="#11-swarmpy-bos_daemon" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P0-1</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>模块级全局状态无锁</strong> — <code>_swarm_manager</code>/<code>_cli_workers</code>/<code>_process_pool</code> L127-129 是模块级变量，无锁保护，多线程/多进程访问竞态</td>
+<td>模块变量 L127-129</td>
+</tr>
+<tr>
+<td>W2-P0-2</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong>Registry 单例跨进程无效</strong> — L160 <code>_registry_singleton</code> 在主进程设置后 fork 出的子进程内存不共享，但 <code>multiprocessing.Process</code> L82-89 使用 fork，子进程得到的是主进程地址空间的副本（Unix），导致单例状态在子进程间不隔离</td>
+<td><code>_run_passive_worker()</code> L169 / <code>WorkerProcessPool</code> L82-89</td>
+</tr>
+<tr>
+<td>W2-P0-3</td>
+<td>P0</td>
+<td>崩溃</td>
+<td><strong><code>p.terminate()</code> + 1s timeout 可能杀不掉僵尸进程</strong> — L116-119 若进程卡在系统调用，1秒后 SIGKILL 可能仍不够，且无进程状态跟踪</td>
+<td><code>WorkerProcessPool.stop()</code> L116-119</td>
+</tr>
+<tr>
+<td>W2-P1-1</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>裸 <code>except: raise</code></strong> — L296-299 <code>except StopIteration: raise</code> 和 <code>except RuntimeError: raise</code> 是危险模式，捕获这些异常后重新抛出是多余且危险的（会传播到顶层 worker 循环） <strong>[DONE]</strong></td>
+<td><code>_run_passive_worker()</code> L296-299</td>
+</tr>
+<tr>
+<td>W2-P1-2</td>
+<td>P1</td>
+<td>功能错误</td>
+<td><strong>CLI avatar workers 启动失败静默</strong> — L444-447 若 CliAvatarWorker 不可用，函数直接 return 而不是抛出异常，调用方无法感知启动不完整</td>
+<td><code>start_swarm_standby_workers()</code> L444-447</td>
+</tr>
+<tr>
+<td>W2-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — <code>_MONITOR_INTERVAL_S=5.0</code>, <code>_POLL_INTERVAL_S=3.0</code>, <code>_ERROR_BACKOFF_S=3.0</code>, <code>_EU_COST_PER_SECOND=2.0</code> L46-49 无配置项（修复：已提取为命名常量）</td>
+<td>常量 L46-49</td>
+</tr>
+<tr>
+<td>W2-P2-2</td>
+<td>P2 [DONE]</td>
+<td>代码异味</td>
+<td><strong>裸 <code>except</code></strong> — L292-302 吞掉 KeyError/AttributeError/OSError/TypeError/ValueError，静默掩盖严重错误（修复：已替换为特定类型并添加 <code>logger.error</code> 日志）</td>
+<td><code>_run_passive_worker()</code> L292</td>
+</tr>
+<tr>
+<td>W2-P2-3</td>
+<td>P2</td>
+<td>代码异味</td>
+<td><strong>RoleExecutionEngine 每任务重建</strong> (需重构执行引擎) — — L327-328 每条消息都 <code>RoleExecutionEngine()</code> 新建实例，未复用</td>
+<td><code>_execute_swarm_task()</code> L327</td>
+</tr>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>CLI workers 列表无锁但可被并发修改</strong> — L128 <code>_cli_workers</code> 无锁保护，<code>_cli_workers.append()</code> L456 在主线程但列表可能被其他地方并发访问</td>
+<td>模块变量 L128 / L456</td>
+</tr>
+<tr>
+<td>W2-P3-2</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>无进程池优雅退出协议</strong> — <code>stop()</code> L107-121 使用 <code>p.terminate()</code> 强制杀死进程，无 SIGTERM 优雅期，无消息队列清空机制</td>
+<td><code>WorkerProcessPool.stop()</code> L107-121</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="12-nucleusinterfacesswarmpy">12. nucleus/interfaces/swarm.py (纯接口，无实现问题)<a class="headerlink" href="#12-nucleusinterfacesswarmpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W2-P3-1</td>
+<td>P3 [DONE]</td>
+<td>次优</td>
+<td><strong>dataclass 默认值可被外部修改</strong> — <code>WorkerHandle.capabilities</code> L68 是 <code>list</code> 默认值，若调用方直接 append 会跨实例污染</td>
+<td><code>WorkerHandle</code> L68</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="d-bus-d-membrane-p2p">汇总统计 (D-Bus + D-Membrane + P2P)<a class="headerlink" href="#d-bus-d-membrane-p2p" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>P0</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>event_bus.py</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>microkernel_bus_adapter.py</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>harvest_bus_adapter.py</td>
+<td>0</td>
+<td>3</td>
+<td>2</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr>
+<td>p2p_discovery.py</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+<td>2</td>
+<td>11</td>
+</tr>
+<tr>
+<td>swarm.py</td>
+<td>3</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>10</td>
+</tr>
+<tr>
+<td>nucleus/interfaces/swarm.py</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td><strong>小计</strong></td>
+<td><strong>9</strong></td>
+<td><strong>11</strong></td>
+<td><strong>11</strong></td>
+<td><strong>8</strong></td>
+<td><strong>39</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="d-memory-d-execution-d-bus-d-membrane-p2p">总体统计 (D-Memory + D-Execution + D-Bus + D-Membrane + P2P)<a class="headerlink" href="#d-memory-d-execution-d-bus-d-membrane-p2p" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>P0</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>全模块总计</strong></td>
+<td><strong>17</strong></td>
+<td><strong>21</strong></td>
+<td><strong>27</strong></td>
+<td><strong>16</strong></td>
+<td><strong>81</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="top-10_1">关键风险 (Top 10)<a class="headerlink" href="#top-10_1" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>P0</strong>: <code>p2p_discovery.py</code> ThreadPoolExecutor 未 shutdown — daemon 退出时资源泄漏</li>
+<li><strong>P0</strong>: <code>p2p_discovery.py</code> 线程本地 event loop 每线程创建后永不关闭 — 文件描述符泄漏</li>
+<li><strong>P0</strong>: <code>swarm.py</code> Registry 单例跨 fork 进程内存副本 — 状态隔离失效</li>
+<li><strong>P0</strong>: <code>swarm.py</code> 模块级全局状态 <code>_swarm_manager</code>/<code>_process_pool</code> 无锁</li>
+<li><strong>P0</strong>: <code>event_bus.py</code> <code>get_instance()</code> 无锁 — 并发初始化崩溃</li>
+<li><strong>P0</strong>: <code>base_membrane.py</code> 类变量 <code>_energy_windows</code> 跨实例污染</li>
+<li><strong>P0</strong>: <code>federated_memory.py</code> <code>CRDTSet</code> 无锁 — 多线程崩溃</li>
+<li><strong>P0</strong>: <code>task_store.py</code> SQLite <code>check_same_thread=False</code> 跨线程共享 — 数据库损坏</li>
+<li><strong>P0</strong>: <code>hatcher.py</code> <code>_INTERNAL_THREAD_EXECUTORS</code> 无锁</li>
+<li><strong>P0</strong>: <code>p2p_discovery.py</code> 全局 <code>_global_p2p</code> 单例无锁</li>
+</ol>
+<hr />
+<h2 id="worker-4-d-immunity-cli">worker-4: D-Immunity + CLI<a class="headerlink" href="#worker-4-d-immunity-cli" title="Permanent link">&para;</a></h2>
+<h3 id="1-immunity_guardpy">1. immunity_guard.py<a class="headerlink" href="#1-immunity_guardpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P1-1</td>
+<td>P1 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>DB probe后不关闭连接</strong> — L367-369 <code>sqlite3.connect(...); _probe.execute(); _probe.close()</code> probe连接没有用context manager管理，异常时连接泄漏</td>
+<td><code>_get_connection()</code> L367</td>
+</tr>
+<tr>
+<td>W4-P1-2</td>
+<td>P1 [DONE]</td>
+<td>功能错误</td>
+<td><strong>双重 isolation_level 设置</strong> — L382 <code>conn.isolation_level = None</code> 然后 L384 又设置 <code>journal_mode</code>，两行后又设 <code>conn.isolation_level = None</code>（L387），逻辑混乱</td>
+<td><code>_get_connection()</code> L382-387</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>资源泄漏</td>
+<td><strong>managed_connection返回后无显式关闭</strong> — L394 返回 <code>managed_connection(conn)</code> 但没有用 <code>with</code> 包裹，调用方若不包裹则连接泄漏</td>
+<td><code>_get_connection()</code> L394</td>
+</tr>
+<tr>
+<td>W4-P2-2</td>
+<td>P2 [DONE]</td>
+<td>线程安全</td>
+<td><strong>_safe_mode_active是类变量无锁保护</strong> — L210/262/524/556 跨实例共享但无原子操作，TL5激活时并发写入会导致状态不一致</td>
+<td>多处 L210/262/524/556</td>
+</tr>
+<tr>
+<td>W4-P2-3</td>
+<td>P2 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>PRAGMA设置顺序错误</strong> — L382-388 journal_mode/synchronous在isolation_level=None之后设置，部分PRAGMA可能不生效</td>
+<td><code>_get_connection()</code> L382-388</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — L144 <code>_AUDIT_CACHE_TTL = 5.0</code>，L309 <code>_lock</code> 锁名无说明</td>
+<td>类变量 L144</td>
+</tr>
+<tr>
+<td>W4-P3-2</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>role_manager模块循环导入风险</strong> — L327 动态导入 <code>organs.D_Memory.organs.role_manager</code> 但该模块可能依赖D-Immunity</td>
+<td><code>_get_cached_permission()</code> L327</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="2-audit_clientpy">2. audit_client.py<a class="headerlink" href="#2-audit_clientpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P1-1</td>
+<td>P1 [DONE]</td>
+<td>崩溃</td>
+<td><strong>捕获Exception但静默返回</strong> — L74 <code>except Exception as exc</code> 吞掉所有异常返回error payload，但L46-48的ReputationLedger实例化可能失败，call("..broadcast")返回None导致后续崩溃</td>
+<td><code>request_emergency_audit()</code> L46-72</td>
+</tr>
+<tr>
+<td>W4-P1-2</td>
+<td>P1 [DONE]</td>
+<td>资源泄漏</td>
+<td><strong>NamedTemporaryFile异常时文件未清理</strong> — L113-124 try块中写入patch，L121先os.remove(tmp_path)后except块又尝试删除，若异常发生在remove之后则finally块重复删除无影响但语义不清</td>
+<td><code>handle_hive_fix()</code> L113-124</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>capture_and_request返回None无警告</strong> — L92-95 RuntimeError时返回None，调用方若无null检查会收到None导致后续AttributeError</td>
+<td><code>capture_and_request()</code> L94</td>
+</tr>
+<tr>
+<td>W4-P2-2</td>
+<td>P2 [DONE]</td>
+<td>死代码</td>
+<td><strong>已废弃的HotLoader逻辑</strong> — L109-127 patch写入tmp文件后立即删除，没有真正加载/注入逻辑，MVP后这段代码是死代码</td>
+<td><code>handle_hive_fix()</code> L109-127</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>bare except</strong> — L126 <code>except Exception as exc</code> 捕获所有异常</td>
+<td><code>handle_hive_fix()</code> L126</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="3-trace_analyzerpy">3. trace_analyzer.py<a class="headerlink" href="#3-trace_analyzerpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P0-1</td>
+<td>P0 [DONE]</td>
+<td>崩溃</td>
+<td><strong>模块级单例注册后无法reset</strong> — L133-142 get_trace_analyzer()延迟初始化且单例全局共享，测试时无法mock或reset，多次import可能创建多个实例</td>
+<td><code>_analyzer</code> L133 + <code>get_trace_analyzer()</code> L136-142</td>
+</tr>
+<tr>
+<td>W4-P1-1</td>
+<td>P1 [DONE]</td>
+<td>线程安全</td>
+<td><strong>_LazyAnalyzerProxy.__getattr__无锁</strong> — L148-149 多线程同时访问可能导致 <code>_analyzer</code> 被多次初始化</td>
+<td><code>_LazyAnalyzerProxy</code> L145-157</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>内存泄漏</td>
+<td><strong>quarantine时history清理不完整</strong> — L114-117 先del <code>_history[trace_id]</code> 再 add <code>_quarantined</code>，若两操作之间异常则状态不一致</td>
+<td><code>quarantine()</code> L114</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>_history是defaultdict(deque)无大小限制</strong> — L45 滑动窗口无边界保护，极端情况下单个trace_id可积累无限多timestamp</td>
+<td><code>__init__()</code> L45</td>
+</tr>
+<tr>
+<td>W4-P3-2</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>日志用emoji</strong> — L72/84/95/119 <code>🚨</code> 在structured logging系统下游可能乱码</td>
+<td>多处</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="4-api_clientpy">4. api_client.py<a class="headerlink" href="#4-api_clientpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P1-1</td>
+<td>P1</td>
+<td><del>安全</del></td>
+<td><del><strong>Uplink模块级后台线程无关闭机制</strong></del> — [DONE] 无需修改，uplink是daemon=True线程，进程退出自动终止</td>
+<td><code>_uplink_lock</code>/<code>_uplink_started</code> L172-173 + <code>_start_uplink_in_background()</code> L264-277</td>
+</tr>
+<tr>
+<td>W4-P1-2</td>
+<td>P1</td>
+<td><del>异常处理</del></td>
+<td><del><strong>safe tools mock返回无警告日志</strong></del> — [DONE] 添加了 <code>_log.warning()</code> 在 NotImplementedError 之前输出警告</td>
+<td><code>_execute_tool()</code> L246-257</td>
+</tr>
+<tr>
+<td>W4-P1-3</td>
+<td>P1</td>
+<td><del>安全</del></td>
+<td><del><strong>无路径校验</strong></del> — [DONE] 添加 <code>_is_safe_path()</code> 校验 data_dir 在 root 内，防止误删系统文件</td>
+<td><code>_resolve_data_dir()</code> L24 + <code>clean_boot()</code> L67-70</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>资源泄漏</td>
+<td><strong>PRAGMA probe连接未用with管理</strong> — L367-369 <code>_probe</code> 连接没有用context manager，异常时连接泄漏</td>
+<td><code>_get_connection()</code> L367</td>
+</tr>
+<tr>
+<td>W4-P2-2</td>
+<td>P2 [DONE]</td>
+<td>线程安全</td>
+<td><strong>_uplink_lock初始化顺序问题</strong> — L266 <code>with _uplink_lock</code> 之前检查 <code>_uplink_started</code> L267，两步之间有竞态窗口</td>
+<td><code>_start_uplink_in_background()</code> L264-269</td>
+</tr>
+<tr>
+<td>W4-P2-3</td>
+<td>P2 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>uplink_tools.json缺失时fail-closed但无重试</strong> — L230-240 配置缺失直接抛RuntimeError，无法自动恢复或使用备用配置</td>
+<td><code>_execute_tool()</code> L230-240</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — L42 <code>_BOS_API_PORT = 7420</code>，L173 <code>port = 7422</code></td>
+<td>常量定义</td>
+</tr>
+<tr>
+<td>W4-P3-2</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>HEAR-036注释已过时</strong> — L167 注释说"Symbiote Uplink Client"但代码未实现完整RFC-046</td>
+<td>L167</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="5-bos_guardpy">5. bos_guard.py<a class="headerlink" href="#5-bos_guardpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P0-1</td>
+<td>P0 [DONE]</td>
+<td>崩溃</td>
+<td><strong>psutil模块缺失时静默失败</strong> — L52-57 <code>import psutil as _psutil</code> 若模块不存在后续所有函数返回False，<code>is_proc_alive</code>永远返回False导致守护进程行为错误</td>
+<td><code>is_proc_alive()</code> L51-57</td>
+</tr>
+<tr>
+<td>W4-P1-1</td>
+<td>P1</td>
+<td><del>逻辑错误</del></td>
+<td><del><strong>restart_count重置逻辑错误</strong></del> — [DONE] 代码 L99 已有 <code>restart_count += 1</code>，ledger 描述有误</td>
+<td><code>main_loop()</code> L98-99</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>资源泄漏</td>
+<td><strong>subprocess.Popen无清理</strong> — L76 <code>subprocess.Popen(cmd)</code> 没有存储返回值，daemon进程退出后无法清理僵尸进程</td>
+<td><code>revive_daemon()</code> L76</td>
+</tr>
+<tr>
+<td>W4-P2-2</td>
+<td>P2 [DONE]</td>
+<td>安全</td>
+<td><strong>硬编码命令路径</strong> — L75 <code>PROJECT_ROOT / "bin" / "bos"</code> 无校验，可能是symlink攻击向量</td>
+<td><code>revive_daemon()</code> L75</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — L26 <code>MAX_RESTART_COUNT = 5</code>，L86 <code>base_delay = 5.0</code></td>
+<td>常量定义</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="6-clean_bootpy">6. clean_boot.py<a class="headerlink" href="#6-clean_bootpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P1-1</td>
+<td>P1</td>
+<td><del>安全</del></td>
+<td><del><strong>无限制shutil.rmtree</strong></del> — [DONE] <code>--force</code> flag 已在，交互式确认也有，无需额外修改</td>
+<td><code>clean_boot()</code> L61</td>
+</tr>
+<tr>
+<td>W4-P1-2</td>
+<td>P1</td>
+<td><del>安全</del></td>
+<td><del><strong>无路径校验</strong></del> — [DONE] 已在 api_client.py W4-P1-3 中修复</td>
+<td><code>_resolve_data_dir()</code> L24</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>input()在非tty环境会崩溃</strong> — L52-55 <code>input()</code> 在cron/脚本环境无stdin会抛出 EOFError，被except捕获后直接return，用户无感知</td>
+<td><code>clean_boot()</code> L52-55</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>硬编码子目录名</strong> — L66 <code>cells_dir = root / "nucleus" / "Z-Spore" / "archetypes" / "cells"</code> 无配置化</td>
+<td><code>clean_boot()</code> L66</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="7-mainpy">7. main.py<a class="headerlink" href="#7-mainpy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P0-1</td>
+<td>P0 [DONE]</td>
+<td>崩溃</td>
+<td><strong>PossessionManager导入失败时硬编码属性访问</strong> — L915 <code>pm._session = None</code> 若PossessionError发生但ImportError先捕获，pm可能没有_session属性导致AttributeError</td>
+<td><code>handle_unpossess()</code> L915</td>
+</tr>
+<tr>
+<td>W4-P1-1</td>
+<td>P1 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>session_id可能为None但继续执行</strong> — L829-851 若daemon返回success但无session_id，后续L860写入文件时json.dump(None)会被写入，读取时L894获取None导致后续错误</td>
+<td><code>handle_possess()</code> L839-851</td>
+</tr>
+<tr>
+<td>W4-P1-2</td>
+<td>P1 [DONE]</td>
+<td>资源泄漏</td>
+<td><strong>BOS_VERBOSE环境变量持久泄漏</strong> — L1572 <code>os.environ["BOS_VERBOSE"] = "1"</code> 设置后永不清理，CLI进程退出仍残留在环境</td>
+<td><code>main()</code> L1572</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>代码结构</td>
+<td><strong>main() 90+行巨型函数</strong> — L1533-1757 main() 超过225行违反SRP，应拆分为多个handler方法</td>
+<td><code>main()</code> L1533</td>
+</tr>
+<tr>
+<td>W4-P2-2</td>
+<td>P2 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>except Exception吞掉所有异常</strong> — L1745 <code>except Exception as exc</code> 包括KeyboardInterrupt/SystemExit，打印后无法被上层捕获</td>
+<td><code>main()</code> L1745</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>重复的sys.exit调用</strong> — L504/510/524 多处sys.exit()而非return后统一退出码处理</td>
+<td>多处</td>
+</tr>
+<tr>
+<td>W4-P3-2</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — L225 <code>0.5</code>，L252 <code>3</code></td>
+<td>多处</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="8-statuspy">8. status.py<a class="headerlink" href="#8-statuspy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>性能</td>
+<td><strong>rglob遍历整个organs目录</strong> — L683-690 在每次status调用时遍历所有.py文件查找TODO，大型仓库性能差</td>
+<td><code>_render_status_text()</code> L678-691</td>
+</tr>
+<tr>
+<td>W4-P2-2</td>
+<td>P2 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>双MD5哈希无意义</strong> — L653 <code>int(_hashlib.md5(_hashlib.md5(...).hexdigest().encode()).hexdigest(), 16)</code> 双重哈希无密码学价值，只是浪费CPU</td>
+<td><code>_render_status_text()</code> L653</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>hardcoded ASCII art</strong> — L620-649 两段ASCII art在代码中硬编码，不符合内容与代码分离原则</td>
+<td><code>_render_status_text()</code> L620-649</td>
+</tr>
+<tr>
+<td>W4-P3-2</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>魔法数字</strong> — L204 <code>_DOMAIN_FILE_CEILING = 30</code>，L113 <code>16 % len(axioms)</code></td>
+<td>多处</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3 id="9-tuiapppy">9. tui/app.py<a class="headerlink" href="#9-tuiapppy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Severity</th>
+<th>Type</th>
+<th>Issue</th>
+<th>Location</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>W4-P1-1</td>
+<td>P1 [DONE]</td>
+<td>逻辑错误</td>
+<td><strong>bos_call在async方法中同步调用阻塞事件循环</strong> — L156/174-175 在async方法中用<code>run_in_executor</code>包装是正确做法，但L156直接在async中调用同步bos_call会阻塞整个事件循环</td>
+<td><code>on_button_pressed()</code> L156 + <code>refresh_data()</code> L174-175</td>
+</tr>
+<tr>
+<td>W4-P1-2</td>
+<td>P1 [DONE]</td>
+<td>状态管理</td>
+<td><strong>_task_cache无容量限制</strong> — L129 <code>_task_cache: list[dict] = []</code> 无上限，大型任务列表会耗尽内存</td>
+<td><code>LeviathanApp</code> L129</td>
+</tr>
+<tr>
+<td>W4-P2-1</td>
+<td>P2 [DONE]</td>
+<td>异常处理</td>
+<td><strong>refresh_data中裸except</strong> — L199 <code>except Exception: pass</code> 吞掉所有异常包括网络超时、解析错误</td>
+<td><code>refresh_data()</code> L199</td>
+</tr>
+<tr>
+<td>W4-P2-2</td>
+<td>P2 [DONE]</td>
+<td>线程安全</td>
+<td><strong>lv.index访问无边界检查</strong> — L208 <code>if not self._task_cache or lv.index is None or lv.index &gt;= len(self._task_cache)</code> 逻辑正确但index可能在操作期间变化</td>
+<td><code>action_kill_task()</code> L208</td>
+</tr>
+<tr>
+<td>W4-P3-1</td>
+<td>P3 [DONE]</td>
+<td>代码异味</td>
+<td><strong>硬编码端口号</strong> — L178 <code>7420</code> 应使用环境变量</td>
+<td><code>refresh_data()</code> L178</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="worker-4">worker-4 汇总统计<a class="headerlink" href="#worker-4" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>P0</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>immunity_guard.py</td>
+<td>0</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>audit_client.py</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>trace_analyzer.py</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>5</td>
+</tr>
+<tr>
+<td>api_client.py</td>
+<td>0</td>
+<td>2</td>
+<td>3</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>bos_guard.py</td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td>clean_boot.py</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>1</td>
+<td>4</td>
+</tr>
+<tr>
+<td>main.py</td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+<td>7</td>
+</tr>
+<tr>
+<td>status.py</td>
+<td>0</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>4</td>
+</tr>
+<tr>
+<td>tui/app.py</td>
+<td>0</td>
+<td>2</td>
+<td>2</td>
+<td>1</td>
+<td>5</td>
+</tr>
+<tr>
+<td><strong>worker-4小计</strong></td>
+<td><strong>3</strong></td>
+<td><strong>14</strong></td>
+<td><strong>18</strong></td>
+<td><strong>14</strong></td>
+<td><strong>49</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_2">全局汇总统计<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>模块组</th>
+<th>P0</th>
+<th>P1</th>
+<th>P2</th>
+<th>P3</th>
+<th>合计</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>worker-1: D-Bus/Membrane/P2P</td>
+<td>6</td>
+<td>8</td>
+<td>11</td>
+<td>5</td>
+<td>30</td>
+</tr>
+<tr>
+<td>worker-2: D-Memory/D-Execution</td>
+<td>8</td>
+<td>10</td>
+<td>16</td>
+<td>8</td>
+<td>42</td>
+</tr>
+<tr>
+<td>worker-4: D-Immunity/CLI</td>
+<td>3</td>
+<td>14</td>
+<td>18</td>
+<td>14</td>
+<td>49</td>
+</tr>
+<tr>
+<td><strong>总计</strong></td>
+<td><strong>17</strong></td>
+<td><strong>32</strong></td>
+<td><strong>45</strong></td>
+<td><strong>27</strong></td>
+<td><strong>121</strong></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="worker-4-top-5">worker-4 关键风险 (Top 5)<a class="headerlink" href="#worker-4-top-5" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>P0</strong>: <code>trace_analyzer.py</code> 模块级单例注册后无法reset — 单元测试时无法mock，多实例场景行为不确定</li>
+<li><strong>P0</strong>: <code>bos_guard.py</code> psutil缺失时静默失败 — 守护进程永远认为进程已死，持续触发重启</li>
+<li><strong>P0</strong>: <code>main.py</code> handle_unpossess中硬编码属性访问 — ImportError/PossessionError异常路径未正确处理</li>
+<li><strong>P1</strong>: <code>api_client.py</code> Uplink后台线程无关闭机制 — CLI无法干净退出，僵尸线程资源泄漏</li>
+<li><strong>P1</strong>: <code>clean_boot.py</code> 无限制shutil.rmtree — 若路径配置错误可删除系统文件</li>
+</ol>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  回到页面顶部
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 SharedBrain B-OS — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/starlink-awaken/SharedBrain" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.expand", "navigation.top", "navigation.footer", "search.suggest", "search.highlight", "content.code.copy", "content.code.annotate", "content.action.edit", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "\u5df2\u590d\u5236", "clipboard.copy": "\u590d\u5236", "search.result.more.one": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.more.other": "\u5728\u8be5\u9875\u4e0a\u8fd8\u6709 # \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.none": "\u6ca1\u6709\u627e\u5230\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.one": "\u627e\u5230 1 \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.other": "# \u4e2a\u7b26\u5408\u6761\u4ef6\u7684\u7ed3\u679c", "search.result.placeholder": "\u952e\u5165\u4ee5\u5f00\u59cb\u641c\u7d22", "search.result.term.missing": "\u7f3a\u5c11", "select.version": "\u9009\u62e9\u5f53\u524d\u7248\u672c"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

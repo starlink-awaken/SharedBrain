@@ -1,0 +1,35 @@
+{
+  "wave": "wave12.1",
+  "lane": "debt-audit",
+  "generated_at": "2026-05-11T09:28:18Z",
+  "scope": [
+    "TD-002",
+    "TD-021",
+    "TD-023",
+    "TD-024"
+  ],
+  "status_vocabulary": [
+    "OPEN",
+    "IN_PROGRESS",
+    "PARTIAL",
+    "RESOLVED",
+    "WONT_FIX"
+  ],
+  "evidence": {
+    "baseline_residual": "analysis/wave12_evidence/debt_residual_baseline.json",
+    "baseline_priority": "analysis/wave12_evidence/debt_priority_baseline.json",
+    "current_residual": "analysis/wave12_evidence/debt_residual_current.json",
+    "current_priority": "analysis/wave12_evidence/debt_priority_current.json",
+    "delta": "analysis/wave12_evidence/debt_residual_delta.json",
+    "product_kpi": "analysis/wave12_evidence/product_kpi_review.json",
+    "product_residuals": "analysis/wave12_evidence/product_debt_residuals.json",
+    "closeout_manifest": "analysis/wave12_evidence/closeout_manifest.json",
+    "tracker": "docs/25-implementation/milestones/tech-debt-tracker.md"
+  },
+  "summary": {
+    "residual_count": 4,
+    "status_movement": "no_change",
+    "priority_movement": "no_change",
+    "result": "focused residual debt remains unchanged versus wave12 baseline"
+  }
+}

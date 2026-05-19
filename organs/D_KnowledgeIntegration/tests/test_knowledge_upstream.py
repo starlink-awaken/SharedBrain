@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Knowledge Upstream ≡ Test
+# 内涵 ≝ {Test, Knowledge, Upstream}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestKnowledgeUpstream)}
+# 功能 ⊢ {Test_Knowledge, Knowledge_Upstream, Upstream_Init}
+# =============================================================================
+
 """测试 knowledge 目录作为数据上游"""
 from pathlib import Path
 
@@ -7,13 +25,13 @@ import pytest
 class TestKnowledgeUpstream:
     """测试 knowledge 目录作为数据上游"""
 
-    def test_knowledge_directory_exists(self):
+    def test_knowledge_directory_exists(self) -> None:
         """测试 knowledge 目录存在"""
         knowledge_root = Path("/Volumes/Work/Workspace/SharedBrain/knowledge")
         assert knowledge_root.exists()
         assert knowledge_root.is_dir()
 
-    def test_knowledge_structure(self):
+    def test_knowledge_structure(self) -> None:
         """测试知识目录结构"""
         knowledge_root = Path("/Volumes/Work/Workspace/SharedBrain/knowledge")
 
@@ -28,7 +46,7 @@ class TestKnowledgeUpstream:
             assert dir_path.exists(), f"目录 {dir_name} 不存在"
             assert dir_path.is_dir()
 
-    def test_knowledge_files_exist(self):
+    def test_knowledge_files_exist(self) -> None:
         """测试知识文件存在"""
         knowledge_root = Path("/Volumes/Work/Workspace/SharedBrain/knowledge")
 
@@ -40,7 +58,7 @@ class TestKnowledgeUpstream:
         content_files = [f for f in md_files if "00-meta" not in str(f)]
         assert len(content_files) > 40, "内容文件数量不足"
 
-    def test_knowledge_file_format(self):
+    def test_knowledge_file_format(self) -> None:
         """测试知识文件格式"""
         import frontmatter
 
@@ -61,7 +79,7 @@ class TestKnowledgeUpstream:
                 assert isinstance(post.metadata, dict)
                 assert len(post.content) > 0
 
-    def test_knowledge_index_exists(self):
+    def test_knowledge_index_exists(self) -> None:
         """测试知识索引文件存在"""
         knowledge_root = Path("/Volumes/Work/Workspace/SharedBrain/knowledge")
 
@@ -71,7 +89,7 @@ class TestKnowledgeUpstream:
         readme_file = knowledge_root / "00-meta" / "README.md"
         assert readme_file.exists()
 
-    def test_knowledge_categorization(self):
+    def test_knowledge_categorization(self) -> None:
         """测试知识分类完整性"""
         knowledge_root = Path("/Volumes/Work/Workspace/SharedBrain/knowledge")
 

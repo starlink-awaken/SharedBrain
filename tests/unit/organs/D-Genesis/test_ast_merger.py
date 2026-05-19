@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Layer: L3
 Summary: 'Tests for ASTMerger – safe Python AST-level code merger.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ast Merger ≡ Test
+# 内涵 ≝ {Test, Ast, Merger}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestAstMerger)}
+# 功能 ⊢ {Test_Ast, Ast_Merger, Merger_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import textwrap
 import threading

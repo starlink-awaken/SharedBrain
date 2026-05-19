@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Cli ≡ Test
+# 内涵 ≝ {Test, Bos, Cli}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosCli)}
+# 功能 ⊢ {Test_Bos, Bos_Cli, Cli_Init}
+# =============================================================================
+
 # ---
 # domain: bin
 # layer: test
@@ -5,9 +25,7 @@
 # ---
 """Unit tests for bin/bos_cli.py."""
 
-from __future__ import annotations
 
-import importlib.util
 import subprocess
 import sys
 from os import environ
@@ -15,16 +33,13 @@ from pathlib import Path
 
 import pytest
 
+from tests.unit.bootstrap import load_module_from_path
+
 _CLI = Path(__file__).parents[3] / "bin" / "bos_cli.py"
 
 
 def _load_cli_module():
-    spec = importlib.util.spec_from_file_location("legacy_bos_cli_shim", _CLI)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)  # type: ignore[union-attr]
-    return module
+    return load_module_from_path("legacy_bos_cli_shim", _CLI)
 
 
 def _run(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
@@ -78,5 +93,4 @@ def test_cli_status_offline() -> None:
     result = _run("status", env={"BOS_DAEMON_URL": "http://127.0.0.1:19999"})
     assert result.returncode != 0
     assert "ERROR" in result.stderr
-
 

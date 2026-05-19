@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Epoch Delta Core: 分布式自主核心 (IPC, Hybrid-DHT & AMM)
 
 ## Overview

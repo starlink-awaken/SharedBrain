@@ -1,3 +1,8 @@
+# ---
+# domain: D-Memory
+# layer: organ
+# status: active
+# ---
 from __future__ import annotations
 
 import logging
@@ -6,9 +11,17 @@ import time
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
 
-from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except (ImportError, ModuleNotFoundError):
+
+    class BaseMembrane:  # type: ignore[no-redef]
+        def __init__(self, *args: object, **kwargs: object) -> None:
+            self.logger = logging.getLogger(__name__)
+
+        def _deduct_metabolic_tax(self, amount: float) -> None:
+            _ = amount
 
 """
 ---
@@ -121,11 +134,11 @@ class NKSMonitor(BaseMembrane):
 
     def __init__(
         self,
-        graph_store: Any,
-        query_engine: Any,
+        graph_store: object,
+        query_engine: object,
         check_interval: int = 60,
         metrics_history_size: int = 1440,  # 24h at 1min intervals
-    ):
+    ) -> None:
         metadata_path = "organs/D-Memory/organs/nks/monitor.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -567,7 +580,7 @@ class NKSMonitor(BaseMembrane):
 class NKSMonitorURIHandler(BaseMembrane):
     """URI handler for NKS monitor."""
 
-    def __init__(self, monitor: NKSMonitor):
+    def __init__(self, monitor: NKSMonitor) -> None:
         super().__init__()
         self.monitor = monitor
 

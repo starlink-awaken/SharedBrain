@@ -11,6 +11,15 @@ Authority: 4
 Keywords: [governance, committee, collab, adr, cross-domain, integration]
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P Governance Chain ≡ Test
+# 内涵 ≝ {Test, P, Governance, Chain}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPGovernanceChain)}
+# 功能 ⊢ {Test_P, P_Governance, Governance_Init}
+# =============================================================================
+
 
 # =============================================================================
 # tests/integration/test_p_governance_chain.py

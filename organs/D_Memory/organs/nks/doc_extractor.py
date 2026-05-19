@@ -54,7 +54,7 @@ class DocExtractor(BaseMembrane):
     files to feed into the NKS knowledge graph.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         """Initialize DocExtractor."""
         metadata_path = "organs/D-Memory/organs/nks/doc_extractor.py"
         super().__init__(metadata_path=metadata_path)

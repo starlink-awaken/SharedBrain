@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Rl Dashboard ≡ Dashboard
+# 内涵 ≝ {Rl, Dashboard}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RlDashboard)}
+# 功能 ⊢ {Rl_Dashboard, Init_Rl, Validate_Dashboard}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -21,7 +41,6 @@ Classes
 - :class:`RLDashboard` — Analytics dashboard wrapping an agent + history.
 """
 
-from __future__ import annotations
 
 import sqlite3
 import threading
@@ -37,7 +56,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # ---------------------------------------------------------------------------
@@ -108,7 +127,7 @@ class RLTrainingHistory(BaseMembrane):
             conn.executescript(_DDL)
             conn.commit()
 
-    def _connect(self):
+    def _connect(self) -> object:
         conn = sqlite3.connect(self._db_path, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         return managed_connection(conn)

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 迭代6: 联邦学习增强详细设计
 
 ## 🎯 目标

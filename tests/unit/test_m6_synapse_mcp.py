@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M6 Synapse Mcp ≡ Test
+# 内涵 ≝ {Test, M6, Synapse, Mcp}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM6SynapseMcp)}
+# 功能 ⊢ {Test_M6, M6_Synapse, Synapse_Init}
+# =============================================================================
+
 """
 tests/unit/test_m6_synapse_mcp.py
 ==================================
@@ -6,7 +26,6 @@ Workstream M — Synapse Link MCP integration + HMAC auth + discovery bridge.
 Test prefix: test_m6_* to avoid collision with organs/D-Gateway/test_mcp_server.py.
 """
 
-from __future__ import annotations
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # PUA Skills：用行为策略驱动AI极致工作
 
 来源: https://mp.weixin.qq.com/s/1ZNC-1P1BEKQgGTSWJoYQA

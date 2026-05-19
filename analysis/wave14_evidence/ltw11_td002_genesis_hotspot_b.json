@@ -1,0 +1,63 @@
+{
+  "task": "TD-002 LTW11 lane B",
+  "scope": {
+    "target_files": [
+      "organs/D_Genesis/organs/demo_cellularized_organ.py",
+      "organs/D_Genesis/organs/learning_orchestrator.py"
+    ]
+  },
+  "before": {
+    "organs/D_Genesis/organs/demo_cellularized_organ.py": {
+      "ann_count": 14
+    },
+    "organs/D_Genesis/organs/learning_orchestrator.py": {
+      "ann_count": 15
+    },
+    "total_ann_count": 29
+  },
+  "after": {
+    "organs/D_Genesis/organs/demo_cellularized_organ.py": {
+      "ann_count": 0
+    },
+    "organs/D_Genesis/organs/learning_orchestrator.py": {
+      "ann_count": 0
+    },
+    "total_ann_count": 0
+  },
+  "total_delta": -29,
+  "changed_files": [
+    "organs/D_Genesis/organs/demo_cellularized_organ.py",
+    "organs/D_Genesis/organs/learning_orchestrator.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis/organs/demo_cellularized_organ.py --select ANN --output-format json",
+      "result": "before: 14 issues, after: 0 issues",
+      "status": "pass_after_fix"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis/organs/learning_orchestrator.py --select ANN --output-format json",
+      "result": "before: 15 issues, after: 0 issues",
+      "status": "pass_after_fix"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis/organs/demo_cellularized_organ.py organs/D_Genesis/organs/learning_orchestrator.py --select ANN",
+      "result": "All checks passed",
+      "status": "pass"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Genesis/organs/demo_cellularized_organ.py organs/D_Genesis/organs/learning_orchestrator.py",
+      "result": "All checks passed",
+      "status": "pass"
+    },
+    {
+      "command": "pytest -q tests/unit/organs/D-Genesis/test_auto_healer.py tests/unit/organs/D-Genesis/test_meta_learning_engine.py tests/unit/organs/D-Genesis/test_runtime_differentiator.py",
+      "result": "collection failed with ModuleNotFoundError: No module named 'pydantic'",
+      "status": "blocked"
+    }
+  ],
+  "blockers": [
+    "Focused tests are blocked by missing environment dependency: pydantic (import error during test collection).",
+    "t-lsp_diagnostics reported LSP server exited (code 1) in this environment."
+  ]
+}

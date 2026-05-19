@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Federated Memory ≡ Module
+# 内涵 ≝ {Federated, Memory}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, FederatedMemory)}
+# 功能 ⊢ {Federated_Memory, Init_Federated, Validate_Memory}
+# =============================================================================
+
 """
 ---
 Type: FederatedMemory
@@ -18,7 +38,6 @@ Keywords: [federated, memory, sync, crdt, distributed]
 - 自动冲突解决
 """
 
-from __future__ import annotations
 
 import hashlib
 import json
@@ -112,7 +131,7 @@ class FederatedMemoryEntry:
     # 内容哈希（用于完整性验证）
     content_hash: str = ""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not self.content_hash:
             self.content_hash = self._compute_hash()
 
@@ -132,7 +151,7 @@ class CRDTSet:
     基于OR-Set (Observed-Removed Set)的无冲突集合
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._additions: dict[str, FederatedMemoryEntry] = {}
         self._removals: set[str] = set()  # 已删除的key
 
@@ -208,7 +227,7 @@ class FederatedMemory:
 
     TRUST_THRESHOLD = 0.3  # 最低信任级别才同步
 
-    def __init__(self, node_id: str):
+    def __init__(self, node_id: str) -> None:
         """初始化联邦记忆
 
         Args:
@@ -224,7 +243,7 @@ class FederatedMemory:
     def put(
         self,
         key: str,
-        value: Any,
+        value: object,
         trust_level: float = 1.0
     ) -> FederatedMemoryEntry:
         """存储记忆
@@ -249,7 +268,7 @@ class FederatedMemory:
         self._local_memory.add(entry)
         return entry
 
-    def get(self, key: str) -> Any | None:
+    def get(self, key: str) -> object | None:
         """获取记忆值"""
         entry = self._local_memory.get(key)
         return entry.value if entry else None

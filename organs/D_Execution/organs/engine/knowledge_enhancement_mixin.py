@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Enhancement Mixin ≡ Module
+# 内涵 ≝ {Knowledge, Enhancement, Mixin}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, KnowledgeEnhancementMixin)}
+# 功能 ⊢ {Knowledge_Enhancement, Enhancement_Mixin, Mixin_Init}
+# =============================================================================
+
 """
 ---
 Type: Mixin
@@ -32,7 +52,6 @@ Usage:
             # Continue with enhanced task_payload...
 """
 
-from __future__ import annotations
 
 import asyncio
 import logging
@@ -173,7 +192,7 @@ class KnowledgeEnhancementMixin:
 
     async def _async_enhancement_wrapper(
         self,
-        injector: Any,
+        injector: object,
         task_payload: dict[str, Any],
         persona: str,
         workspace_path: str,

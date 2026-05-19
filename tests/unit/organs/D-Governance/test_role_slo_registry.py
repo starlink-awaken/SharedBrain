@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Role Slo Registry ≡ Test
+# 内涵 ≝ {Test, Role, Slo, Registry}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestRoleSloRegistry)}
+# 功能 ⊢ {Test_Role, Role_Slo, Slo_Init}
+# =============================================================================
+
 # ---
 # domain: D-Governance
 # layer: test
 # status: active
 # ---
 """Tests for RoleSLORegistry — SLO tracking and compliance."""
-from __future__ import annotations
 
 from pathlib import Path
 
@@ -121,3 +140,20 @@ class TestGetViolations:
         registry.record_metric("b", "m", 5.0)
         assert len(registry.get_violations("a")) == 1
         assert len(registry.get_violations()) == 2
+
+
+class TestHelperShape:
+    def test_registry_does_not_expose_membrane_attrs(self, registry: RoleSLORegistry) -> None:
+        assert not hasattr(registry, "organ_id")
+        assert not hasattr(registry, "organ_name")
+        assert not hasattr(registry, "metadata_path")
+        assert not hasattr(registry, "status")
+
+
+class TestImportHygiene:
+    def test_source_no_longer_mentions_basemembrane(self) -> None:
+        source = (
+            Path(__file__).resolve().parents[4]
+            / "organs/D_Governance/organs/role/role_slo_registry.py"
+        )
+        assert "BaseMembrane" not in source.read_text(encoding="utf-8")

@@ -5,6 +5,7 @@ Domain: D-Intelligence
 Feature: Smart Assistant
 Status: STABLE
 Version: 1.0.0
+Authority: docs/AGENTS.md
 ---
 
 # Smart Assistant API Reference
@@ -527,6 +528,6 @@ curl -H "Authorization: Bearer $TOKEN" \
 
 ## See Also
 
-- [D-Intelligence AGENTS.md](../../organs/D-Intelligence/AGENTS.md)
-- [Smart Assistant Extended Tests](../../tests/unit/test_smart_assistant_extended.py)
-- [Governance Documentation](../40-operations/rbac-guide.md)
+- D-Intelligence AGENTS.md
+- Smart Assistant Extended Tests
+- Governance Documentation

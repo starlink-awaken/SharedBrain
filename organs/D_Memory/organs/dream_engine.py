@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Sage'
 Layer: L3
 Summary: 'DreamEngine: Background knowledge compression and mental model synthesis.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Dream Engine ≡ Engine
+# 内涵 ≝ {Dream, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DreamEngine)}
+# 功能 ⊢ {Dream_Engine, Init_Dream, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import math
@@ -26,7 +37,7 @@ class DreamEngine(BaseMembrane):
     负责在系统空闲时对事实图谱进行聚类分析，提炼高阶心理模型 (Mental Models)。
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="organs/D-Memory/organs/dream_engine.py")
 
     def _fetch_recent_facts(self, limit: int = 100) -> list[dict[str, Any]]:

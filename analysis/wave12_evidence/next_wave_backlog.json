@@ -1,0 +1,131 @@
+{
+  "wave": "wave12.2",
+  "seeded_from": {
+    "residual_debt": [
+      "analysis/wave12_evidence/debt_residual_delta.json",
+      "analysis/wave12_evidence/debt_residual_current.json",
+      "analysis/wave12_evidence/product_debt_residuals.json"
+    ],
+    "closeout_manifest": "analysis/wave12_evidence/closeout_manifest.json",
+    "kpi_review": "analysis/wave12_evidence/product_kpi_review.json"
+  },
+  "backlog": [
+    {
+      "task_id": "w12-2-td024-side-effect-inventory",
+      "title": "Inventory remaining module-scope side effects in test/runtime entrypoints",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [],
+      "success_metric": "Publish side-effect inventory for top 20 flaky-sensitive modules with owner and mitigation label for each item."
+    },
+    {
+      "task_id": "w12-2-td024-purity-remediation-batch-a",
+      "title": "Remediate highest-risk environment purity side effects (batch A)",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [
+        "w12-2-td024-side-effect-inventory"
+      ],
+      "success_metric": "Close or isolate at least 5 highest-risk side effects and keep targeted purity regression tests green."
+    },
+    {
+      "task_id": "w12-2-td024-ci-purity-guardrail",
+      "title": "Add CI guardrail for forbidden background thread/disk side effects during test collection",
+      "domain": "governance",
+      "priority": "P1",
+      "dependency_ids": [
+        "w12-2-td024-purity-remediation-batch-a"
+      ],
+      "success_metric": "CI fails when new forbidden side effects are introduced; baseline branch passes guardrail checks."
+    },
+    {
+      "task_id": "w12-2-td021-import-hotspot-scan",
+      "title": "Scan and rank legacy top-level import bootstrap hotspots in historical tests",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [],
+      "success_metric": "Produce ranked hotspot list and identify first migration batch covering at least 30% of remaining legacy imports."
+    },
+    {
+      "task_id": "w12-2-td021-import-migration-batch-a",
+      "title": "Migrate first legacy import hotspot batch to package-consistent imports",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [
+        "w12-2-td021-import-hotspot-scan"
+      ],
+      "success_metric": "Remove at least 10 legacy bootstrap import patterns with no regression in focused test collection runs."
+    },
+    {
+      "task_id": "w12-2-td023-alias-gap-catalog",
+      "title": "Catalog alias and package-topology gaps still blocking static analysis",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [],
+      "success_metric": "Create actionable alias/topology gap list with reproducible check command and owner per gap."
+    },
+    {
+      "task_id": "w12-2-td023-topology-hardening-batch-a",
+      "title": "Resolve first alias/topology gap batch for static-analysis reliability",
+      "domain": "tech",
+      "priority": "P1",
+      "dependency_ids": [
+        "w12-2-td023-alias-gap-catalog"
+      ],
+      "success_metric": "Resolve at least 3 alias/topology blockers and keep import-topology checks green."
+    },
+    {
+      "task_id": "w12-2-td002-typing-hotspot-refresh",
+      "title": "Refresh typing hotspot map for runtime-critical organs modules",
+      "domain": "tech",
+      "priority": "P2",
+      "dependency_ids": [],
+      "success_metric": "Generate prioritized typing hotspot map covering remaining TD-002 modules with estimated effort."
+    },
+    {
+      "task_id": "w12-2-td002-typing-slice-a",
+      "title": "Deliver next focused type-contract slice in runtime-critical modules",
+      "domain": "tech",
+      "priority": "P2",
+      "dependency_ids": [
+        "w12-2-td002-typing-hotspot-refresh"
+      ],
+      "success_metric": "Add type hints/contracts for at least 4 high-traffic modules and keep targeted tests green."
+    },
+    {
+      "task_id": "w12-2-kpi-burndown-gate",
+      "title": "Add residual debt burn-down KPI gate to avoid zero-movement closeouts",
+      "domain": "governance",
+      "priority": "P1",
+      "dependency_ids": [
+        "w12-2-td024-purity-remediation-batch-a",
+        "w12-2-td021-import-migration-batch-a",
+        "w12-2-td023-topology-hardening-batch-a"
+      ],
+      "success_metric": "Closeout report includes non-zero resolved residual count or explicit blocker waiver with owner/date."
+    },
+    {
+      "task_id": "w12-2-product-onboarding-stability-check",
+      "title": "Revalidate onboarding and ops product journeys after debt batch A work",
+      "domain": "product",
+      "priority": "P2",
+      "dependency_ids": [
+        "w12-2-td021-import-migration-batch-a",
+        "w12-2-td024-purity-remediation-batch-a"
+      ],
+      "success_metric": "Onboarding + ops journey checks remain green and no new high-risk product regressions are introduced."
+    },
+    {
+      "task_id": "w12-2-closeout-readiness",
+      "title": "Prepare wave12.2 residual and KPI closeout manifest with explicit debt movement",
+      "domain": "governance",
+      "priority": "P2",
+      "dependency_ids": [
+        "w12-2-kpi-burndown-gate",
+        "w12-2-product-onboarding-stability-check",
+        "w12-2-td002-typing-slice-a"
+      ],
+      "success_metric": "Closeout manifest generated with updated residual delta, KPI status, and clear carry-forward set."
+    }
+  ]
+}

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Cognitive Functions API
 
 **SharedBrain B-OS** | **Tracks**: TRK-013 through TRK-017 | **Version**: 1.0.0
@@ -448,5 +453,5 @@ if not exploration.success and ego._consecutive_failures > 3:
 ## See Also
 
 - [Reputation System API](reputation-system.md) - Detailed ReputationLedger reference
-- [Architecture Documentation](../20-architecture/20-system-architecture.md) - System design overview
-- [Monitoring & Observability API](../60-api/65-monitoring-and-observability.md) - Monitoring and metrics reference
+- Architecture Documentation - System design overview
+- Monitoring & Observability API - Monitoring and metrics reference

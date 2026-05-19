@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -7,8 +9,16 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Bos Cli Contracts ≡ Test
+# 内涵 ≝ {Test, Bos, Cli, Contracts}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestBosCliContracts)}
+# 功能 ⊢ {Test_Bos, Bos_Cli, Cli_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import os
@@ -138,13 +148,34 @@ class TestBosCliProductContracts(CLITestBase):
         assert result.returncode == 0
         assert "SharedBrain" in combined
 
+    def test_memory_query_reports_local_snapshot_source(self, tmp_path: Path) -> None:
+        result = self.run_cli_with_env(
+            {
+                "BOS_ROOT": str(tmp_path),
+                "BOS_DAEMON_URL": "http://127.0.0.1:49999",
+                "TERM": "dumb",
+                "PYTHONPATH": str(Path(__file__).resolve().parents[2]),
+            },
+            "memory",
+            "query",
+            "SharedBrain",
+            cwd=Path(__file__).resolve().parents[2],
+        )
+        combined = result.stdout + result.stderr
+
+        assert result.returncode == 0
+        assert "local offline snapshot" in combined.lower()
+        assert "daemon not consulted" in combined.lower()
+        assert str(tmp_path) in combined
+
     def test_task_list_stays_local_without_daemon(self) -> None:
         result = self.run_cli("task", "list")
         combined = result.stdout + result.stderr
 
         assert result.returncode == 0
         assert "DAEMON_UNREACHABLE" not in combined
-        assert "No tasks recorded yet" in combined
+        assert "remote task history is unavailable" in combined
+        assert "bos daemon start" in combined
 
     def test_status_does_not_claim_passing_tests(self) -> None:
         result = self.run_cli("status")
@@ -177,6 +208,7 @@ class TestBosCliProductContracts(CLITestBase):
         assert result.returncode == 1
         assert "DAEMON_UNREACHABLE" in combined
         assert "bos daemon start" in combined
+        assert "bos doctor" in combined
 
 
 class TestBosCliLiveTaskFlow(CLITestBase):
@@ -245,6 +277,7 @@ class TestBosCliLiveTaskFlow(CLITestBase):
             task_id_match = re.search(r"Task ID:\s*(VIS-[A-Z0-9]+)", submit_output)
             assert task_id_match, submit_output
             task_id = task_id_match.group(1)
+            assert f"bos task status {task_id}" in submit_output
 
             list_result = self.run_cli_with_env(env, "task", "list", "--json", cwd=repo_root)
             assert list_result.returncode == 0, list_result.stdout + list_result.stderr
@@ -333,6 +366,7 @@ class TestBosCliLiveDaemonLifecycle(CLITestBase):
             assert start_result.returncode == 0, start_output
             assert pid_file.exists(), "bos daemon start should create a PID bundle"
             assert log_file.exists(), "bos daemon start should create a daemon log"
+            assert "bos task submit --intent" in start_output
 
             _wait_for_health(api_url)
             _wait_for_health(health_url)

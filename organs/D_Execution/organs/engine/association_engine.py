@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Execution
@@ -5,10 +7,19 @@ layer: organ
 status: active
 Version: 1.0.0
 Summary: "Cross-Context Association Engine for serendipitous insights."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Association Engine ≡ Engine
+# 内涵 ≝ {Association, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, AssociationEngine)}
+# 功能 ⊢ {Association_Engine, Init_Association, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -20,7 +31,7 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 _log = logging.getLogger(__name__)
 
 
-def _get_graph_class():
+def _get_graph_class() -> type[object] | None:
     """Lazy-import Graph from D-Memory to avoid cross-organ direct import."""
     try:
         Graph = __import__(  # cross-organ: invisible to AST topology checker

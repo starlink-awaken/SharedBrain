@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: System command handlers for Smart Assistant
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# System Handlers ≡ Handler
+# 内涵 ≝ {System, Handlers}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SystemHandlers)}
+# 功能 ⊢ {System_Handlers, Init_System, Validate_Handlers}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import TYPE_CHECKING

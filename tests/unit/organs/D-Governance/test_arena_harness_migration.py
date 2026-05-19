@@ -19,6 +19,15 @@ Tags:
   - compatibility
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Arena Harness Migration ≡ Test
+# 内涵 ≝ {Test, Arena, Harness, Migration}
+# 外延 ≝ {e | e ∈ D-Governance ∧ implements(e, TestArenaHarnessMigration)}
+# 功能 ⊢ {Test_Arena, Arena_Harness, Harness_Init}
+# =============================================================================
+
 
 import pytest
 

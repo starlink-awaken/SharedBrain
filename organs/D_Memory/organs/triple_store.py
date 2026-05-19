@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Domain: D-Memory
 Summary: "Triple store — fact insertion, CRDT-aware merge, artifact/experience recording."
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Triple Store ≡ Module
+# 内涵 ≝ {Triple, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TripleStore)}
+# 功能 ⊢ {Triple_Store, Init_Triple, Validate_Store}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import collections
@@ -34,7 +44,7 @@ _log = logging.getLogger(__name__)
 # Bounded in-memory caches — keyed by fact_id to avoid unbounded growth
 _VC_CACHE: collections.OrderedDict[str, dict] = collections.OrderedDict()
 _MAX_VC_CACHE_SIZE = 4096
-_EDGE_CACHE: collections.OrderedDict[str, Any] = collections.OrderedDict()
+_EDGE_CACHE: collections.OrderedDict[str, object] = collections.OrderedDict()
 _MAX_EDGE_CACHE_SIZE = 4096
 
 
@@ -101,7 +111,7 @@ def sanitize_fts5_query(text: str) -> str:
     return json.loads(s)
 
 
-def _load_reputation_ledger() -> Any | None:
+def _load_reputation_ledger() -> object | None:
     """Load reputation ledger with EventBus fallback."""
     # First try EventBus-based approach
     try:
@@ -136,9 +146,9 @@ class _EventBusReputationProxy:
     """EventBus-based proxy for reputation ledger operations."""
 
     def __init__(self) -> None:
-        self._direct_ledger: Any | None = None
+        self._direct_ledger: object | None = None
 
-    def _get_direct_ledger(self) -> Any | None:
+    def _get_direct_ledger(self) -> object | None:
         if self._direct_ledger is not None:
             return self._direct_ledger
 
@@ -153,7 +163,7 @@ class _EventBusReputationProxy:
 
         return self._direct_ledger
 
-    def record_fact_importance(self, sub: str, pred: str, obj: str, importance: float):
+    def record_fact_importance(self, sub: str, pred: str, obj: str, importance: float) -> None:
         """Emit event for fact importance tracking."""
         try:
             from nucleus.Z_Microkernel.organs.event_bus import BosEvent, EventType, get_event_bus
@@ -199,7 +209,7 @@ class _EventBusReputationProxy:
         return True
 
 
-def _load_router() -> Any | None:
+def _load_router() -> object | None:
     try:
         module = importlib.import_module("nucleus.Z_Microkernel.organs.uri_router")
     except (ImportError, ModuleNotFoundError, AttributeError) as exc:
@@ -216,7 +226,13 @@ def _load_router() -> Any | None:
 class TripleStore:
     """SQLite-backed triple storage with CRDT-aware merge logic."""
 
-    def __init__(self, storage, vc_cache: dict[str, dict] | None = None, edge_cache=None, loop=None):
+    def __init__(
+        self,
+        storage: object,
+        vc_cache: dict[str, dict] | None = None,
+        edge_cache: object | None = None,
+        loop: asyncio.AbstractEventLoop | None = None,
+    ) -> None:
         self._storage = storage
         self._vc_cache = vc_cache if vc_cache is not None else _VC_CACHE
         self._edge_cache = edge_cache
@@ -225,7 +241,7 @@ class TripleStore:
 
     # ── Bounded in-process caches (evict oldest when full) ──────────────────
 
-    def _get_vc(self, key: str):
+    def _get_vc(self, key: str) -> dict | None:
         """LRU-style get from bounded _VC_CACHE."""
         cache = self._vc_cache
         val = cache.get(key)
@@ -258,7 +274,7 @@ class TripleStore:
             if k.startswith(pattern):
                 del _EDGE_CACHE[k]
 
-    def _init_db(self):
+    def _init_db(self) -> None:
         """初始化三元组存储表 (PB-5: 增加生命周期元数据与平滑迁移)"""
         schema = """
         CREATE TABLE IF NOT EXISTS fact_triples (
@@ -490,7 +506,7 @@ class TripleStore:
             return False
 
     def record_artifact(
-        self, task_id: str, name: str, content: Any, worker_id: str = "unknown"
+        self, task_id: str, name: str, content: object, worker_id: str = "unknown"
     ) -> str:
         """记录任务产出的制品元数据。"""
         art_id = f"ART-{uuid.uuid4().hex[:8]}"
@@ -573,7 +589,7 @@ class TripleStore:
 
         return int(cursor.rowcount or 0)
 
-    def _update_embeddings_background(self, fact_ids: list[str]):
+    def _update_embeddings_background(self, fact_ids: list[str]) -> None:
         """后台更新事实的向量嵌入。"""
         try:
             from .embedding_engine import EmbeddingEngine
@@ -620,7 +636,7 @@ class TripleStore:
         except SQLiteError:
             return False
 
-    def _enable_fts5_search(self, conn) -> None:
+    def _enable_fts5_search(self, conn: object) -> None:
         """
         [PERF] 启用 FTS5 全文搜索表
 

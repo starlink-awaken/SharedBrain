@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Hybrid ≡ Module
+# 内涵 ≝ {Hybrid}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Hybrid)}
+# 功能 ⊢ {Init_Hybrid, Execute_Hybrid, Validate_Hybrid}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: organ
@@ -7,7 +27,6 @@
 Hybrid encryption — combines traditional ECC and quantum-safe algorithms.
 """
 
-from __future__ import annotations
 
 import hashlib
 

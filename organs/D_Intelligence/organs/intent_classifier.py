@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 # ---
 # domain: D-Intelligence
 # layer: organ
@@ -21,7 +23,6 @@ Tags:
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -44,7 +45,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -241,7 +242,7 @@ class IntentClassifier(BaseMembrane):
     ``llm_enhance`` parameter.
     """
 
-    def __init__(self, llm_enhance: bool = False):
+    def __init__(self, llm_enhance: bool = False) -> None:
         """
         super().__init__()
         Args:

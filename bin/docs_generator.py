@@ -5,8 +5,18 @@ Type: Tool
 Status: ACTIVE
 Version: 1.0.0
 Summary: Automated API documentation generator for SharedBrain B-OS.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Docs Generator ≡ Generator
+# 内涵 ≝ {Docs, Generator}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, DocsGenerator)}
+# 功能 ⊢ {Docs_Generator, Init_Docs, Validate_Generator}
+# =============================================================================
+
 
 import re
 from pathlib import Path

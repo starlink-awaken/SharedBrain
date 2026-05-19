@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # AutoSkill：让Skills越用越聪明的终身学习系统
 
 来源: https://zhuanlan.zhihu.com/p/2017554851911967762

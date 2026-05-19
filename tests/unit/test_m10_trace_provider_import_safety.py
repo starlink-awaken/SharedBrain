@@ -10,6 +10,15 @@ Layer: L3
 Summary: Import-safety tests for trace_provider singleton initialization.
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10 Trace Provider Import Safety ≡ Test
+# 内涵 ≝ {Test, M10, Trace, Provider, Import, Safety}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10TraceProviderImportSafety)}
+# 功能 ⊢ {Test_M10, M10_Trace, Trace_Init}
+# =============================================================================
+
 
 import importlib
 import sys

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Error Classifier ≡ Module
+# 内涵 ≝ {Error, Classifier}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ErrorClassifier)}
+# 功能 ⊢ {Error_Classifier, Init_Error, Validate_Classifier}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Error Classification System
@@ -43,7 +62,7 @@ class ErrorClassifier:
         OSError: ErrorCategory.SYSTEM_ERROR,
     }
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._classification_cache: dict[str, ErrorCategory] = {}
 
     def classify(self, error: Exception) -> ErrorCategory:
@@ -138,7 +157,7 @@ class ErrorClassifier:
             "traceback": traceback.format_exc() if _log.level <= logging.DEBUG else None,
         }
 
-    def log_error(self, error: Exception, source_id: str):
+    def log_error(self, error: Exception, source_id: str) -> None:
         """
         Log classified error with context
 
@@ -161,10 +180,10 @@ class ErrorClassifier:
 class ErrorStatistics:
     """Track error statistics for monitoring"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._counts: dict[str, dict[ErrorCategory, int]] = {}
 
-    def record_error(self, source_id: str, category: ErrorCategory):
+    def record_error(self, source_id: str, category: ErrorCategory) -> None:
         """Record error occurrence"""
         if source_id not in self._counts:
             self._counts[source_id] = {}
@@ -181,7 +200,7 @@ class ErrorStatistics:
 
         return {category.value: count for category, count in self._counts[source_id].items()}
 
-    def reset_statistics(self, source_id: str):
+    def reset_statistics(self, source_id: str) -> None:
         """Reset statistics for a source"""
         if source_id in self._counts:
             del self._counts[source_id]

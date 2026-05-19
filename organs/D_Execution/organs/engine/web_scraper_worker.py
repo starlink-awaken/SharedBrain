@@ -114,7 +114,12 @@ class WebScraperWorker(AgentDaemonBase, ISynapseWorker, BaseMembrane):
                 "worker_type": "WebScraperWorker",
             }
 
-    def _execute_task_in_sandbox(self, payload, msg_id, summary):
+    def _execute_task_in_sandbox(
+        self,
+        payload: dict[str, Any],
+        msg_id: str,
+        summary: str,
+    ) -> tuple[dict[str, Any], float]:
         """Override to bypass file sandbox for web scraper."""
         import time
 

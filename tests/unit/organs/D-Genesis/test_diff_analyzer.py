@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -12,10 +14,19 @@ Tags:
 - diff
 - evolution
 - genesis
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Diff Analyzer ≡ Test
+# 内涵 ≝ {Test, Diff, Analyzer}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestDiffAnalyzer)}
+# 功能 ⊢ {Test_Diff, Diff_Analyzer, Analyzer_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import threading
 

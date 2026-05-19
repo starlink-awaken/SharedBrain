@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Focused Wave 13 coverage for UnifiedControlPlane exception governance.
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Unified Control Plane ≡ Test
+# 内涵 ≝ {Test, Unified, Control, Plane}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestUnifiedControlPlane)}
+# 功能 ⊢ {Test_Unified, Unified_Control, Control_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from typing import Any
 
@@ -66,9 +76,13 @@ def test_coordinate_cleanup_and_monitoring_success_logs_event() -> None:
     assert event.source == "control_plane"
     assert event.target == "memory"
     assert event.payload == result
+    assert result["observability"]["signal"] == "control_plane"
+    assert result["observability"]["status"] == "ok"
+    assert result["observability"]["severity"] == "info"
+    assert result["observability"]["failure"] is None
 
 
-def test_coordinate_cleanup_supported_monitoring_failure_keeps_later_steps_pending(
+def test_coordinate_cleanup_supported_monitoring_failure_blocks_later_steps(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     plane = UnifiedControlPlane()
@@ -87,11 +101,23 @@ def test_coordinate_cleanup_supported_monitoring_failure_keeps_later_steps_pendi
 
     assert _step_statuses(result) == {
         "monitoring_assessment": "failed",
-        "governance_decision": "pending",
-        "cleanup_execution": "pending",
-        "effect_verification": "pending",
+        "governance_decision": "blocked",
+        "cleanup_execution": "blocked",
+        "effect_verification": "blocked",
     }
     assert _step_by_name(result, "monitoring_assessment")["error"] == "monitoring unavailable"
+    assert result["reliability"]["policy"] == "fail_closed"
+    assert result["reliability"]["status"] == "error"
+    assert result["reliability"]["blocked_steps"] == [
+        "governance_decision",
+        "cleanup_execution",
+        "effect_verification",
+    ]
+    assert result["observability"]["status"] == "error"
+    assert result["observability"]["severity"] == "error"
+    assert result["observability"]["failure"]["step"] == "monitoring_assessment"
+    assert result["observability"]["failure"]["message"] == "monitoring unavailable"
+    assert result["observability"]["context"]["reliability"]["status"] == "error"
     assert plane.get_recent_events(limit=1)[0].payload == result
 
 
@@ -105,8 +131,8 @@ def test_coordinate_cleanup_supported_monitoring_failure_keeps_later_steps_pendi
             {
                 "monitoring_assessment": "completed",
                 "governance_decision": "failed",
-                "cleanup_execution": "pending",
-                "effect_verification": "pending",
+                "cleanup_execution": "blocked",
+                "effect_verification": "blocked",
             },
         ),
         (
@@ -117,7 +143,7 @@ def test_coordinate_cleanup_supported_monitoring_failure_keeps_later_steps_pendi
                 "monitoring_assessment": "completed",
                 "governance_decision": "completed",
                 "cleanup_execution": "failed",
-                "effect_verification": "pending",
+                "effect_verification": "blocked",
             },
         ),
         (
@@ -151,7 +177,46 @@ def test_coordinate_cleanup_supported_later_step_failures_degrade(
 
     assert _step_statuses(result) == expected_statuses
     assert _step_by_name(result, step_name)["error"] == str(failure)
+    assert result["reliability"]["policy"] == "fail_closed"
+    assert result["reliability"]["status"] == "error"
     assert plane.get_recent_events(limit=1)[0].payload == result
+
+
+def test_coordinate_cleanup_deferred_governance_marks_policy_degraded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    plane = UnifiedControlPlane()
+
+    def defer_governance(
+        self: UnifiedControlPlane, *_args: Any, **_kwargs: Any
+    ) -> dict[str, Any]:
+        return {"status": "completed", "decision": "defer"}
+
+    monkeypatch.setattr(
+        UnifiedControlPlane,
+        "_run_governance_decision",
+        defer_governance,
+        raising=False,
+    )
+
+    result = plane.coordinate_cleanup_and_monitoring("memory")
+
+    assert _step_statuses(result) == {
+        "monitoring_assessment": "completed",
+        "governance_decision": "completed",
+        "cleanup_execution": "blocked",
+        "effect_verification": "blocked",
+    }
+    assert result["reliability"] == {
+        "policy": "fail_closed",
+        "status": "degraded",
+        "reason": "cleanup_execution blocked by governance_decision=defer",
+        "blocked_steps": ["cleanup_execution", "effect_verification"],
+    }
+    assert result["observability"]["status"] == "degraded"
+    assert result["observability"]["severity"] == "warning"
+    assert result["observability"]["failure"] is None
+    assert result["observability"]["context"]["reliability"]["status"] == "degraded"
 
 
 @pytest.mark.parametrize(

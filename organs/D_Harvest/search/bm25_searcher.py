@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bm25 Searcher ≡ Module
+# 内涵 ≝ {Bm25, Searcher}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Bm25Searcher)}
+# 功能 ⊢ {Bm25_Searcher, Init_Bm25, Validate_Searcher}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 BM25 搜索实现
@@ -251,7 +270,7 @@ class BM25Index:
     B = 0.75  # 长度归一化参数
     EPSILON = 0.25  # IDF 平滑参数
 
-    def __init__(self):
+    def __init__(self) -> None:
         # 倒排索引: {token: {doc_id: tf}}
         self._index: dict[str, dict[int, int]] = {}
         # 文档长度: {doc_id: length}
@@ -449,7 +468,7 @@ class BM25Searcher:
         results = await searcher.search("深度学习", top_k=10)
     """
 
-    def __init__(self, cache_dir: Path | None = None):
+    def __init__(self, cache_dir: Path | None = None) -> None:
         """
         初始化 BM25 搜索器
 
@@ -491,7 +510,7 @@ class BM25Searcher:
             _log.warning(f"[BM25Searcher] Failed to cache index: {e}")
 
     async def build_index(
-        self, knowledge_store: Any, min_quality: float = 0.0, force_rebuild: bool = False
+        self, knowledge_store: object, min_quality: float = 0.0, force_rebuild: bool = False
     ) -> dict[str, Any]:
         """
         构建 BM25 索引
@@ -624,7 +643,7 @@ class BM25Searcher:
         return results
 
     async def search_with_fallback(
-        self, query: str, knowledge_store: Any, top_k: int = 20, min_quality: float = 0.0
+        self, query: str, knowledge_store: object, top_k: int = 20, min_quality: float = 0.0
     ) -> list[SearchResult]:
         """
         带后备的搜索（如果索引未构建，使用简单的 LIKE 查询）

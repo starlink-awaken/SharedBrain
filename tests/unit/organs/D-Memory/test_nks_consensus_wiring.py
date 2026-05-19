@@ -1,9 +1,19 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Memory
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 """Tests for ConsensusMonitor wiring in NKSTaskPlanner.
 
@@ -22,6 +32,7 @@ Verifies:
 # =============================================================================
 
 import importlib
+import sys
 import types
 from unittest.mock import MagicMock, patch
 
@@ -42,6 +53,14 @@ def _make_event_bus_module(bus: MagicMock, *, bus_factory=None):
     else:
         module.get_event_bus = MagicMock(return_value=bus)
     return module
+
+
+def _fresh_nks_task_planner_module():
+    module_name = "organs.D_Memory.organs.nks_task_planner"
+    # Fail-fast import tests can leave a partially initialized module cached.
+    # Always reload a fresh module for consensus wiring checks.
+    sys.modules.pop(module_name, None)
+    return importlib.import_module(module_name)
 
 
 class TestConsensusMonitorImportViaImportlib:
@@ -73,9 +92,8 @@ class TestEventBusEventsEmittedOnTaskComplete:
     """EventBus.publish_sync is called with mapped task events after plan_and_execute."""
 
     def _make_planner(self):
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        return NKSTaskPlanner(max_workers=2, consensus_threshold=0.5)
+        planner_mod = _fresh_nks_task_planner_module()
+        return planner_mod.NKSTaskPlanner(max_workers=2, consensus_threshold=0.5)
 
     def test_eventbus_events_emitted_on_task_complete(self):
         planner = self._make_planner()
@@ -119,13 +137,13 @@ class TestEventBusEventsEmittedOnTaskComplete:
         assert isinstance(result, list)
 
     def test_emit_event_reports_false_without_eventbus(self):
-        from organs.D_Memory.organs import nks_task_planner as planner_mod
+        planner_mod = _fresh_nks_task_planner_module()
 
         with patch.dict("sys.modules", {_EVENT_BUS_MODULE: None}):
             assert planner_mod._emit_event("nks.task.started", {}) is False
 
     def test_emit_event_reports_false_on_eventbus_loader_oserror(self):
-        from organs.D_Memory.organs import nks_task_planner as planner_mod
+        planner_mod = _fresh_nks_task_planner_module()
 
         mock_bus_instance = MagicMock()
 
@@ -145,33 +163,29 @@ class TestNKSPlannerInstantiation:
     """Basic smoke tests for NKSTaskPlanner."""
 
     def test_nks_planner_instantiation(self):
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        planner = NKSTaskPlanner()
+        planner_mod = _fresh_nks_task_planner_module()
+        planner = planner_mod.NKSTaskPlanner()
         assert planner is not None
         assert planner.max_workers >= 1
         assert 0 < planner.consensus_threshold <= 1.0
 
     def test_plan_and_execute_empty(self):
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        planner = NKSTaskPlanner()
+        planner_mod = _fresh_nks_task_planner_module()
+        planner = planner_mod.NKSTaskPlanner()
         result = planner.plan_and_execute([])
         assert result == []
 
     def test_plan_and_execute_single_task(self):
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        planner = NKSTaskPlanner(max_workers=2)
+        planner_mod = _fresh_nks_task_planner_module()
+        planner = planner_mod.NKSTaskPlanner(max_workers=2)
         tasks = [{"task_id": "single", "value": 42}]
         results = planner.plan_and_execute(tasks)
         assert len(results) == 1
         assert results[0]["value"] == 42
 
     def test_plan_and_execute_with_custom_worker_fn(self):
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        planner = NKSTaskPlanner(max_workers=3)
+        planner_mod = _fresh_nks_task_planner_module()
+        planner = planner_mod.NKSTaskPlanner(max_workers=3)
         tasks = [{"task_id": f"t{i}", "n": i} for i in range(4)]
 
         def double(t):
@@ -185,17 +199,15 @@ class TestNKSPlannerInstantiation:
 
     def test_plan_and_execute_assigns_task_ids(self):
         """Tasks without task_id get one auto-assigned."""
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        planner = NKSTaskPlanner(max_workers=2)
+        planner_mod = _fresh_nks_task_planner_module()
+        planner = planner_mod.NKSTaskPlanner(max_workers=2)
         results = planner.plan_and_execute([{"value": 1}, {"value": 2}])
         assert len(results) == 2
 
     def test_consensus_monitor_wired_gracefully(self):
         """ConsensusMonitor import failure must not break plan_and_execute."""
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        planner = NKSTaskPlanner(max_workers=2)
+        planner_mod = _fresh_nks_task_planner_module()
+        planner = planner_mod.NKSTaskPlanner(max_workers=2)
 
         import sys
 
@@ -211,9 +223,8 @@ class TestNKSPlannerInstantiation:
                 sys.modules["organs.D_Execution.organs.engine.consensus_monitor"] = saved
 
     def test_build_consensus_monitor_returns_none_on_loader_oserror(self):
-        from organs.D_Memory.organs.nks_task_planner import NKSTaskPlanner
-
-        planner = NKSTaskPlanner(max_workers=2)
+        planner_mod = _fresh_nks_task_planner_module()
+        planner = planner_mod.NKSTaskPlanner(max_workers=2)
 
         with patch(
             "organs.D_Memory.organs.nks_task_planner.importlib.import_module",

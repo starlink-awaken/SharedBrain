@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Compliance Dashboard Exception Governance ≡ Test
+# 内涵 ≝ {Test, Compliance, Dashboard, Exception, Governance}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, TestComplianceDashboardExceptionGovernance)}
+# 功能 ⊢ {Test_Compliance, Compliance_Dashboard, Dashboard_Init}
+# =============================================================================
+
 # ---
 # Type: Test
 # Status: ACTIVE
 # Layer: L4
 # Domain: bin
 # ---
-from __future__ import annotations
 
 import importlib.util
 import json

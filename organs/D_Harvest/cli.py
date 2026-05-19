@@ -1,10 +1,29 @@
+from __future__ import annotations
+
 #!/usr/bin/env python3
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cli ≡ CLI
+# 内涵 ≝ {Cli}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Cli)}
+# 功能 ⊢ {Init_Cli, Execute_Cli, Validate_Cli}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 D-Harvest CLI Tool
@@ -73,7 +92,7 @@ def _load_fact_graph_class() -> tuple[type[object] | None, str | None]:
 
 @click.group()
 @click.version_option(version="5.4.1")
-def cli():
+def cli() -> None:
     """D-Harvest CLI - 知识收割系统命令行工具"""
     pass
 
@@ -81,7 +100,7 @@ def cli():
 @cli.command()
 @click.option("--source", "-s", type=str, help="数据源配置文件")
 @click.option("--quality", "-q", type=str, help="质量门控配置文件")
-def validate(source: str | None, quality: str | None):
+def validate(source: str | None, quality: str | None) -> None:
     """验证配置文件"""
     if source:
         _validate_source_config(source)
@@ -96,7 +115,7 @@ def validate(source: str | None, quality: str | None):
 @click.option("--source", "-s", type=str, help="数据源类型 (web/api)")
 @click.option("--url", "-u", type=str, help="数据源URL")
 @click.option("--all", "-a", is_flag=True, help="测试所有已注册的数据源")
-def test(source: str | None, url: str | None, all: bool):
+def test(source: str | None, url: str | None, all: bool) -> None:
     """测试数据源连接"""
     asyncio.run(_test_sources(source, url, all))
 
@@ -105,7 +124,7 @@ def test(source: str | None, url: str | None, all: bool):
 @click.option("--sources", "-s", is_flag=True, help="显示数据源统计")
 @click.option("--storage", "-o", is_flag=True, help="显示存储统计")
 @click.option("--health", "-h", is_flag=True, help="显示健康状态")
-def status(sources: bool, storage: bool, health: bool):
+def status(sources: bool, storage: bool, health: bool) -> None:
     """查看系统状态"""
     asyncio.run(_show_status(sources, storage, health))
 
@@ -113,7 +132,7 @@ def status(sources: bool, storage: bool, health: bool):
 @cli.command()
 @click.option("--source", "-s", type=str, help="数据源名称")
 @click.option("--limit", "-l", type=int, default=10, help="最大收割条目数")
-def harvest(source: str | None, limit: int):
+def harvest(source: str | None, limit: int) -> None:
     """执行知识收割"""
     asyncio.run(_run_harvest(source, limit))
 
@@ -121,7 +140,7 @@ def harvest(source: str | None, limit: int):
 @cli.command()
 @click.option("--days", "-d", type=int, default=90, help="保留天数 (默认90天)")
 @click.option("--dry-run", is_flag=True, help="模拟运行，不实际删除")
-def cleanup(days: int, dry_run: bool):
+def cleanup(days: int, dry_run: bool) -> None:
     """清理旧数据"""
     asyncio.run(_cleanup_old_data(days, dry_run))
 
@@ -130,7 +149,7 @@ def cleanup(days: int, dry_run: bool):
 @click.option("--limit", "-l", type=int, default=100, help="最大导入条目数")
 @click.option("--quality", "-q", type=float, default=0.6, help="最低质量分数 (默认0.6)")
 @click.option("--dry-run", is_flag=True, help="模拟运行，不实际导入")
-def import_factgraph(limit: int, quality: float, dry_run: bool):
+def import_factgraph(limit: int, quality: float, dry_run: bool) -> None:
     """导入知识到FactGraph"""
     asyncio.run(_import_to_factgraph(limit, quality, dry_run))
 
@@ -140,7 +159,7 @@ def import_factgraph(limit: int, quality: float, dry_run: bool):
 # =============================================================================
 
 
-def _validate_source_config(config_path: str):
+def _validate_source_config(config_path: str) -> None:
     """验证数据源配置"""
 
     config_file = Path(config_path)
@@ -164,7 +183,7 @@ def _validate_source_config(config_path: str):
         sys.exit(1)
 
 
-def _validate_quality_config(config_path: str):
+def _validate_quality_config(config_path: str) -> None:
     """验证质量门控配置"""
     config_file = Path(config_path)
     if not config_file.exists():
@@ -185,7 +204,7 @@ def _validate_quality_config(config_path: str):
         sys.exit(1)
 
 
-async def _test_sources(source: str | None, url: str | None, all: bool):
+async def _test_sources(source: str | None, url: str | None, all: bool) -> None:
     """测试数据源"""
     from organs.D_Harvest.sources.connectors.api import ApiSourceConfig, ApiSourceConnector
     from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
@@ -272,7 +291,7 @@ async def _test_sources(source: str | None, url: str | None, all: bool):
         sys.exit(1)
 
 
-async def _show_status(sources: bool, storage: bool, health: bool):
+async def _show_status(sources: bool, storage: bool, health: bool) -> None:
     """显示系统状态"""
     from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 
@@ -309,7 +328,7 @@ async def _show_status(sources: bool, storage: bool, health: bool):
             click.echo("   未找到数据库")
 
 
-async def _run_harvest(source: str | None, limit: int):
+async def _run_harvest(source: str | None, limit: int) -> None:
     """执行知识收割"""
     from organs.D_Harvest.extractors.html_extractor import HtmlContentExtractor
     from organs.D_Harvest.orchestrator import HarvestOrchestrator
@@ -352,7 +371,7 @@ async def _run_harvest(source: str | None, limit: int):
         sys.exit(1)
 
 
-async def _cleanup_old_data(days: int, dry_run: bool):
+async def _cleanup_old_data(days: int, dry_run: bool) -> None:
     """清理旧数据"""
     from organs.D_Harvest.storage.knowledge_store import KnowledgeStore
 
@@ -378,7 +397,7 @@ async def _cleanup_old_data(days: int, dry_run: bool):
         sys.exit(1)
 
 
-async def _import_to_factgraph(limit: int, min_quality: float, dry_run: bool):
+async def _import_to_factgraph(limit: int, min_quality: float, dry_run: bool) -> None:
     """导入知识到FactGraph"""
     from organs.D_Harvest.storage.factgraph_importer import FactGraphImporter
     from organs.D_Harvest.storage.knowledge_store import KnowledgeStore

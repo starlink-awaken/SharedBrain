@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Component
@@ -6,14 +8,22 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'GeneGossipTransmitter: Trust-aware P2P broadcasting of evolved logic.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gene Gossip ≡ Module
+# 内涵 ≝ {Gene, Gossip}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GeneGossip)}
+# 功能 ⊢ {Gene_Gossip, Init_Gene, Validate_Gossip}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import logging
-from typing import Any
 
 from nucleus.Z_Microkernel.facades.gene_package_facade import GenePackageLike
 
@@ -30,9 +40,9 @@ class GeneGossipTransmitter:
     def __init__(
         self,
         ledger: ReputationLedger | None = None,
-        dht: Any = None,
+        dht: object | None = None,
         min_reputation: float = 0.7
-    ):
+    ) -> None:
         self._ledger = ledger or ReputationLedger()
         self._dht = dht
         self._min_reputation = min_reputation

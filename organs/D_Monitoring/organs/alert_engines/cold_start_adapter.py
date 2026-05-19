@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cold Start Adapter ≡ Module
+# 内涵 ≝ {Cold, Start, Adapter}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ColdStartAdapter)}
+# 功能 ⊢ {Cold_Start, Start_Adapter, Adapter_Init}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -14,7 +34,6 @@ Cold Start Adapter - 冷启动适配器
 通过迁移学习和渐进式基线切换实现快速启动。
 """
 
-from __future__ import annotations
 
 import asyncio
 import json
@@ -66,7 +85,7 @@ class ColdStartAdapter(BaseMembrane):
         peers: list[str],
         data_dir: str = "data/monitoring/cold_start",
         peer_query_timeout: float = 5.0
-    ):
+    ) -> None:
         super().__init__(metadata_path="organs/D-Monitoring/organs/alert_engines/cold_start_adapter.py")
         self.node_id = node_id
         self.peers = peers

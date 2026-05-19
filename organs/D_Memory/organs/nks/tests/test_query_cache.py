@@ -38,14 +38,14 @@ _log = logging.getLogger(__name__)
 
 # Mock classes for testing
 class MockEntity:
-    def __init__(self, entity_id: str, name: str = "test"):
+    def __init__(self, entity_id: str, name: str = "test") -> None:
         self.entity_id = entity_id
         self.name = name
         self.properties = {}
 
 
 class MockRelation:
-    def __init__(self, relation_id: str, source_id: str, target_id: str):
+    def __init__(self, relation_id: str, source_id: str, target_id: str) -> None:
         self.relation_id = relation_id
         self.source_id = source_id
         self.target_id = target_id
@@ -54,24 +54,24 @@ class MockRelation:
 
 
 class MockPathNode:
-    def __init__(self, entity, edge=None):
+    def __init__(self, entity: object, edge: object = None) -> None:
         self.entity = entity
         self.edge = edge
 
 
 class MockPathResult:
-    def __init__(self, nodes: list):
+    def __init__(self, nodes: list) -> None:
         self.nodes = nodes
 
 
 class MockGraphQueryEngine:
     """Mock GraphQueryEngine for testing."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.call_count = 0
         self.call_log: list[dict] = []
 
-    def find_paths(self, source_id: str, target_id: str, **kwargs) -> list[dict]:
+    def find_paths(self, source_id: str, target_id: str, **kwargs: object) -> list[dict]:
         self.call_count += 1
         self.call_log.append(
             {"method": "find_paths", "args": (source_id, target_id), "kwargs": kwargs}
@@ -80,19 +80,19 @@ class MockGraphQueryEngine:
         time.sleep(0.01)
         return [{"path": [source_id, "middle", target_id], "cost": 10}]
 
-    def find_shortest_path(self, source_id: str, target_id: str, **kwargs) -> dict | None:
+    def find_shortest_path(self, source_id: str, target_id: str, **kwargs: object) -> dict | None:
         self.call_count += 1
         self.call_log.append(
             {"method": "find_shortest_path", "args": (source_id, target_id), "kwargs": kwargs}
         )
         return {"path": [source_id, target_id], "cost": 5}
 
-    def get_call_graph(self, function_id: str, **kwargs) -> dict:
+    def get_call_graph(self, function_id: str, **kwargs: object) -> dict:
         self.call_count += 1
         self.call_log.append({"method": "get_call_graph", "args": (function_id,), "kwargs": kwargs})
         return {function_id: {"callers": [], "callees": []}}
 
-    def get_neighbors(self, entity_id: str, **kwargs) -> list:
+    def get_neighbors(self, entity_id: str, **kwargs: object) -> list:
         self.call_count += 1
         self.call_log.append({"method": "get_neighbors", "args": (entity_id,), "kwargs": kwargs})
         return [(MockEntity("neighbor1"), MockRelation("rel1", entity_id, "neighbor1"))]
@@ -104,7 +104,7 @@ class MockGraphQueryEngine:
 class TestCacheEntry:
     """Tests for CacheEntry dataclass."""
 
-    def test_cache_entry_creation(self):
+    def test_cache_entry_creation(self) -> None:
         entry = CacheEntry(
             key="test_key",
             result={"data": "value"},
@@ -116,7 +116,7 @@ class TestCacheEntry:
         assert entry.ttl == 300.0
         assert entry.access_count == 0
 
-    def test_cache_entry_expired(self):
+    def test_cache_entry_expired(self) -> None:
         # Create entry with past timestamp
         entry = CacheEntry(
             key="expired_key",
@@ -126,7 +126,7 @@ class TestCacheEntry:
         )
         assert entry.is_expired() is True
 
-    def test_cache_entry_not_expired(self):
+    def test_cache_entry_not_expired(self) -> None:
         entry = CacheEntry(
             key="valid_key",
             result={"data": "value"},
@@ -135,7 +135,7 @@ class TestCacheEntry:
         )
         assert entry.is_expired() is False
 
-    def test_cache_entry_touch(self):
+    def test_cache_entry_touch(self) -> None:
         entry = CacheEntry(
             key="test_key",
             result={"data": "value"},
@@ -152,26 +152,26 @@ class TestCacheEntry:
 class TestQueryCache:
     """Tests for QueryCache class."""
 
-    def test_initialization(self):
+    def test_initialization(self) -> None:
         cache = QueryCache(default_ttl=300.0, max_size=100)
         assert cache.default_ttl == 300.0
         assert cache.max_size == 100
         assert len(cache._cache) == 0
 
-    def test_set_and_get(self):
+    def test_set_and_get(self) -> None:
         cache = QueryCache()
         cache.set("key1", {"data": "value1"})
 
         result = cache.get("key1")
         assert result == {"data": "value1"}
 
-    def test_get_nonexistent(self):
+    def test_get_nonexistent(self) -> None:
         cache = QueryCache()
         result = cache.get("nonexistent")
         assert result is None
         assert cache._misses == 1
 
-    def test_ttl_expiration(self):
+    def test_ttl_expiration(self) -> None:
         cache = QueryCache()
         # Set with 0.1 second TTL
         cache.set("expiring_key", {"data": "value"}, ttl=0.1)
@@ -186,7 +186,7 @@ class TestQueryCache:
         assert cache.get("expiring_key") is None
         assert cache._misses >= 1
 
-    def test_lru_eviction(self):
+    def test_lru_eviction(self) -> None:
         cache = QueryCache(max_size=3)
 
         # Add 3 entries
@@ -206,7 +206,7 @@ class TestQueryCache:
         assert cache.get("key4") is not None
         assert cache._evictions == 1
 
-    def test_invalidate_all(self):
+    def test_invalidate_all(self) -> None:
         cache = QueryCache()
         cache.set("key1", {"data": 1})
         cache.set("key2", {"data": 2})
@@ -217,7 +217,7 @@ class TestQueryCache:
         assert cache.get("key2") is None
         assert len(cache._cache) == 0
 
-    def test_invalidate_by_entity(self):
+    def test_invalidate_by_entity(self) -> None:
         cache = QueryCache()
 
         # Create entries with entity tags
@@ -247,7 +247,7 @@ class TestQueryCache:
         assert cache.get("key2") is not None
         assert cache.get("key3") is None
 
-    def test_invalidate_by_relation(self):
+    def test_invalidate_by_relation(self) -> None:
         cache = QueryCache()
 
         cache.set(
@@ -267,7 +267,7 @@ class TestQueryCache:
         assert cache.get("key1") is None
         assert cache.get("key2") is not None
 
-    def test_invalidate_pattern(self):
+    def test_invalidate_pattern(self) -> None:
         cache = QueryCache()
         cache.set("paths:abc:def", {"data": 1})
         cache.set("paths:abc:ghi", {"data": 2})
@@ -279,7 +279,7 @@ class TestQueryCache:
         assert cache.get("paths:abc:ghi") is None
         assert cache.get("graph:xyz") is not None
 
-    def test_get_stats(self):
+    def test_get_stats(self) -> None:
         cache = QueryCache(max_size=100)
 
         # Add some entries and make requests
@@ -299,7 +299,7 @@ class TestQueryCache:
         assert "total_size_bytes" in stats
         assert "default_ttl" in stats
 
-    def test_generate_cache_key(self):
+    def test_generate_cache_key(self) -> None:
         cache = QueryCache()
 
         key1 = cache.generate_cache_key("find_paths", source_id="A", target_id="B")
@@ -311,18 +311,18 @@ class TestQueryCache:
         # Different params should produce different key
         assert key1 != key3
 
-    def test_thread_safety(self):
+    def test_thread_safety(self) -> None:
         cache = QueryCache()
         errors: list[Exception] = []
 
-        def writer(thread_id: int):
+        def writer(thread_id: int) -> None:
             try:
                 for i in range(50):
                     cache.set(f"thread_{thread_id}_key_{i}", {"data": i})
             except (sqlite3.Error, TypeError, ValueError, RuntimeError) as e:
                 errors.append(e)
 
-        def reader(thread_id: int):
+        def reader(thread_id: int) -> None:
             try:
                 for i in range(50):
                     cache.get(f"thread_{thread_id}_key_{i}")
@@ -352,7 +352,7 @@ class TestQueryCache:
         # Should have entries in cache
         assert len(cache._cache) > 0
 
-    def test_dependency_extraction_from_dict(self):
+    def test_dependency_extraction_from_dict(self) -> None:
         """Test dependency extraction handles dict results."""
         cache = QueryCache()
 
@@ -364,7 +364,7 @@ class TestQueryCache:
         assert entity_ids == set()
         assert relation_ids == set()
 
-    def test_dependency_extraction_from_list(self):
+    def test_dependency_extraction_from_list(self) -> None:
         """Test dependency extraction handles lists."""
         cache = QueryCache()
 
@@ -376,7 +376,7 @@ class TestQueryCache:
         assert "ent_1" in entity_ids
         assert "ent_2" in entity_ids
 
-    def test_cleanup_expired(self):
+    def test_cleanup_expired(self) -> None:
         cache = QueryCache()
 
         # Add entries with short TTL
@@ -395,7 +395,7 @@ class TestQueryCache:
         assert "exp2" not in cache._cache
         assert "long" in cache._cache
 
-    def test_memory_efficiency(self):
+    def test_memory_efficiency(self) -> None:
         cache = QueryCache(max_size=10)
 
         # Add entries and check size tracking
@@ -414,7 +414,7 @@ class TestQueryCache:
 class TestCachingQueryEngine:
     """Tests for CachingQueryEngine wrapper."""
 
-    def test_caching_basic(self):
+    def test_caching_basic(self) -> None:
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
         engine = CachingQueryEngine(mock_engine, cache)
@@ -428,7 +428,7 @@ class TestCachingQueryEngine:
         assert mock_engine.call_count == 1  # No new call
         assert result1 == result2
 
-    def test_caching_different_params(self):
+    def test_caching_different_params(self) -> None:
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
         engine = CachingQueryEngine(mock_engine, cache)
@@ -439,7 +439,7 @@ class TestCachingQueryEngine:
 
         assert mock_engine.call_count == 3
 
-    def test_cache_bypass(self):
+    def test_cache_bypass(self) -> None:
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
         engine = CachingQueryEngine(mock_engine, cache)
@@ -452,7 +452,7 @@ class TestCachingQueryEngine:
         engine.find_paths("A", "B", max_depth=3, bypass_cache=True)
         assert mock_engine.call_count == 2
 
-    def test_ttl_per_query_type(self):
+    def test_ttl_per_query_type(self) -> None:
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
         CachingQueryEngine(mock_engine, cache)
@@ -467,7 +467,7 @@ class TestCachingQueryEngine:
             >= CachingQueryEngine.TTL_CONFIG["get_neighbors"]
         )
 
-    def test_invalidation_integration(self):
+    def test_invalidation_integration(self) -> None:
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
         engine = CachingQueryEngine(mock_engine, cache)
@@ -494,7 +494,7 @@ class TestCachingQueryEngine:
         engine.find_paths("A", "B", max_depth=3)
         assert mock_engine.call_count == 2
 
-    def test_performance_improvement(self):
+    def test_performance_improvement(self) -> None:
         """Verify that caching provides measurable performance improvement."""
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
@@ -514,7 +514,7 @@ class TestCachingQueryEngine:
         # (at least 5x faster since mock has 0.01s sleep)
         assert second_call_time < first_call_time / 2
 
-    def test_get_cache_stats(self):
+    def test_get_cache_stats(self) -> None:
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
         engine = CachingQueryEngine(mock_engine, cache)
@@ -527,7 +527,7 @@ class TestCachingQueryEngine:
         assert stats["hits"] >= 1
         assert stats["misses"] >= 1
 
-    def test_ping(self):
+    def test_ping(self) -> None:
         mock_engine = MockGraphQueryEngine()
         cache = QueryCache()
         engine = CachingQueryEngine(mock_engine, cache)
@@ -538,7 +538,7 @@ class TestCachingQueryEngine:
 class TestCacheKeyGeneration:
     """Tests for cache key generation consistency."""
 
-    def test_key_consistency(self):
+    def test_key_consistency(self) -> None:
         cache = QueryCache()
 
         # Same params should always generate same key
@@ -550,7 +550,7 @@ class TestCacheKeyGeneration:
         key3 = cache._generate_key("find_paths", {"depth": 3, "target": "B", "source": "A"})
         assert key1 == key3
 
-    def test_key_uniqueness(self):
+    def test_key_uniqueness(self) -> None:
         cache = QueryCache()
 
         # Different params should produce different keys

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Round11 Long-Cycle Validation Report
 
 - Timestamp: `2026-04-25T16:14:16.406364+00:00`

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: "@Builder"
 Layer: L0
 Summary: bos health — Offline health check command.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health ≡ Module
+# 内涵 ≝ {Health}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Health)}
+# 功能 ⊢ {Init_Health, Execute_Health, Validate_Health}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import argparse
 import logging

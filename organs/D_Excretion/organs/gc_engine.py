@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 domain: D-Excretion
@@ -5,16 +7,24 @@ layer: organ
 status: active
 Version: 1.0.0
 Summary: "Cognitive Garbage Collection engine for physical fact cleanup."
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Gc Engine ≡ Engine
+# 内涵 ≝ {Gc, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, GcEngine)}
+# 功能 ⊢ {Gc_Engine, Init_Gc, Validate_Engine}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import logging
 import sqlite3
 import time
-from typing import Any
 
 import psutil
 
@@ -23,7 +33,7 @@ from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 _log = logging.getLogger(__name__)
 
 
-def _get_fact_graph_proxy() -> Any | None:
+def _get_fact_graph_proxy() -> object | None:
     """Return the lazy FactGraph proxy, or ``None`` when D-Memory is unavailable."""
     try:
         fact_graph_module = importlib.import_module("organs.D_Memory.organs.fact_graph")
@@ -52,11 +62,11 @@ class GCEngine(BaseMembrane):
     负责物理清理低价值记忆，释放系统资源。
     """
 
-    def __init__(self, dry_run: bool = False):
+    def __init__(self, dry_run: bool = False) -> None:
         super().__init__(metadata_path="organs/D-Excretion/organs/gc_engine.py")
         self.dry_run = dry_run
 
-    def collect_garbage(self, threshold: float = 0.1) -> dict[str, Any]:
+    def collect_garbage(self, threshold: float = 0.1) -> dict[str, object]:
         """
         扫描并清理低价值事实。
         使用流式游标以严格控制内存占用。

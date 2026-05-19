@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Interface
@@ -11,8 +13,16 @@ Tags: [interface, protocol, threat, health, decoupling]
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Health Threat Protocol ≡ Module
+# 内涵 ≝ {Health, Threat, Protocol}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HealthThreatProtocol)}
+# 功能 ⊢ {Health_Threat, Threat_Protocol, Protocol_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from abc import ABC, abstractmethod
 from typing import Any

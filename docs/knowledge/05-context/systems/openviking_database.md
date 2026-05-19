@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # OpenViking: AI Agent 的上下文数据库
 
 链接: https://zhuanlan.zhihu.com/p/2019757186197254679

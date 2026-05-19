@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # Discord Community Setup
 
 Guide for setting up the SharedBrain B-OS Discord community server.

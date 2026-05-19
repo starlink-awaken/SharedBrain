@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Leviathan Dashboard Evolution (TRK-034-DASHBOARD)
 
 ## Overview

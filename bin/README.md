@@ -79,9 +79,15 @@ The three main entry points for daily use:
 ```bash
 # Interact with a running B-OS daemon
 ./bin/bos status
-./bin/bos call <uri> [payload]
+./bin/bos call <uri> [--payload '{"k":"v"}'] [--control-plane '{"role_state":{"role_id":"operator"},"policies":[]}']
 ./bin/bos --help
 ```
+
+`bos call` follows the Wave 1 execution contract: `bos://execution/*` requests
+auto-attach the active possession session, other BOS URIs only forward an
+explicit `--control-plane`, and only
+`bos://execution/swarm/governance_action` is allowlisted for unresolved
+execution fallback.
 
 ### 2. `bos-dev` — Developer tasks (deprecated; use `bos dev`)
 

@@ -1,0 +1,108 @@
+policy_version: SB-DEBT-POLICY-V2
+closeout_mode: strict
+targets:
+  - TD-002
+  - TD-021
+  - TD-023
+  - TD-024
+
+state_machine:
+  states:
+    - ACTIVE
+    - IN_PROGRESS
+    - RESOLVED
+    - VERIFIED
+    - CLOSED
+    - FAILED_HARD
+  allowed_edges:
+    - [ACTIVE, IN_PROGRESS]
+    - [IN_PROGRESS, RESOLVED]
+    - [RESOLVED, VERIFIED]
+    - [VERIFIED, CLOSED]
+    - ["*", FAILED_HARD]
+
+legacy_migration:
+  mapping:
+    OPEN: ACTIVE
+    ACTIVE: ACTIVE
+    IN_PROGRESS: IN_PROGRESS
+    PARTIAL: IN_PROGRESS
+    RESOLVED: RESOLVED
+    VERIFIED: VERIFIED
+    CLOSED: CLOSED
+  unmapped_status_action: FAILED_HARD
+  idempotency_key:
+    - td_id
+    - source_status
+    - migration_version
+    - source_snapshot_hash
+  rollback_on_any_failure: true
+
+hard_rules:
+  no_waiver_path: true
+  failed_gate_terminal_state: FAILED_HARD
+  append_only_manifest: true
+  require_manifest_chain: true
+  require_distinct_executors_for_verify: true
+  require_identical_output_hashes_for_verify: true
+  require_exact_env_fingerprint_match_for_verify: true
+  lane_overlap_forbidden_without_gatekeeper_approval: true
+
+manifest_contract:
+  canonical_serialization: RFC8785_JCS
+  hash_domain: "SB_DEBT_MANIFEST_V1\\0"
+  required_fields:
+    - artifact_hashes
+    - actor_id
+    - executor_id
+    - env_fingerprint
+    - timestamp
+    - manifest_hash
+    - prev_manifest_hash
+    - run_id
+    - td_id
+    - state_edge
+
+executor_attestation:
+  source: OIDC_JWT
+  binding: "executor_id = SHA256(sub||run_id||job_id)"
+  verify:
+    - jwks_signature
+    - aud
+    - exp
+    - binding_match
+
+env_fingerprint:
+  hash_domain: "SB_ENV_FP_V1\\0"
+  fields:
+    - repo_commit_sha
+    - tree_dirty
+    - python_version
+    - pip_lock_hash
+    - ruff_version
+    - pytest_version
+    - os_name
+    - os_release
+    - arch
+    - locale
+    - timezone
+    - pythonhashseed
+    - test_seed
+    - ci_image_digest
+  normalization:
+    - sort_keys
+    - utf8_nfc
+    - trim_strings
+    - sort_dedupe_arrays
+  mismatch_action_verify: FAILED_HARD
+
+ci_jobs:
+  no_waiver: ci/no-waiver-guard
+  lane_overlap: ci/lane-overlap
+  manifest_integrity: ci/manifest-integrity
+  executor_attestation: ci/executor-attestation
+  env_fingerprint: ci/env-fingerprint
+  lifecycle_transition: ci/lifecycle-transition
+  repro_gate: ci/repro-gate
+  closeout_gate: ci/closeout-gate
+  lifecycle_migration: ci/lifecycle-migration

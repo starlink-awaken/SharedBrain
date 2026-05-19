@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Protocol ≡ Module
+# 内涵 ≝ {Mcp, Protocol}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, McpProtocol)}
+# 功能 ⊢ {Mcp_Protocol, Init_Mcp, Validate_Protocol}
+# =============================================================================
+
 # ---
 # domain: D-Gateway
 # layer: organ
@@ -10,7 +30,6 @@ Implements the ``resources/*``, ``prompts/*``, and ``tools/*`` endpoints
 defined by the Model Context Protocol (MCP-01, MCP-02).
 """
 
-from __future__ import annotations
 
 import asyncio
 import logging

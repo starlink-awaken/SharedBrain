@@ -1,0 +1,45 @@
+{
+  "task": "LTW8 TD-002 D_Extension ANN reduction",
+  "scope": "organs/D_Extension",
+  "baseline": {
+    "command": ".venv/bin/ruff check organs/D_Extension --select ANN --output-format concise",
+    "ann_error_count": 35,
+    "result": "failed"
+  },
+  "after": {
+    "command": ".venv/bin/ruff check organs/D_Extension --select ANN --output-format concise",
+    "ann_error_count": 0,
+    "result": "passed"
+  },
+  "changed_files": [
+    "organs/D_Extension/adapters/claude_code_adapter.py",
+    "organs/D_Extension/organs/core/extension_interface.py",
+    "organs/D_Extension/organs/core/extension_loader.py",
+    "organs/D_Extension/organs/core/extension_manager.py",
+    "organs/D_Extension/organs/plugin/plugin_base.py",
+    "organs/D_Extension/organs/plugin/plugin_worker_bridge.py",
+    "organs/D_Extension/organs/tool/tool_dispatcher.py"
+  ],
+  "validation": [
+    {
+      "command": ".venv/bin/ruff check organs/D_Extension --select ANN",
+      "result": "passed"
+    },
+    {
+      "command": ".venv/bin/ruff check organs/D_Extension",
+      "result": "passed"
+    },
+    {
+      "command": ".venv/bin/pytest tests/unit/organs/D-Extension --maxfail=1",
+      "result": "60 passed in 1.90s"
+    },
+    {
+      "command": "t-lsp_diagnostics (modified files)",
+      "result": "blocked: LSP server exited (code 1)"
+    }
+  ],
+  "notes": [
+    "Changes are annotation-only and behavior-preserving.",
+    "Only D_Extension files plus this evidence artifact were edited."
+  ]
+}

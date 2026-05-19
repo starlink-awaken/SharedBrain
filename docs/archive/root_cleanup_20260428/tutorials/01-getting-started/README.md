@@ -157,10 +157,10 @@ pip install -r requirements.txt
 
 | Resource | Description |
 |----------|-------------|
-| [User Guide](../../docs/01-users/) | Learn to use B-OS |
-| [CLI Guide](../../docs/01-users/03-guides/cli-guide.md) | Master the CLI |
+| [User Guide](../../../../01-users/) | Learn to use B-OS |
+| [CLI Guide](../../../../30-user-guides/33-cli-guide.md) | Master the CLI |
 | [Developer Tutorial](../02-developer-guide/) | Build your first plugin |
-| [Examples](../../examples/) | More code examples |
+| [Examples](../../../legacy_20260428/examples/) | More code examples |
 
 ## 💡 Tips
 

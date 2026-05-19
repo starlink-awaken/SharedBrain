@@ -1,0 +1,52 @@
+{
+  "todo_id": "ltw1-lane-td024",
+  "batch": "TD-024 long-tail test environment purity remediation batch D",
+  "side_effects_removed": [
+    {
+      "file": "scripts/inject_conflict.py",
+      "before": [
+        "module-scope sqlite3.connect(...)",
+        "module-scope INSERT/commit side effects"
+      ],
+      "after": [
+        "runtime-only inject_conflict()",
+        "__main__ guard for execution"
+      ]
+    },
+    {
+      "file": "scripts/inject_longevity.py",
+      "before": [
+        "module-scope os.makedirs(...)",
+        "module-scope sqlite3.connect(...) and writes"
+      ],
+      "after": [
+        "runtime-only inject_longevity()",
+        "__main__ guard for execution"
+      ]
+    },
+    {
+      "file": "scripts/collect_baseline.py",
+      "before": [
+        "module-scope ensure_project_root_on_sys_path() invocation"
+      ],
+      "after": [
+        "lazy runtime bootstrap via _project_paths()",
+        "bootstrap invoked on demand only"
+      ]
+    }
+  ],
+  "tests_added_or_extended": [
+    "tests/unit/bin/test_scripts_env_purity.py"
+  ],
+  "validation": {
+    "pytest": {
+      "command": ".venv/bin/python -m pytest tests/unit/ -q --timeout=60 --override-ini=\"addopts=\" --tb=no -k \"env_purity or import_hygiene\"",
+      "result": "passed",
+      "details": "124 passed, 12 skipped, 14290 deselected, 1 warning"
+    },
+    "ruff": {
+      "command": ".venv/bin/ruff check scripts/collect_baseline.py scripts/inject_conflict.py scripts/inject_longevity.py tests/unit/bin/test_scripts_env_purity.py",
+      "result": "passed"
+    }
+  }
+}

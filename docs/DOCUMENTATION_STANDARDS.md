@@ -151,8 +151,8 @@ Why this step matters...
 
 ## Next Steps
 
-- [Link to next doc](path.md)
-- [Another resource](path.md)
+- Link to next doc
+- Another resource
 
 ---
 
@@ -282,8 +282,8 @@ Use relative paths:
 
 ```markdown
 # Good
-[Installation](../01-getting-started/01-installation.md)
-[CLI Guide](../03-guides/cli-guide.md)
+Installation
+CLI Guide
 
 # Bad
 [Installation](https://github.com/.../01-installation.md)
@@ -298,9 +298,9 @@ Reference related documents:
 
 ## Related Documents
 
-- [Installation](path.md) - Prerequisite
-- [Architecture](path.md) - Deep dive
-- [CLI Reference](path.md) - Command details
+- Installation - Prerequisite
+- Architecture - Deep dive
+- CLI Reference - Command details
 ```
 
 ---
@@ -328,7 +328,7 @@ flowchart TB
 Store in `docs/_assets/images/`:
 
 ```markdown
-![Alt text](../_assets/images/diagram.png)
+![Alt text](./_assets/diagrams/layer-structure.mmd)
 ```
 
 Image requirements:
@@ -490,9 +490,9 @@ Done!
 
 ## Questions?
 
-- 📖 See [example documents](01-users/01-getting-started/)
+- 📖 See example documents
 - 💬 Ask in [GitHub Discussions](https://github.com/starlink-awaken/SharedBrain/discussions)
-- 📝 Check [existing docs](../) for patterns
+- 📝 Check [existing docs](../README.md) for patterns
 
 ---
 

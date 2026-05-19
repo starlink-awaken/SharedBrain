@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: Z-Microkernel
 Summary: 'MCPClientManager: Manages connections to external MCP servers with security auditing.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Mcp Client ≡ Client
+# 内涵 ≝ {Mcp, Client}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, McpClient)}
+# 功能 ⊢ {Mcp_Client, Init_Mcp, Validate_Client}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import Any

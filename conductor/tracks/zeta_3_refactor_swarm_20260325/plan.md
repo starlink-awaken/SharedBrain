@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Epoch Zeta+3: Multi-Domain Refactor (TRK-034-EVO)
 
 ## Phase 1: Foundation - Dependency Decoupling (D_KI)

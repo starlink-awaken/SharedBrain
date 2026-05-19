@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Json Extractor ≡ Module
+# 内涵 ≝ {Json, Extractor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, JsonExtractor)}
+# 功能 ⊢ {Json_Extractor, Init_Json, Validate_Extractor}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 API JSON Extractor - Extracts structured knowledge from API JSON responses
@@ -12,7 +31,6 @@ Handles diverse JSON structures with configurable field mapping and nested data 
 import json
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any
 
 from .base import IContentExtractor, StructuredKnowledge
 
@@ -50,13 +68,13 @@ class JsonExtractionConfig:
     max_body_length: int = 50000
 
     # 自定义内容处理器
-    body_processor: Callable[[Any], str] | None = None
+    body_processor: Callable[[object], str] | None = None
 
 
 class JsonContentExtractor(IContentExtractor):
     """从API JSON响应中提取结构化知识"""
 
-    def __init__(self, config: JsonExtractionConfig | None = None):
+    def __init__(self, config: JsonExtractionConfig | None = None) -> None:
         self.config = config or JsonExtractionConfig()
 
     async def extract(self, raw: RawContent) -> list[StructuredKnowledge]:
@@ -71,7 +89,7 @@ class JsonContentExtractor(IContentExtractor):
         # 单个对象提取
         return [self._extract_single(json_data, raw)]
 
-    def _parse_json(self, raw: RawContent) -> Any:
+    def _parse_json(self, raw: RawContent) -> object:
         """解析JSON数据"""
         if isinstance(raw.data, bytes):
             try:
@@ -86,7 +104,7 @@ class JsonContentExtractor(IContentExtractor):
         except json.JSONDecodeError as e:
             raise ValueError(f"Invalid JSON data: {e}") from e
 
-    def _should_extract_array(self, json_data: Any) -> bool:
+    def _should_extract_array(self, json_data: object) -> bool:
         """判断是否需要提取数组"""
         # 检查是否配置了数组路径
         if self.config.array_item_path:
@@ -98,7 +116,7 @@ class JsonContentExtractor(IContentExtractor):
 
         return False
 
-    def _extract_array(self, json_data: Any, raw: RawContent) -> list[StructuredKnowledge]:
+    def _extract_array(self, json_data: object, raw: RawContent) -> list[StructuredKnowledge]:
         """从数组中提取多个知识对象"""
         items = json_data
 
@@ -193,7 +211,7 @@ class JsonContentExtractor(IContentExtractor):
         # 如果没有找到特定字段，尝试将整个对象转为字符串
         return self._json_to_text(json_data)
 
-    def _process_body_value(self, value: Any) -> str:
+    def _process_body_value(self, value: object) -> str:
         """处理正文值"""
         if self.config.body_processor:
             return self.config.body_processor(value)
@@ -218,7 +236,7 @@ class JsonContentExtractor(IContentExtractor):
         else:
             return str(value)
 
-    def _json_to_text(self, data: Any) -> str:
+    def _json_to_text(self, data: object) -> str:
         """将JSON对象转换为文本"""
         if isinstance(data, dict):
             # 按键值对格式化
@@ -291,7 +309,7 @@ class JsonContentExtractor(IContentExtractor):
 
         return metadata
 
-    def _get_nested_value(self, data: dict, path: str) -> Any:
+    def _get_nested_value(self, data: dict, path: str) -> object | None:
         """获取嵌套字段的值"""
         keys = path.split(".")
         value = data

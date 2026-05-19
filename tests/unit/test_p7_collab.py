@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test P7 Collab ≡ Test
+# 内涵 ≝ {Test, P7, Collab}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestP7Collab)}
+# 功能 ⊢ {Test_P7, P7_Collab, Collab_Init}
+# =============================================================================
+
 """Tests for Workstream D — Collaboration Protocols + CLI Commands.
 
 ≥ 20 tests covering:
@@ -8,7 +28,6 @@
   - CLI module imports and callable checks
 """
 
-from __future__ import annotations
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

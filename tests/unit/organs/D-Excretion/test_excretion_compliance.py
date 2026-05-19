@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -5,10 +7,19 @@ Status: ACTIVE
 Version: 1.0.0
 Layer: L3
 Summary: BaseMembrane compliance tests for D-Excretion organ service classes
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Excretion Compliance ≡ Test
+# 内涵 ≝ {Test, Excretion, Compliance}
+# 外延 ≝ {e | e ∈ D-Excretion ∧ implements(e, TestExcretionCompliance)}
+# 功能 ⊢ {Test_Excretion, Excretion_Compliance, Compliance_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # =============================================================================
 # BaseMembrane Adoption Tests — D-Excretion

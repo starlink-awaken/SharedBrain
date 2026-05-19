@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ⚡ 快速配置 Agent
 
 5 分钟完成 Agent 配置。

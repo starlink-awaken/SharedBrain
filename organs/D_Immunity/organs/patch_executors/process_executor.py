@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Domain: D-Immunity
 Status: ACTIVE
 Updated: "2026-04-02"
 Summary: Process patch executor - restarts components and processes
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Process Executor ≡ Module
+# 内涵 ≝ {Process, Executor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ProcessExecutor)}
+# 功能 ⊢ {Process_Executor, Init_Process, Validate_Executor}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import asyncio
 import os

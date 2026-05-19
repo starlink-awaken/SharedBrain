@@ -7,6 +7,7 @@ from typing import get_type_hints
 import pytest
 
 import organs.D_Execution.organs.security_utils as security_utils
+from tests.unit.bootstrap import load_module_from_path
 
 """
 ---
@@ -106,8 +107,6 @@ if _orig_yaml is None:
     sys.modules["yaml"] = _yaml_stub
     _yaml_stub_injected = True
 
-# Now import the module
-import importlib
 import os
 
 # Point the loader at the actual source file
@@ -115,9 +114,7 @@ _src = os.path.join(
     os.path.dirname(__file__),
     "../../../../organs/D-Execution/organs/universal_worker.py",
 )
-_spec = importlib.util.spec_from_file_location("universal_worker", _src)
-_mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_mod)
+_mod = load_module_from_path("universal_worker", _src)
 UniversalWorker = _mod.UniversalWorker
 
 from organs.D_Execution.organs.security_utils import safe_exec_sandbox

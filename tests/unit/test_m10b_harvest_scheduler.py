@@ -1,10 +1,29 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10b Harvest Scheduler ≡ Test
+# 内涵 ≝ {Test, M10b, Harvest, Scheduler}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10bHarvestScheduler)}
+# 功能 ⊢ {Test_M10b, M10b_Harvest, Harvest_Init}
+# =============================================================================
+
 """
 tests/unit/test_m10b_harvest_scheduler.py
 
 ≥20 tests for HarvestScheduler and KnowledgeFreshness — Phase 10B (M10B-4).
 """
 
-from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta

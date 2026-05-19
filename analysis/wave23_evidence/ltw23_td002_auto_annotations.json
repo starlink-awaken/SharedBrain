@@ -1,0 +1,39 @@
+{
+  "wave": "LTW23",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-14T00:26:02Z",
+  "baseline_ann_total": 442,
+  "final_ann_total": 357,
+  "reduced_total": 85,
+  "lanes": [
+    {
+      "lane": "execution",
+      "domain": "D_Execution",
+      "baseline_ann": 138,
+      "final_ann": 117,
+      "reduced": 21,
+      "evidence": "analysis/wave23_evidence/ltw23_td002_execution_ann.json"
+    },
+    {
+      "lane": "memory",
+      "domain": "D_Memory",
+      "baseline_ann": 104,
+      "final_ann": 70,
+      "reduced": 34,
+      "evidence": "analysis/wave23_evidence/ltw23_td002_memory_ann.json"
+    },
+    {
+      "lane": "harvest",
+      "domain": "D_Harvest",
+      "baseline_ann": 78,
+      "final_ann": 48,
+      "reduced": 30,
+      "evidence": "analysis/wave23_evidence/ltw23_td002_harvest_ann.json"
+    }
+  ],
+  "notes": [
+    "All edits are annotation-only and behavior-preserving.",
+    "LTW23 reduced residual ANN significantly while full pytest is currently blocked by environment dependency drift."
+  ]
+}

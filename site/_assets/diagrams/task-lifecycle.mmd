@@ -1,0 +1,31 @@
+flowchart LR
+    A[User Submit] --> B{Validate}
+    B -->|Invalid| C[Reject]
+    B -->|Valid| D[Queue]
+    
+    D --> E{Resources?}
+    E -->|No| F[Wait]
+    F --> D
+    E -->|Yes| G[Assign Worker]
+    
+    G --> H[Execute]
+    H --> I{Success?}
+    
+    I -->|Yes| J[Store Result]
+    I -->|No| K[Retry?]
+    
+    K -->|Yes| L[Re-queue]
+    L --> D
+    K -->|No| M[Fail]
+    
+    J --> N[Update Memory]
+    M --> O[Log Error]
+    
+    N --> P[Return Result]
+    O --> P
+    C --> P
+    
+    style A fill:#90EE90
+    style P fill:#90EE90
+    style M fill:#FFB6C1
+    style C fill:#FFB6C1

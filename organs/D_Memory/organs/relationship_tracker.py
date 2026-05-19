@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -16,8 +18,16 @@ Tags:
 - context
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Relationship Tracker ≡ Tracker
+# 内涵 ≝ {Relationship, Tracker}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, RelationshipTracker)}
+# 功能 ⊢ {Relationship_Tracker, Init_Relationship, Validate_Tracker}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -37,7 +47,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, **kwargs) -> None:
+        def __init__(self, **kwargs: object) -> None:
             pass
 
         def validate_internal_state(self) -> bool:
@@ -140,8 +150,8 @@ class RelationshipTracker(BaseMembrane):
     def __init__(
         self,
         db_path: str | None = None,
-        fact_graph=None,
-        holo_memory=None,
+        fact_graph: object | None = None,
+        holo_memory: object | None = None,
         metadata_path: str = "organs/D-Memory/organs/relationship_tracker.py",
     ) -> None:
         super().__init__(metadata_path=metadata_path)
@@ -605,7 +615,9 @@ _relationship_tracker_singleton: RelationshipTracker | None = None
 
 
 def get_relationship_tracker(
-    db_path: str | None = None, fact_graph=None, holo_memory=None
+    db_path: str | None = None,
+    fact_graph: object | None = None,
+    holo_memory: object | None = None,
 ) -> RelationshipTracker:
     """Get the global RelationshipTracker singleton."""
     global _relationship_tracker_singleton

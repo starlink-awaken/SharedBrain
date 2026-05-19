@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # AI智能体的知识与记忆系统
 
 链接: https://zhuanlan.zhihu.com/p/2016902755738992997

@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Subscriber Metrics ≡ Module
+# 内涵 ≝ {Subscriber, Metrics}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SubscriberMetrics)}
+# 功能 ⊢ {Subscriber_Metrics, Init_Subscriber, Validate_Metrics}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: integration.subscribers
@@ -9,7 +29,6 @@ FactGraphSubscriber 监控指标集成
 
 将 FactGraphSubscriber 的批处理统计暴露到 Prometheus监控系统。
 """
-from __future__ import annotations
 
 import logging
 
@@ -28,7 +47,7 @@ class FactGraphSubscriberMetrics:
     FLUSH_DURATION = "factgraph_subscriber_flush_duration_seconds"
     FLUSH_SIZE = "factgraph_subscriber_flush_size"
 
-    def __init__(self, subscriber_id: str):
+    def __init__(self, subscriber_id: str) -> None:
         self._collector = get_global_collector()
         self._subscriber_id = subscriber_id
 

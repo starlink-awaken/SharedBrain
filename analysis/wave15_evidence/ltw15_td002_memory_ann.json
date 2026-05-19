@@ -1,0 +1,24 @@
+{
+  "lane": "LTW15 lane B",
+  "domain": "D_Memory",
+  "baseline_ann": 333,
+  "final_ann": 288,
+  "reduced": 45,
+  "changed_files": [
+    "organs/D_Memory/organs/checkpoint_manager.py",
+    "organs/D_Memory/organs/crdt_engine.py",
+    "organs/D_Memory/organs/holo_memory.py",
+    "organs/D_Memory/organs/preference_store.py",
+    "organs/D_Memory/tools/migration/migration_toolkit.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Memory --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Memory/tools/migration/migration_toolkit.py organs/D_Memory/organs/checkpoint_manager.py organs/D_Memory/organs/holo_memory.py organs/D_Memory/organs/crdt_engine.py organs/D_Memory/organs/preference_store.py --select ANN",
+    ".venv/bin/ruff check organs/D_Memory/tools/migration/migration_toolkit.py organs/D_Memory/organs/checkpoint_manager.py organs/D_Memory/organs/holo_memory.py organs/D_Memory/organs/crdt_engine.py organs/D_Memory/organs/preference_store.py",
+    ".venv/bin/pytest -q tests/unit/organs/D-Memory/test_holo_memory.py"
+  ],
+  "notes": [
+    "All edits are annotation/signature refinements only in organs/D_Memory scope.",
+    "No new sqlite3 import introduced in runtime organ files."
+  ]
+}

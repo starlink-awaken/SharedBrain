@@ -1,0 +1,51 @@
+{
+  "todo_id": "w12-2-td024-side-effect-inventory",
+  "scope": [
+    "tests/**",
+    "demos/experiments/**",
+    "existing env purity contracts"
+  ],
+  "checks_run": [
+    {
+      "command": "python3 bin/check_import_topology.py --include-organ-tests --check-env-mutations --json",
+      "result": "pass",
+      "violations": []
+    },
+    {
+      "command": "pytest -q tests/unit/bin/test_test_env_purity_contract.py",
+      "result": "pass",
+      "notes": "13 tests passed; no env purity contract failures."
+    }
+  ],
+  "prioritized_hotspots": [
+    {
+      "priority": "P1",
+      "file": "demos/experiments/attack_recursion_bomb.py:25",
+      "pattern": "module-scope sys.path.insert()",
+      "risk": "High: import-time path mutation changes resolution order process-wide and bypasses shared bootstrap contract.",
+      "recommended_fix": "Move path bootstrap into a shared helper or function/main guard; avoid mutating sys.path at module import."
+    },
+    {
+      "priority": "P1",
+      "file": "demos/experiments/spontaneous_refactoring.py:28",
+      "pattern": "module-scope sys.path.append()",
+      "risk": "High: import-time cwd-based path mutation is non-deterministic across runners and can mask import topology regressions.",
+      "recommended_fix": "Replace with shared bootstrap helper and call it from executable entrypoint only."
+    },
+    {
+      "priority": "P3",
+      "file": "tests/unit/organs/D-Memory/test_incremental_indexer.py:409",
+      "pattern": "module-scope Path().write_text() inside if __name__ == '__main__' fallback block",
+      "risk": "Low/Medium: guarded side effect (not import-time under pytest) but still a module-level filesystem mutation path.",
+      "recommended_fix": "Move manual fallback flow into a dedicated function or remove __main__ block from test module."
+    }
+  ],
+  "summary": {
+    "remaining_hotspot_count": 3,
+    "env_mutation_offenders": 0,
+    "thread_mutation_offenders": 0,
+    "network_mutation_offenders": 0,
+    "fs_mutation_offenders": 1,
+    "sys_path_mutation_offenders": 2
+  }
+}

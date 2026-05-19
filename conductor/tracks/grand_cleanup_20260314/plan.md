@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: 全域架构治理、Mock 清理与资产同步 (Grand Cleanup)
 
 ## Phase 1: 全域审计与负债识别 (P0) [checkpoint: 5ea51fc]

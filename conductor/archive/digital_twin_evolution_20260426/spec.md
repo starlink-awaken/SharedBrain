@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Specification: Digital Twin Evolution - Longevity Sentinel
 
 ## Goal

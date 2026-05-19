@@ -1,0 +1,39 @@
+{
+  "wave": "LTW16",
+  "debt_id": "TD-002",
+  "mode": "parallel_lanes",
+  "generated_at": "2026-05-13T21:27:05Z",
+  "baseline_ann_total": 1157,
+  "final_ann_total": 1029,
+  "reduced_total": 128,
+  "lanes": [
+    {
+      "lane": "gateway",
+      "domain": "D_Gateway",
+      "baseline_ann": 189,
+      "final_ann": 134,
+      "reduced": 55,
+      "evidence": "analysis/wave16_evidence/ltw16_td002_gateway_ann.json"
+    },
+    {
+      "lane": "logos",
+      "domain": "D_Logos",
+      "baseline_ann": 153,
+      "final_ann": 102,
+      "reduced": 51,
+      "evidence": "analysis/wave16_evidence/ltw16_td002_logos_ann.json"
+    },
+    {
+      "lane": "harvest",
+      "domain": "D_Harvest",
+      "baseline_ann": 214,
+      "final_ann": 192,
+      "reduced": 22,
+      "evidence": "analysis/wave16_evidence/ltw16_td002_harvest_ann.json"
+    }
+  ],
+  "notes": [
+    "All changes remain annotation-only and behavior-preserving.",
+    "LTW16 used easy-to-hard ordering by prioritizing Gateway/Logos/Harvest slices before harder residual cores."
+  ]
+}

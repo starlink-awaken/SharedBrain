@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Network Isolation Policy ≡ Module
+# 内涵 ≝ {Network, Isolation, Policy}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, NetworkIsolationPolicy)}
+# 功能 ⊢ {Network_Isolation, Isolation_Policy, Policy_Init}
+# =============================================================================
+
 # ---
 # domain: D-Immunity
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 # Allowlist-based network isolation: port and host filtering.
 import ipaddress

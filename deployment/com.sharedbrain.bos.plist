@@ -11,13 +11,13 @@
     <!-- ── Program ──────────────────────────────────────────── -->
     <key>ProgramArguments</key>
     <array>
-        <string>__BOS_ROOT__/.venv/bin/python</string>
-        <string>__BOS_ROOT__/bin/bos_daemon.py</string>
+        <string>/bin/bash</string>
+        <string>/Users/xiamingxing/SharedBrain/scripts/bos_daemon_wrapper.sh</string>
     </array>
 
     <!-- ── Working directory ────────────────────────────────── -->
     <key>WorkingDirectory</key>
-    <string>__BOS_ROOT__</string>
+    <string>/Users/xiamingxing/SharedBrain</string>
 
     <!-- ── Lifecycle ────────────────────────────────────────── -->
     <key>RunAtLoad</key>
@@ -42,17 +42,17 @@
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>
-        <string>__BOS_ROOT__/.venv/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <string>/Users/xiamingxing/SharedBrain/.venv/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
         <key>PYTHONUNBUFFERED</key>
         <string>1</string>
         <key>PYTHONDONTWRITEBYTECODE</key>
         <string>1</string>
         <key>BOS_API_PORT</key>
         <string>7420</string>
-        <key>BOS_MCP_PORT</key>
-        <string>7421</string>
         <key>BOS_HEALTH_PORT</key>
-        <string>8080</string>
+        <string>8082</string>
+        <key>PYTHONPATH</key>
+        <string>/Users/xiamingxing/SharedBrain</string>
     </dict>
 
     <!-- ── Throttle: prevent rapid respawn loops ────────────── -->

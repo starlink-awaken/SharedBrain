@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import uuid
@@ -193,7 +195,7 @@ class EnhancedSession:
         """检查会话是否活跃"""
         return self.status == SessionStatus.ACTIVE
 
-    def update_activity(self):
+    def update_activity(self) -> None:
         """更新最后活跃时间"""
         self.last_active = datetime.now(UTC)
 
@@ -212,7 +214,7 @@ class EnhancedSession:
             return TaskContext.from_dict(self.task_context)
         return None
 
-    def set_task_context(self, context: TaskContext):
+    def set_task_context(self, context: TaskContext) -> None:
         """设置任务上下文"""
         if context:
             self.task_context = context.to_dict()
@@ -249,7 +251,7 @@ class SessionStorage(Protocol):
 class InMemorySessionStorage(BaseMembrane):
     """内存版会话存储"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__()
         self._sessions: dict[str, EnhancedSession] = {}
 

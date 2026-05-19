@@ -1,20 +1,5 @@
 from __future__ import annotations
 
-import json
-import logging
-import sqlite3
-from contextlib import closing
-
-from .role_permissions import Effect, RolePolicy
-
-try:
-    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-except ImportError:
-    try:
-        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
-    except ImportError:
-        BaseMembrane = object  # type: ignore[misc,assignment]
-
 """
 ---
 Type: Organ
@@ -29,6 +14,25 @@ Tags:
 Authority: organs/D-Immunity/AGENTS.md
 ---
 """
+
+import json
+import logging
+
+from nucleus.Z_Microkernel.utilities.sqlite_utils import (
+    SQLiteError,
+    create_connection,
+    managed_connection,
+)
+
+from .role_permissions import Effect, RolePolicy
+
+try:
+    from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+except ImportError:
+    try:
+        from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+    except ImportError:
+        BaseMembrane = object  # type: ignore[misc,assignment]
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -59,29 +63,26 @@ class RolePermissionManager(BaseMembrane):
 
     def _init_db(self) -> None:
         """Ensure permission tables exist"""
-        conn = sqlite3.connect(self.db_path)
         try:
-            conn.execute(
+            with managed_connection(create_connection(self.db_path)) as conn:
+                conn.execute(
+                    """
+                    CREATE TABLE IF NOT EXISTS role_policies (
+                        role_id TEXT PRIMARY KEY,
+                        parent_role_id TEXT,
+                        policy_json TEXT NOT NULL
+                    )
                 """
-                CREATE TABLE IF NOT EXISTS role_policies (
-                    role_id TEXT PRIMARY KEY,
-                    parent_role_id TEXT,
-                    policy_json TEXT NOT NULL
                 )
-            """
-            )
-            conn.commit()
-        except sqlite3.Error as e:
+        except SQLiteError as e:
             logger.error(f"Failed to init permissions db: {e}")
-        finally:
-            conn.close()
 
     def get_policy(self, role_id: str) -> RolePolicy | None:
         """Load policy for a role"""
         if role_id in self._cache:
             return self._cache[role_id]
 
-        with closing(sqlite3.connect(self.db_path)) as conn:
+        with managed_connection(create_connection(self.db_path)) as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT policy_json FROM role_policies WHERE role_id = ?", (role_id,))
             row = cursor.fetchone()
@@ -96,7 +97,7 @@ class RolePermissionManager(BaseMembrane):
 
     def save_policy(self, policy: RolePolicy) -> None:
         """Save policy for a role"""
-        with closing(sqlite3.connect(self.db_path)) as conn:
+        with managed_connection(create_connection(self.db_path)) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO role_policies (role_id, parent_role_id, policy_json)

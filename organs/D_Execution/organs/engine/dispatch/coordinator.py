@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Coordinator ≡ Module
+# 内涵 ≝ {Coordinator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Coordinator)}
+# 功能 ⊢ {Init_Coordinator, Execute_Coordinator, Validate_Coordinator}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -17,7 +37,6 @@ Refactored ExecutionCoordinator following SOLID/OCP principles.
 Extracted from: organs/D-Execution/organs/execution_coordinator.py
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -26,6 +45,7 @@ from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
+from .compat import ExecutionCompatHelper
 from .domain_router import DomainRouter
 from .handlers import (
     AgentCallHandler,
@@ -77,7 +97,7 @@ class _FallbackToolDispatcher(BaseMembrane):
 class ExecutionCoordinator(BaseMembrane):
     """执行协调器 - coordinates Agent and Tool interactions (Async)."""
 
-    def __init__(self, agent_orchestrator: Any = None, tool_dispatcher: Any = None) -> None:
+    def __init__(self, agent_orchestrator: object | None = None, tool_dispatcher: object | None = None) -> None:
         super().__init__(metadata_path="D-Execution/organs/execution_coordinator.py")
 
         # Resolve dependencies
@@ -90,6 +110,11 @@ class ExecutionCoordinator(BaseMembrane):
 
         self.execution_log: list[dict[str, Any]] = []
         self._log_lock = threading.RLock()
+        self._compat_helper = ExecutionCompatHelper(
+            self.agent_orchestrator,
+            self.get_execution_log,
+            lambda: len(self.execution_log),
+        )
 
         # Initialize router and engine
         self._router = DomainRouter()
@@ -100,22 +125,22 @@ class ExecutionCoordinator(BaseMembrane):
 
         _log.info("[*] ExecutionCoordinator (Async) initialized")
 
-    def _load_default_orchestrator(self) -> Any:
+    def _load_default_orchestrator(self) -> object:
         try:
             from organs.D_Execution.organs.agent_orchestrator import Orchestrator
             return Orchestrator
         except ImportError:
             return _FallbackAgentOrchestrator()
 
-    def _load_default_dispatcher(self) -> Any:
+    def _load_default_dispatcher(self) -> object:
         try:
             from organs.D_Execution.organs.tool_dispatcher import Dispatcher
             return Dispatcher
         except ImportError:
             return _FallbackToolDispatcher()
 
-    def _resolve_agent_lifecycle_orchestrator(self, agent_orchestrator: Any) -> Any:
-        def _supports_agent_lifecycle(candidate: Any) -> bool:
+    def _resolve_agent_lifecycle_orchestrator(self, agent_orchestrator: object) -> object:
+        def _supports_agent_lifecycle(candidate: object) -> bool:
             return all(
                 callable(getattr(candidate, attr, None))
                 for attr in ("start_agent", "stop_agent", "get_status")
@@ -130,7 +155,7 @@ class ExecutionCoordinator(BaseMembrane):
             _log.warning("Agent lifecycle orchestrator unavailable during init: %s", exc)
             return _FallbackAgentOrchestrator()
 
-    def _setup_handlers(self, agent_orchestrator: Any) -> None:
+    def _setup_handlers(self, agent_orchestrator: object) -> None:
         """Register all domain handlers with the DomainRouter (OCP)."""
         # Agent handler
         self._router.register(
@@ -150,7 +175,7 @@ class ExecutionCoordinator(BaseMembrane):
             ExecutionCallHandler(
                 agent_orchestrator,
                 self.tool_dispatcher,
-                self,
+                self._compat_helper,
             ),
         )
 
@@ -172,7 +197,7 @@ class ExecutionCoordinator(BaseMembrane):
             MemoryCallHandler(),
         )
 
-    async def call(self, uri: str, params: dict[str, Any] | None = None) -> Any:
+    async def call(self, uri: str, params: dict[str, Any] | None = None) -> object:
         """(Async) Route a BOS-URI call via RoutingEngine."""
         # Late import to avoid circular dependency
         try:
@@ -212,300 +237,6 @@ class ExecutionCoordinator(BaseMembrane):
         }
 
     # --- Compatibility methods (called by ExecutionCallHandler) ---
-
-    def _compat_phase_for_status(self, status: str | None) -> str:
-        status_norm = (status or "").upper()
-        if status_norm in {"PENDING", "NEW"}:
-            return "Anchoring"
-        if status_norm in {"ACTIVE", "RUNNING", "IN_PROGRESS"}:
-            return "Implementation"
-        if status_norm in {"DONE", "COMPLETED"}:
-            return "Polishing"
-        if status_norm in {"FAILED", "ERROR", "CANCELLED"}:
-            return "Failed"
-        return "Queued"
-
-    def _compat_progress_for_status(self, status: str | None) -> int:
-        status_norm = (status or "").upper()
-        if status_norm in {"PENDING", "NEW"}:
-            return 0
-        if status_norm == "DECOMPOSED":
-            return 25
-        if status_norm in {"ACTIVE", "RUNNING", "IN_PROGRESS"}:
-            return 50
-        if status_norm in {"DONE", "COMPLETED"}:
-            return 100
-        if status_norm in {"FAILED", "ERROR", "CANCELLED"}:
-            return 100
-        return 0
-
-    def _compat_task_list(self) -> dict[str, Any]:
-        """[RFC-026 Aligned] Return unified task list."""
-        import sqlite3
-        rows: list[dict[str, Any]] = []
-        store = getattr(self.agent_orchestrator, "_store", None)
-        if store:
-            try:
-                fetched = store.fetch_all(
-                    "SELECT task_id, intent, state, created_at FROM task_records "
-                    "ORDER BY created_at DESC LIMIT 50"
-                )
-                for row in fetched:
-                    status = row["state"].upper()
-                    rows.append({
-                        "task_id": row["task_id"],
-                        "status": status,
-                        "phase": self._compat_phase_for_status(status),
-                        "progress": self._compat_progress_for_status(status),
-                        "intent": row["intent"],
-                    })
-            except (sqlite3.Error, KeyError, AttributeError, OSError):
-                pass
-        return {"status": "success", "data": rows}
-
-    def _compat_task_status(self, params: dict[str, Any] | None) -> dict[str, Any]:
-        """[RFC-026 Aligned] Return detailed status for a specific task."""
-        task_id = (params or {}).get("task_id")
-        if not task_id:
-            return {"status": "error", "message": "task_id is required"}
-        store = getattr(self.agent_orchestrator, "_store", None)
-        if not store:
-            return {"status": "error", "message": "Task store unavailable"}
-        record = store.get(task_id)
-        if record:
-            record_state = getattr(record, "state", "")
-            status = (
-                record_state.value.upper()
-                if hasattr(record_state, "value")
-                else str(record_state).upper()
-            )
-            return {
-                "status": "success",
-                "data": {
-                    "task_id": record.task_id,
-                    "intent": record.intent,
-                    "phase": self._compat_phase_for_status(status),
-                    "progress": self._compat_progress_for_status(status),
-                    "assigned_worker": record.worker_id or "Unassigned",
-                    "status_text": status,
-                },
-            }
-        return {"status": "error", "message": f"Task '{task_id}' not found"}
-
-    def _compat_results_list(self) -> dict[str, Any]:
-        """Return task results from the results table."""
-        import sqlite3
-        db_path = getattr(self.agent_orchestrator, "db_path", None)
-        if db_path:
-            try:
-                conn = sqlite3.connect(db_path)
-                conn.row_factory = sqlite3.Row
-                rows = conn.execute(
-                    "SELECT task_id, worker_id, success, output, eu_consumed, "
-                    "duration_s, quality_score, error FROM task_results "
-                    "ORDER BY created_at DESC, id DESC LIMIT 50"
-                ).fetchall()
-                conn.close()
-                return {
-                    "status": "success",
-                    "data": [
-                        {
-                            "task_id": row["task_id"],
-                            "worker_id": row["worker_id"],
-                            "success": bool(row["success"]),
-                            "output": row["output"],
-                            "eu_consumed": float(row["eu_consumed"]),
-                            "duration_s": float(row["duration_s"]),
-                            "quality_score": float(row["quality_score"]),
-                            "error": row["error"],
-                        }
-                        for row in rows
-                    ],
-                }
-            except (sqlite3.Error, KeyError, AttributeError, OSError):
-                pass
-        try:
-            from organs.D_Execution.organs.engine.result_bus import ResultBus
-            results = ResultBus.get_instance().list_results()
-        except (ImportError, AttributeError, TypeError, ValueError):
-            results = []
-        return {"status": "success", "data": results}
-
-    def _compat_swarm_radar(self) -> dict[str, Any]:
-        """Return all active workers from SwarmLifecycleManager and CapabilityRegistry."""
-        import importlib
-        data: list[dict[str, Any]] = []
-
-        # 1. SwarmLifecycleManager
-        swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
-        if swarm is None:
-            try:
-                daemon_swarm = importlib.import_module(
-                    "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm"
-                )
-                swarm = daemon_swarm.get_lifecycle_manager()
-            except (ImportError, AttributeError, RuntimeError, OSError, TypeError, ValueError):
-                swarm = None
-
-        if swarm is not None and hasattr(swarm, "list_active"):
-            try:
-                handles = swarm.list_active()
-                for h in handles:
-                    governance_history = list(getattr(h, "governance_history", []))
-                    last_event = (
-                        governance_history[-1]
-                        if governance_history and isinstance(governance_history[-1], dict)
-                        else {}
-                    )
-                    data.append({
-                        "worker_id": h.worker_id,
-                        "state": h.state.value,
-                        "eu_budget": float(getattr(h, "eu_budget", 0.0)),
-                        "eu_consumed": float(getattr(h, "eu_consumed", 0.0)),
-                        "capabilities": list(getattr(h, "capabilities", [])),
-                        "governance_status": str(getattr(h, "governance_status", "") or "ACTIVE"),
-                        "control_plane": str(getattr(h, "control_plane", "")),
-                        "controller_node_id": str(getattr(h, "controller_node_id", "")),
-                        "last_governance_action": str(last_event.get("action", "")),
-                        "last_governance_reason": str(last_event.get("reason", "")),
-                    })
-            except (ValueError, TypeError, KeyError, AttributeError):
-                pass
-
-        # 2. CapabilityRegistry fallback
-        if not data:
-            try:
-                from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
-                registry = CapabilityRegistry()
-                for agent in registry.list_agents():
-                    if isinstance(agent, dict):
-                        data.append({
-                            "worker_id": agent.get("agent_id", "unknown"),
-                            "state": "ACTIVE",
-                            "eu_budget": 20.0,
-                            "eu_consumed": 0.0,
-                            "capabilities": agent.get("capabilities", []),
-                            "governance_status": "ACTIVE",
-                            "control_plane": "",
-                            "controller_node_id": "",
-                            "last_governance_action": "",
-                            "last_governance_reason": "",
-                        })
-            except ImportError:
-                pass
-
-        return {"status": "success", "data": data}
-
-    def _compat_swarm_governance_action(
-        self, params: dict[str, Any] | None
-    ) -> dict[str, Any]:
-        """Apply governance action to swarm workers."""
-        payload = params or {}
-        worker_id = str(payload.get("worker_id", "")).strip()
-        task_id = str(payload.get("task_id", "")).strip()
-        action = str(payload.get("action", "")).strip()
-        actor_id = str(payload.get("actor_id", "")).strip()
-        reason = str(payload.get("reason", "")).strip()
-
-        if (not worker_id and not task_id) or not action or not actor_id or not reason:
-            return {
-                "status": "error",
-                "message": "worker_id or task_id, action, actor_id, and reason are required",
-            }
-
-        swarm = getattr(self.agent_orchestrator, "_swarm_manager", None)
-        if swarm is None:
-            try:
-                from nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm import (
-                    get_lifecycle_manager,
-                )
-                swarm = get_lifecycle_manager()
-            except (ImportError, AttributeError, RuntimeError, TypeError, ValueError):
-                swarm = None
-
-        if swarm is None or not hasattr(swarm, "apply_governance_action"):
-            return {"status": "error", "message": "SwarmLifecycleManager unavailable"}
-
-        try:
-            if task_id and not worker_id:
-                # Resolve worker IDs from task
-                task_worker_ids = [
-                    str(record.get("worker_id", "")).strip()
-                    for record in self._compat_results_list().get("data", [])
-                    if str(record.get("task_id", "")).strip() == task_id
-                    and str(record.get("worker_id", "")).strip()
-                ]
-                deduped_task_worker_ids = sorted(dict.fromkeys(task_worker_ids))
-                active_worker_ids = {
-                    str(getattr(handle, "worker_id", "")).strip()
-                    for handle in getattr(swarm, "list_active", lambda: [])()
-                    if str(getattr(handle, "worker_id", "")).strip()
-                }
-                active_task_worker_ids = [
-                    w for w in deduped_task_worker_ids if w in active_worker_ids
-                ]
-                skipped_workers = [
-                    w for w in deduped_task_worker_ids if w not in active_worker_ids
-                ]
-                if not active_task_worker_ids:
-                    return {
-                        "status": "error",
-                        "message": f"No active workers found for task_id '{task_id}'",
-                    }
-
-                runtime_results = []
-                failed_workers = []
-                for runtime_worker_id in active_task_worker_ids:
-                    try:
-                        runtime_results.append(
-                            swarm.apply_governance_action(
-                                runtime_worker_id,
-                                action=action,
-                                actor_id=actor_id,
-                                reason=reason,
-                            )
-                        )
-                    except (KeyError, RuntimeError, TypeError, ValueError) as exc:
-                        failed_workers.append(
-                            {"worker_id": runtime_worker_id, "message": str(exc)}
-                        )
-                successful_workers = [
-                    str(item.get("worker_id", "")).strip()
-                    for item in runtime_results
-                    if str(item.get("worker_id", "")).strip()
-                ]
-                if not successful_workers:
-                    return {
-                        "status": "error",
-                        "message": f"Failed to apply governance action to active workers for task_id '{task_id}'",
-                    }
-                partial_failure = bool(skipped_workers or failed_workers)
-                last_success = runtime_results[-1]
-                return {
-                    "status": "success",
-                    "data": {
-                        "task_id": task_id,
-                        "target_scope": "task",
-                        "total_workers": len(deduped_task_worker_ids),
-                        "affected_count": len(successful_workers),
-                        "affected_workers": successful_workers,
-                        "skipped_workers": skipped_workers,
-                        "failed_workers": failed_workers,
-                        "partial_failure": partial_failure,
-                        "governance_status": last_success.get("governance_status", ""),
-                        "runtime_effect": "partial_failure" if partial_failure else last_success.get("runtime_effect", ""),
-                        "last_action": last_success.get("last_action", ""),
-                        "last_reason": last_success.get("last_reason", ""),
-                    },
-                }
-
-            result = swarm.apply_governance_action(
-                worker_id, action=action, actor_id=actor_id, reason=reason,
-            )
-        except (KeyError, RuntimeError, TypeError, ValueError) as exc:
-            return {"status": "error", "message": str(exc)}
-
-        return {"status": "success", "data": result, "eu_consumed": 0.0}
 
     # --- Agent tool call and energy recording (not moved to handlers) ---
 

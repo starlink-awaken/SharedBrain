@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Harvest Integration Bridge ≡ Test
+# 内涵 ≝ {Test, Harvest, Integration, Bridge}
+# 外延 ≝ {e | e ∈ D-KnowledgeIntegration ∧ implements(e, TestHarvestIntegrationBridge)}
+# 功能 ⊢ {Test_Harvest, Harvest_Integration, Integration_Init}
+# =============================================================================
+
 # ---
 # domain: D-KnowledgeIntegration
 # layer: test
@@ -5,7 +25,6 @@
 # ---
 """Tests for HarvestIntegrationBridge — real SQLite, no mocks."""
 
-from __future__ import annotations
 
 import json
 import sqlite3

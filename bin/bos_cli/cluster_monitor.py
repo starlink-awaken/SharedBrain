@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Cluster Monitor ≡ Monitor
+# 内涵 ≝ {Cluster, Monitor}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, ClusterMonitor)}
+# 功能 ⊢ {Cluster_Monitor, Init_Cluster, Validate_Monitor}
+# =============================================================================
+
 """
 ---
 Type: Tool
@@ -25,7 +45,6 @@ Authority: TRK-024-EVO
 - WebSocket/轮询实时更新
 """
 
-from __future__ import annotations
 
 import argparse
 import time

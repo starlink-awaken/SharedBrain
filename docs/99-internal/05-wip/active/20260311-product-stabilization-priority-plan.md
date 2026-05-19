@@ -28,8 +28,8 @@ Authority: docs/AGENTS.md
 
 This plan expands the priority order identified in:
 
-- [2026-03-11-product-user-gap-review.md](/Volumes/Model/Workspace/SharedBrain/docs/90-internal/governance/reports/2026-03-11-product-user-gap-review.md)
-- [tech-debt-tracker.md](/Volumes/Model/Workspace/SharedBrain/docs/25-implementation/milestones/tech-debt-tracker.md)
+- [2026-03-11-product-user-gap-review.md](../../../90-internal/governance/reports/2026-03-11-product-user-gap-review.md)
+- [tech-debt-tracker.md](../../../25-implementation/milestones/tech-debt-tracker.md)
 
 ## Priority Order
 

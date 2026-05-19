@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # @Council Transcript: The Coffee Longevity Conflict
 
 **Topic**: Reconciling contradictory facts on Coffee's impact on aging and telomeres.

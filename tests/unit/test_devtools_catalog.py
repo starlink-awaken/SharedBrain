@@ -25,10 +25,11 @@ Verifies that DEVTOOLS_CATALOG.md exists and has expected sections, and that
 key devtools scripts respond correctly to --help.
 """
 
-import importlib.util
 import subprocess
 import sys
 from pathlib import Path
+
+from tests.unit.bootstrap import load_module_from_path
 
 REPO_ROOT = Path(__file__).parents[2]
 CATALOG_PATH = REPO_ROOT / "docs" / "50-reference" / "52-devtools-catalog.md"
@@ -198,10 +199,7 @@ def test_generate_final_report_help_describes_purpose() -> None:
 def test_generate_final_report_uses_canonical_output_path() -> None:
     """generate_final_report.py should target the canonical lowercase report path."""
     script = DEVTOOLS_DIR / "audit/validation/generate_final_report.py"
-    spec = importlib.util.spec_from_file_location("generate_final_report", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_module_from_path("generate_final_report", script)
 
     report_path = module.get_report_output_path()
     assert report_path == REPO_ROOT / "docs" / "90-internal" / "final-migration-report.md"
@@ -210,10 +208,7 @@ def test_generate_final_report_uses_canonical_output_path() -> None:
 def test_generate_final_report_normalizes_external_db_location() -> None:
     """Machine-local DB roots should be rendered as canonical repo labels."""
     script = DEVTOOLS_DIR / "audit/validation/generate_final_report.py"
-    spec = importlib.util.spec_from_file_location("generate_final_report", script)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    module = load_module_from_path("generate_final_report", script)
 
     label = module.canonical_location_label(Path("/tmp/sharedbrain-report-db"), "data/db")
     assert label == "data/db"

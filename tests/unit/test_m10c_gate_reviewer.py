@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -10,10 +12,19 @@ Tags:
   - gate
   - ci
   - phase-10c
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M10c Gate Reviewer ≡ Test
+# 内涵 ≝ {Test, M10c, Gate, Reviewer}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM10cGateReviewer)}
+# 功能 ⊢ {Test_M10c, M10c_Gate, Gate_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from tests.unit.bootstrap import ensure_project_root_on_sys_path
 

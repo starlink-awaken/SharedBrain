@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -10,8 +12,16 @@ layer: test
 Summary: 'Enforce B-OS layer dependency rule: nucleus must not import organs at module level.'
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Layer Enforcement ≡ Test
+# 内涵 ≝ {Test, Layer, Enforcement}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestLayerEnforcement)}
+# 功能 ⊢ {Test_Layer, Layer_Enforcement, Enforcement_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import ast
 

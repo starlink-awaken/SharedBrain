@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -9,8 +11,16 @@ Summary: Conversation context management for multi-turn dialogue
 Authority: D-Intelligence/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Context Manager ≡ Manager
+# 内涵 ≝ {Context, Manager}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ContextManager)}
+# 功能 ⊢ {Context_Manager, Init_Context, Validate_Manager}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 import time

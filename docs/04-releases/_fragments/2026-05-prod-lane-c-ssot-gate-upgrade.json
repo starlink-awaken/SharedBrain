@@ -1,0 +1,7 @@
+{
+  "fragment_id": "prod-lane-c-ssot-gate-upgrade",
+  "category": "governance",
+  "change_type": "added",
+  "summary": "Add strict CI governance gates for release fragments and the maturity registry.",
+  "evidence": "tests/unit/scripts/test_governance_gate_scripts.py"
+}

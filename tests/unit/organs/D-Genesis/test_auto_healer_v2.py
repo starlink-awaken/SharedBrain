@@ -1,3 +1,22 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Auto Healer V2 ≡ Test
+# 内涵 ≝ {Test, Auto, Healer, V2}
+# 外延 ≝ {e | e ∈ D-Genesis ∧ implements(e, TestAutoHealerV2)}
+# 功能 ⊢ {Test_Auto, Auto_Healer, Healer_Init}
+# =============================================================================
+
+import os
 import sqlite3
 
 import pytest
@@ -14,6 +33,19 @@ def test_identify_related_tests():
 
     assert len(tests) >= 1
     # 现在支持 grep，应该能找到
+    assert any("test_metabolic_shield.py" in t for t in tests)
+
+
+def test_identify_related_tests_is_stable_when_cwd_changes(tmp_path):
+    healer = AutoHealer()
+    original_cwd = os.getcwd()
+    try:
+        os.chdir(tmp_path)
+        tests = healer._identify_related_tests("organs/D-Execution/organs/metabolic_monitor.py")
+    finally:
+        os.chdir(original_cwd)
+
+    assert len(tests) >= 1
     assert any("test_metabolic_shield.py" in t for t in tests)
 
 

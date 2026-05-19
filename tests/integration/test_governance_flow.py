@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Governance Flow ≡ Test
+# 内涵 ≝ {Test, Governance, Flow}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestGovernanceFlow)}
+# 功能 ⊢ {Test_Governance, Governance_Flow, Flow_Init}
+# =============================================================================
+
 """Integration test: end-to-end governance flow.
 
 Creates committee → deliberates item → records decision → ADR lifecycle.
 """
 
-from __future__ import annotations
 
 from organs.D_Governance.organs.collab_protocol import CollabProtocolRegistry
 from organs.D_Governance.organs.committee import Committee, CommitteeFactory

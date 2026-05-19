@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 """Emergency stop (kill switch) for D-Governance.
 
 ---
@@ -32,7 +43,6 @@ Usage::
     stop.resume(actor="@Prime")
 """
 
-from __future__ import annotations
 
 import logging
 import threading
@@ -40,7 +50,6 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -76,9 +85,9 @@ class StopEvent:
     timestamp: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     cancelled_actions: int = 0
     stopped_tasks: int = 0
-    metadata: dict[str, Any] = field(default_factory=dict)
+    metadata: dict[str, object] = field(default_factory=dict)
 
-    def to_dict(self) -> dict[str, Any]:
+    def to_dict(self) -> dict[str, object]:
         return {
             "id": self.id,
             "event_type": self.event_type,
@@ -143,8 +152,8 @@ class EmergencyStop(BaseMembrane):
         self._stop_reason: str | None = None
         self._stop_events: list[StopEvent] = []
         self._status = StopStatus.RUNNING
-        self._audit_trail: Any = None  # Lazy-loaded
-        self._approval_queue: Any = None  # Lazy-loaded
+        self._audit_trail: object = None  # Lazy-loaded
+        self._approval_queue: object = None  # Lazy-loaded
         self._scheduled_tasks: dict[str, bool] = {}  # task_id -> active
         self.status = "ACTIVE"
         _log.info("EmergencyStop initialised (singleton=%s)", self._instance is self)
@@ -153,7 +162,7 @@ class EmergencyStop(BaseMembrane):
     # Lazy loaders
     # ------------------------------------------------------------------
 
-    def _get_audit_trail(self) -> Any:
+    def _get_audit_trail(self) -> object:
         if self._audit_trail is None:
             try:
                 from organs.D_Governance.organs.audit.audit_trail import (
@@ -169,7 +178,7 @@ class EmergencyStop(BaseMembrane):
                 self._audit_trail = True
         return self._audit_trail if self._audit_trail is not True else None
 
-    def _get_approval_queue(self) -> Any:
+    def _get_approval_queue(self) -> object:
         if self._approval_queue is None:
             try:
                 from organs.D_Governance.organs.voting.approval_queue import ApprovalQueue
@@ -406,7 +415,7 @@ class EmergencyStop(BaseMembrane):
         with self._lock:
             return self._stopped
 
-    def get_status(self) -> dict[str, Any]:
+    def get_status(self) -> dict[str, object]:
         """Return the current emergency stop status."""
         with self._lock:
             return {

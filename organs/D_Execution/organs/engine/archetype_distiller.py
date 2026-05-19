@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 """
 ---
@@ -20,7 +22,6 @@ import logging
 import os
 import re
 from pathlib import Path
-from typing import Any
 
 import yaml
 
@@ -29,7 +30,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -59,12 +60,12 @@ _log = logging.getLogger(__name__)
 
 
 class ArchetypeDistiller(BaseMembrane):
-    def __init__(self, root_dir=None) -> None:
+    def __init__(self, root_dir: str | Path | None = None) -> None:
         super().__init__()
         self.root = Path(root_dir or os.environ.get("BOS_ROOT", os.getcwd()))
         self.archetype_base = self.root / "nucleus/Z-Spore/archetypes"
 
-    def distill(self, source_rel_path, target_cat):
+    def distill(self, source_rel_path: str, target_cat: str) -> bool:
         source_p = self.root / source_rel_path
         if not source_p.exists():
             _log.info("❌ [Distiller] 找不到源文件: {source_rel_path}")

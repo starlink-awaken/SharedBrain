@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Doctor ≡ Module
+# 内涵 ≝ {Doctor}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, Doctor)}
+# 功能 ⊢ {Init_Doctor, Execute_Doctor, Validate_Doctor}
+# =============================================================================
 
-from __future__ import annotations
+
 
 # bos doctor — System diagnostics command.
 import argparse

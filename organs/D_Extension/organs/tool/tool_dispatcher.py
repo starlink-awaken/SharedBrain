@@ -1,3 +1,14 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
 # ---
 # domain: D-Extension
 # layer: organ
@@ -8,7 +19,6 @@
 # authority: organs/D-Extension/AGENTS.md
 # created: "2026-03-01"
 # ---
-from __future__ import annotations
 
 import json
 import logging
@@ -18,7 +28,7 @@ import subprocess
 import sys
 from importlib import import_module
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import yaml
 
@@ -39,7 +49,13 @@ _log = logging.getLogger(__name__)
 _SHELL_METACHARACTERS: frozenset[str] = frozenset(";|&><$`\\!()")
 
 
-def _load_reshaper() -> Any:
+class _OutputReshaperProtocol(Protocol):
+    @staticmethod
+    def reshape(response: dict[str, object], final_cmd: str) -> dict[str, object]:
+        ...
+
+
+def _load_reshaper() -> type[_OutputReshaperProtocol]:
     module = import_module("organs.D_Harness.organs.validation.output_reshaper")
     return module.Reshaper
 
@@ -47,7 +63,7 @@ def _load_reshaper() -> Any:
 class ToolDispatcher(BaseMembrane):
     """工具调度器 - 管理所有 CLI 工具的调用"""
 
-    def __init__(self, archetype_dir: str = None):
+    def __init__(self, archetype_dir: str | None = None) -> None:
         """
         初始化工具调度器
 
@@ -171,7 +187,7 @@ class ToolDispatcher(BaseMembrane):
             sandbox_dir = params.get("_sandbox_dir") if params else None
 
             # 2. 进程限制 (Unix only)
-            def preexec_limits():
+            def preexec_limits() -> None:
                 import os
 
                 try:
@@ -262,7 +278,7 @@ class ToolDispatcher(BaseMembrane):
                 )
         return None
 
-    def _parse_output(self, stdout: str) -> Any:
+    def _parse_output(self, stdout: str) -> object:
         """尝试解析 JSON 输出，否则返回原始文本"""
         try:
             return json.loads(stdout)

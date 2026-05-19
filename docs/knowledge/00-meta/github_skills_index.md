@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # GitHub Skills & Agent Enhancement Repositories
 
 Collection of AI skill systems, agent enhancement tools, and personal AI infrastructure from GitHub.

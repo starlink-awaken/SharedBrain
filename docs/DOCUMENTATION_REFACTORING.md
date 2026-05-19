@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # 📦 文档重构记录
 
 **重构时间：** 2026-03-29  

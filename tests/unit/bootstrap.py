@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Tool
@@ -9,12 +11,22 @@ Summary: Shared import bootstrap helpers for standalone unit-test scripts.
 Authority: tests/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Bootstrap ≡ Module
+# 内涵 ≝ {Bootstrap}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, Bootstrap)}
+# 功能 ⊢ {Init_Bootstrap, Execute_Bootstrap, Validate_Bootstrap}
+# =============================================================================
 
-from __future__ import annotations
 
+
+import importlib.util
 import os
 import sys
 from pathlib import Path
+from types import ModuleType
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LEGACY_TEST_DOMAINS: tuple[str, ...] = ()
@@ -73,3 +85,15 @@ def ensure_legacy_test_paths_on_sys_path(
     for path in reversed(ordered_inputs):
         _move_path_to_front(path)
     return tuple(path.resolve() for path in ordered_inputs)
+
+
+def load_module_from_path(module_name: str, module_path: Path | str) -> ModuleType:
+    """Load a Python module from a file path using shared bootstrap import hygiene."""
+    resolved_path = Path(module_path).resolve()
+    spec = importlib.util.spec_from_file_location(module_name, resolved_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Cannot load module {module_name} from {resolved_path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[module_name] = module
+    spec.loader.exec_module(module)
+    return module

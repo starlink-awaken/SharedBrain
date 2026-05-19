@@ -1,3 +1,21 @@
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Self Healing Engine ≡ Engine
+# 内涵 ≝ {Self, Healing, Engine}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SelfHealingEngine)}
+# 功能 ⊢ {Self_Healing, Healing_Engine, Engine_Init}
+# =============================================================================
+
 # ---
 # domain: D-Genesis
 # layer: organ
@@ -102,7 +120,7 @@ class HealingKnowledgeGraph:
     Maps symptoms to root causes to solutions
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.symptom_to_cause: dict[str, list[tuple[str, float]]] = {
             "high_cpu": [
                 ("memory_leak", 0.8),
@@ -175,7 +193,7 @@ class HealingKnowledgeGraph:
 class AnomalyDetector:
     """Multi-layer anomaly detection"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.thresholds = {
             "cpu_usage": {"warning": 70, "critical": 90},
             "memory_usage": {"warning": 80, "critical": 95},
@@ -251,7 +269,7 @@ class AnomalyDetector:
 class RepairExecutor:
     """Automated repair action executor"""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.repair_handlers: dict[RepairAction, Callable] = {
             RepairAction.RESTART_SERVICE: self._restart_service,
             RepairAction.SCALE_UP: self._scale_up,
@@ -374,7 +392,7 @@ class SelfHealingEngine(BaseMembrane):
     - Repair validation
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         metadata_path = "organs/D-Genesis/organs/self_healing_engine.py"
         super().__init__(metadata_path=metadata_path)
 
@@ -508,7 +526,7 @@ class SelfHealingEngine(BaseMembrane):
 # ============== Test ==============
 
 
-async def test_self_healing():
+async def test_self_healing() -> None:
     """Test self-healing engine"""
     print("Testing Self-Healing Engine...")
 

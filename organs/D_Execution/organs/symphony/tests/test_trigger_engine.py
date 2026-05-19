@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: test
@@ -10,7 +12,6 @@ Authority: organs/D-Execution/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -22,6 +23,7 @@ from __future__ import annotations
 # =============================================================================
 import asyncio
 import logging
+from typing import Never
 
 import pytest
 
@@ -43,14 +45,14 @@ _log = logging.getLogger(__name__)
 class TestTriggerEngineInitialization:
     """测试 TriggerEngine 初始化"""
 
-    def test_initial_state(self):
+    def test_initial_state(self) -> None:
         """测试初始状态"""
         engine = TriggerEngine()
         assert len(engine.get_all_triggers()) == 0
         assert len(engine.get_history()) == 0
         assert engine.get_status()["is_running"] is False
 
-    def test_initial_with_stage_manager(self):
+    def test_initial_with_stage_manager(self) -> None:
         """测试带阶段管理器初始化"""
         manager = StageManager()
         engine = TriggerEngine(stage_manager=manager)
@@ -61,7 +63,7 @@ class TestTriggerEngineInitialization:
 class TestTriggerEngineRegistration:
     """测试触发器注册"""
 
-    def test_register_trigger(self):
+    def test_register_trigger(self) -> None:
         """测试注册触发器"""
         engine = TriggerEngine()
         trigger = Trigger(
@@ -77,7 +79,7 @@ class TestTriggerEngineRegistration:
         assert len(engine.get_all_triggers()) == 1
         assert engine.get_trigger("test_trigger") is trigger
 
-    def test_unregister_trigger(self):
+    def test_unregister_trigger(self) -> None:
         """测试注销触发器"""
         engine = TriggerEngine()
         trigger = Trigger(
@@ -94,7 +96,7 @@ class TestTriggerEngineRegistration:
         assert len(engine.get_all_triggers()) == 0
         assert engine.get_trigger("test_trigger") is None
 
-    def test_enable_disable_trigger(self):
+    def test_enable_disable_trigger(self) -> None:
         """测试启用/禁用触发器"""
         engine = TriggerEngine()
         trigger = Trigger(
@@ -122,12 +124,12 @@ class TestTriggerEngineRegistration:
 class TestTriggerEngineEvaluation:
     """测试触发器评估"""
 
-    def test_evaluate_and_trigger_success(self):
+    def test_evaluate_and_trigger_success(self) -> None:
         """测试评估并触发（成功）"""
         engine = TriggerEngine()
         triggered_results = []
 
-        def action():
+        def action() -> str:
             triggered_results.append("triggered")
             return "action_result"
 
@@ -149,7 +151,7 @@ class TestTriggerEngineEvaluation:
         assert results[0].action_result == "action_result"
         assert len(triggered_results) == 1
 
-    def test_evaluate_and_trigger_failure(self):
+    def test_evaluate_and_trigger_failure(self) -> None:
         """测试评估并触发（失败）"""
         engine = TriggerEngine()
 
@@ -169,7 +171,7 @@ class TestTriggerEngineEvaluation:
         assert len(results) == 1
         assert results[0].triggered is False
 
-    def test_evaluate_and_trigger_priority_order(self):
+    def test_evaluate_and_trigger_priority_order(self) -> None:
         """测试优先级顺序"""
         engine = TriggerEngine()
         execution_order = []
@@ -200,7 +202,7 @@ class TestTriggerEngineEvaluation:
         # 高优先级先执行
         assert execution_order == ["high", "low"]
 
-    def test_evaluate_and_trigger_disabled(self):
+    def test_evaluate_and_trigger_disabled(self) -> None:
         """测试禁用的触发器不执行"""
         engine = TriggerEngine()
 
@@ -218,11 +220,11 @@ class TestTriggerEngineEvaluation:
 
         assert len(results) == 0
 
-    def test_evaluate_and_trigger_error_handling(self):
+    def test_evaluate_and_trigger_error_handling(self) -> None:
         """测试错误处理"""
         engine = TriggerEngine()
 
-        def failing_action():
+        def failing_action() -> Never:
             raise Exception("Action failed")
 
         trigger = Trigger(
@@ -244,7 +246,7 @@ class TestTriggerEngineEvaluation:
 class TestTriggerEngineHistory:
     """测试历史记录"""
 
-    def test_history_recording(self):
+    def test_history_recording(self) -> None:
         """测试历史记录"""
         engine = TriggerEngine()
 
@@ -263,7 +265,7 @@ class TestTriggerEngineHistory:
         history = engine.get_history()
         assert len(history) == 2
 
-    def test_clear_history(self):
+    def test_clear_history(self) -> None:
         """测试清除历史"""
         engine = TriggerEngine()
 
@@ -285,7 +287,7 @@ class TestTriggerEngineHistory:
 class TestTriggerEngineStatus:
     """测试状态查询"""
 
-    def test_get_status(self):
+    def test_get_status(self) -> None:
         """测试获取状态"""
         engine = TriggerEngine()
 
@@ -322,7 +324,7 @@ class TestTriggerEngineStatus:
 class TestDefaultTriggers:
     """测试默认触发器"""
 
-    def test_create_default_triggers(self):
+    def test_create_default_triggers(self) -> None:
         """测试创建默认触发器"""
         manager = StageManager()
 
@@ -334,7 +336,7 @@ class TestDefaultTriggers:
         assert triggers[2].id == "implementation_to_polishing"
         assert triggers[3].id == "polishing_to_complete"
 
-    def test_setup_trigger_engine(self):
+    def test_setup_trigger_engine(self) -> None:
         """测试设置触发器引擎"""
         manager = StageManager()
 
@@ -347,7 +349,7 @@ class TestDefaultTriggers:
 class TestTriggerEngineWithStageManager:
     """测试触发器引擎与阶段管理器集成"""
 
-    def test_auto_transition_anchoring_to_scaffolding(self):
+    def test_auto_transition_anchoring_to_scaffolding(self) -> None:
         """测试自动转换 ANCHORING -> SCAFFOLDING"""
         manager = StageManager()
         engine = TriggerEngine(stage_manager=manager)
@@ -374,7 +376,7 @@ class TestTriggerEngineWithStageManager:
         assert len(triggered) >= 1
         assert manager.get_current_stage() == SymphonyStage.SCAFFOLDING
 
-    def test_auto_transition_full_lifecycle(self):
+    def test_auto_transition_full_lifecycle(self) -> None:
         """测试完整生命周期自动转换"""
         manager = StageManager()
         engine = TriggerEngine(stage_manager=manager)
@@ -415,7 +417,7 @@ class TestTriggerEngineAsync:
     """测试异步监控"""
 
     @pytest.mark.asyncio
-    async def test_start_monitoring(self):
+    async def test_start_monitoring(self) -> None:
         """测试启动监控"""
         engine = TriggerEngine()
         trigger_count = []
@@ -443,7 +445,7 @@ class TestTriggerEngineAsync:
         assert len(trigger_count) >= 2
 
     @pytest.mark.asyncio
-    async def test_stop_monitoring(self):
+    async def test_stop_monitoring(self) -> None:
         """测试停止监控"""
         engine = TriggerEngine()
 

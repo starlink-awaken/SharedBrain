@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
@@ -5,10 +7,19 @@ Status: ACTIVE
 Version: 1.0.0
 Layer: L3
 Summary: Vision Execution Manager for ArterialOrchestrator
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Vision Executor ≡ Module
+# 内涵 ≝ {Vision, Executor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, VisionExecutor)}
+# 功能 ⊢ {Vision_Executor, Init_Vision, Validate_Executor}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import logging
 from typing import Any
@@ -20,7 +31,7 @@ _log = logging.getLogger(__name__)
 class VisionExecutor:
     """Handles vision reception, check-pointing, and state validation."""
 
-    def __init__(self, store: Any, db_path: str) -> None:
+    def __init__(self, store: object, db_path: str) -> None:
         self._manager = VisionManager(store, db_path)
 
     def receive(self, content: str) -> str:
@@ -29,7 +40,7 @@ class VisionExecutor:
     def checkpoint(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
         self._manager.checkpoint_vision(vision_id, phase, context)
 
-    async def rollback(self, vision_id: str, to_phase: str = "Anchoring") -> Any:
+    async def rollback(self, vision_id: str, to_phase: str = "Anchoring") -> bool:
         return await self._manager.perform_rollback(vision_id, to_phase)
 
     def get_status(self) -> dict[str, Any]:

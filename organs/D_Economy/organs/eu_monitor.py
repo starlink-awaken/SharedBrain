@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -8,7 +10,6 @@ Authority: organs/D-Economy/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -22,6 +23,7 @@ import logging
 import os
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 try:
@@ -61,7 +63,7 @@ class EUMonitor(BaseMembrane):
     LOW_BALANCE_THRESHOLD: float = float(os.environ.get("BOS_EU_LOW_THRESHOLD", "100"))
     CHECK_INTERVAL: float = float(os.environ.get("BOS_EU_CHECK_INTERVAL", "30"))
 
-    def __init__(self, ledger) -> None:
+    def __init__(self, ledger: object) -> None:
         """Initialise the monitor.
 
         Args:
@@ -73,14 +75,14 @@ class EUMonitor(BaseMembrane):
         super().__init__(metadata_path="D-Economy/organs/eu_monitor.py")
         self._ledger = ledger
         self._alerts: list[EUAlert] = []
-        self._alert_callbacks: list = []
+        self._alert_callbacks: list[Callable[[EUAlert], None]] = []
         self._running = False
         self._thread: threading.Thread | None = None
         self._lock = threading.Lock()
 
     # ── Public API ────────────────────────────────────────────────────────────
 
-    def register_alert_callback(self, callback) -> None:
+    def register_alert_callback(self, callback: Callable[[EUAlert], None]) -> None:
         """Register a callable invoked whenever an alert fires.
 
         Args:

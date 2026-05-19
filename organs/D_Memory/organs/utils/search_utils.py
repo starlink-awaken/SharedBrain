@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Infrastructure
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Sage'
 Layer: L3
 Summary: 'MonteCarloSampler: Importance sampling and ROI identification for knowledge retrieval.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Search Utils ≡ Module
+# 内涵 ≝ {Search, Utils}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SearchUtils)}
+# 功能 ⊢ {Search_Utils, Init_Search, Validate_Utils}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import math
 import random

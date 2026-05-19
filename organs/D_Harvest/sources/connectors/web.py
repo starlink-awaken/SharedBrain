@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Web ≡ Module
+# 内涵 ≝ {Web}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Web)}
+# 功能 ⊢ {Init_Web, Execute_Web, Validate_Web}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 Web Source Connector - Fetches content from web URLs
@@ -106,7 +125,7 @@ class WebSourceConfig:
 class WebSourceConnector(ISourceConnector):
     """Fetches web content with adaptive error handling"""
 
-    def __init__(self, config: WebSourceConfig):
+    def __init__(self, config: WebSourceConfig) -> None:
         self.config = config
 
     async def fetch(self) -> RawContent:

@@ -14,6 +14,15 @@ Tags:
 Authority: docs/phase4_99percent_iteration/01_llm_integration.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Assistant Cmd ≡ Module
+# 内涵 ≝ {Assistant, Cmd}
+# 外延 ≝ {e | e ∈ Bin ∧ implements(e, AssistantCmd)}
+# 功能 ⊢ {Assistant_Cmd, Init_Assistant, Validate_Cmd}
+# =============================================================================
+
 
 # B-OS Intelligent Assistant CLI Module
 #

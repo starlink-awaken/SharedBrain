@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Trace Integrator ≡ Module
+# 内涵 ≝ {Trace, Integrator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TraceIntegrator)}
+# 功能 ⊢ {Trace_Integrator, Init_Trace, Validate_Integrator}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -30,7 +50,6 @@ Wire-in pattern (uri_router.py):
             _trace_integrator.on_request_end(trace, error is None, error)
 """
 
-from __future__ import annotations
 
 import time
 import uuid
@@ -45,7 +64,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Service
@@ -9,8 +11,16 @@ Summary: "ContextSandbox stores large execution traces outside the active prompt
 Authority: AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Context Sandbox ≡ Module
+# 内涵 ≝ {Context, Sandbox}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, ContextSandbox)}
+# 功能 ⊢ {Context_Sandbox, Init_Context, Validate_Sandbox}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import hashlib
 import logging
@@ -38,7 +48,7 @@ class ContextSandbox(BaseMembrane):
     and index snippets for the Agent to retrieve on-demand.
     """
 
-    def __init__(self, sandbox_root: Path | None = None):
+    def __init__(self, sandbox_root: Path | None = None) -> None:
         super().__init__()
         if sandbox_root is None:
             from organs.D_Memory.organs.config import BosConfig

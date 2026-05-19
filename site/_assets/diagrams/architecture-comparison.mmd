@@ -1,0 +1,49 @@
+flowchart TB
+    subgraph "Traditional Monolithic"
+        M1[Frontend]
+        M2[Backend API]
+        M3[Database]
+        
+        M1 --> M2
+        M2 --> M3
+    end
+    
+    subgraph "B-OS Microkernel"
+        direction TB
+        
+        U[User]
+        
+        subgraph "Core"
+            Router[BOS-URI Router]
+            Bus[Symphony Bus]
+        end
+        
+        subgraph "Organs"
+            O1[D-Execution]
+            O2[D-Memory]
+            O3[D-Economy]
+            O4[D-Immunity]
+        end
+        
+        subgraph "Storage"
+            S1[(FactGraph)]
+            S2[(Database)]
+        end
+        
+        U --> Router
+        Router --> Bus
+        Bus --> O1
+        Bus --> O2
+        Bus --> O3
+        Bus --> O4
+        
+        O1 --> S1
+        O2 --> S2
+    end
+    
+    subgraph "Benefits"
+        B1[✅ Modular]
+        B2[✅ Scalable]
+        B3[✅ Resilient]
+        B4[✅ Extensible]
+    end

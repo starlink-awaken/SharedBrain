@@ -1,28 +1,41 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Generate Phase6 Release Plan ≡ Test
+# 内涵 ≝ {Test, Generate, Phase6, Release, Plan}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestGeneratePhase6ReleasePlan)}
+# 功能 ⊢ {Test_Generate, Generate_Phase6, Phase6_Init}
+# =============================================================================
+
 # ---
 # domain: tests
 # layer: unit
 # status: active
 # ---
-from __future__ import annotations
 
-import importlib.util
 import json
 import sys
 from pathlib import Path
+
+from tests.unit.bootstrap import load_module_from_path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 MODULE_PATH = PROJECT_ROOT / "scripts/generate_phase6_release_plan.py"
 
 
 def _load_module():
-    module_name = "generate_phase6_release_plan_under_test"
-    spec = importlib.util.spec_from_file_location(module_name, MODULE_PATH)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[module_name] = module
-    spec.loader.exec_module(module)
-    return module
+    return load_module_from_path("generate_phase6_release_plan_under_test", MODULE_PATH)
 
 
 def _write_json(path: Path, payload: dict) -> None:

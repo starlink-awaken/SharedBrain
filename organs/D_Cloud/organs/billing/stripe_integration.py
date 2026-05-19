@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Stripe Integration ≡ Module
+# 内涵 ≝ {Stripe, Integration}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, StripeIntegration)}
+# 功能 ⊢ {Stripe_Integration, Init_Stripe, Validate_Integration}
+# =============================================================================
+
 """
 ---
 Type: StripeIntegration
@@ -15,13 +35,47 @@ Stripe支付集成模块
 封装Stripe API，提供客户管理、订阅管理、支付处理功能
 """
 
-from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Protocol
+
+
+class StripePriceProtocol(Protocol):
+    id: str
+
+
+class StripeItemProtocol(Protocol):
+    price: StripePriceProtocol
+    quantity: int
+
+
+class StripeItemsProtocol(Protocol):
+    data: Sequence[StripeItemProtocol]
+
+
+class StripeSubscriptionProtocol(Protocol):
+    id: str
+    customer: str
+    status: str
+    current_period_start: int
+    current_period_end: int
+    items: StripeItemsProtocol
+    cancel_at_period_end: bool
+
+
+class StripeInvoiceProtocol(Protocol):
+    id: str
+    customer: str
+    subscription: str | None
+    amount_due: int
+    amount_paid: int
+    status: str
+    created: int
+    invoice_pdf: str | None
 
 
 @dataclass
@@ -73,7 +127,7 @@ class StripeClient:
         "enterprise": "price_enterprise_monthly",
     }
 
-    def __init__(self, api_key: str | None = None):
+    def __init__(self, api_key: str | None = None) -> None:
         """初始化Stripe客户端
 
         Args:
@@ -281,7 +335,7 @@ class StripeClient:
 
     # ==================== 工具方法 ====================
 
-    def _parse_subscription(self, subscription) -> StripeSubscription:
+    def _parse_subscription(self, subscription: StripeSubscriptionProtocol) -> StripeSubscription:
         """解析Stripe订阅对象"""
         return StripeSubscription(
             subscription_id=subscription.id,
@@ -294,7 +348,7 @@ class StripeClient:
             cancel_at_period_end=subscription.cancel_at_period_end
         )
 
-    def _parse_invoice(self, invoice) -> StripeInvoice:
+    def _parse_invoice(self, invoice: StripeInvoiceProtocol) -> StripeInvoice:
         """解析Stripe发票对象"""
         return StripeInvoice(
             invoice_id=invoice.id,

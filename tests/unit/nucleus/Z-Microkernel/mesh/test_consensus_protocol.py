@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Consensus Protocol ≡ Test
+# 内涵 ≝ {Test, Consensus, Protocol}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestConsensusProtocol)}
+# 功能 ⊢ {Test_Consensus, Consensus_Protocol, Protocol_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: test
 # status: active
 # ---
-from __future__ import annotations
 
 import time
 

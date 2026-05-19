@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
 
-from __future__ import annotations
 
 import logging
 import os
@@ -79,27 +81,27 @@ except (ModuleNotFoundError, ImportError):
     class BaseMembrane:  # type: ignore[no-redef]
         """Minimal stub used when the nucleus is not present."""
 
-        def __init__(self, metadata_path: str = "unknown"):
+        def __init__(self, metadata_path: str = "unknown") -> None:
             self.metadata_path = metadata_path
             self.organ_name = metadata_path.split("/")[-1].replace(".py", "")
             self.organ_id = "stub-id"
             self._status = "active"
 
-        def initialize(self):
+        def initialize(self) -> None:
             self._status = "active"
 
-        def shutdown(self):
+        def shutdown(self) -> None:
             self._status = "inactive"
 
-        def call(self, *a, **kw):
+        def call(self, *a: object, **kw: object) -> dict[str, object]:
             return {}
 
         @property
-        def status(self):
+        def status(self) -> str:
             return getattr(self, "_status", "inactive")
 
         @status.setter
-        def status(self, v):
+        def status(self, v: str) -> None:
             self._status = v
 
 
@@ -122,7 +124,7 @@ class HarnessController(BaseMembrane):
         snapshot_base_dir: str | None = None,
         enable_metrics: bool = True,
         enable_logging: bool = True,
-    ):
+    ) -> None:
         """
         初始化 Harness 控制器
 
@@ -553,32 +555,32 @@ def call_tool(
     tool_id: str,
     action: str,
     params: dict[str, Any] | None = None,
-    **kwargs,
+    **kwargs: object,
 ) -> dict[str, Any]:
     """便捷函数: 调用工具"""
     controller = get_harness_controller()
     return controller.call_tool(tool_id, action, params, **kwargs)
 
 
-def create_snapshot(source_path: str, **kwargs) -> SnapshotInfo:
+def create_snapshot(source_path: str, **kwargs: object) -> SnapshotInfo:
     """便捷函数: 创建快照"""
     controller = get_harness_controller()
     return controller.create_snapshot(source_path, **kwargs)
 
 
-def rollback(snapshot_id: str, **kwargs) -> dict[str, Any]:
+def rollback(snapshot_id: str, **kwargs: object) -> dict[str, Any]:
     """便捷函数: 回滚"""
     controller = get_harness_controller()
     return controller.rollback(snapshot_id, **kwargs)
 
 
-def validate_model(model_path: str, model_id: str, **kwargs) -> ValidationResult:
+def validate_model(model_path: str, model_id: str, **kwargs: object) -> ValidationResult:
     """便捷函数: 验证模型"""
     controller = get_harness_controller()
     return controller.validate_model(model_path, model_id, **kwargs)
 
 
-def reshape_output(output: str, **kwargs) -> ReshapeResult:
+def reshape_output(output: str, **kwargs: object) -> ReshapeResult:
     """便捷函数: 整形输出"""
     controller = get_harness_controller()
     return controller.reshape_output(output, **kwargs)

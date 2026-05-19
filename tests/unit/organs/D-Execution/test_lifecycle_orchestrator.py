@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Lifecycle Orchestrator ≡ Test
+# 内涵 ≝ {Test, Lifecycle, Orchestrator}
+# 外延 ≝ {e | e ∈ D-Execution ∧ implements(e, TestLifecycleOrchestrator)}
+# 功能 ⊢ {Test_Lifecycle, Lifecycle_Orchestrator, Orchestrator_Init}
+# =============================================================================
+
 """
 ---
 Type: TestModule
@@ -8,7 +28,6 @@ Domain: D-Execution
 LifecycleOrchestrator — end-to-end lifecycle chain tests.
 """
 
-from __future__ import annotations
 
 import threading
 from pathlib import Path

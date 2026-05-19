@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track: Leviathan Command Center (TRK-035-COMMAND_CENTER)
 
 ## Overview

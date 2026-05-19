@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Tcp Federation Transport ≡ Module
+# 内涵 ≝ {Tcp, Federation, Transport}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TcpFederationTransport)}
+# 功能 ⊢ {Tcp_Federation, Federation_Transport, Transport_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Microkernel
 # layer: protocol
 # status: active
 # ---
-from __future__ import annotations
 
 import json
 import logging

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Web Connector ≡ Test
+# 内涵 ≝ {Test, Web, Connector}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, TestWebConnector)}
+# 功能 ⊢ {Test_Web, Web_Connector, Connector_Init}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: test
 # ---
-from __future__ import annotations
 
 """
 Integration tests for D-Harvest components
@@ -20,7 +39,7 @@ from organs.D_Harvest.extractors.html_extractor import ExtractionConfig, HtmlCon
 from organs.D_Harvest.sources.connectors.web import WebSourceConfig, WebSourceConnector
 
 
-async def test_end_to_end_harvest():
+async def test_end_to_end_harvest() -> bool:
     """Test complete harvest cycle: fetch + extract"""
 
     # Test URL - use a reliable, simple page
@@ -68,7 +87,7 @@ async def test_end_to_end_harvest():
     return True
 
 
-async def test_quality_gate():
+async def test_quality_gate() -> bool:
     """Test quality gate validation"""
     from organs.D_Harvest.quality.gate import QualityGate
 
@@ -100,7 +119,7 @@ async def test_quality_gate():
     return True
 
 
-async def main():
+async def main() -> int:
     """Run all tests"""
     print("=" * 60)
     print("🧪 D-Harvest Integration Tests")

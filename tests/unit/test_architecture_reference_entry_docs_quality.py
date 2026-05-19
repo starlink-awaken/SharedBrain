@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -9,8 +11,16 @@ Summary: Guardrails for high-value architecture and reference entry documents.
 Authority: docs/AGENTS.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Architecture Reference Entry Docs Quality ≡ Test
+# 内涵 ≝ {Test, Architecture, Reference, Entry, Docs, Quality}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestArchitectureReferenceEntryDocsQuality)}
+# 功能 ⊢ {Test_Architecture, Architecture_Reference, Reference_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

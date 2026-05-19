@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Track system_showcase_20260325 Context
 
 - [Specification](./spec.md)

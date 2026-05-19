@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -7,8 +9,16 @@ Authority: bin/AGENTS.md
 Layer: L3
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Ask Router ≡ Test
+# 内涵 ≝ {Test, Ask, Router}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestAskRouter)}
+# 功能 ⊢ {Test_Ask, Ask_Router, Router_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from bin.bos_cli.ask import NLRouter
 

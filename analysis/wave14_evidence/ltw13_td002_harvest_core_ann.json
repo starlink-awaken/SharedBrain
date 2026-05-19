@@ -1,0 +1,79 @@
+{
+  "task_id": "TD-002",
+  "lane": "LTW13 lane C",
+  "scope": "annotation-only, behavior-preserving ANN cleanup",
+  "targets": [
+    "organs/D_Harvest/tests/test_factgraph_importer.py",
+    "organs/D_Harvest/tests/test_e2e_harvest.py",
+    "organs/D_Harvest/tests/integration/test_cognitive_integration.py",
+    "organs/D_Harvest/cli.py",
+    "organs/D_Harvest/tests/test_knowledge_transformer.py",
+    "organs/D_Harvest/monitoring/metrics.py"
+  ],
+  "per_file_counts": {
+    "organs/D_Harvest/tests/test_factgraph_importer.py": {
+      "before_ann": 25,
+      "after_ann": 0,
+      "delta": -25
+    },
+    "organs/D_Harvest/tests/test_e2e_harvest.py": {
+      "before_ann": 16,
+      "after_ann": 0,
+      "delta": -16
+    },
+    "organs/D_Harvest/tests/integration/test_cognitive_integration.py": {
+      "before_ann": 15,
+      "after_ann": 0,
+      "delta": -15
+    },
+    "organs/D_Harvest/cli.py": {
+      "before_ann": 14,
+      "after_ann": 0,
+      "delta": -14
+    },
+    "organs/D_Harvest/tests/test_knowledge_transformer.py": {
+      "before_ann": 14,
+      "after_ann": 0,
+      "delta": -14
+    },
+    "organs/D_Harvest/monitoring/metrics.py": {
+      "before_ann": 12,
+      "after_ann": 0,
+      "delta": -12
+    }
+  },
+  "totals": {
+    "before_ann": 96,
+    "after_ann": 0,
+    "delta": -96
+  },
+  "changed_files": [
+    "organs/D_Harvest/tests/test_factgraph_importer.py",
+    "organs/D_Harvest/tests/test_e2e_harvest.py",
+    "organs/D_Harvest/tests/integration/test_cognitive_integration.py",
+    "organs/D_Harvest/cli.py",
+    "organs/D_Harvest/tests/test_knowledge_transformer.py",
+    "organs/D_Harvest/monitoring/metrics.py"
+  ],
+  "commands": [
+    {
+      "command": "python3 -m ruff check --select ANN --output-format json <targets>",
+      "result": "baseline gathered via parsed JSON; total ANN=96"
+    },
+    {
+      "command": "python3 -m ruff check --select ANN --output-format json <targets>",
+      "result": "pass; total ANN=0"
+    },
+    {
+      "command": "python3 -m ruff check <targets>",
+      "result": "pass; all checks passed"
+    },
+    {
+      "command": "python3 -m pytest -q organs/D_Harvest/tests/test_factgraph_importer.py organs/D_Harvest/tests/test_e2e_harvest.py organs/D_Harvest/tests/integration/test_cognitive_integration.py organs/D_Harvest/tests/test_knowledge_transformer.py",
+      "result": "pass; 18 passed, 6 xfailed (pre-existing xfail markers)"
+    }
+  ],
+  "blockers": [
+    "t-lsp_diagnostics unavailable in this session: LSP server exited (code 1)"
+  ]
+}

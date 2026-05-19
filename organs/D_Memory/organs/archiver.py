@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Engine
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: Memory Archiver - migrates consolidated hot memory to cold Git-based storage.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Archiver ≡ Module
+# 内涵 ≝ {Archiver}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, Archiver)}
+# 功能 ⊢ {Init_Archiver, Execute_Archiver, Validate_Archiver}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import json
 import logging
@@ -25,7 +36,7 @@ _log = logging.getLogger(__name__)
 class MemoryArchiver:
     """记忆归档器：将已固化的热数据迁移至冷存储（本地文件 + Git）。"""
 
-    def __init__(self, graph=None):
+    def __init__(self, graph: object | None = None) -> None:
         self.graph = graph or get_graph()
         root = os.environ.get("BOS_ROOT", os.getcwd())
         self.archive_dir = os.path.join(root, "organs", "D-Memory", "data", "archive")
@@ -69,7 +80,7 @@ class MemoryArchiver:
         _log.info(f"✅ [D-Memory-Archiver] Archived {len(to_archive)} facts to {archive_path}")
         return len(to_archive)
 
-    def _git_commit(self, filepath: str):
+    def _git_commit(self, filepath: str) -> None:
         """将归档文件提交至 Git。"""
         try:
             # 仅在 git 仓库环境下执行

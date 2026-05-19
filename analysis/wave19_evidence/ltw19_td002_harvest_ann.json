@@ -1,0 +1,45 @@
+{
+  "lane": "LTW19-C",
+  "domain": "D_Harvest",
+  "baseline_ann": 171,
+  "final_ann": 106,
+  "reduced": 65,
+  "changed_files": [
+    "organs/D_Harvest/observability/metrics_collector.py",
+    "organs/D_Harvest/tests/dynamic_test.py",
+    "organs/D_Harvest/tests/standalone_test.py",
+    "organs/D_Harvest/tests/test_knowledge_store.py",
+    "organs/D_Harvest/tests/test_quality_gate_integration.py",
+    "organs/D_Harvest/tests/test_quality_integration.py",
+    "organs/D_Harvest/extractors/api_extractor.py",
+    "organs/D_Harvest/integration/events.py",
+    "organs/D_Harvest/organs/factgraph_importer.py",
+    "organs/D_Harvest/sources/connectors/api.py",
+    "organs/D_Harvest/utils/concurrent.py",
+    "organs/D_Harvest/utils/deduplicator.py",
+    "organs/D_Harvest/utils/error_classifier.py",
+    "organs/D_Harvest/utils/retry.py",
+    "organs/D_Harvest/integration/auto_patch.py",
+    "organs/D_Harvest/integration/subscribers/factgraph_subscriber.py",
+    "organs/D_Harvest/integration/vector_sync.py",
+    "organs/D_Harvest/scheduler/integration.py",
+    "organs/D_Harvest/search/bm25_searcher.py",
+    "organs/D_Harvest/sources/registry.py",
+    "organs/D_Harvest/tests/test_api_connector.py",
+    "organs/D_Harvest/utils/rate_limiter.py"
+  ],
+  "commands": [
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json",
+    ".venv/bin/ruff check organs/D_Harvest/observability/metrics_collector.py organs/D_Harvest/tests/dynamic_test.py organs/D_Harvest/tests/standalone_test.py organs/D_Harvest/tests/test_knowledge_store.py organs/D_Harvest/tests/test_quality_gate_integration.py organs/D_Harvest/tests/test_quality_integration.py organs/D_Harvest/extractors/api_extractor.py organs/D_Harvest/integration/events.py organs/D_Harvest/organs/factgraph_importer.py organs/D_Harvest/sources/connectors/api.py organs/D_Harvest/utils/concurrent.py organs/D_Harvest/utils/deduplicator.py organs/D_Harvest/utils/error_classifier.py organs/D_Harvest/utils/retry.py --select ANN --fix --unsafe-fixes",
+    ".venv/bin/ruff check organs/D_Harvest/observability/metrics_collector.py organs/D_Harvest/integration/auto_patch.py organs/D_Harvest/integration/subscribers/factgraph_subscriber.py organs/D_Harvest/integration/vector_sync.py organs/D_Harvest/organs/factgraph_importer.py organs/D_Harvest/scheduler/integration.py organs/D_Harvest/search/bm25_searcher.py organs/D_Harvest/sources/registry.py organs/D_Harvest/tests/dynamic_test.py organs/D_Harvest/tests/standalone_test.py organs/D_Harvest/tests/test_api_connector.py organs/D_Harvest/tests/test_quality_integration.py organs/D_Harvest/utils/rate_limiter.py --select ANN --fix --unsafe-fixes",
+    ".venv/bin/ruff check organs/D_Harvest/utils/retry.py --select ANN",
+    ".venv/bin/pytest organs/D_Harvest/tests/test_source_lock.py -q",
+    "PYTHONPATH=/Volumes/Workspace/SharedBrain .venv/bin/pytest organs/D_Harvest/tests/test_source_lock.py -q",
+    ".venv/bin/ruff check organs/D_Harvest --select ANN --output-format json"
+  ],
+  "notes": [
+    "All edits were restricted to annotation-only changes under organs/D_Harvest.",
+    "Focused pytest required PYTHONPATH to include repository root for tests.unit.bootstrap imports.",
+    "ANN count reduced by 65 (171 -> 106), with highest-density files partially remediated in this lane."
+  ]
+}

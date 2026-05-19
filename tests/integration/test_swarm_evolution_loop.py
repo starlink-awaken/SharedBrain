@@ -4,8 +4,18 @@ Type: Integration Test
 Status: ACTIVE
 Version: 1.0.0
 Layer: Cross-Node Integration
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Swarm Evolution Loop ≡ Test
+# 内涵 ≝ {Test, Swarm, Evolution, Loop}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestSwarmEvolutionLoop)}
+# 功能 ⊢ {Test_Swarm, Swarm_Evolution, Evolution_Init}
+# =============================================================================
+
 import asyncio
 from unittest.mock import AsyncMock, MagicMock, patch
 

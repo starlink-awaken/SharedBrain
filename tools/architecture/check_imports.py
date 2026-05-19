@@ -1,5 +1,23 @@
 #!/usr/bin/env python3
 """
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Check Imports ≡ Module
+# 内涵 ≝ {Check, Imports}
+# 外延 ≝ {e | e ∈ Tools ∧ implements(e, CheckImports)}
+# 功能 ⊢ {Check_Imports, Init_Check, Validate_Imports}
+# =============================================================================
+
+"""
 Architecture Import Checker
 
 Validates that layer architecture is respected:

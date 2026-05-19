@@ -1,11 +1,12 @@
 ---
-Type: Guide
+Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: '2026-03-14'
+Updated: '2026-05-18'
 Authority: docs/AGENTS.md
 Layer: L3
+Domain: operations
 Summary: Troubleshooting workflow and diagnostics checklist for SharedBrain B-OS.
 Tags:
 - operations
@@ -243,6 +244,67 @@ docker compose restart harness-core
 # 2. 修复代码中的内存泄漏
 # 使用 gc 模块检查循环引用
 ```
+
+## Graphify / Ollama 问题
+
+### 症状 1: `graphify extract --backend ollama` 在 semantic 阶段全部 chunk failed
+
+**典型日志**:
+
+```text
+[graphify] chunk 1/94 failed: Gemini/Kimi/Ollama/OpenAI-compatible extraction requires the openai package
+```
+
+**诊断**:
+
+```bash
+# 1. 看 graphify 实际跑在哪个 Python 上
+head -n 1 "$(command -v graphify)"
+
+# 2. 用仓库内 guardrail 直接检查 tool env
+python3 scripts/governance/check_graphify_tool_env.py
+
+# 3. 如需手动确认，直接探测 shebang 指向的 Python
+/Users/xiamingxing/.local/share/uv/tools/graphifyy/bin/python3 - <<'PY'
+import importlib.util
+for name in ("graphify", "openai"):
+    print(name, bool(importlib.util.find_spec(name)))
+PY
+```
+
+**根因**:
+
+- `graphify` 通常运行在 `uv tool` 的独立环境，而不是仓库 `python3` 或系统 site-packages
+- 因此仓库 `requirements*.txt` 正常、系统 Python 可导入，并不代表 `graphify` 的 tool env 具备 `openai`
+- 当 `--backend ollama` 走到 graphify 的 OpenAI-compatible adapter 时，如果 tool env 缺 `openai`，semantic extraction 会整批失败
+
+**解决方案**:
+
+```bash
+uv pip install --python /Users/xiamingxing/.local/share/uv/tools/graphifyy/bin/python3 openai
+```
+
+**修复后验证**:
+
+```bash
+# 1. guardrail 必须变绿
+python3 scripts/governance/check_graphify_tool_env.py
+
+# 2. 做一个小范围 semantic smoke
+OUT=/tmp/graphify-smoke
+rm -rf "$OUT"
+graphify extract /Volumes/Workspace/SharedBrain/bin \
+  --backend ollama \
+  --model qwen3.5:4b \
+  --max-concurrency 1 \
+  --out "$OUT"
+```
+
+**预期结果**:
+
+- `check_graphify_tool_env.py` 输出 `graphify tool env healthy`
+- `graphify extract` 不再出现 `requires the openai package`
+- 产出 `graph.json` 和 `.graphify_analysis.json`
 ## 升级支持
 
 如果以上步骤无法解决问题:
@@ -252,5 +314,47 @@ docker compose restart harness-core
 3. 联系技术支持
 4. 提供完整的错误日志和复现步骤
 **签署**: @Prime
-**日期**: 2026-03-05
+**日期**: 2026-05-18
 **版本**: 1.0.0
+
+## 🗺️ 位置与职责
+
+本文件是 SharedBrain 的 canonical troubleshooting guide，负责沉淀常见故障症状、诊断路径、修复动作与修复后验证命令。
+
+## 📁 路由表
+
+- 本文件：`docs/03-operations/troubleshooting.md`
+- 启动与环境准备：`docs/03-operations/bootstrap.md`
+- 健康检查：`docs/03-operations/health-check.md`
+- 运维运行手册：`docs/03-operations/runbook.md`
+- 兼容入口：`docs/40-operations/60-troubleshooting-guide.md`
+
+## ✍️ 操作规范
+
+- 先记录症状和诊断命令，再补 remediation；不要只写结论。
+- 命令示例优先使用仓库内已有入口与脚本。
+- 新增故障条目时，必须包含“症状 / 诊断 / 根因 / 解决方案 / 修复后验证”。
+
+## 🔗 依赖关系
+
+- 依赖 `docs/AGENTS.md` 提供文档治理约束。
+- 依赖 `scripts/governance/check_graphify_tool_env.py` 提供 graphify tool-env 诊断入口。
+- 被 operator runbook 和兼容 troubleshooting 入口引用。
+
+## ✅ 验证与测试
+
+```bash
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/03-operations/troubleshooting.md
+```
+
+## 📚 文档位置
+
+- Canonical operations docs：`docs/03-operations/`
+- Compatibility entry：`docs/40-operations/60-troubleshooting-guide.md`
+- Repo docs navigator：`docs/AGENTS.md`
+
+## 🔄 如何更新本文件
+
+- 新增故障案例时，同步更新 `Updated:` 字段。
+- 若引入新的诊断脚本或 canonical 运维入口，更新“路由表”和“依赖关系”。
+- 修改后运行 `context_compiler --validate` 确认结构和内容都可用。

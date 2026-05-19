@@ -1,0 +1,37 @@
+{
+  "wave": "wave12.1",
+  "lane": "closeout",
+  "scope": [
+    "TD-002",
+    "TD-021",
+    "TD-023",
+    "TD-024"
+  ],
+  "narrative": {
+    "summary": "Wave-12.1 closeout completed with no residual-status movement versus baseline.",
+    "residual_count": 4,
+    "status_snapshot": {
+      "TD-002": "IN_PROGRESS",
+      "TD-021": "PARTIAL",
+      "TD-023": "PARTIAL",
+      "TD-024": "PARTIAL"
+    },
+    "kpi_status": {
+      "green": 4,
+      "total": 4
+    }
+  },
+  "artifacts": [
+    "analysis/wave12_evidence/preflight_manifest.json",
+    "analysis/wave12_evidence/debt_residual_baseline.json",
+    "analysis/wave12_evidence/debt_priority_baseline.json",
+    "analysis/wave12_evidence/product_debt_baseline.json",
+    "analysis/wave12_evidence/debt_residual_current.json",
+    "analysis/wave12_evidence/debt_priority_current.json",
+    "analysis/wave12_evidence/debt_residual_delta.json",
+    "analysis/wave12_evidence/debt_audit_summary.json",
+    "analysis/wave12_evidence/product_kpi_review.json",
+    "analysis/wave12_evidence/product_debt_residuals.json",
+    "docs/25-implementation/milestones/tech-debt-tracker.md"
+  ]
+}

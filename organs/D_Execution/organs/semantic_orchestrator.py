@@ -224,7 +224,7 @@ class SemanticOrchestrator(BaseMembrane):
         logger.info(f"[SemanticOrchestrator] decompose() → {len(envelopes)} envelopes")
         return envelopes
 
-    def decompose_vision_particle(self, vision_particle: Any) -> list[Any]:
+    def decompose_vision_particle(self, vision_particle: object) -> list[object]:
         """
         将 VisionParticle 自动展开为分形的 Symphony 任务流并利用 CapabilityMatcher 招募虚拟角色。
         Args:

@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # M3 B-OS Cloud Beta 执行进度
 
 ## 执行概览

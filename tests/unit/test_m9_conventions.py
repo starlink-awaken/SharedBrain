@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M9 Conventions ≡ Test
+# 内涵 ≝ {Test, M9, Conventions}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM9Conventions)}
+# 功能 ⊢ {Test_M9, M9_Conventions, Conventions_Init}
+# =============================================================================
+
 """
 ---
 Type: Module
@@ -12,7 +32,6 @@ These tests lock in architectural invariants so future agents cannot accidentall
 violate the conventions learned from Phase 2/3 retrospectives.
 """
 
-from __future__ import annotations
 
 import inspect
 from pathlib import Path

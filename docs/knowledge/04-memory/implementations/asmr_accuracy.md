@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # ASMR：Supermemory 的 99% 准确率记忆系统
 
 来源: https://www.zhihu.com/question/2019432932062835203/answer/2019849069745426493

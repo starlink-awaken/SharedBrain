@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
 
-from __future__ import annotations
 
 import importlib
 import json
@@ -16,14 +18,13 @@ import random
 import time
 import urllib.error
 import urllib.request
-from typing import Any
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args: object, **kwargs: Any) -> None:
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 # =============================================================================
@@ -88,7 +89,7 @@ def _is_rate_limit_error(exc: Exception) -> bool:
     return False
 
 
-def _try_import_mock_provider():
+def _try_import_mock_provider() -> tuple[object | None, object | None]:
     """懒加载 MockLLMProvider，避免循环依赖。"""
     try:
         provider_module = importlib.import_module("organs.D_Execution.organs.llm.provider")
@@ -100,7 +101,7 @@ def _try_import_mock_provider():
 
 
 class StandardAdapter(BaseMembrane):
-    def __init__(self, model_name=None) -> None:
+    def __init__(self, model_name: str | None = None) -> None:
         super().__init__()
         self.api_key = os.environ.get("BOS_LLM_KEY", _MOCK_KEY_SENTINEL)
         self.base_url = os.environ.get("BOS_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")

@@ -1,0 +1,57 @@
+{
+  "wave": "wave12.2",
+  "task_id": "w12-2-product-onboarding-stability-check",
+  "created_at": "2026-05-11T00:00:00Z",
+  "overall_status": "PASS",
+  "checks": [
+    {
+      "id": "canonical_ops_path_consistency",
+      "status": "PASS",
+      "evidence": [
+        "docs/03-operations/ops-governance-workflow.md:25",
+        "docs/03-operations/README.md:29",
+        "docs/40-operations/47-ops-governance-workflow.md:24",
+        "tests/unit/test_public_docs_quality.py:64"
+      ],
+      "notes": "Canonical ops/governance workflow and compatibility entrypoint remain aligned."
+    },
+    {
+      "id": "onboarding_canonical_quickstart_path",
+      "status": "PASS",
+      "evidence": [
+        "README.md:42",
+        "QUICKSTART.md:11",
+        "docs/00-overview/README.md:22",
+        "tests/unit/test_docs_truth_boundaries.py:88"
+      ],
+      "notes": "Onboarding docs still converge on root QUICKSTART as canonical start path."
+    },
+    {
+      "id": "focused_docs_truth_boundary_tests",
+      "status": "PASS",
+      "evidence": [
+        "pytest -q tests/unit/test_public_docs_quality.py tests/unit/test_docs_truth_boundaries.py tests/unit/test_docs_port_truthfulness.py",
+        "10 passed, 1 warning"
+      ],
+      "notes": "Focused onboarding/ops doc truth and boundary checks remain green after Wave-12 updates."
+    }
+  ],
+  "risks": [
+    {
+      "id": "residual_td021_import_hotspots",
+      "severity": "medium",
+      "description": "Legacy import hotspot debt can still impact newcomer debugging and onboarding smoothness.",
+      "source": "analysis/wave12_evidence/product_debt_residuals.json:7"
+    },
+    {
+      "id": "residual_td024_side_effects",
+      "severity": "medium",
+      "description": "Remaining module-scope side effects can still reduce ops rehearsal and CI predictability.",
+      "source": "analysis/wave12_evidence/product_debt_residuals.json:20"
+    }
+  ],
+  "residual_actions": [
+    "Continue Wave-12.2 TD-021 import migration batch work and rerun onboarding-focused docs tests after each slice.",
+    "Continue Wave-12.2 TD-024 purity remediation and rerun ops-governance docs truth checks after each side-effect fix."
+  ]
+}

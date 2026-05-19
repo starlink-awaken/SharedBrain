@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: docs/AGENTS.md
+---
 # DeerFlow 2.0：再攀高峰
 
 ## 核心观点

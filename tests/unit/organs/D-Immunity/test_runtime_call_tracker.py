@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -6,10 +8,19 @@ Version: 1.0.0
 Domain: D-Immunity
 Layer: L3
 Summary: Unit tests for RuntimeCallTracker — per-agent sliding-window call frequency tracker.
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Runtime Call Tracker ≡ Test
+# 内涵 ≝ {Test, Runtime, Call, Tracker}
+# 外延 ≝ {e | e ∈ D-Immunity ∧ implements(e, TestRuntimeCallTracker)}
+# 功能 ⊢ {Test_Runtime, Runtime_Call, Call_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import time
 from unittest.mock import MagicMock, patch

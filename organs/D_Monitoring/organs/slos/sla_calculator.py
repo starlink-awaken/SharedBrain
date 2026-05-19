@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Sla Calculator ≡ Module
+# 内涵 ≝ {Sla, Calculator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, SlaCalculator)}
+# 功能 ⊢ {Sla_Calculator, Init_Sla, Validate_Calculator}
+# =============================================================================
+
 """
 ---
 Type: Organ
@@ -17,7 +37,6 @@ Provides a rolling-window availability calculator, SQLite-backed history
 persistence, breach detection, and alert callbacks.
 """
 
-from __future__ import annotations
 
 import logging
 import sqlite3
@@ -33,7 +52,7 @@ try:
 except (ImportError, ModuleNotFoundError):
 
     class BaseMembrane:  # type: ignore[no-redef]
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args: object, **kwargs: object) -> None:
             pass
 
 
@@ -92,7 +111,7 @@ class SLACalculator(BaseMembrane):
         with self._conn() as conn:
             conn.executescript(_DDL)
 
-    def _conn(self):
+    def _conn(self) -> object:
         return managed_connection(sqlite3.connect(self._db_path, check_same_thread=False))
 
     # ------------------------------------------------------------------

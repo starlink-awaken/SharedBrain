@@ -1,7 +1,8 @@
 import time as _time
+from collections.abc import Sequence
 from dataclasses import dataclass
 from dataclasses import field as _field
-from typing import Any
+from typing import TypedDict
 
 from _typeshed import Incomplete
 
@@ -28,11 +29,15 @@ HAS_SYNAPSE_REGISTRY: bool
 
 logger: Incomplete
 
+class CapabilityRegistryAgent(TypedDict, total=False):
+    agent_id: str
+    capabilities: Sequence[object]
+
 class CapabilityMatcher(BaseMembrane):
     TIER1_CONFIDENCE_THRESHOLD: float
     TIER2_SIMILARITY_THRESHOLD: float
     role_manager: Incomplete
-    def __init__(self, role_manager: Any = None) -> None: ...
+    def __init__(self, role_manager: object | None = None) -> None: ...
     def match(
         self, required_capability: str, available_workers: list[SwarmWorkerHandle]
     ) -> SwarmWorkerHandle | None: ...

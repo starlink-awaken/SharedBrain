@@ -1,12 +1,23 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Doc Type Validator ≡ Validator
+# 内涵 ≝ {Doc, Type, Validator}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, DocTypeValidator)}
+# 功能 ⊢ {Doc_Type, Type_Validator, Validator_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import re
 from pathlib import Path

@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Script
@@ -10,7 +12,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
 
-from __future__ import annotations
 
 if __name__ == "__main__" and __package__ is None:
     import runpy as _runpy
@@ -42,27 +43,29 @@ from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
 from nucleus.Z_Microkernel.organs.paths import ProjectPaths
 from organs.D_Execution.organs.engine.sensor_worker import SensorWorker
 
-BOS_ROOT = str(ensure_project_root_on_sys_path())
 
-os.environ["BOS_ROOT"] = BOS_ROOT
-os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
-os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
+def _configure_runtime_env() -> str:
+    bos_root = str(ensure_project_root_on_sys_path())
+    os.environ["BOS_ROOT"] = bos_root
+    os.environ["BOS_REGISTRY_DB"] = str(ProjectPaths.get_core_db_path("registry.db"))
+    os.environ["BOS_ROUTER_DB"] = str(ProjectPaths.get_core_db_path("messages.db"))
+    return bos_root
 
-WATCH_DIR = os.path.join(BOS_ROOT, "tmp", "sensor_watch")
 
-
-def start_worker():
+def start_worker(watch_dir: str):
     worker = SensorWorker(
         agent_id="test_sensor_01",
         persona="You are a file system sensor.",
         capabilities=["sensor.fs"],
-        watch_dir=WATCH_DIR,
+        watch_dir=watch_dir,
     )
     print(f"[*] Starting SensorWorker: {worker.agent_id}")
     worker.run()
 
 
 if __name__ == "__main__":
+    bos_root = _configure_runtime_env()
+    watch_dir = os.path.join(bos_root, "tmp", "sensor_watch")
     print("Initializing DBs...")
     _ensure_db()
 
@@ -70,15 +73,15 @@ if __name__ == "__main__":
     registry.initialize()
 
     # Start worker in background
-    worker_thread = threading.Thread(target=start_worker, daemon=True)
+    worker_thread = threading.Thread(target=start_worker, args=(watch_dir,), daemon=True)
     worker_thread.start()
 
     # Wait for worker to register
     time.sleep(2)
 
-    print(f"[*] Creating a trigger file in {WATCH_DIR}...")
-    os.makedirs(WATCH_DIR, exist_ok=True)
-    with open(os.path.join(WATCH_DIR, "trigger.txt"), "w") as f:
+    print(f"[*] Creating a trigger file in {watch_dir}...")
+    os.makedirs(watch_dir, exist_ok=True)
+    with open(os.path.join(watch_dir, "trigger.txt"), "w") as f:
         f.write("This is a test event from the sensor.")
 
     print("[*] Waiting for EVENT envelope from sensor...")
@@ -96,7 +99,7 @@ if __name__ == "__main__":
                 print(f"Payload: {msg.payload}")
 
                 # Cleanup
-                os.remove(os.path.join(WATCH_DIR, "trigger.txt"))
+                os.remove(os.path.join(watch_dir, "trigger.txt"))
                 sys.exit(0)
         time.sleep(1)
 

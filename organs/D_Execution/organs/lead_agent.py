@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Prime'
 Layer: L3
 Summary: 'LeadAgent: The cognitive entry point for vision decomposition and orchestration.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Lead Agent ≡ Agent
+# 内涵 ≝ {Lead, Agent}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, LeadAgent)}
+# 功能 ⊢ {Lead_Agent, Init_Lead, Validate_Agent}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import json

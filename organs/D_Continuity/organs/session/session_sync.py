@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -10,7 +12,6 @@ Authority: organs/D-Continuity/AGENTS.md
 ---
 """
 
-from __future__ import annotations
 
 import hashlib
 import json
@@ -113,7 +114,7 @@ class SessionSync(BaseMembrane):
         self,
         registry_path: str = ".device_registry.json",
         persist: bool = True,
-        conflict_strategy: Any = None,
+        conflict_strategy: object | None = None,
     ) -> None:
         super().__init__(metadata_path="organs/D-Continuity/organs/session/session_sync.py")
         self._registry_path = Path(registry_path)
@@ -444,13 +445,16 @@ class SessionSync(BaseMembrane):
             requires_review=not bool(resolution.get("apply")),
         )
 
-    def set_conflict_strategy(self, strategy: Any) -> None:
+    def set_conflict_strategy(self, strategy: object) -> None:
         """Change the conflict resolution strategy at runtime."""
         if self._conflict_resolver is not None:
             self._conflict_resolver.set_strategy(strategy)
-            _log.info("[SessionSync] Conflict strategy changed to: %s", strategy.value)
+            _log.info(
+                "[SessionSync] Conflict strategy changed to: %s",
+                getattr(strategy, "value", strategy),
+            )
 
-    def get_vector_clock(self, device_id: str) -> Any:
+    def get_vector_clock(self, device_id: str) -> VectorClock | None:
         """Get or create the vector clock for a device."""
         if not _HAS_CONFLICT_RESOLUTION or VectorClock is None:
             return None
@@ -592,7 +596,7 @@ class SessionSync(BaseMembrane):
         if not isinstance(runtime_context, dict):
             runtime_context = {}
 
-        def pick(key: str) -> Any:
+        def pick(key: str) -> object | None:
             return state.get(key) if state.get(key) is not None else runtime_context.get(key)
 
         session_id = str(pick("session_id") or "")

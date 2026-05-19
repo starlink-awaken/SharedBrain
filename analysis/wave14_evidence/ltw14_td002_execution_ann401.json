@@ -1,0 +1,66 @@
+{
+  "task_id": "TD-002",
+  "lane": "LTW14 lane A",
+  "scope": [
+    "organs/D_Execution/organs/engine/dispatch/handlers/execution.py",
+    "organs/D_Execution/organs/engine/dispatch/coordinator.py",
+    "organs/D_Execution/organs/semantic_index.pyi",
+    "organs/D_Execution/organs/engine/internal_llm_worker.py",
+    "organs/D_Execution/organs/engine/leviathan_dashboard.py",
+    "organs/D_Execution/organs/symphony/state_machine.py"
+  ],
+  "ann_before": {
+    "organs/D_Execution/organs/engine/dispatch/handlers/execution.py": 12,
+    "organs/D_Execution/organs/engine/dispatch/coordinator.py": 9,
+    "organs/D_Execution/organs/semantic_index.pyi": 8,
+    "organs/D_Execution/organs/engine/internal_llm_worker.py": 7,
+    "organs/D_Execution/organs/engine/leviathan_dashboard.py": 7,
+    "organs/D_Execution/organs/symphony/state_machine.py": 7
+  },
+  "ann_after": {
+    "organs/D_Execution/organs/engine/dispatch/handlers/execution.py": 0,
+    "organs/D_Execution/organs/engine/dispatch/coordinator.py": 0,
+    "organs/D_Execution/organs/semantic_index.pyi": 0,
+    "organs/D_Execution/organs/engine/internal_llm_worker.py": 0,
+    "organs/D_Execution/organs/engine/leviathan_dashboard.py": 0,
+    "organs/D_Execution/organs/symphony/state_machine.py": 0
+  },
+  "totals": {
+    "before": 50,
+    "after": 0,
+    "delta": -50
+  },
+  "changed_files": [
+    "organs/D_Execution/organs/engine/dispatch/coordinator.py",
+    "organs/D_Execution/organs/engine/dispatch/handlers/execution.py",
+    "organs/D_Execution/organs/engine/internal_llm_worker.py",
+    "organs/D_Execution/organs/engine/leviathan_dashboard.py",
+    "organs/D_Execution/organs/semantic_index.pyi",
+    "organs/D_Execution/organs/symphony/state_machine.py"
+  ],
+  "commands": [
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN --output-format json",
+      "result": "before: 50 ANN violations across 6 files"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets> --select ANN",
+      "result": "after: All checks passed"
+    },
+    {
+      "command": ".venv/bin/ruff check <targets>",
+      "result": "after: All checks passed"
+    },
+    {
+      "command": ".venv/bin/pytest -q tests/unit/organs/D-Execution/test_execution_components.py tests/unit/organs/D-Execution/test_execution_coordinator.py tests/unit/organs/D-Execution/test_symphony_protocol.py tests/unit/nucleus/test_dashboard_enhancement.py",
+      "result": "blocked: collection errors"
+    },
+    {
+      "command": "PYTHONPATH=/Volumes/Workspace/SharedBrain .venv/bin/pytest -q tests/unit/organs/D-Execution/test_execution_components.py tests/unit/organs/D-Execution/test_execution_coordinator.py tests/unit/organs/D-Execution/test_symphony_protocol.py tests/unit/nucleus/test_dashboard_enhancement.py",
+      "result": "blocked: same collection errors"
+    }
+  ],
+  "blockers": [
+    "Focused tests are not runnable in this environment due to import-path collection failures: ModuleNotFoundError: No module named 'organs.D_Execution'."
+  ]
+}

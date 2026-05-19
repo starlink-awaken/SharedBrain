@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Test
@@ -13,8 +15,16 @@ Tags:
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test Package Shell Import Hygiene ≡ Test
+# 内涵 ≝ {Test, Package, Shell, Import, Hygiene}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestPackageShellImportHygiene)}
+# 功能 ⊢ {Test_Package, Package_Shell, Shell_Init}
+# =============================================================================
 
-from __future__ import annotations
+
 
 from pathlib import Path
 

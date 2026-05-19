@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -6,10 +8,19 @@ Version: 1.0.0
 Owner: '@Devil'
 Layer: L3
 Summary: 'Sovereign Shield Intent Drift Detector. Uses LLM to audit agent actions against declared intent.'
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 """
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Intent Auditor ≡ Auditor
+# 内涵 ≝ {Intent, Auditor}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, IntentAuditor)}
+# 功能 ⊢ {Intent_Auditor, Init_Intent, Validate_Auditor}
+# =============================================================================
 
-from __future__ import annotations
+
 
 import importlib
 import json

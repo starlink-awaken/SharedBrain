@@ -1,12 +1,14 @@
+from __future__ import annotations
+
 """
 ---
 Type: Module
 Status: ACTIVE
 Layer: L3
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
 
-from __future__ import annotations
 
 import importlib
 import json
@@ -15,8 +17,8 @@ import os
 import sqlite3
 import threading
 import time
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 
@@ -49,7 +51,7 @@ _log = logging.getLogger(__name__)
 class TaskManager(BaseMembrane):
     """[!!] B-OS 任务载体与生命周期管理器 (Task Carrier)"""
 
-    def __init__(self, root="{{BOS_ROOT}}/") -> None:
+    def __init__(self, root: str = "{{BOS_ROOT}}/") -> None:
         super().__init__(metadata_path="organs/D-Execution/organs/task_manager.py")
         config = importlib.import_module("nucleus.Z_Spore.engine.env_resolver").Config
         self.db_path = os.path.join(root, str(config.resolve("TASK_REGISTRY")))
@@ -66,7 +68,7 @@ class TaskManager(BaseMembrane):
         return self._local.conn
 
     @contextmanager
-    def _transaction(self) -> Any:
+    def _transaction(self) -> Iterator[sqlite3.Connection]:
         conn = self._get_conn()
         try:
             yield conn
@@ -245,7 +247,7 @@ class TaskManager(BaseMembrane):
 
         return True
 
-    def _prune_context(self, conn: sqlite3.Connection):
+    def _prune_context(self, conn: sqlite3.Connection) -> None:
         """[!!] 真实执行上下文裁剪 (Rule-R)"""
         max_archive = 100
         keep_recent = 50

@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Evolution Engine Impl ≡ Engine
+# 内涵 ≝ {Evolution, Engine, Impl}
+# 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, EvolutionEngineImpl)}
+# 功能 ⊢ {Evolution_Engine, Engine_Impl, Impl_Init}
+# =============================================================================
+
 # ---
 # domain: Z-Genesis
 # layer: genesis
 # status: active
 # ---
-from __future__ import annotations
 
 import logging
 import time

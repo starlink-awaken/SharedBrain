@@ -1,0 +1,11 @@
+{
+  "jsonrpc": "2.0",
+  "id": "starter-prompts-get",
+  "method": "prompts/get",
+  "params": {
+    "name": "bos_query",
+    "arguments": {
+      "query": "Show current system health summary."
+    }
+  }
+}

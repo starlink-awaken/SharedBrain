@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 ---
 Type: Organ
@@ -11,7 +13,6 @@ Summary: '重构引擎 (RefactoringEngine)：负责将遗留资产映射为当�
 ---
 """
 
-from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝
@@ -61,7 +62,7 @@ _log = logging.getLogger(__name__)
 
 
 class {{ class_name }}(BaseMembrane):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(metadata_path="{{ metadata_path }}")
 
     def validate_internal_state(self) -> bool:
@@ -72,10 +73,10 @@ class {{ class_name }}(BaseMembrane):
 # --- Synthesized Logic End ---
 """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.templates = {"l3_organ": self.L3_ORGAN_TEMPLATE}
 
-    def perform_surgery(self, legacy_code: str, gateway=None) -> str:
+    def perform_surgery(self, legacy_code: str, gateway: object | None = None) -> str:
         """执行深度逻辑手术（调用 LLM）。
 
         Args:

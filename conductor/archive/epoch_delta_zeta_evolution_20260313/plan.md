@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: Epoch Delta/Zeta: 运行时解耦、向量性能优化与本能动机闭环
 
 ## Phase 1: 运行时解耦与内核纯净化 (P0)

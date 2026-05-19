@@ -1,9 +1,28 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Knowledge Store ≡ Module
+# 内涵 ≝ {Knowledge, Store}
+# 外延 ≝ {e | e ∈ Organs ∧ implements(e, KnowledgeStore)}
+# 功能 ⊢ {Knowledge_Store, Init_Knowledge, Validate_Store}
+# =============================================================================
+
 # ---
 # domain: D-Harvest
 # layer: organ
 # status: active
 # ---
-from __future__ import annotations
 
 """
 知识库存储层 - SQLite实现
@@ -29,7 +48,7 @@ _sync_bus = None
 _index_manager = None
 
 
-def _get_index_manager():
+def _get_index_manager() -> object | None:
     """延迟加载索引管理器，避免循环依赖"""
     global _index_manager
     if _index_manager is None:
@@ -58,7 +77,7 @@ class KnowledgeStore:
     - DRY: 复用D-Memory的SQLiteRelationalProvider模式
     """
 
-    def __init__(self, db_path: Path | None = None):
+    def __init__(self, db_path: Path | None = None) -> None:
         """
         初始化知识库存储
 
@@ -600,7 +619,7 @@ class KnowledgeStore:
 # =============================================================================
 
 
-def _get_sync_bus():
+def _get_sync_bus() -> object | None:
     """延迟加载事件总线，避免循环依赖"""
     global _sync_bus
     if _sync_bus is None:

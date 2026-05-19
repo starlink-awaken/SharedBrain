@@ -1,3 +1,23 @@
+from __future__ import annotations
+
+"""
+---
+Type: Module
+Status: ACTIVE
+Version: 1.0.0
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+Layer: L3
+---
+"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Test M5 Conflict Resolver ≡ Test
+# 内涵 ≝ {Test, M5, Conflict, Resolver}
+# 外延 ≝ {e | e ∈ Tests ∧ implements(e, TestM5ConflictResolver)}
+# 功能 ⊢ {Test_M5, M5_Conflict, Conflict_Init}
+# =============================================================================
+
 """
 tests/unit/test_m5_conflict_resolver.py
 
@@ -15,7 +35,6 @@ Covers:
   8. Escalation when scores are too close
 """
 
-from __future__ import annotations
 
 import time
 from unittest.mock import MagicMock

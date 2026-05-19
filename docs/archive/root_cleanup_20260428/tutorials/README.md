@@ -31,7 +31,7 @@ Each tutorial follows this structure:
 
 ## Contributing Tutorials
 
-Want to write a tutorial? See our [Contributing Guide](../CONTRIBUTING.md).
+Want to write a tutorial? See our [Contributing Guide](../../../../CONTRIBUTING.md).
 
 Good tutorials are:
 - Clear and concise

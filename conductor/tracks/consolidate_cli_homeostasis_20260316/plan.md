@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: conductor/AGENTS.md
+---
 # Implementation Plan: B-OS CLI Consolidation & Homeostasis (TRK-018-EVO)
 
 ## Phase 1: 统一 CLI 交互层 (Consolidated Interaction) [checkpoint: 436c99f]

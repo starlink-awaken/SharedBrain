@@ -1,3 +1,8 @@
+---
+Type: Document
+Status: ACTIVE
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+---
 # Code Quality & Security Review — SharedBrain B-OS
 
 **Scope:** D-Immunity, D-Harvest, D-Memory, D-Genesis organ files
