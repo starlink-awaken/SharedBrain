@@ -38,7 +38,6 @@ import importlib
 import json
 import logging
 import os
-import signal
 import socket
 import threading
 import time
@@ -337,6 +336,49 @@ def _start_local_worker() -> Any:
 
 _llm_worker_ref: dict[str, Any] = {}
 
+# ---------------------------------------------------------------------------
+# Phase 3: Hatcher (swarm worker spawning singleton)
+# ---------------------------------------------------------------------------
+
+_hatcher_ref: dict[str, Any] = {}
+
+
+def _start_hatcher() -> None:
+    """Start the Hatcher singleton for on-demand swarm worker hatching.
+
+    Loaded lazily so the daemon degrades gracefully when D-Execution is
+    unavailable (e.g. partial installations or lightweight test environments).
+    Also starts the SwarmWatchdog background thread for auto-heal.
+    """
+    try:
+        from organs.D_Execution.organs.engine.hatcher import Hatcher
+
+        hatcher = Hatcher()
+        _hatcher_ref["instance"] = hatcher
+        _log.info(
+            "🧬 [Phase 3] Hatcher initialised — ready for on-demand swarm hatching."
+        )
+
+        # Start the lifecycle watchdog
+        try:
+            from .swarm_lifecycle import SwarmWatchdog
+
+            watchdog = SwarmWatchdog(hatcher)
+            watchdog.start()
+            _hatcher_ref["watchdog"] = watchdog
+            _log.info("🛡️ [Phase 3] SwarmWatchdog started.")
+        except ImportError as exc:
+            _log.warning("SwarmWatchdog unavailable: %s", exc)
+    except ImportError as exc:
+        _log.warning("Hatcher unavailable: %s", exc)
+    except Exception as exc:
+        _log.error("Failed to initialise Hatcher: %s", exc)
+
+
+def _get_hatcher() -> Any:
+    """Return the Hatcher singleton, or None if not started."""
+    return _hatcher_ref.get("instance")
+
 
 def _start_llm_worker() -> None:
     """Start the InternalLlmWorker in a background daemon thread.
@@ -378,6 +420,63 @@ def _start_llm_worker() -> None:
         _log.error("Failed to start InternalLlmWorker: %s", exc)
 
 
+def _stop_llm_worker() -> None:
+    """Stop the internal LLM worker thread and clear its singleton refs."""
+    worker = _llm_worker_ref.get("worker")
+    thread = _llm_worker_ref.get("thread")
+
+    stop_event = getattr(worker, "_stop_event", None)
+    if stop_event is not None and hasattr(stop_event, "set"):
+        stop_event.set()
+
+    if thread is not None and hasattr(thread, "join"):
+        thread.join(timeout=_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS)
+        if hasattr(thread, "is_alive") and thread.is_alive():
+            _log.warning(
+                "⚠️ [Daemon] internal llm worker shutdown timed out after %.2fs",
+                _LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS,
+            )
+
+    shutdown = getattr(worker, "shutdown", None)
+    if callable(shutdown):
+        try:
+            shutdown()
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("⚠️ [Daemon] internal llm worker shutdown failed: %s", exc)
+
+    _llm_worker_ref.clear()
+
+
+def _stop_hatcher_stack() -> None:
+    """Stop watchdog, standby workers, and hatcher in a bounded, ordered way."""
+    watchdog = _hatcher_ref.get("watchdog")
+    if watchdog is not None:
+        try:
+            watchdog.stop()
+        except Exception as exc:  # noqa: BLE001
+            _log.warning("⚠️ [Daemon] swarm watchdog shutdown failed: %s", exc)
+
+    try:
+        from .swarm import stop_swarm_standby_workers
+
+        stop_swarm_standby_workers()
+    except ImportError as exc:
+        _log.debug("Swarm standby workers unavailable during shutdown: %s", exc)
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("⚠️ [Daemon] swarm standby shutdown failed: %s", exc)
+
+    hatcher = _hatcher_ref.get("instance")
+    if hatcher is not None:
+        shutdown = getattr(hatcher, "shutdown", None)
+        if callable(shutdown):
+            try:
+                shutdown()
+            except Exception as exc:  # noqa: BLE001
+                _log.warning("⚠️ [Daemon] hatcher shutdown failed: %s", exc)
+
+    _hatcher_ref.clear()
+
+
 async def _cancel_task_with_timeout(task: asyncio.Task[Any] | None, *, name: str) -> None:
     """Cancel a background task without letting shutdown hang forever."""
     if task is None or task.done():
@@ -403,10 +502,13 @@ async def _cancel_task_with_timeout(task: asyncio.Task[Any] | None, *, name: str
 
 async def _stop_worker_with_timeout(worker: Any) -> None:
     """Stop the local worker with a bounded shutdown deadline."""
+    stop_task = asyncio.create_task(worker.stop(), name="bos-daemon-local-worker-stop")
     try:
-        async with asyncio.timeout(_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS):
-            await worker.stop()
-    except TimeoutError:
+        await asyncio.wait_for(
+            asyncio.shield(stop_task),
+            timeout=_LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS,
+        )
+    except (TimeoutError, asyncio.CancelledError):
         _log.warning(
             "⚠️ [Daemon] local worker shutdown timed out after %.2fs",
             _LIFESPAN_SHUTDOWN_TIMEOUT_SECONDS,
@@ -426,11 +528,21 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
     task = _start_heartbeat_task()
     worker = _start_local_worker()
     _start_llm_worker()
+    _start_hatcher()
+    # Start swarm standby workers (process pool + CLI avatars)
+    try:
+        from .swarm import start_swarm_standby_workers
+
+        start_swarm_standby_workers()
+    except ImportError as exc:
+        _log.debug("Swarm standby workers unavailable: %s", exc)
     _log.info("🚀 [Daemon] B-OS Heartbeat activated.")
     try:
         yield
     finally:
         await _cancel_task_with_timeout(task, name="heartbeat")
+        _stop_hatcher_stack()
+        _stop_llm_worker()
         if worker:
             await _stop_worker_with_timeout(worker)
             _local_worker = None

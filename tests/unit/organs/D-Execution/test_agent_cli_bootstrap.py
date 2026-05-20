@@ -24,6 +24,7 @@ Layer: L3
 # status: active
 # ---
 
+import json
 from pathlib import Path
 
 from nucleus.Z_Spore.interfaces.swarm import WorkerState
@@ -85,6 +86,34 @@ def test_prepare_agent_cli_bootstrap_writes_context_and_full_prompt(
     assert loaded.task_id == "task-001"
     assert loaded.orchestration_id == "orch-123"
     assert loaded.governance_status == "DEGRADED"
+
+
+def test_prepare_agent_cli_bootstrap_writes_mcp_config_for_resolved_endpoint(
+    tmp_path: Path,
+    monkeypatch,
+) -> None:
+    monkeypatch.setenv("BOS_MCP_ENDPOINT", "http://localhost:8999/mcp")
+    monkeypatch.chdir(tmp_path)
+    spore = {
+        "id": "analyst-spore",
+        "command": "echo '{TASK_PROMPT}'",
+        "role_id": "analyst",
+        "task_id": "task-001",
+        "capabilities": ["analysis.*"],
+    }
+
+    bootstrap = prepare_agent_cli_bootstrap(
+        spore_config=spore,
+        task_prompt="Investigate runtime drift",
+        project_root=tmp_path,
+        context_dir=tmp_path,
+    )
+
+    config_path = Path(bootstrap.mcp_config_path)
+    assert config_path.exists()
+    assert config_path.parent == tmp_path
+    mcp_config = json.loads(config_path.read_text())
+    assert mcp_config["mcpServers"]["agora"]["url"] == "http://localhost:8999/mcp"
 
 
 def test_prepare_agent_cli_bootstrap_defaults_context_dir_to_project_tmp(
@@ -188,16 +217,18 @@ def test_spawn_agent_cli_process_uses_pipe_stdio() -> None:
     class FakeProcess:
         pid = 98765
 
-    def fake_popen(cmd, env=None, stdout=None, stderr=None):
+    def fake_popen(cmd, env=None, stdout=None, stderr=None, cwd=None):
         captured["cmd"] = cmd
         captured["env"] = env
         captured["stdout"] = stdout
         captured["stderr"] = stderr
+        captured["cwd"] = cwd
         return FakeProcess()
 
     process = spawn_agent_cli_process(
         cmd=["python3", "-m", "agent"],
         env={"PATH": "/usr/bin"},
+        cwd="/tmp/agent-cli",
         popen=fake_popen,
     )
 
@@ -206,6 +237,7 @@ def test_spawn_agent_cli_process_uses_pipe_stdio() -> None:
     assert captured["env"] == {"PATH": "/usr/bin"}
     assert captured["stdout"] is not None
     assert captured["stderr"] is not None
+    assert captured["cwd"] == "/tmp/agent-cli"
 
 
 def test_spawn_agent_cli_process_uses_runtime_popen_lookup(monkeypatch) -> None:

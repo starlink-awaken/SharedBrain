@@ -78,6 +78,12 @@ def test_bos_assistant_uses_shared_bootstrap_helper() -> None:
     assert "sys.path.append(" not in content
 
 
+def test_bos_launcher_uses_portable_python3_shebang() -> None:
+    first_line = (PROJECT_ROOT / "bin/bos").read_text(encoding="utf-8").splitlines()[0]
+
+    assert first_line == "#!/usr/bin/env python3"
+
+
 def test_bin_python_sources_limit_active_sys_path_mutation_to_bootstrap_helpers() -> None:
     allowed_paths = {
         BIN_ROOT / "bos_cli" / "bootstrap.py",

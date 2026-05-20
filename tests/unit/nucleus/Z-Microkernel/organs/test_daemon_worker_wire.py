@@ -262,3 +262,129 @@ class TestLifespanWorkerIntegration:
         await asyncio.wait_for(_run_lifespan(), timeout=0.5)
 
         assert "local worker shutdown timed out" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_lifespan_stops_hatcher_watchdog_swarm_and_llm_runtime(self, monkeypatch):
+        """Shutdown tears down auxiliary daemon runtime, not only the local worker."""
+        monkeypatch.setattr(daemon_api, "_register_rate_limiter", lambda: None)
+        order: list[str] = []
+
+        mock_worker = AsyncMock()
+        mock_worker._running = True
+        mock_worker._tasks = set()
+
+        async def _record_local_worker_stop(_worker) -> None:
+            order.append("local_worker.stop")
+
+        monkeypatch.setattr(daemon_api, "_start_local_worker", lambda: mock_worker)
+        monkeypatch.setattr(daemon_api, "_stop_worker_with_timeout", _record_local_worker_stop)
+
+        async def _record_heartbeat_cancel(_task, *, name: str) -> None:
+            order.append(f"{name}.cancel")
+
+        monkeypatch.setattr(daemon_api, "_cancel_task_with_timeout", _record_heartbeat_cancel)
+        monkeypatch.setattr(daemon_api, "_start_heartbeat_task", lambda: asyncio.create_task(asyncio.sleep(3600)))
+
+        llm_stop_event = MagicMock()
+        llm_worker = MagicMock()
+        llm_worker._stop_event = llm_stop_event
+        llm_worker.shutdown.side_effect = lambda: order.append("llm.shutdown")
+        llm_thread = MagicMock()
+        llm_thread.join.side_effect = lambda timeout=None: order.append(f"llm.join:{timeout}")
+        llm_thread.is_alive.return_value = False
+
+        def _start_llm_worker() -> None:
+            daemon_api._llm_worker_ref.clear()
+            daemon_api._llm_worker_ref["worker"] = llm_worker
+            daemon_api._llm_worker_ref["thread"] = llm_thread
+
+        monkeypatch.setattr(daemon_api, "_start_llm_worker", _start_llm_worker)
+
+        watchdog = MagicMock()
+        watchdog.stop.side_effect = lambda: order.append("watchdog.stop")
+        hatcher = MagicMock()
+        hatcher.shutdown.side_effect = lambda: order.append("hatcher.shutdown")
+
+        def _start_hatcher() -> None:
+            daemon_api._hatcher_ref.clear()
+            daemon_api._hatcher_ref["instance"] = hatcher
+            daemon_api._hatcher_ref["watchdog"] = watchdog
+
+        monkeypatch.setattr(daemon_api, "_start_hatcher", _start_hatcher)
+
+        swarm_module = importlib.import_module(
+            "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm"
+        )
+        monkeypatch.setattr(swarm_module, "start_swarm_standby_workers", lambda: None)
+        monkeypatch.setattr(
+            swarm_module,
+            "stop_swarm_standby_workers",
+            lambda: order.append("swarm.stop"),
+        )
+
+        async with daemon_api._lifespan(daemon_api.app):
+            pass
+
+        llm_stop_event.set.assert_called_once()
+        assert "llm.shutdown" in order
+        assert any(item.startswith("llm.join:") for item in order)
+        assert order.index("watchdog.stop") < order.index("swarm.stop") < order.index("hatcher.shutdown")
+
+    @pytest.mark.asyncio
+    async def test_lifespan_shutdown_continues_after_swarm_stop_failure(self, monkeypatch, caplog):
+        """Auxiliary teardown remains symmetric even when one cleanup step fails."""
+        monkeypatch.setattr(daemon_api, "_register_rate_limiter", lambda: None)
+        caplog.set_level("WARNING", logger=daemon_api._log.name)
+
+        mock_worker = AsyncMock()
+        mock_worker._running = True
+        mock_worker._tasks = set()
+        monkeypatch.setattr(daemon_api, "_start_local_worker", lambda: mock_worker)
+        monkeypatch.setattr(daemon_api, "_start_heartbeat_task", lambda: asyncio.create_task(asyncio.sleep(3600)))
+        monkeypatch.setattr(
+            daemon_api,
+            "_cancel_task_with_timeout",
+            AsyncMock(),
+        )
+        monkeypatch.setattr(
+            daemon_api,
+            "_stop_worker_with_timeout",
+            AsyncMock(),
+        )
+
+        llm_worker = MagicMock()
+        llm_worker._stop_event = MagicMock()
+        llm_thread = MagicMock()
+        llm_thread.is_alive.return_value = False
+
+        monkeypatch.setattr(
+            daemon_api,
+            "_start_llm_worker",
+            lambda: daemon_api._llm_worker_ref.update({"worker": llm_worker, "thread": llm_thread}),
+        )
+
+        watchdog = MagicMock()
+        hatcher = MagicMock()
+        monkeypatch.setattr(
+            daemon_api,
+            "_start_hatcher",
+            lambda: daemon_api._hatcher_ref.update({"instance": hatcher, "watchdog": watchdog}),
+        )
+
+        swarm_module = importlib.import_module(
+            "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm"
+        )
+        monkeypatch.setattr(swarm_module, "start_swarm_standby_workers", lambda: None)
+
+        def _broken_stop() -> None:
+            raise RuntimeError("swarm stop failed")
+
+        monkeypatch.setattr(swarm_module, "stop_swarm_standby_workers", _broken_stop)
+
+        async with daemon_api._lifespan(daemon_api.app):
+            pass
+
+        watchdog.stop.assert_called_once()
+        hatcher.shutdown.assert_called_once()
+        llm_worker.shutdown.assert_called_once()
+        assert "swarm standby shutdown failed" in caplog.text

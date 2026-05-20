@@ -26,7 +26,7 @@ class DeepSeekProvider(OpenAIProvider):
       - default_model: deepseek-chat (or BOS_DEEPSEEK_MODEL env)
 
     Environment variables:
-        DEEPSEEK_API_KEY: DeepSeek API key (falls back to OPENAI_API_KEY)
+        DEEPSEEK_API_KEY: DeepSeek API key
         BOS_DEEPSEEK_MODEL: Model name (default: deepseek-chat)
     """
 
@@ -44,7 +44,8 @@ class DeepSeekProvider(OpenAIProvider):
         default_model: str | None = None,
         base_url: str | None = None,
     ) -> None:
-        _api_key = api_key or os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("OPENAI_API_KEY", "")
+        _api_key = api_key or os.environ.get("DEEPSEEK_API_KEY", "")
         _model = default_model or os.environ.get("BOS_DEEPSEEK_MODEL", "deepseek-chat")
         _base_url = base_url or "https://api.deepseek.com/v1"
         super().__init__(api_key=_api_key, default_model=_model, base_url=_base_url)
+        self._api_key = _api_key

@@ -184,6 +184,7 @@ def test_dashboard_stats_endpoint_marks_partial_read_failure_as_degraded(
     assert payload["workers"]["total"] == 0
     assert payload["tasks"]["pending"] == 1
     assert payload["visions"]["total"] == 1
+    assert payload["visions"]["pending"] == 1
     assert payload["errors"]
     assert payload["errors"][0]["source"] == "workers"
     assert payload["errors"][0]["detail"] == "registry unavailable"

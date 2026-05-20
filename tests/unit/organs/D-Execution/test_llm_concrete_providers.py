@@ -48,6 +48,15 @@ from unittest.mock import patch
 
 import pytest
 
+from tests.unit.bootstrap import ensure_organs_paths_on_sys_path, ensure_runtime_organs_subpackage
+from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
+
+ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __package__)
+ensure_project_root_on_sys_path()
+ensure_organs_paths_on_sys_path()
+ensure_runtime_organs_subpackage("D_Execution")
+ensure_runtime_organs_subpackage("D_Harness")
+
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
 from organs.D_Execution.organs.llm.deepseek_provider import DeepSeekProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
@@ -185,6 +194,24 @@ class TestGeminiProvider:
         p = GeminiProvider(api_key="google-fake-key-for-test")
         with patch.dict(sys.modules, {"google.generativeai": None}):
             assert p.is_available() is False
+
+
+# ===========================================================================
+# DeepSeekProvider — 1 test
+# ===========================================================================
+
+
+class TestDeepSeekProvider:
+    def test_does_not_reuse_openai_api_key(self) -> None:
+        """DeepSeek must not send a different provider's API key to its endpoint."""
+        with patch.dict(
+            os.environ,
+            {"DEEPSEEK_API_KEY": "", "OPENAI_API_KEY": "sk-openai-should-not-leak"},
+            clear=False,
+        ):
+            provider = DeepSeekProvider()
+
+        assert provider._api_key == ""
 
 
 # ===========================================================================

@@ -52,6 +52,7 @@ class AgentCliBootstrap:
     worker_id: str
     spore_id: str
     mcp_endpoint: str
+    mcp_config_path: str
     context_file: str
     soul_md_path: str
     full_prompt: str
@@ -127,11 +128,12 @@ def spawn_agent_cli_process(
     *,
     cmd: list[str],
     env: dict[str, str],
+    cwd: str | None = None,
     popen: Callable[..., object] | None = None,
 ) -> object:
     """Spawn the non-blocking subprocess used by an agent_cli worker."""
     spawn = subprocess.Popen if popen is None else popen
-    return spawn_worker_process(cmd=cmd, env=env, popen=spawn)
+    return spawn_worker_process(cmd=cmd, env=env, cwd=cwd, popen=spawn)
 
 
 def prepare_agent_cli_bootstrap(
@@ -228,11 +230,63 @@ def prepare_agent_cli_bootstrap(
         mcp_endpoint=mcp_endpoint,
     )
     full_prompt = f"{possession_prompt}\n\n---\n\n## Your Task\n{task_prompt}"
+
+    # Inject per-worker MCP config via env var pointing to agora proxy
+    mcp_config_path = _write_mcp_config(context_dir_path, worker_id, mcp_endpoint)
+
     return AgentCliBootstrap(
         worker_id=worker_id,
         spore_id=spore_id,
         mcp_endpoint=mcp_endpoint,
+        mcp_config_path=str(mcp_config_path),
         context_file=context_file,
         soul_md_path=soul_md_path,
         full_prompt=full_prompt,
     )
+
+
+# ---------------------------------------------------------------------------
+# Hatched-agent MCP configuration injection
+# ---------------------------------------------------------------------------
+
+
+def _write_mcp_config(
+    context_dir: Path, worker_id: str, mcp_endpoint: str
+) -> Path:
+    """Write a worker-specific MCP config file for the spawned agent CLI process.
+
+    The child process is pointed at this file via ``CLAUDE_MCP_CONFIG`` so each
+    worker can carry its own resolved MCP endpoint without mutating global
+    process environment.
+    """
+    context_dir.mkdir(parents=True, exist_ok=True)
+    config_path = context_dir / f".mcp.{worker_id}.json"
+
+    mcp_config = {
+        "mcpServers": {
+            "agora": {
+                "type": "sse",
+                "url": mcp_endpoint,
+                "description": "Agora MCP Proxy — KOS search, entity, research & ontology tools (16 tools)",
+            }
+        }
+    }
+    try:
+        import json as _json
+
+        with open(config_path, "w", encoding="utf-8") as f:
+            _json.dump(mcp_config, f, indent=2)
+        import logging as _logging
+
+        _logging.getLogger(__name__).info(
+            "[AgentCLI] MCP config written to %s (worker=%s)",
+            config_path,
+            worker_id,
+        )
+    except (OSError, ImportError) as exc:
+        import logging as _logging
+
+        _logging.getLogger(__name__).warning(
+            "[AgentCLI] Failed to write MCP config: %s", exc
+        )
+    return config_path

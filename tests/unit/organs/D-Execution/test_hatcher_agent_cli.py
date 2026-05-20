@@ -108,6 +108,7 @@ def clean_env():
         "BOS_CONTROL_PLANE",
         "BOS_CONTROLLER_SESSION_ID",
         "BOS_CONTROLLER_NODE_ID",
+        "CLAUDE_MCP_CONFIG",
     ]
     saved = {k: os.environ.pop(k, None) for k in bos_keys}
     yield
@@ -518,6 +519,35 @@ class TestHatchAgentCli:
 
         assert "BOS_CONTEXT_FILE" in captured_env
         assert captured_env["BOS_CONTEXT_FILE"] == handle.context_file
+        Path(handle.context_file).unlink(missing_ok=True)
+
+    @patch("subprocess.Popen")
+    def test_env_var_claude_mcp_config_injected_with_worker_specific_path(self, mock_popen, hatcher):
+        captured_env: dict = {}
+
+        def capture_popen(cmd, env=None, **kwargs):
+            captured_env.update(env or {})
+            return _mock_popen()
+
+        mock_popen.side_effect = capture_popen
+        handle = hatcher._hatch_agent_cli(_agent_spore(), "task", 10.0)
+
+        expected = str(Path(handle.context_file).parent / f".mcp.{handle.worker_id}.json")
+        assert captured_env.get("CLAUDE_MCP_CONFIG") == expected
+        Path(handle.context_file).unlink(missing_ok=True)
+
+    @patch("subprocess.Popen")
+    def test_hatch_agent_cli_uses_context_dir_as_child_cwd(self, mock_popen, hatcher):
+        captured: dict[str, object] = {}
+
+        def capture_popen(cmd, env=None, stdout=None, stderr=None, cwd=None):
+            captured["cwd"] = cwd
+            return _mock_popen()
+
+        mock_popen.side_effect = capture_popen
+        handle = hatcher._hatch_agent_cli(_agent_spore(), "task", 10.0)
+
+        assert captured["cwd"] == str(Path(handle.context_file).parent)
         Path(handle.context_file).unlink(missing_ok=True)
 
     @patch("subprocess.Popen")

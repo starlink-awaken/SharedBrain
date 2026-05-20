@@ -270,10 +270,11 @@ def _get_db_stats() -> StatsPayload:
     else:
         vision_rows = vision_rows or []
         for vision_state, count in vision_rows:
+            vision_state_lower = vision_state.lower() if vision_state else "unknown"
             stats["visions"]["total"] += count
-            if vision_state == "pending":
+            if vision_state_lower == "pending":
                 stats["visions"]["pending"] = count
-            elif vision_state in ("running", "decomposed"):
+            elif vision_state_lower in ("running", "decomposed"):
                 stats["visions"]["decomposed"] = count
 
     stats["errors"] = errors

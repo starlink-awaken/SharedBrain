@@ -35,11 +35,16 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from tests.unit.bootstrap import ensure_organs_paths_on_sys_path, ensure_runtime_organs_subpackage
 from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
 
 ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __package__)
+ensure_project_root_on_sys_path()
+ensure_organs_paths_on_sys_path()
+ensure_runtime_organs_subpackage("D_Gateway")
 ROOT = Path(__file__).resolve().parents[4]
 
+from organs.D_Gateway.organs import mcp_protocol  # noqa: E402
 from organs.D_Gateway.organs.mcp_server import _MCPRequestHandler  # noqa: E402
 
 # ---------------------------------------------------------------------------
@@ -281,6 +286,16 @@ class TestDispatcherRegistration:
     def test_tools_call_in_dispatcher(self):
         h = _make_handler()
         assert hasattr(h, "_handle_tools_call")
+
+
+class TestInitializeHandshake:
+    def test_initialize_returns_supported_protocol_version(self):
+        result = mcp_protocol.handle_initialize(
+            {"protocolVersion": "2099-99-99"},
+            MagicMock(),
+        )
+
+        assert result["protocolVersion"] == "2024-11-05"
 
 
 # ---------------------------------------------------------------------------

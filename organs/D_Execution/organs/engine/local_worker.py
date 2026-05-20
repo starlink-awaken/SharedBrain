@@ -447,16 +447,29 @@ class LocalWorker:
                 # Ollama via subprocess curl — avoids thread-safety issues with
                 # requests.Session() inside the asyncio event loop.
                 import json as _json
+                payload = {
+                    "model": request.model or provider.default_model,
+                    "prompt": request.prompt,
+                    "stream": False,
+                }
+                if request.system:
+                    payload["system"] = request.system
                 proc = await asyncio.create_subprocess_exec(
-                    "curl", "-s", "--max-time", "120",
+                    "curl", "-s", "--max-time", "180",
                     f"{provider._base_url}/api/generate",
-                    "-d", _json.dumps({"model": request.model or provider.default_model,
-                                        "prompt": request.prompt, "stream": False}),
+                    "-d", _json.dumps(payload),
                     stdout=asyncio.subprocess.PIPE,
                     stderr=asyncio.subprocess.PIPE,
                 )
                 stdout, stderr = await proc.communicate()
-                data = _json.loads(stdout.decode())
+                raw = stdout.decode().strip()
+                if not raw:
+                    err = stderr.decode().strip() if stderr else "empty response from Ollama"
+                    raise RuntimeError(f"Ollama curl returned empty: {err}")
+                try:
+                    data = _json.loads(raw)
+                except _json.JSONDecodeError as exc:
+                    raise RuntimeError(f"Ollama JSON parse error: {exc} | raw={raw[:200]}") from exc
                 from organs.D_Execution.organs.llm.provider import LLMResponse
                 response = LLMResponse(
                     content=data.get("response", "").strip(),
@@ -478,4 +491,4 @@ class LocalWorker:
             }
         except RuntimeError as exc:
             _log.error("LLM execution failed: %s", exc)
-            return {"error": str(exc)}
+            raise

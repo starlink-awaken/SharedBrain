@@ -106,15 +106,21 @@ def spawn_worker_process(
     *,
     cmd: list[str],
     env: dict[str, str],
+    cwd: str | None = None,
     popen: Callable[..., subprocess.Popen[bytes]] | None = None,
 ) -> subprocess.Popen[bytes]:
     """Spawn a non-blocking worker subprocess with captured stdio pipes."""
     spawn = subprocess.Popen if popen is None else popen
+    kwargs: dict[str, object] = {
+        "env": env,
+        "stdout": subprocess.PIPE,
+        "stderr": subprocess.PIPE,
+    }
+    if cwd is not None:
+        kwargs["cwd"] = cwd
     return spawn(
         cmd,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        **kwargs,
     )
 
 

@@ -339,3 +339,230 @@ async def get_version() -> dict[str, Any]:
         "codename": "unknown",
         "status": "unknown",
     }
+
+
+# ---------------------------------------------------------------------------
+# Phase 3: Swarm Hatch / Terminate endpoints
+# ---------------------------------------------------------------------------
+
+
+class SwarmHatchRequest(BaseModel):
+    spore_id: str = Field(description="Spore ID from swarm_spores.yaml")
+    task_prompt: str = Field(description="Task prompt to execute")
+    eu_budget: float = Field(default=1000.0, description="EU budget allocation")
+    soul_context: dict[str, Any] | None = Field(
+        default=None, description="Optional SOUL context for the worker"
+    )
+
+
+class SwarmTerminateRequest(BaseModel):
+    worker_id: str = Field(description="Worker ID to terminate")
+    reason: str = Field(default="api_request", description="Termination reason")
+
+
+SporeRegistry: dict[str, dict[str, Any]] = {}
+
+
+def _rebuild_spore_registry() -> None:
+    """Reload spore definitions from swarm_spores.yaml into the in-memory registry."""
+    global SporeRegistry
+    try:
+        import yaml
+
+        spore_path = _Path(
+            _api._REPO_ROOT
+            / "nucleus"
+            / "Z-Spore"
+            / "archetypes"
+            / "workers"
+            / "swarm_spores.yaml"
+        )
+        if not spore_path.exists():
+            _api._log.warning("Spore registry file not found: %s", spore_path)
+            return
+        with open(spore_path) as f:
+            data = yaml.safe_load(f) or {}
+        raw_spores = data.get("spores", [])
+        SporeRegistry = {s["id"]: s for s in raw_spores if "id" in s}
+        _api._log.info(
+            "Loaded %d spore templates into SporeRegistry", len(SporeRegistry)
+        )
+    except ImportError:
+        _api._log.warning("PyYAML not available, spore registry unavailable")
+    except Exception as exc:
+        _api._log.warning("Failed to load spore registry: %s", exc)
+
+
+@router.get(
+    "/bos/swarm/spores",
+    summary="List available spore templates",
+    description="Return all registered spore templates from swarm_spores.yaml.",
+    tags=["Swarm"],
+)
+async def list_spores() -> dict[str, Any]:
+    """Return the available spore templates."""
+    if not SporeRegistry:
+        _rebuild_spore_registry()
+    return {
+        "status": "success",
+        "spores": list(SporeRegistry.values()),
+        "count": len(SporeRegistry),
+    }
+
+
+@router.post(
+    "/bos/swarm/hatch",
+    summary="Hatch a new swarm worker from a spore template",
+    description=(
+        "Spawn a new worker subprocess (or daemon thread) from the named spore "
+        "template. Returns the WorkerHandle with worker_id, pid, and state."
+    ),
+    tags=["Swarm"],
+)
+async def hatch_worker(
+    req: SwarmHatchRequest,
+) -> dict[str, Any]:
+    """Hatch a new worker from the spore registry."""
+    hatcher = _api._get_hatcher()
+    if hatcher is None:
+        return _api._error_response(
+            "hatcher_unavailable",
+            "Hatcher not started — D-Execution unavailable",
+            component="bos_daemon.swarm",
+        )
+    if not SporeRegistry:
+        _rebuild_spore_registry()
+    spore_config = SporeRegistry.get(req.spore_id)
+    if spore_config is None:
+        available = list(SporeRegistry.keys())
+        return _api._error_response(
+            "spore_not_found",
+            f"No spore template found for id='{req.spore_id}'. "
+            f"Available: {available}",
+            component="bos_daemon.swarm",
+            detail={"spore_id": req.spore_id, "available": available},
+        )
+
+    # ── Enforce max_instances ────────────────────────────────────────────────
+    max_inst = spore_config.get("max_instances", 0)
+    if max_inst > 0:
+        _watchdog = _api._hatcher_ref.get("watchdog")
+        counts = _watchdog.instance_counts() if _watchdog else {}
+        current_count = counts.get(req.spore_id, 0)
+        if current_count >= max_inst:
+            return _api._error_response(
+                "max_instances_reached",
+                f"Spore '{req.spore_id}' has reached max_instances={max_inst} "
+                f"(current: {current_count}). Terminate an existing worker first.",
+                component="bos_daemon.swarm",
+                detail={
+                    "spore_id": req.spore_id,
+                    "max_instances": max_inst,
+                    "current": current_count,
+                },
+            )
+
+    # ── Hatch ─────────────────────────────────────────────────────────────────
+    try:
+        handle = hatcher.hatch(
+            spore_config=spore_config,
+            task_prompt=req.task_prompt,
+            eu_budget=req.eu_budget,
+            soul_context=req.soul_context,
+        )
+
+        _api._log.info(
+            "✅ [Swarm] Hatched worker: spore=%s worker_id=%s pid=%s",
+            req.spore_id,
+            handle.worker_id,
+            handle.pid,
+        )
+        return {
+            "status": "success",
+            "worker_id": handle.worker_id,
+            "spore_id": spore_config.get("id"),
+            "pid": handle.pid,
+            "state": handle.state.value,
+            "capabilities": handle.capabilities,
+            "started_at": handle.started_at,
+        }
+    except Exception as exc:  # noqa: BLE001
+        _api._log.error("❌ [Swarm] Hatch failed: %s", exc)
+        return _api._error_response(
+            "hatch_failed",
+            str(exc),
+            component="bos_daemon.swarm",
+            detail={"spore_id": req.spore_id},
+        )
+
+
+@router.post(
+    "/bos/swarm/terminate",
+    summary="Terminate a swarm worker",
+    description="Gracefully stop a running swarm worker by worker_id.",
+    tags=["Swarm"],
+)
+async def terminate_worker(req: SwarmTerminateRequest) -> dict[str, Any]:
+    """Terminate a managed worker."""
+    hatcher = _api._get_hatcher()
+    if hatcher is None:
+        return _api._error_response(
+            "hatcher_unavailable",
+            "Hatcher not started",
+            component="bos_daemon.swarm",
+        )
+    try:
+        hatcher.terminate(req.worker_id, reason=req.reason)
+
+        # Clean up watchdog heartbeat tracking
+        _watchdog = _api._hatcher_ref.get("watchdog")
+        if _watchdog is not None:
+            _watchdog.remove_heartbeat(req.worker_id)
+
+        _api._log.info(
+            "✅ [Swarm] Terminated worker: %s (reason=%s)",
+            req.worker_id,
+            req.reason,
+        )
+        return {"status": "success", "worker_id": req.worker_id}
+    except KeyError:
+        return _api._error_response(
+            "worker_not_found",
+            f"No worker with id='{req.worker_id}'",
+            component="bos_daemon.swarm",
+            detail={"worker_id": req.worker_id},
+        )
+    except Exception as exc:  # noqa: BLE001
+        return _api._error_response(
+            "terminate_failed",
+            str(exc),
+            component="bos_daemon.swarm",
+            detail={"worker_id": req.worker_id},
+        )
+
+
+@router.get(
+    "/bos/swarm/handles",
+    summary="List active worker handles",
+    description="Return metadata about all currently managed swarm workers.",
+    tags=["Swarm"],
+)
+async def list_handles() -> dict[str, Any]:
+    """Return all active Hatcher worker handles."""
+    hatcher = _api._get_hatcher()
+    if hatcher is None:
+        return {"status": "success", "workers": [], "count": 0}
+    handles: list[dict[str, Any]] = []
+    with hatcher._lock:
+        for wid, handle in hatcher._handles.items():
+            handles.append(
+                {
+                    "worker_id": wid,
+                    "spore_id": handle.spore_id,
+                    "pid": handle.pid,
+                    "state": handle.state.value,
+                    "capabilities": handle.capabilities,
+                    "started_at": handle.started_at,
+                }
+            )
+    return {"status": "success", "workers": handles, "count": len(handles)}

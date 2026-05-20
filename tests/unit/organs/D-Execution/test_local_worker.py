@@ -29,6 +29,15 @@ import json
 
 import pytest
 
+from tests.unit.bootstrap import ensure_organs_paths_on_sys_path, ensure_runtime_organs_subpackage
+from tests.unit.organs._compat_loader import resolve_local_bootstrap_helper
+
+ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __package__)
+ensure_project_root_on_sys_path()
+ensure_organs_paths_on_sys_path()
+ensure_runtime_organs_subpackage("D_Execution")
+ensure_runtime_organs_subpackage("D_Harness")
+
 from organs.D_Execution.organs.engine.local_worker import (
     LocalWorker,
     LocalWorkerConfig,
@@ -232,6 +241,127 @@ async def test_failed_python_task_surfaces_error(worker, store):
     assert rec is not None
     assert rec.state == TaskState.retrying
     assert "boom" in rec.error
+
+
+@pytest.mark.asyncio
+async def test_execute_llm_raises_when_provider_fails(worker, monkeypatch):
+    from organs.D_Execution.organs.llm import provider_factory, quota_router
+
+    class _FailingProvider:
+        provider_name = "openai"
+
+        def is_available(self) -> bool:
+            return True
+
+        def generate(self, _request):
+            raise RuntimeError("provider boom")
+
+    class _Factory:
+        def __init__(self, provider):
+            self._provider = provider
+
+        def get_provider(self, name: str):
+            if name == "openai":
+                return self._provider
+            raise KeyError(name)
+
+        def get_best_available(self):
+            return self._provider
+
+    provider = _FailingProvider()
+    monkeypatch.setattr(provider_factory, "get_default_factory", lambda: _Factory(provider))
+    monkeypatch.setattr(quota_router, "get_quota_aware_priority", lambda: ["openai"])
+
+    with pytest.raises(RuntimeError, match="provider boom"):
+        await worker._execute_llm("hello")
+
+
+@pytest.mark.asyncio
+async def test_failed_llm_task_retries_instead_of_marking_completed(worker, store, monkeypatch):
+    from organs.D_Execution.organs.llm import provider_factory, quota_router
+
+    class _FailingProvider:
+        provider_name = "openai"
+
+        def is_available(self) -> bool:
+            return True
+
+        def generate(self, _request):
+            raise RuntimeError("provider boom")
+
+    class _Factory:
+        def __init__(self, provider):
+            self._provider = provider
+
+        def get_provider(self, name: str):
+            if name == "openai":
+                return self._provider
+            raise KeyError(name)
+
+        def get_best_available(self):
+            return self._provider
+
+    provider = _FailingProvider()
+    monkeypatch.setattr(provider_factory, "get_default_factory", lambda: _Factory(provider))
+    monkeypatch.setattr(quota_router, "get_quota_aware_priority", lambda: ["openai"])
+
+    _submit(store, "llm-fail-1", "llm", prompt="hello")
+    await worker._poll_and_execute()
+    await _drain(worker)
+
+    rec = store.get("llm-fail-1")
+    assert rec is not None
+    assert rec.state == TaskState.retrying
+    assert "provider boom" in rec.error
+
+
+@pytest.mark.asyncio
+async def test_execute_llm_passes_system_prompt_to_ollama(worker, monkeypatch):
+    from organs.D_Execution.organs.llm import provider_factory, quota_router
+
+    class _OllamaProvider:
+        provider_name = "ollama"
+        default_model = "qwen3.5:4b"
+        _base_url = "http://ollama.local"
+
+        def is_available(self) -> bool:
+            return True
+
+    class _Factory:
+        def __init__(self, provider):
+            self._provider = provider
+
+        def get_provider(self, name: str):
+            if name == "ollama":
+                return self._provider
+            raise KeyError(name)
+
+        def get_best_available(self):
+            return self._provider
+
+    class _FakeProc:
+        async def communicate(self):
+            return (
+                b'{"response":"ok","model":"qwen3.5:4b","prompt_eval_count":1,"eval_count":2}',
+                b"",
+            )
+
+    captured: dict[str, object] = {}
+    provider = _OllamaProvider()
+
+    async def _fake_create_subprocess_exec(*args, **_kwargs):
+        payload_index = args.index("-d") + 1
+        captured["payload"] = json.loads(args[payload_index])
+        return _FakeProc()
+
+    monkeypatch.setattr(provider_factory, "get_default_factory", lambda: _Factory(provider))
+    monkeypatch.setattr(quota_router, "get_quota_aware_priority", lambda: ["ollama"])
+    monkeypatch.setattr(asyncio, "create_subprocess_exec", _fake_create_subprocess_exec)
+
+    result = await worker._execute_llm("hello", system="system guidance")
+
+    assert captured["payload"]["system"] == "system guidance"
+    assert result["provider"] == "ollama"
 
 
 @pytest.mark.asyncio

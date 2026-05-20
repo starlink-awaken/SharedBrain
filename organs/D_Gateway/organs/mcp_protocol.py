@@ -38,6 +38,7 @@ from typing import Any  # noqa: F401
 from .mcp_tools import ToolContext, _ParamError
 
 _log = logging.getLogger(__name__)
+_SUPPORTED_PROTOCOL_VERSION = "2024-11-05"
 
 
 # ---------------------------------------------------------------------------
@@ -47,9 +48,8 @@ _log = logging.getLogger(__name__)
 
 def handle_initialize(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     """MCP initialize — required handshake per MCP protocol 2024-11-05."""
-    protocol_version = params.get("protocolVersion", "2024-11-05")
     return {
-        "protocolVersion": protocol_version,
+        "protocolVersion": _SUPPORTED_PROTOCOL_VERSION,
         "capabilities": {
             "tools": {},
             "resources": {},

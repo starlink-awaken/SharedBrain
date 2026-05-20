@@ -650,6 +650,7 @@ class Hatcher(BaseMembrane):
         )
         worker_id = bootstrap.worker_id
         mcp_endpoint = bootstrap.mcp_endpoint
+        mcp_config_path = bootstrap.mcp_config_path
         context_file = bootstrap.context_file
         full_prompt = bootstrap.full_prompt
         logger.info(
@@ -669,6 +670,7 @@ class Hatcher(BaseMembrane):
         )
 
         inject_agent_cli_soul_env(env, soul_context)
+        env["CLAUDE_MCP_CONFIG"] = mcp_config_path
 
         cmd = resolve_agent_cli_command(
             spore_config=spore_config,
@@ -677,7 +679,11 @@ class Hatcher(BaseMembrane):
         )
 
         try:
-            process = spawn_agent_cli_process(cmd=cmd, env=env)
+            process = spawn_agent_cli_process(
+                cmd=cmd,
+                env=env,
+                cwd=str(Path(context_file).parent),
+            )
         except (FileNotFoundError, PermissionError) as exc:
             logger.error(f"[Hatcher] Failed to spawn agent_cli '{cmd[0]}': {exc}")
             raise HatchError(
