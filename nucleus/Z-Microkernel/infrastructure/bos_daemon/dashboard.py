@@ -228,11 +228,21 @@ def _get_db_stats() -> StatsPayload:
             elif status == "OFFLINE":
                 stats["workers"]["offline"] = count
 
-    # Tasks 统计
+    # Tasks 统计 (使用 task_records 表)
     task_rows, task_error = _read_sqlite(
         DB_TASKS,
         "tasks",
-        lambda conn: cast(list[StatRow], conn.execute("SELECT status, COUNT(*) FROM tasks GROUP BY status").fetchall()),
+        lambda conn: cast(
+            list[StatRow],
+            conn.execute(
+                """
+                SELECT state, COUNT(*)
+                FROM task_records
+                WHERE task_type IS NULL OR task_type != 'vision'
+                GROUP BY state
+                """
+            ).fetchall(),
+        ),
     )
     if task_error:
         errors.append(task_error)
@@ -242,28 +252,28 @@ def _get_db_stats() -> StatsPayload:
             status_lower = status.lower() if status else "unknown"
             if status_lower == "pending":
                 stats["tasks"]["pending"] = count
-            elif status_lower == "dispatched":
+            elif status_lower in ("running", "retrying"):
                 stats["tasks"]["dispatched"] = count
             elif status_lower == "completed":
                 stats["tasks"]["completed"] = count
-            elif status_lower == "failed":
+            elif status_lower in ("failed", "dead_letter"):
                 stats["tasks"]["failed"] = count
 
-    # Visions 统计
+    # Visions 统计 (从 task_records 中按 task_type='vision' 筛选)
     vision_rows, vision_error = _read_sqlite(
         DB_TASKS,
         "visions",
-        lambda conn: cast(list[StatRow], conn.execute("SELECT status, COUNT(*) FROM visions GROUP BY status").fetchall()),
+        lambda conn: cast(list[StatRow], conn.execute("SELECT state, COUNT(*) FROM task_records WHERE task_type='vision' GROUP BY state").fetchall()),
     )
     if vision_error:
         errors.append(vision_error)
     else:
         vision_rows = vision_rows or []
-        for status, count in vision_rows:
+        for vision_state, count in vision_rows:
             stats["visions"]["total"] += count
-            if status == "PENDING":
+            if vision_state == "pending":
                 stats["visions"]["pending"] = count
-            elif status == "DECOMPOSED":
+            elif vision_state in ("running", "decomposed"):
                 stats["visions"]["decomposed"] = count
 
     stats["errors"] = errors
@@ -322,7 +332,7 @@ def _get_tasks_list(limit: int = 50) -> TasksResponse:
         return cast(
             list[TaskRow],
             conn.execute(
-                "SELECT id, summary, status, assigned_worker, created_at FROM tasks ORDER BY created_at DESC LIMIT ?",
+                "SELECT task_id, intent, state, worker_id, created_at FROM task_records ORDER BY created_at DESC LIMIT ?",
                 (limit,),
             ).fetchall(),
         )
@@ -354,7 +364,7 @@ def _get_visions_list(limit: int = 20) -> VisionsResponse:
         return cast(
             list[VisionRow],
             conn.execute(
-                "SELECT id, content, status, created_at FROM visions ORDER BY created_at DESC LIMIT ?",
+                "SELECT task_id, intent, state, created_at FROM task_records WHERE task_type='vision' ORDER BY created_at DESC LIMIT ?",
                 (limit,),
             ).fetchall(),
         )

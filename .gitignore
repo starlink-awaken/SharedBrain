@@ -168,6 +168,12 @@ nucleus/Z-Spore/archetypes/history/archetype_vis_*.json
 # File Management Architecture (2026-03-07)
 # ============================================
 
+# Temp analysis session artifacts
+.session-artifacts/
+
+# Workspace management
+.omo/
+
 # Data files (centralized in data/)
 data/db/**/*.db
 data/db/**/*.sqlite*

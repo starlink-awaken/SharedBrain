@@ -26,7 +26,9 @@ from typing import TYPE_CHECKING, TypeVar
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
+from organs.D_Execution.organs.llm.deepseek_provider import DeepSeekProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
+from organs.D_Execution.organs.llm.ollama_provider import OllamaProvider
 from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
 from organs.D_Execution.organs.llm.provider import (
     LLMProvider,
@@ -68,12 +70,14 @@ class LLMProviderFactory(BaseMembrane):
         # 优先级顺序列表（按注册先后维护）
         self._priority: list[str] = []
 
-        # Register concrete providers in priority order:
-        # anthropic (0) → openai (1) → gemini (2) → mock (fallback)
-        self.register_provider("anthropic", AnthropicProvider(), priority=0)
-        self.register_provider("openai", OpenAIProvider(), priority=1)
-        self.register_provider("gemini", GeminiProvider(), priority=2)
-        self.register_provider("mock", MockLLMProvider(), priority=3)
+        # Register concrete providers in priority order (local → cheap → premium):
+        # ollama (0) → deepseek (1) → anthropic (2) → openai (3) → gemini (4) → mock (fallback)
+        self.register_provider("ollama", OllamaProvider(), priority=0)
+        self.register_provider("deepseek", DeepSeekProvider(), priority=1)
+        self.register_provider("anthropic", AnthropicProvider(), priority=2)
+        self.register_provider("openai", OpenAIProvider(), priority=3)
+        self.register_provider("gemini", GeminiProvider(), priority=4)
+        self.register_provider("mock", MockLLMProvider(), priority=5)
 
     # ------------------------------------------------------------------
     # Registration

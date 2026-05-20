@@ -32,6 +32,7 @@ functions are mounted on an :class:`~fastapi.APIRouter` that the thin
 """
 
 import sqlite3
+import time
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status

@@ -38,7 +38,9 @@ import importlib
 import json
 import logging
 import os
+import signal
 import socket
+import threading
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -301,13 +303,23 @@ def _start_local_worker() -> Any:
         mod = importlib.import_module("organs.D_Execution.organs.engine.local_worker")
         LocalWorker = mod.LocalWorker  # noqa: N806
         LocalWorkerConfig = mod.LocalWorkerConfig  # noqa: N806
-        db_dir = os.path.join(os.environ.get("BOS_ROOT", "."), "data", "db", "execution")
+
+        # Resolve the canonical execution DB path via PathResolver,
+        # falling back to os.environ / default for edge cases.
+        try:
+            from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+
+            db_path = PathResolver.resolve_db("execution", "tasks.db")
+            db_dir = os.path.dirname(db_path)
+        except ImportError:
+            db_dir = os.path.join(os.environ.get("BOS_ROOT", "."), "data", "db", "execution")
+            db_path = os.path.join(db_dir, "tasks.db")
         os.makedirs(db_dir, exist_ok=True)
         config = LocalWorkerConfig(
             poll_interval=2.0,
             max_concurrent=4,
             task_timeout=120.0,
-            db_path=os.path.join(db_dir, "tasks.db"),
+            db_path=db_path,
         )
         worker = LocalWorker(config)
         asyncio.create_task(worker.start())
@@ -317,6 +329,53 @@ def _start_local_worker() -> Any:
     except (ImportError, OSError) as exc:
         _log.debug("LocalWorker not available: %s", exc)
         return None
+
+
+# ---------------------------------------------------------------------------
+# Phase 2: InternalLlmWorker (background thread)
+# ---------------------------------------------------------------------------
+
+_llm_worker_ref: dict[str, Any] = {}
+
+
+def _start_llm_worker() -> None:
+    """Start the InternalLlmWorker in a background daemon thread.
+
+    Registers with SynapseRegistry for discoverability and polls the
+    MCP bridge for tasks. Uses InferenceOracle for LLM inference with
+    multi-provider fallback (Anthropic → OpenAI → Gemini → Mock).
+    """
+    try:
+        import organs.D_Execution.organs.engine.internal_llm_worker as llm_mod
+
+        worker = llm_mod.InternalLlmWorker(
+            agent_id="internal_llm_01",
+            persona="BOS internal LLM assistant with multi-provider fallback.",
+            capabilities=["llm.*", "text.process", "code.review", "analysis.*"],
+        )
+        worker.current_eu = 5000.0
+
+        def _run_llm_loop() -> None:
+            _log.info("🧠 [Phase 2] InternalLlmWorker thread starting...")
+            try:
+                worker.run()
+            except (KeyboardInterrupt, SystemExit):
+                pass
+            except Exception:
+                _log.exception("InternalLlmWorker thread exited")
+
+        t = threading.Thread(target=_run_llm_loop, name="bos-llm-worker", daemon=True)
+        t.start()
+        _llm_worker_ref["thread"] = t
+        _llm_worker_ref["worker"] = worker
+        _log.info(
+            "🧠 [Phase 2] InternalLlmWorker started (agent=%s, capabilities=%s)",
+            worker.agent_id, worker.capabilities,
+        )
+    except ImportError as exc:
+        _log.warning("InternalLlmWorker unavailable: %s", exc)
+    except Exception as exc:
+        _log.error("Failed to start InternalLlmWorker: %s", exc)
 
 
 async def _cancel_task_with_timeout(task: asyncio.Task[Any] | None, *, name: str) -> None:
@@ -366,6 +425,7 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
     _register_rate_limiter()
     task = _start_heartbeat_task()
     worker = _start_local_worker()
+    _start_llm_worker()
     _log.info("🚀 [Daemon] B-OS Heartbeat activated.")
     try:
         yield

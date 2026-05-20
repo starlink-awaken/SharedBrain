@@ -488,7 +488,6 @@ class TestGrafanaExporter:
         assert exporter._running is False
 
     def test_grafana_exporter_poll_propagates_unexpected_status_error(self, monkeypatch):
-        import bin.bos_cli.status as status_module
         from organs.D_Monitoring.organs import grafana_exporter as exporter_module
         from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
 
@@ -504,11 +503,7 @@ class TestGrafanaExporter:
         exporter = GrafanaExporter()
         exporter._running = True
 
-        monkeypatch.setattr(
-            status_module,
-            "collect_system_status",
-            raise_unexpected_status_error,
-        )
+        monkeypatch.setattr(exporter_module, "collect_system_status", raise_unexpected_status_error)
         monkeypatch.setattr(exporter_module.importlib, "import_module", raise_import_error)
         monkeypatch.setattr(
             exporter_module.time,

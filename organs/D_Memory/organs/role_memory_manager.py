@@ -100,8 +100,7 @@ class RoleMemoryManager(BaseMembrane):
                     content TEXT NOT NULL,
                     created_at REAL NOT NULL,
                     updated_at REAL NOT NULL,
-                    metadata TEXT,
-                    FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
+                    metadata TEXT
                 )
             """
             )

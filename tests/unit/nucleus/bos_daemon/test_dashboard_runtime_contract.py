@@ -56,35 +56,26 @@ def _seed_tasks_db(path: Path) -> None:
     with sqlite3.connect(path) as conn:
         conn.execute(
             """
-            CREATE TABLE tasks (
-                id TEXT,
-                summary TEXT,
-                status TEXT,
-                assigned_worker TEXT,
-                created_at REAL
+            CREATE TABLE task_records (
+                task_id TEXT,
+                intent TEXT,
+                state TEXT,
+                worker_id TEXT,
+                created_at REAL,
+                task_type TEXT
             )
             """
         )
         conn.execute(
             """
-            CREATE TABLE visions (
-                id TEXT,
-                content TEXT,
-                status TEXT,
-                created_at REAL
-            )
+            INSERT INTO task_records (task_id, intent, state, worker_id, created_at, task_type)
+            VALUES ('task-1', 'check health', 'PENDING', 'agent-1', 456.0, 'task')
             """
         )
         conn.execute(
             """
-            INSERT INTO tasks (id, summary, status, assigned_worker, created_at)
-            VALUES ('task-1', 'check health', 'PENDING', 'agent-1', 456.0)
-            """
-        )
-        conn.execute(
-            """
-            INSERT INTO visions (id, content, status, created_at)
-            VALUES ('vision-1', 'watch operators', 'PENDING', 789.0)
+            INSERT INTO task_records (task_id, intent, state, worker_id, created_at, task_type)
+            VALUES ('vision-1', 'watch operators', 'PENDING', NULL, 789.0, 'vision')
             """
         )
         conn.commit()

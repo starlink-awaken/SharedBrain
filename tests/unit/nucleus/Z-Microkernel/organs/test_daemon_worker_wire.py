@@ -113,7 +113,7 @@ class TestStartLocalWorker:
             loop.run_until_complete(_run())
         finally:
             loop.close()
-        expected = tmp_path / "data" / "db" / "execution"
+        expected = tmp_path / "data" / "db" / "organs" / "execution"
         assert expected.is_dir()
 
 

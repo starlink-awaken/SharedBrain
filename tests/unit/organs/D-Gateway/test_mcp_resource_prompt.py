@@ -310,17 +310,18 @@ class TestToolsList:
     def test_tools_list_method_exists_on_handler(self):
         assert hasattr(_MCPRequestHandler, "_handle_tools_list")
 
-    def test_empty_registry_returns_empty_list(self):
-        """When ToolRegistry has no tools registered the list is empty."""
+    def test_empty_registry_returns_builtin_tools(self):
+        """When ToolRegistry has no tools registered the built-in tools remain visible."""
         from unittest.mock import patch
 
         with patch("organs.D_Execution.organs.tool_registry.get_default_registry") as mock_reg:
             mock_reg.return_value.to_anthropic_tools.return_value = []
             result = self.h._handle_tools_list({})
-        assert result["tools"] == []
+        names = [tool["name"] for tool in result["tools"]]
+        assert names == ["bos_ping", "bos_health"]
 
     def test_tools_list_graceful_on_import_error(self):
-        """When ToolRegistry is unavailable, tools/list returns empty list."""
+        """When ToolRegistry is unavailable, tools/list falls back to built-in tools."""
         import builtins
 
         real_import = builtins.__import__
@@ -338,6 +339,8 @@ class TestToolsList:
             result = self.h._handle_tools_list({})
             assert "tools" in result
             assert isinstance(result["tools"], list)
+            names = [tool["name"] for tool in result["tools"]]
+            assert names == ["bos_ping", "bos_health"]
         finally:
             builtins.__import__ = real_import
             if saved is not None:

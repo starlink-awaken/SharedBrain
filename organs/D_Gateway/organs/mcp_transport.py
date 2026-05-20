@@ -42,6 +42,7 @@ from typing import Any
 
 from .mcp_auth import MCPAuthError, get_auth_middleware
 from .mcp_protocol import (
+    handle_initialize,
     handle_prompts_get,
     handle_prompts_list,
     handle_resources_list,
@@ -84,6 +85,7 @@ _DEFAULT_DATA_DIR = str(Path(__file__).parents[3] / "data" / "db" / "core" / "mc
 
 # MCP protocol method → standalone handler function
 _PROTOCOL_HANDLERS: dict[str, Any] = {
+    "initialize": handle_initialize,
     "resources/list": handle_resources_list,
     "resources/read": handle_resources_read,
     "prompts/list": handle_prompts_list,

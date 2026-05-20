@@ -50,9 +50,10 @@ def test_router_and_matcher_tests_use_canonical_imports() -> None:
     assert "spec_from_file_location" not in matcher_source
     assert re.search(r"^\s*from intent_particle import", matcher_source, re.MULTILINE) is None
     assert re.search(r"^\s*from role_profile import", matcher_source, re.MULTILINE) is None
-    assert "from organs.D_Execution.organs.role_matcher import CapabilityMatcher" in matcher_source
-    assert "from organs.D_Execution.organs.intent_particle import IntentParticle" in matcher_source
-    assert "from organs.D_Memory.organs.role_profile import " in matcher_source
+    assert (
+        "from nucleus.Z_Microkernel.organs.capability_matcher import matches_required, score_candidate"
+        in matcher_source
+    )
     assert "from nucleus.Z_Microkernel.organs import BaseMembrane" not in matcher_impl_source
     assert "from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane" in matcher_impl_source
 
