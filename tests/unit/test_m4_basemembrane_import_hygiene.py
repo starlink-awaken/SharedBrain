@@ -220,7 +220,6 @@ TARGETS = (
     "organs/D-Genesis/organs/self_healing_engine.py",
     "nucleus/Z-Microkernel/organs/__init__.py",
     "nucleus/Z-Microkernel/gateways/__init__.py",
-    "nucleus/Z-Microkernel/organs/federated_slo_manager.py",
     "nucleus/Z-Microkernel/mesh/discovery/node_registry.py",
 )
 

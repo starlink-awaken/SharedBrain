@@ -179,8 +179,7 @@ class SessionStorage(BaseMembrane):
                             state_snapshot TEXT,
                             memory_context_dump TEXT,
                             status TEXT NOT NULL,
-                            ended_at TEXT,
-                            FOREIGN KEY (role_id) REFERENCES role_profiles(role_id)
+                            ended_at TEXT
                         )
                     """
                 )

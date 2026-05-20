@@ -30,6 +30,7 @@ from pathlib import Path
 from tests.unit.bootstrap import load_module_from_path
 
 ROOT = Path(__file__).resolve().parents[2]
+_TOP_LEVEL_BUILD_ARTIFACT_DIRS = {"graphify-out", "site"}
 
 
 def _has_frontmatter(path: Path) -> bool:
@@ -37,6 +38,29 @@ def _has_frontmatter(path: Path) -> bool:
     if lines and lines[0].startswith("#!"):
         lines = lines[1:]
     return len(lines) >= 2 and lines[0] == "# ---"
+
+
+def _tracked_top_level_python_dirs() -> set[str]:
+    result = subprocess.run(
+        ["git", "ls-files"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    dirs_with_python: set[str] = set()
+    for line in result.stdout.splitlines():
+        rel = line.strip()
+        if not rel or "/" not in rel:
+            continue
+        if not rel.endswith(".py"):
+            continue
+        top = rel.split("/", 1)[0]
+        if top.startswith(".") or top in _TOP_LEVEL_BUILD_ARTIFACT_DIRS:
+            continue
+        dirs_with_python.add(top)
+    return dirs_with_python
 
 
 def test_new_script_helpers_have_frontmatter() -> None:
@@ -611,25 +635,7 @@ def test_every_top_level_python_dir_has_navigator_agents_md() -> None:
     this test only locks the *existence* invariant so newly added top-level
     layers can't grow .py modules without publishing a navigator.
     """
-    result = subprocess.run(
-        ["git", "ls-files"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-
-    dirs_with_python: set[str] = set()
-    for line in result.stdout.splitlines():
-        rel = line.strip()
-        if not rel or "/" not in rel:
-            continue
-        if not rel.endswith(".py"):
-            continue
-        top = rel.split("/", 1)[0]
-        if top.startswith("."):
-            continue
-        dirs_with_python.add(top)
+    dirs_with_python = _tracked_top_level_python_dirs()
 
     missing = [
         top
@@ -652,25 +658,7 @@ def test_top_level_navigator_agents_md_use_domainnavigator_schema() -> None:
 
     The root AGENTS.md is excluded (it uses ``Type: RootNavigator``).
     """
-    result = subprocess.run(
-        ["git", "ls-files"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-
-    dirs_with_python: set[str] = set()
-    for line in result.stdout.splitlines():
-        rel = line.strip()
-        if not rel or "/" not in rel:
-            continue
-        if not rel.endswith(".py"):
-            continue
-        top = rel.split("/", 1)[0]
-        if top.startswith("."):
-            continue
-        dirs_with_python.add(top)
+    dirs_with_python = _tracked_top_level_python_dirs()
 
     violations: list[str] = []
     for top in sorted(dirs_with_python):
@@ -711,25 +699,7 @@ def test_top_level_navigator_agents_md_declare_status_and_updated_date() -> None
     """
     import datetime as _dt
 
-    result = subprocess.run(
-        ["git", "ls-files"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-
-    dirs_with_python: set[str] = set()
-    for line in result.stdout.splitlines():
-        rel = line.strip()
-        if not rel or "/" not in rel:
-            continue
-        if not rel.endswith(".py"):
-            continue
-        top = rel.split("/", 1)[0]
-        if top.startswith("."):
-            continue
-        dirs_with_python.add(top)
+    dirs_with_python = _tracked_top_level_python_dirs()
 
     violations: list[str] = []
     for top in sorted(dirs_with_python):

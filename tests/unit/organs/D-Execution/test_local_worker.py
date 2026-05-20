@@ -88,10 +88,10 @@ def test_parse_intent_returns_raw_type_for_non_string_json_type():
     assert payload == {"message": "x"}
 
 
-def test_parse_intent_uses_raw_string_for_invalid_json():
+def test_parse_intent_falls_back_to_echo_for_invalid_json():
     intent, payload = LocalWorker._parse_intent("not-json")
-    assert intent == "not-json"
-    assert payload == {}
+    assert intent == "echo"
+    assert payload == {"message": "not-json"}
 
 
 @pytest.mark.asyncio

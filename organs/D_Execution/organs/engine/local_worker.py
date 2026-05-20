@@ -213,8 +213,9 @@ class LocalWorker:
         """Parse a JSON intent string into *(type, payload)*.
 
         Expected format: ``{"type": "shell", "command": "..."}``
-        Falls back to treating the raw string as the type with an empty
-        payload when the value is not valid JSON.
+        Falls back to treating the raw string as an ``echo`` task with
+        the full intent as the message, so legacy plain-text tasks
+        are completed instead of sent to dead-letter.
         """
         try:
             data = json.loads(raw)
@@ -223,7 +224,8 @@ class LocalWorker:
                 return task_type, data
         except (json.JSONDecodeError, TypeError):
             pass
-        return raw, {}
+        # Legacy plain-text intent — treat as echo so the task completes
+        return "echo", {"message": raw}
 
     # -- execution -----------------------------------------------------------
 
@@ -258,6 +260,11 @@ class LocalWorker:
             ),
             "python": lambda: self._execute_python(str(payload.get("code", "")), timeout),
             "echo": lambda: self._execute_echo(str(payload.get("message", ""))),
+            "llm": lambda: self._execute_llm(
+                str(payload.get("prompt", "")),
+                system=str(payload.get("system", "")),
+                model=str(payload.get("model", "")),
+            ),
         }
 
         handler = handlers.get(intent) if isinstance(intent, str) else None
@@ -365,3 +372,110 @@ class LocalWorker:
     async def _execute_echo(self, message: str) -> TaskResult:
         """Simple echo handler for testing."""
         return {"echo": message}
+
+    async def _execute_llm(self, prompt: str, system: str = "", model: str = "") -> TaskResult:
+        """Execute an LLM prompt via the best available provider.
+
+        Uses ``LLMProviderFactory.get_best_available()`` which returns the
+        highest-priority provider that is currently available:
+          ollama (local, free) → deepseek (cheap) → anthropic → openai → gemini → mock
+
+        The actual LLM call is offloaded to a thread pool to avoid blocking the
+        asyncio event loop.
+        """
+        import asyncio
+
+        from organs.D_Execution.organs.llm.provider import LLMRequest
+        from organs.D_Execution.organs.llm.provider_factory import (
+            get_default_factory,
+        )
+
+        factory = get_default_factory()
+        request = LLMRequest(
+            prompt=prompt,
+            system=system,
+            model=model,
+            temperature=0.3,
+            max_tokens=4096,
+        )
+        try:
+            # ── Model-aware provider routing ──
+            # If the user specified a model name, match it to a provider.
+            # Otherwise fall back to priority order (ollama → deepseek → ...).
+            from organs.D_Execution.organs.llm.provider import LLMProvider
+
+            model_lower = model.lower().strip() if model else ""
+
+            def _match_provider(name: str) -> LLMProvider | None:
+                try:
+                    return factory.get_provider(name)
+                except KeyError:
+                    return None
+
+            provider: LLMProvider | None = None
+
+            # ── If model name is specified, use model-aware routing ──
+            if "deepseek" in model_lower:
+                provider = _match_provider("deepseek")
+            elif model_lower.startswith("gpt") or model_lower.startswith("o"):
+                provider = _match_provider("openai")
+            elif "claude" in model_lower:
+                provider = _match_provider("anthropic")
+            elif "gemini" in model_lower:
+                provider = _match_provider("gemini")
+
+            # ── If no explicit model match, use quota-aware priority ──
+            if provider is None or not provider.is_available():
+                from organs.D_Execution.organs.llm.quota_router import (
+                    get_quota_aware_priority,
+                )
+
+                for pname in get_quota_aware_priority():
+                    candidate = _match_provider(pname)
+                    if candidate is not None and candidate.is_available():
+                        provider = candidate
+                        _log.debug("Quota router selected: %s", pname)
+                        break
+
+            if provider is None:
+                # Ultimate fallback
+                provider = factory.get_best_available()
+
+            provider_name = provider.provider_name
+
+            if provider_name == "ollama":
+                # Ollama via subprocess curl — avoids thread-safety issues with
+                # requests.Session() inside the asyncio event loop.
+                import json as _json
+                proc = await asyncio.create_subprocess_exec(
+                    "curl", "-s", "--max-time", "120",
+                    f"{provider._base_url}/api/generate",
+                    "-d", _json.dumps({"model": request.model or provider.default_model,
+                                        "prompt": request.prompt, "stream": False}),
+                    stdout=asyncio.subprocess.PIPE,
+                    stderr=asyncio.subprocess.PIPE,
+                )
+                stdout, stderr = await proc.communicate()
+                data = _json.loads(stdout.decode())
+                from organs.D_Execution.organs.llm.provider import LLMResponse
+                response = LLMResponse(
+                    content=data.get("response", "").strip(),
+                    model=data.get("model", provider.default_model),
+                    provider="ollama",
+                    input_tokens=data.get("prompt_eval_count", 0),
+                    output_tokens=data.get("eval_count", 0),
+                )
+            else:
+                response = await asyncio.to_thread(provider.generate, request)
+            return {
+                "response": response.content,
+                "model": response.model,
+                "provider": response.provider,
+                "usage": {
+                    "input_tokens": response.input_tokens,
+                    "output_tokens": response.output_tokens,
+                },
+            }
+        except RuntimeError as exc:
+            _log.error("LLM execution failed: %s", exc)
+            return {"error": str(exc)}

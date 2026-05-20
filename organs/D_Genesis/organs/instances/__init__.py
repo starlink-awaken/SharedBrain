@@ -27,8 +27,7 @@ Authority: MASTER-BLUEPRINT.md
 
 
 
-from organs.D_Genesis.organs.instances.config_loader import ConfigLoader
-from organs.D_Genesis.organs.instances.config_loader import TemplateNotFoundError
+from organs.D_Genesis.organs.instances.config_loader import ConfigLoader, TemplateNotFoundError
 from organs.D_Genesis.organs.instances.instance_incubator import (
     InstanceIncubator,
     SpawnResult,

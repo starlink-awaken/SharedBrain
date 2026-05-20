@@ -39,7 +39,7 @@ def main():
 
     print("📥 Verifying DLQ (Dead Letter Queue) Routing Logic...")
 
-    db_path = "data/db/execution/tasks.db"
+    db_path = "data/db/organs/execution/tasks.db"
     if not os.path.exists(os.path.dirname(db_path)):
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
 

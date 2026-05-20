@@ -58,6 +58,37 @@ _RETRY_INTERVAL_MS = 100
 _DEGRADED_MODE_CHECK_INTERVAL = 30.0  # seconds between health checks when degraded
 
 
+class _NoOpKnowledgeQueryService(IKnowledgeQueryService):
+    async def query_knowledge(
+        self,
+        query: str,
+        query_type: str = "semantic",
+        limit: int = 100,
+        min_quality: float = 0.6,
+        time_window_hours: int | None = None,
+    ) -> list:
+        return []
+
+    async def semantic_search(
+        self, query_text: str, limit: int = 100, time_window_hours: int | None = None
+    ) -> list:
+        return []
+
+    def get_query_stats(self) -> dict:
+        return {}
+
+
+class _NoOpFreshnessManager:
+    def is_fresh(self, subject: str, category: str = "default") -> bool:  # noqa: ARG002
+        return True
+
+    def filter_by_time_window(self, triples: list, hours: int) -> list:  # noqa: ARG002
+        return triples
+
+    def get_freshness_stats(self) -> dict:
+        return {}
+
+
 class HarvestContextInjector(IEnhancedContextInjector):
     """
     将 D-Harvest 收割的知识注入任务 Prompt。
@@ -76,8 +107,16 @@ class HarvestContextInjector(IEnhancedContextInjector):
 
     def __init__(self, factgraph: object) -> None:
         self._factgraph = factgraph
-        self._query_service: IKnowledgeQueryService = get_knowledge_query_service(factgraph)
-        self._freshness = get_freshness_manager(factgraph)
+        try:
+            self._query_service = get_knowledge_query_service(factgraph)
+            self._freshness = get_freshness_manager(factgraph)
+        except (ImportError, RuntimeError, ValueError, KeyError) as exc:
+            _log.warning(
+                "HarvestContextInjector: falling back to no-op services because registry resolution failed: %s",
+                exc,
+            )
+            self._query_service = _NoOpKnowledgeQueryService()
+            self._freshness = _NoOpFreshnessManager()
         self._inject_count = 0
 
         # 降级相关属性

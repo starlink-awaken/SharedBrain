@@ -434,6 +434,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         captured: dict[str, str] = {}
@@ -456,7 +457,7 @@ class TestFederationCLI:
                 "result": {"status": "success"},
             }
 
-        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+        monkeypatch.setattr(approval_cli, "submit_approval", _fake_submit_approval)
 
         class _Args:
             proposal_id = "proposal-hive-1"
@@ -483,6 +484,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_submit_approval(
@@ -503,7 +505,7 @@ class TestFederationCLI:
                 "result": {"status": "success"},
             }
 
-        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+        monkeypatch.setattr(approval_cli, "submit_approval", _fake_submit_approval)
 
         class _Args:
             proposal_id = "proposal-hive-1"
@@ -524,6 +526,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_submit_approval(
@@ -548,7 +551,7 @@ class TestFederationCLI:
                 "required_fields": ["approval_receipt"],
             }
 
-        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+        monkeypatch.setattr(approval_cli, "submit_approval", _fake_submit_approval)
 
         class _Args:
             proposal_id = "proposal-hive-1"
@@ -564,7 +567,8 @@ class TestFederationCLI:
         else:
             raise AssertionError("Expected handle_federation_approval_submit to exit")
 
-        output = capsys.readouterr().out
+        captured = capsys.readouterr()
+        output = captured.out + captured.err
         assert "additional approval" in output
         assert "proposal-memory-2" in output
         assert "Approval required for restore on cluster-scope legacy continuity" in output
@@ -578,6 +582,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_submit_approval(
@@ -599,7 +604,7 @@ class TestFederationCLI:
                 "reason": "Insufficient stakeholder consensus",
             }
 
-        monkeypatch.setattr(fed, "submit_approval", _fake_submit_approval)
+        monkeypatch.setattr(approval_cli, "submit_approval", _fake_submit_approval)
 
         class _Args:
             proposal_id = "proposal-hive-1"
@@ -621,6 +626,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_list_pending_approvals(*, limit: int = 20) -> dict:
@@ -644,7 +650,7 @@ class TestFederationCLI:
                 ],
             }
 
-        monkeypatch.setattr(fed, "list_pending_approvals", _fake_list_pending_approvals)
+        monkeypatch.setattr(approval_cli, "list_pending_approvals", _fake_list_pending_approvals)
 
         class _Args:
             limit = 5
@@ -665,6 +671,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_list_pending_approvals(*, limit: int = 20) -> dict:
@@ -693,7 +700,7 @@ class TestFederationCLI:
                 ],
             }
 
-        monkeypatch.setattr(fed, "list_pending_approvals", _fake_list_pending_approvals)
+        monkeypatch.setattr(approval_cli, "list_pending_approvals", _fake_list_pending_approvals)
 
         class _Args:
             limit = 5
@@ -716,6 +723,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_get_pending_approval(proposal_id: str) -> dict:
@@ -741,7 +749,7 @@ class TestFederationCLI:
                 },
             }
 
-        monkeypatch.setattr(fed, "get_pending_approval", _fake_get_pending_approval)
+        monkeypatch.setattr(approval_cli, "get_pending_approval", _fake_get_pending_approval)
 
         class _Args:
             proposal_id = "proposal-memory-1"
@@ -765,6 +773,7 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_get_pending_approval(proposal_id: str) -> dict:
@@ -789,7 +798,7 @@ class TestFederationCLI:
                 },
             }
 
-        monkeypatch.setattr(fed, "get_pending_approval", _fake_get_pending_approval)
+        monkeypatch.setattr(approval_cli, "get_pending_approval", _fake_get_pending_approval)
 
         class _Args:
             proposal_id = "proposal-hive-1"
@@ -808,13 +817,14 @@ class TestFederationCLI:
         monkeypatch,
         capsys,
     ) -> None:
+        from bin.bos_cli import approval as approval_cli  # type: ignore[import]
         from bin.bos_cli import federation as fed  # type: ignore[import]
 
         def _fake_list_pending_approvals(*, limit: int = 20) -> dict:
             assert limit == 5
             return {"status": "success", "count": 0, "approvals": []}
 
-        monkeypatch.setattr(fed, "list_pending_approvals", _fake_list_pending_approvals)
+        monkeypatch.setattr(approval_cli, "list_pending_approvals", _fake_list_pending_approvals)
 
         class _Args:
             limit = 5

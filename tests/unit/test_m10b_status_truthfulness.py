@@ -103,24 +103,25 @@ def test_collect_system_status_reports_current_mcp_port() -> None:
 
 def test_collect_system_status_degrades_when_daemon_is_offline(monkeypatch) -> None:
     from bin.bos_cli import status as status_module
+    from organs.D_Monitoring.organs import system_status as system_status_module
 
     monkeypatch.setattr(
-        status_module, "_probe_daemon_health", lambda: {"online": False, "data": {}}
+        system_status_module, "_probe_daemon_health", lambda: {"online": False, "data": {}}
     )
     monkeypatch.setattr(
-        status_module,
+        system_status_module,
         "_probe_ports",
         lambda: {7420: False, 7421: False, 8080: False},
     )
     monkeypatch.setattr(
-        status_module,
+        system_status_module,
         "_compute_domain_maturity",
         lambda: {
             "D-Execution": {"maturity_pct": 100, "phase": "10A", "note": "ok"},
             "D-Memory": {"maturity_pct": 100, "phase": "10A", "note": "ok"},
         },
     )
-    monkeypatch.setattr(status_module, "_count_configured_domains", lambda: 2)
+    monkeypatch.setattr(system_status_module, "_count_configured_domains", lambda: 2)
 
     data = status_module.collect_system_status()
 

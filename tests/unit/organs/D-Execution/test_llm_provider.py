@@ -236,12 +236,15 @@ def test_factory_register_and_get():
 
 
 # =============================================================================
-# TC-10  LLMProviderFactory — get_best_available() returns MockLLMProvider by default
+# TC-10  LLMProviderFactory — get_best_available() returns MockLLMProvider
+#        when only the fallback remains
 # =============================================================================
 
 
-def test_factory_get_best_available_returns_mock_by_default():
+def test_factory_get_best_available_returns_mock_when_only_fallback_remains():
     factory = LLMProviderFactory()
+    factory._registry = {"mock": MockLLMProvider()}
+    factory._priority = ["mock"]
     best = factory.get_best_available()
     assert isinstance(best, MockLLMProvider)
 
@@ -274,7 +277,7 @@ def test_factory_skips_unavailable_provider():
 
 
 # =============================================================================
-# TC-13  LLMProviderFactory — priority ordering (high-priority beats mock)
+# TC-13  LLMProviderFactory — priority ordering (high-priority beats builtins)
 # =============================================================================
 
 

@@ -26,8 +26,8 @@ Layer: L3
 """
 MCP resource, prompt, and tool-discovery protocol handlers.
 
-Implements the ``resources/*``, ``prompts/*``, and ``tools/*`` endpoints
-defined by the Model Context Protocol (MCP-01, MCP-02).
+Implements the ``resources/*``, ``prompts/*``, and ``tools/*`` endpoints,
+plus the required MCP ``initialize`` handshake (2024-11-05).
 """
 
 
@@ -36,6 +36,30 @@ import logging
 from typing import Any  # noqa: F401
 
 from .mcp_tools import ToolContext, _ParamError
+
+_log = logging.getLogger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# MCP initialize (RFC 2024-11-05)
+# ---------------------------------------------------------------------------
+
+
+def handle_initialize(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
+    """MCP initialize — required handshake per MCP protocol 2024-11-05."""
+    protocol_version = params.get("protocolVersion", "2024-11-05")
+    return {
+        "protocolVersion": protocol_version,
+        "capabilities": {
+            "tools": {},
+            "resources": {},
+            "prompts": {},
+        },
+        "serverInfo": {
+            "name": "BOS MCP Server",
+            "version": "1.0.0",
+        },
+    }
 
 _log = logging.getLogger(__name__)
 
@@ -179,6 +203,7 @@ def handle_prompts_get(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
 
 def handle_tools_list(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     """MCP tools/list — enumerate all tools registered in the ToolRegistry."""
+    tools: list[dict] = []
     try:
         get_default_registry = __import__(  # noqa: PLC0415
             "organs.D_Execution.organs.tool_registry",
@@ -187,9 +212,33 @@ def handle_tools_list(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
         registry = get_default_registry()
         tools = registry.to_anthropic_tools()
     except (ImportError, KeyError, AttributeError) as exc:
-        _log.warning("[MCPServer] tools/list: registry unavailable — %s", exc)
-        tools = []
+        _log.warning("[MCPServer] tools/list: D-Execution registry unavailable — %s", exc)
+
+    if not tools:
+        tools = _get_builtin_mcp_tools()
     return {"tools": tools}
+
+
+def _get_builtin_mcp_tools() -> list[dict]:
+    """Return built-in MCP tools when D-Execution registry is unavailable."""
+    return [
+        {
+            "name": "bos_ping",
+            "description": "Ping the B-OS MCP server to verify connectivity",
+            "inputSchema": {
+                "type": "object",
+                "properties": {},
+            },
+        },
+        {
+            "name": "bos_health",
+            "description": "Get basic B-OS daemon health information",
+            "inputSchema": {
+                "type": "object",
+                "properties": {},
+            },
+        },
+    ]
 
 
 def handle_tools_call(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
@@ -198,6 +247,11 @@ def handle_tools_call(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
     arguments = params.get("arguments") or {}
     if not tool_name:
         raise _ParamError("Missing required param: 'name'")
+
+    # Built-in tool handlers (when D-Execution registry unavailable)
+    builtin_result = _handle_builtin_tool(tool_name, arguments)
+    if builtin_result is not None:
+        return builtin_result
 
     try:
         get_default_registry = __import__(  # noqa: PLC0415
@@ -234,3 +288,29 @@ def handle_tools_call(params: dict, ctx: ToolContext) -> dict:  # noqa: ARG001
             "content": [{"type": "text", "text": f"[internal error] {exc}"}],
             "isError": True,
         }
+
+
+def _handle_builtin_tool(tool_name: str, arguments: dict) -> dict | None:
+    """Handle built-in MCP tools. Returns result dict or None if not a built-in tool."""
+    import json
+    import time
+
+    if tool_name == "bos_ping":
+        return {
+            "content": [{"type": "text", "text": "pong"}],
+        }
+    if tool_name == "bos_health":
+        return {
+            "content": [
+                {
+                    "type": "text",
+                    "text": json.dumps({
+                        "status": "healthy",
+                        "service": "BOS MCP Server",
+                        "version": "1.0.0",
+                        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                    }, indent=2),
+                }
+            ],
+        }
+    return None

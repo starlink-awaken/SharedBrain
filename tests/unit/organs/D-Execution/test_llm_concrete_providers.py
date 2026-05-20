@@ -35,9 +35,9 @@ Coverage:
   - AnthropicProvider: is_available() guards (empty key, MOCK_KEY, no SDK)
   - OpenAIProvider: is_available() guards, available_models, provider_name
   - GeminiProvider: is_available() guards, provider_name, available_models
-  - LLMProviderFactory: all 4 providers registered, priority chain, fallback
+  - LLMProviderFactory: local/cloud/fallback providers registered, priority chain, fallback
   - factory.get_provider() returns correct instances
-  - factory.get_best_available() returns Mock when no real keys present
+  - factory.get_best_available() returns Mock when it is the only available fallback
 """
 
 
@@ -49,7 +49,9 @@ from unittest.mock import patch
 import pytest
 
 from organs.D_Execution.organs.llm.anthropic_provider import AnthropicProvider
+from organs.D_Execution.organs.llm.deepseek_provider import DeepSeekProvider
 from organs.D_Execution.organs.llm.gemini_provider import GeminiProvider
+from organs.D_Execution.organs.llm.ollama_provider import OllamaProvider
 from organs.D_Execution.organs.llm.openai_provider import OpenAIProvider
 from organs.D_Execution.organs.llm.provider import MockLLMProvider
 from organs.D_Execution.organs.llm.provider_factory import LLMProviderFactory
@@ -68,6 +70,14 @@ def _factory_no_env_keys() -> LLMProviderFactory:
     }
     with patch.dict(os.environ, env_patch, clear=False):
         return LLMProviderFactory()
+
+
+def _factory_with_only_mock_available() -> LLMProviderFactory:
+    """Return a factory in a deterministic fallback-only state."""
+    factory = _factory_no_env_keys()
+    factory._registry = {"mock": MockLLMProvider()}
+    factory._priority = ["mock"]
+    return factory
 
 
 # ===========================================================================
@@ -178,22 +188,47 @@ class TestGeminiProvider:
 
 
 # ===========================================================================
+# OllamaProvider — 2 tests
+# ===========================================================================
+
+
+class TestOllamaProvider:
+    def test_is_available_propagates_unexpected_runtime_error(self) -> None:
+        """Unexpected client/runtime errors must not be silently hidden."""
+        p = OllamaProvider()
+        with patch("requests.get", side_effect=RuntimeError("boom")):
+            with pytest.raises(RuntimeError, match="boom"):
+                p.is_available()
+
+    def test_available_models_propagates_unexpected_list_models_error(self) -> None:
+        """available_models should only fall back for known request/parse failures."""
+        p = OllamaProvider()
+        with patch.object(p, "_list_models", side_effect=RuntimeError("boom")):
+            with pytest.raises(RuntimeError, match="boom"):
+                _ = p.available_models
+
+
+# ===========================================================================
 # LLMProviderFactory — 7 tests
 # ===========================================================================
 
 
 class TestLLMProviderFactory:
-    def test_all_four_providers_registered(self) -> None:
-        """Factory must register anthropic, openai, gemini, and mock on init."""
+    def test_all_builtin_providers_registered(self) -> None:
+        """Factory must register local, cloud, and fallback providers on init."""
         with patch.dict(
             os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
         ):
             factory = LLMProviderFactory()
         all_providers = factory.get_all_providers()
+        assert "ollama" in all_providers
+        assert "deepseek" in all_providers
         assert "anthropic" in all_providers
         assert "openai" in all_providers
         assert "gemini" in all_providers
         assert "mock" in all_providers
+        assert isinstance(all_providers["ollama"], OllamaProvider)
+        assert isinstance(all_providers["deepseek"], DeepSeekProvider)
 
     def test_mock_always_in_available_providers(self) -> None:
         """mock must always appear in get_available_providers() (no key needed)."""
@@ -203,12 +238,9 @@ class TestLLMProviderFactory:
             factory = LLMProviderFactory()
         assert "mock" in factory.get_available_providers()
 
-    def test_get_best_available_returns_mock_when_no_keys(self) -> None:
-        """When no real API keys present, best available must be MockLLMProvider."""
-        with patch.dict(
-            os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
-        ):
-            factory = LLMProviderFactory()
+    def test_get_best_available_returns_mock_when_only_fallback_remains(self) -> None:
+        """When mock is the only available provider, best_available must return it."""
+        factory = _factory_with_only_mock_available()
         best = factory.get_best_available()
         assert isinstance(best, MockLLMProvider)
 
@@ -230,18 +262,20 @@ class TestLLMProviderFactory:
         with pytest.raises(KeyError):
             factory.get_provider("nonexistent_provider_xyz")
 
-    def test_priority_chain_anthropic_before_openai_before_gemini_before_mock(self) -> None:
-        """Priority list must follow: anthropic > openai > gemini > mock."""
+    def test_priority_chain_local_then_cloud_then_mock(self) -> None:
+        """Priority list must follow the factory's local→cloud→fallback chain."""
         with patch.dict(
             os.environ, {"ANTHROPIC_API_KEY": "", "OPENAI_API_KEY": "", "GOOGLE_API_KEY": ""}
         ):
             factory = LLMProviderFactory()
         # Inspect internal priority list order
         priority = factory._priority
-        # All four must be present
-        for name in ("anthropic", "openai", "gemini", "mock"):
+        # All builtins must be present
+        for name in ("ollama", "deepseek", "anthropic", "openai", "gemini", "mock"):
             assert name in priority, f"{name!r} missing from priority list"
         # Relative ordering must be correct
+        assert priority.index("ollama") < priority.index("deepseek")
+        assert priority.index("deepseek") < priority.index("anthropic")
         assert priority.index("anthropic") < priority.index("openai")
         assert priority.index("openai") < priority.index("gemini")
         assert priority.index("gemini") < priority.index("mock")
