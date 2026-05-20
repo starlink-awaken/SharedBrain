@@ -444,14 +444,26 @@ def start_swarm_standby_workers() -> None:
             logger.warning("SwarmLifecycleManager unavailable: %s", exc)
 
     # ------------------------------------------------------------------
-    # 3. CLI-avatar workers
+    # 3. CLI-avatar workers — wrap real CLI tools as swarm workers
     # ------------------------------------------------------------------
     cli_workforce = [
         {
-            "id": "external_coder_cli",
-            "cmd": ["echo", "[CLI Avatar Output] Action:"],
-            "persona": "External CLI Coder",
-            "caps": ["code.write", "code.refinement"],
+            "id": "claude-code-worker",
+            "cmd": ["claude", "--dangerously-skip-permissions", "-p", "{TASK_PROMPT}"],
+            "persona": "Claude Code CLI — code generation & analysis",
+            "caps": ["code.generation.*", "code.review.*", "code.debug.*", "code.architecture.*"],
+        },
+        {
+            "id": "codex-worker",
+            "cmd": ["codex", "-p", "{TASK_PROMPT}"],
+            "persona": "OpenAI Codex CLI — code generation & review",
+            "caps": ["code.generation.*", "code.debug.*", "code.test.*"],
+        },
+        {
+            "id": "opencode-worker",
+            "cmd": ["opencode", "-m", "-p", "{TASK_PROMPT}"],
+            "persona": "OpenCode CLI — code generation & debugging",
+            "caps": ["code.generation.*", "code.debug.*"],
         },
     ]
 

@@ -252,7 +252,58 @@ def _check_workers() -> dict[str, Any]:
         info["worker_runtime_ready"] = bool(_api._local_worker._running)
     else:
         info["worker_runtime_ready"] = True
+
+    # Phase 3: Hatcher / Watchdog integration
+    _hatcher = _api._get_hatcher()
+    if _hatcher is not None:
+        with _hatcher._lock:
+            active = [
+                {"worker_id": wid, "state": h.state.value, "spore_id": h.spore_id, "pid": h.pid}
+                for wid, h in _hatcher._handles.items()
+            ]
+        info["hatcher"] = {"active_workers": len(active), "workers": active}
+        _watchdog = _api._hatcher_ref.get("watchdog")
+        if _watchdog is not None:
+            info["hatcher"]["per_spore"] = _watchdog.instance_counts()
+    else:
+        info["hatcher"] = {"active_workers": 0, "note": "not initialized"}
     return info
+
+
+def _check_llm_quota() -> dict[str, Any]:
+    """Return CodexBar LLM quota status if available.
+
+    Runs with a short internal timeout so a slow codexbar CLI never
+    blocks the health endpoint.
+    """
+    try:
+        from organs.D_Execution.organs.llm.quota_router import (
+            CodexBarQuotaRouter,
+        )
+
+        import concurrent.futures
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            fut = pool.submit(CodexBarQuotaRouter().get_available_models)
+            try:
+                models = fut.result(timeout=5)
+            except concurrent.futures.TimeoutError:
+                return {
+                    "status": "degraded",
+                    "note": "CodexBar quota check timed out (>5s)",
+                }
+
+        return {
+            "status": "healthy" if models else "degraded",
+            "available_models": len(models),
+            "model_list": models[:5],
+            "note": "cached, refreshes hourly via cron",
+        }
+    except ImportError:
+        return {"status": "unavailable", "note": "CodexBar router not installed"}
+    except Exception as exc:
+        _log.warning("LLM quota check failed: %s", exc)
+        return {"status": "error", "note": str(exc)[:100]}
 
 
 def _check_daemon_runtime(uptime_seconds: int) -> dict[str, Any]:
@@ -333,6 +384,7 @@ async def health_endpoint() -> dict[str, Any]:
             "workers": _api._check_workers(),
             "event_stream": _check_event_stream(),
             "control_plane": _check_control_plane_posture(),
+            "llm_quota": _check_llm_quota(),
         }
 
         overall = _api._overall_status(components)

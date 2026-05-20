@@ -17,6 +17,7 @@
 # =============================================================================
 
 spores:
+  # ── CLI Subprocess (general-purpose) ──────────────────────────────────
   - id: claude-cli-swarm
     name: "Claude CLI Swarm Worker"
     handler_type: cli_subprocess
@@ -35,7 +36,90 @@ spores:
       - BOS_ROOT
       - BOS_AGENT_ID
       - BOS_ROLE_CONTEXT
+      - PATH
+      - ANTHROPIC_API_KEY
+      - HOME
 
+  # ── Agent CLI (bootstrap protocol w/ SOUL.md + MCP context) ───────────
+  - id: claude-agent
+    name: "Claude Code Agent Worker"
+    handler_type: agent_cli
+    command: "claude --dangerously-skip-permissions -p '{TASK_PROMPT}'"
+    capabilities:
+      - "code.generation.*"
+      - "code.review.*"
+      - "code.debug.*"
+      - "code.refactor.*"
+      - "code.architecture.*"
+      - "code.test.*"
+      - "text.analysis.*"
+      - "text.summarization.*"
+      - "reasoning.*"
+    cost_class: high
+    default_eu_budget: 5000.0
+    max_instances: 2
+    hatch_timeout_s: 30
+    heartbeat_interval_s: 10.0
+    env_whitelist:
+      - BOS_ROOT
+      - BOS_AGENT_ID
+      - BOS_ROLE_CONTEXT
+      - BOS_WORKER_ID
+      - BOS_MCP_ENDPOINT
+      - BOS_CONTEXT_FILE
+      - BOS_SOUL_PATH
+      - ANTHROPIC_API_KEY
+      - PATH
+      - HOME
+      - CLAUDE_CODE_USE_MCP
+      - CLAUDE_CODE_ALLOW_ACCESS_TO_LOCAL_FILES
+
+  - id: codex-agent
+    name: "OpenAI Codex Agent Worker"
+    handler_type: agent_cli
+    command: "codex -p '{TASK_PROMPT}'"
+    capabilities:
+      - "code.generation.*"
+      - "code.review.*"
+      - "code.debug.*"
+      - "code.test.*"
+      - "text.analysis.*"
+    cost_class: high
+    default_eu_budget: 5000.0
+    max_instances: 2
+    hatch_timeout_s: 30
+    heartbeat_interval_s: 10.0
+    env_whitelist:
+      - BOS_ROOT
+      - BOS_WORKER_ID
+      - BOS_MCP_ENDPOINT
+      - BOS_CONTEXT_FILE
+      - OPENAI_API_KEY
+      - PATH
+      - HOME
+
+  - id: opencode-agent
+    name: "OpenCode Agent Worker"
+    handler_type: agent_cli
+    command: "opencode -m -p '{TASK_PROMPT}'"
+    capabilities:
+      - "code.generation.*"
+      - "code.debug.*"
+      - "text.analysis.*"
+    cost_class: medium
+    default_eu_budget: 3000.0
+    max_instances: 2
+    hatch_timeout_s: 30
+    heartbeat_interval_s: 10.0
+    env_whitelist:
+      - BOS_ROOT
+      - BOS_WORKER_ID
+      - OPENCODE_API_KEY
+      - OPENCODE_DEFAULT_MODEL
+      - PATH
+      - HOME
+
+  # ── Internal Thread (in-process LLM) ──────────────────────────────────
   - id: internal-llm-swarm
     name: "Internal LLM Swarm Worker"
     handler_type: internal_thread
