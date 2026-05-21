@@ -49,18 +49,18 @@ log.info(
 
 # ── 6. Report ──
 lines = []
-lines.append(f"CodexBar quota cache refreshed.")
+lines.append("CodexBar quota cache refreshed.")
 lines.append(f"  Total providers in cache:  {total_providers}")
 lines.append(f"  Available models:          {len(after_available)}")
 if after_available:
     lines.append(f"  Available providers:       {', '.join(sorted(after_available))}")
 else:
-    lines.append(f"  Available providers:       (none — all quotas exhausted or codexbar unavailable)")
+    lines.append("  Available providers:       (none — all quotas exhausted or codexbar unavailable)")
 if gained:
     lines.append(f"  🟢 Newly available:        {', '.join(sorted(gained))}")
 if lost:
     lines.append(f"  🔴 Newly exhausted:        {', '.join(sorted(lost))}")
 if not gained and not lost:
-    lines.append(f"  Status changes:            none (quota state stable)")
+    lines.append("  Status changes:            none (quota state stable)")
 
 print("\n".join(lines))
