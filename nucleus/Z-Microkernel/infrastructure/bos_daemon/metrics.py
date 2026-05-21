@@ -36,10 +36,16 @@ A process-global singleton is provided via get_metrics_collector().
 # 功能 ⊢ {Inc, Set, Observe, Render_Prometheus}
 # =============================================================================
 
+import logging
+import json
+import sqlite3
 import time
 from collections import defaultdict
 from collections.abc import Mapping
+from pathlib import Path
 from threading import Lock
+
+_log = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Metric metadata registry: name -> (type, help_text)
@@ -150,7 +156,25 @@ def _labels_key(labels: dict[str, str] | None) -> str:
     """Stable string key for a label set (sorted by label name)."""
     if not labels:
         return ""
-    return ",".join(f'{k}="{v}"' for k, v in sorted(labels.items()))
+    return json.dumps(labels, sort_keys=True, separators=(",", ":"))
+
+
+def _parse_labels_key(key: str) -> dict[str, str]:
+    """Parse a stored label key, supporting both JSON and legacy comma formats."""
+    if not key:
+        return {}
+    try:
+        decoded = json.loads(key)
+    except json.JSONDecodeError:
+        kv: dict[str, str] = {}
+        for part in key.split(","):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                kv[k] = v.strip('"')
+        return kv
+    if not isinstance(decoded, dict):
+        return {}
+    return {str(k): str(v) for k, v in decoded.items()}
 
 
 def _labels_str(labels: dict[str, str] | None) -> str:
@@ -365,6 +389,70 @@ class MetricsCollector:
             return sum(self._counters.get(name, {}).values())
 
     # ------------------------------------------------------------------
+    # SQLite persistence
+    # ------------------------------------------------------------------
+
+    def persist(self, db_path: str | Path) -> None:
+        """Snapshot current metrics to a SQLite database.
+
+        Thread-safe, streaming counters only (gauges are re-built on
+        every daemon start and don't need persistence).
+        """
+        data: list[tuple[str, str, float]] = []
+        with self._lock:
+            for name, by_key in self._counters.items():
+                for key, val in by_key.items():
+                    data.append((name, key, val))
+
+        if not data:
+            return
+
+        path = Path(db_path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with sqlite3.connect(str(path), timeout=2.0) as conn:
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS metric_snapshots ("
+                    "  name TEXT, label_key TEXT, value REAL, "
+                    "  updated_at TEXT DEFAULT (datetime('now'))"
+                    ")"
+                )
+                conn.executemany(
+                    "INSERT OR REPLACE INTO metric_snapshots (name, label_key, value) "
+                    "VALUES (?, ?, ?)",
+                    data,
+                )
+                conn.commit()
+        except sqlite3.Error as exc:
+            _log.warning("Metrics persist failed: %s", exc)
+
+    def restore(self, db_path: str | Path) -> int:
+        """Load previously persisted counters from SQLite.
+
+        Returns the number of metric rows restored.
+        """
+        path = Path(db_path)
+        if not path.exists():
+            return 0
+
+        count = 0
+        try:
+            with sqlite3.connect(str(path), timeout=2.0) as conn:
+                rows = conn.execute(
+                    "SELECT name, label_key, value FROM metric_snapshots"
+                ).fetchall()
+            with self._lock:
+                for name, label_key, value in rows:
+                    self._counters[name][label_key] = value
+                    parsed_labels = _parse_labels_key(label_key)
+                    if parsed_labels:
+                        self._label_maps[name][label_key] = parsed_labels
+            count = len(rows)
+        except sqlite3.Error as exc:
+            _log.warning("Metrics restore failed: %s", exc)
+        return count
+
+    # ------------------------------------------------------------------
     # Private helpers
     # ------------------------------------------------------------------
 
@@ -375,13 +463,7 @@ class MetricsCollector:
         stored = self._label_maps[name].get(key)
         if stored:
             return _labels_str(stored)
-        # Fallback: parse key back (format: key="val",key2="val2")
-        parts = key.split(",")
-        kv: dict[str, str] = {}
-        for part in parts:
-            if "=" in part:
-                k, v = part.split("=", 1)
-                kv[k] = v.strip('"')
+        kv = _parse_labels_key(key)
         return _labels_str(kv) if kv else ""
 
     def _extract_label_value(self, name: str, key: str, label_name: str) -> str | None:
@@ -389,15 +471,7 @@ class MetricsCollector:
         stored = self._label_maps[name].get(key)
         if stored and label_name in stored:
             return str(stored[label_name])
-        if not key:
-            return None
-        for part in key.split(","):
-            if "=" not in part:
-                continue
-            k, v = part.split("=", 1)
-            if k == label_name:
-                return v.strip('"')
-        return None
+        return _parse_labels_key(key).get(label_name)
 
 
 # ---------------------------------------------------------------------------

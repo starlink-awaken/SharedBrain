@@ -92,6 +92,30 @@ def test_watchdog_reaps_worker_after_explicit_heartbeat_goes_stale(monkeypatch) 
     assert handle.worker_id not in hatcher._handles
 
 
+def test_watchdog_loop_tolerates_unexpected_tick_exceptions(monkeypatch, caplog) -> None:
+    hatcher, _handle = _make_watchdog_hatcher()
+    watchdog = SwarmWatchdog(hatcher)
+    outcomes = iter([KeyError("boom"), None])
+    tick_calls = 0
+
+    def _tick() -> None:
+        nonlocal tick_calls
+        tick_calls += 1
+        outcome = next(outcomes)
+        if outcome is not None:
+            raise outcome
+        watchdog._stop_event.set()
+
+    monkeypatch.setattr(watchdog, "_tick", _tick)
+    monkeypatch.setattr(watchdog._stop_event, "wait", lambda _timeout: None)
+    caplog.set_level("ERROR", logger=swarm_lifecycle._log.name)
+
+    watchdog._loop()
+
+    assert tick_calls == 2
+    assert "[Watchdog] Tick failed" in caplog.text
+
+
 @pytest.mark.asyncio
 async def test_hatch_worker_does_not_prime_watchdog_heartbeat(monkeypatch) -> None:
     class _FakeHatcher:

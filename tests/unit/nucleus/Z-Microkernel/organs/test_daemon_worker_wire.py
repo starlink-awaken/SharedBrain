@@ -24,6 +24,7 @@ import ast
 import asyncio
 import importlib
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -388,3 +389,86 @@ class TestLifespanWorkerIntegration:
         hatcher.shutdown.assert_called_once()
         llm_worker.shutdown.assert_called_once()
         assert "swarm standby shutdown failed" in caplog.text
+
+    @pytest.mark.asyncio
+    async def test_lifespan_metrics_persistence_uses_stable_root_when_bos_root_unset(
+        self, monkeypatch, tmp_path
+    ):
+        """Metrics snapshot paths should still resolve from the repository root."""
+        monkeypatch.delenv("BOS_ROOT", raising=False)
+        monkeypatch.setattr(daemon_api, "_register_rate_limiter", lambda: None)
+        monkeypatch.setattr(daemon_api, "_start_local_worker", lambda: None)
+        monkeypatch.setattr(daemon_api, "_start_llm_worker", lambda: None)
+        monkeypatch.setattr(daemon_api, "_start_hatcher", lambda: None)
+        monkeypatch.setattr(daemon_api, "_stop_hatcher_stack", lambda: None)
+        monkeypatch.setattr(daemon_api, "_stop_llm_worker", lambda: None)
+        monkeypatch.setattr(
+            daemon_api,
+            "heartbeat_loop",
+            AsyncMock(side_effect=asyncio.CancelledError),
+        )
+
+        collector = MagicMock()
+        collector.restore.return_value = 3
+        monkeypatch.setattr(daemon_api, "get_metrics_collector", lambda: collector)
+
+        swarm_module = importlib.import_module(
+            "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm"
+        )
+        monkeypatch.setattr(swarm_module, "start_swarm_standby_workers", lambda: None)
+        monkeypatch.setattr(swarm_module, "stop_swarm_standby_workers", lambda: None)
+
+        resolved_root = tmp_path / "resolved-root"
+        with patch(
+            "nucleus.Z_Core.L0_Genome.path_resolver.PathResolver.get_root",
+            return_value=resolved_root,
+        ):
+            async with daemon_api._lifespan(daemon_api.app):
+                pass
+
+        expected = str(resolved_root / "data" / "metrics" / "counters.db")
+        collector.restore.assert_called_once_with(expected)
+        collector.persist.assert_called_once_with(expected)
+
+
+class TestLlmWorkerIntegration:
+    """Tests for the daemon-managed InternalLlmWorker thread."""
+
+    def test_start_llm_worker_thread_tolerates_unexpected_exceptions(self, monkeypatch, caplog):
+        """Daemon thread should log and survive uncaught worker exceptions like KeyError."""
+        original_import_module = daemon_api.importlib.import_module
+
+        class _FakeWorker:
+            def __init__(self, **kwargs) -> None:
+                self.agent_id = kwargs["agent_id"]
+                self.capabilities = kwargs["capabilities"]
+                self.current_eu = 0.0
+
+            def run(self) -> None:
+                raise KeyError("boom")
+
+        fake_module = SimpleNamespace(InternalLlmWorker=_FakeWorker)
+
+        def _import_module(name: str, *args, **kwargs):
+            if name == "organs.D_Execution.organs.engine.internal_llm_worker":
+                return fake_module
+            return original_import_module(name, *args, **kwargs)
+
+        class _InlineThread:
+            def __init__(self, *, target, name: str, daemon: bool) -> None:
+                self._target = target
+                self.name = name
+                self.daemon = daemon
+
+            def start(self) -> None:
+                self._target()
+
+        daemon_api._llm_worker_ref.clear()
+        monkeypatch.setattr(daemon_api.importlib, "import_module", _import_module)
+        monkeypatch.setattr(daemon_api.threading, "Thread", _InlineThread)
+        caplog.set_level("ERROR", logger=daemon_api._log.name)
+
+        daemon_api._start_llm_worker()
+
+        assert "InternalLlmWorker thread exited" in caplog.text
+        assert daemon_api._llm_worker_ref["worker"].agent_id == "internal_llm_01"

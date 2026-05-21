@@ -403,7 +403,7 @@ def _start_llm_worker() -> None:
                 worker.run()
             except (KeyboardInterrupt, SystemExit):
                 pass
-            except Exception:
+            except Exception:  # noqa: BLE001
                 _log.exception("InternalLlmWorker thread exited")
 
         t = threading.Thread(target=_run_llm_loop, name="bos-llm-worker", daemon=True)
@@ -520,11 +520,26 @@ def _start_heartbeat_task() -> asyncio.Task[Any]:
     return asyncio.create_task(heartbeat_loop(), name="bos-daemon-heartbeat")
 
 
+def _resolve_metrics_db_path() -> str:
+    """Return the stable counter snapshot path for daemon metrics persistence."""
+    root = Path(os.environ["BOS_ROOT"]).absolute() if os.environ.get("BOS_ROOT") else PathResolver.get_root()
+    return str(root / "data" / "metrics" / "counters.db")
+
+
 @asynccontextmanager
 async def _lifespan(application: FastAPI):  # noqa: ARG001
     """FastAPI lifespan context — starts the heartbeat task on startup."""
     global _local_worker  # noqa: PLW0603
     _register_rate_limiter()
+    # Restore persisted counters from disk
+    try:
+        metrics_db = _resolve_metrics_db_path()
+        _log.info("📊 [Metrics] restoring from %s", metrics_db)
+        restored = get_metrics_collector().restore(metrics_db)
+        _log.info("📊 [Metrics] restored %d counter rows", restored)
+    except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        _log.debug("Metrics restore skipped: %s", exc)
+
     task = _start_heartbeat_task()
     worker = _start_local_worker()
     _start_llm_worker()
@@ -541,6 +556,13 @@ async def _lifespan(application: FastAPI):  # noqa: ARG001
         yield
     finally:
         await _cancel_task_with_timeout(task, name="heartbeat")
+        # Persist counters before shutdown
+        try:
+            metrics_db = _resolve_metrics_db_path()
+            get_metrics_collector().persist(metrics_db)
+            _log.info("📊 [Metrics] persisted to %s", metrics_db)
+        except (AttributeError, ImportError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            _log.debug("Metrics persist skipped: %s", exc)
         _stop_hatcher_stack()
         _stop_llm_worker()
         if worker:

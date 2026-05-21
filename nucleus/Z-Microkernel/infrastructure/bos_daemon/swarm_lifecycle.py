@@ -116,7 +116,7 @@ class SwarmWatchdog:
         while not self._stop_event.is_set():
             try:
                 self._tick()
-            except Exception:
+            except Exception:  # noqa: BLE001
                 _log.exception("[Watchdog] Tick failed")
             self._stop_event.wait(_WATCHDOG_INTERVAL_S)
 

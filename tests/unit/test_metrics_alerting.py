@@ -115,6 +115,17 @@ class TestMetricsCollector:
         c2 = get_metrics_collector()
         assert c1 is c2
 
+    def test_persist_restore_preserves_label_values_with_commas(self, tmp_path: Path) -> None:
+        labels = {"method": "GET", "path": "/health,ready", "status_code": "200"}
+        db_path = tmp_path / "metrics.db"
+
+        self.collector.inc("bos_http_requests_total", labels=labels)
+        self.collector.persist(db_path)
+
+        restored = MetricsCollector()
+        assert restored.restore(db_path) == 1
+        assert 'path="/health,ready"' in restored.render_prometheus()
+
 
 # ---------------------------------------------------------------------------
 # Alert / AlertRule dataclasses
