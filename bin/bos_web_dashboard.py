@@ -930,6 +930,10 @@ DASHBOARD_HTML = """<!DOCTYPE html>
                     <div class="stat-value blue" id="stat-workers">-</div>
                 </div>
                 <div class="stat-card">
+                    <div class="stat-label">LLM Quota</div>
+                    <div class="stat-value" id="stat-llm-quota">-</div>
+                </div>
+                <div class="stat-card">
                     <div class="stat-label">Memory Facts</div>
                     <div class="stat-value green" id="stat-memory">-</div>
                 </div>
@@ -1233,6 +1237,21 @@ DASHBOARD_HTML = """<!DOCTYPE html>
             const workers = metrics.workers || {};
             document.getElementById('stat-workers').textContent = workers.active || 0;
 
+            // LLM Quota
+            const llm = health.components && health.components.llm_quota || {};
+            const quotaEl = document.getElementById('stat-llm-quota');
+            if (llm.status === 'healthy') {
+                const models = llm.model_list || [];
+                quotaEl.textContent = models.length + ' models';
+                quotaEl.className = 'stat-value green';
+            } else if (llm.status === 'degraded' || llm.status === 'unavailable') {
+                quotaEl.textContent = llm.status;
+                quotaEl.className = 'stat-value yellow';
+            } else {
+                quotaEl.textContent = '-';
+                quotaEl.className = 'stat-value';
+            }
+
             // Memory
             document.getElementById('stat-memory').textContent = metrics.memory ? metrics.memory.total_count || 0 : '-';
 
@@ -1274,10 +1293,19 @@ DASHBOARD_HTML = """<!DOCTYPE html>
                     const hrs = Math.floor(mins / 60);
                     extra = hrs > 0 ? ` · ${hrs}h ${mins % 60}m` : mins > 0 ? ` · ${mins}m` : '';
                 }
+                // Show extra detail for quota/model components
+                let detailHtml = '';
+                if (name === 'llm_quota' && typeof info === 'object') {
+                    const models = info.model_list || [];
+                    const count = info.available_models || 0;
+                    if (count > 0) {
+                        detailHtml = `<div style="font-size:11px;color:var(--text-secondary);margin-top:4px">${models.join(' · ')}</div>`;
+                    }
+                }
                 return `<div class="info-row">
                     <span class="info-key">${name}</span>
                     <span><span class="badge ${badgeClass}">${s}</span>${extra}</span>
-                </div>`;
+                </div>${detailHtml}`;
             }).join('');
         }
 

@@ -29,22 +29,18 @@ class TestRecordRetrospective:
         )
         assert isinstance(result, bool)
 
-    def test_with_last_result_file(self, tmp_path: Path) -> None:
+    def test_with_last_result_file(self, tmp_path: Path, monkeypatch) -> None:
         result_data = {
             "goal": "test_goal",
             "results": {"step_a": True, "step_b": False},
             "all_passed": False,
         }
-        original_dir = self.module.REPORT_DIR
-        self.module.REPORT_DIR = tmp_path
+        monkeypatch.setattr(self.module, "REPORT_DIR", tmp_path)
         (tmp_path / "last_result.json").write_text(
             json.dumps(result_data), encoding="utf-8"
         )
-        try:
-            result = self.module.record_retrospective()
-            assert isinstance(result, bool)
-        finally:
-            self.module.REPORT_DIR = original_dir
+        result = self.module.record_retrospective()
+        assert isinstance(result, bool)
 
     def test_returns_true_on_success(self) -> None:
         result = self.module.record_retrospective({"results": {"a": True}})
@@ -88,7 +84,7 @@ class TestDetectPatterns:
     def setup_method(self) -> None:
         self.module = importlib.import_module("workflows.reflection.bridge")
 
-    def test_returns_list_from_sql_fallback(self, tmp_path: Path) -> None:
+    def test_returns_list_from_sql_fallback(self, tmp_path: Path, monkeypatch) -> None:
         """Create a temp SQLite DB with duplicate subs and verify patterns."""
         db_path = tmp_path / "test_fact_graph.db"
         conn = sqlite3.connect(str(db_path))
@@ -108,16 +104,12 @@ class TestDetectPatterns:
         conn.commit()
         conn.close()
 
-        original_db = self.module.DB_PATH
-        self.module.DB_PATH = str(db_path)
-        try:
-            patterns = self.module.detect_patterns()
-            assert isinstance(patterns, list)
-            assert len(patterns) >= 1
-            assert patterns[0]["pattern_type"] == "co_occurrence"
-            assert patterns[0]["frequency"] >= 2
-        finally:
-            self.module.DB_PATH = original_db
+        monkeypatch.setattr(self.module, "_fact_graph_db_path", lambda: str(db_path))
+        patterns = self.module.detect_patterns()
+        assert isinstance(patterns, list)
+        assert len(patterns) >= 1
+        assert patterns[0]["pattern_type"] == "co_occurrence"
+        assert patterns[0]["frequency"] >= 2
 
     def test_returns_list_when_db_has_no_duplicates(self) -> None:
         patterns = self.module.detect_patterns()
@@ -130,33 +122,25 @@ class TestRunReflect:
     def setup_method(self) -> None:
         self.module = importlib.import_module("workflows.reflection.bridge")
 
-    def test_returns_true_with_empty_goal(self) -> None:
-        original_dir = self.module.REPORT_DIR
+    def test_returns_true_with_empty_goal(self, monkeypatch) -> None:
         import tempfile
 
         tmp = Path(tempfile.mkdtemp())
-        self.module.REPORT_DIR = tmp
+        monkeypatch.setattr(self.module, "REPORT_DIR", tmp)
         (tmp / "last_result.json").write_text(
             json.dumps({"goal": "test", "results": {"a": True, "b": False}}),
             encoding="utf-8",
         )
-        try:
-            result = self.module.run_reflect(goal="")
-            assert result is True
-        finally:
-            self.module.REPORT_DIR = original_dir
+        result = self.module.run_reflect(goal="")
+        assert result is True
 
-    def test_returns_true_without_last_result(self) -> None:
-        original_dir = self.module.REPORT_DIR
+    def test_returns_true_without_last_result(self, monkeypatch) -> None:
         import tempfile
 
         tmp = Path(tempfile.mkdtemp())
-        self.module.REPORT_DIR = tmp
-        try:
-            result = self.module.run_reflect(goal="test")
-            assert result is True
-        finally:
-            self.module.REPORT_DIR = original_dir
+        monkeypatch.setattr(self.module, "REPORT_DIR", tmp)
+        result = self.module.run_reflect(goal="test")
+        assert result is True
 
 
 class TestDegradedMode:
@@ -165,23 +149,16 @@ class TestDegradedMode:
     def setup_method(self) -> None:
         self.module = importlib.import_module("workflows.reflection.bridge")
 
-    def test_record_retrospective_fallback(self, tmp_path: Path) -> None:
-        self.module._HAS_RETRO = False
-        original_dir = self.module.REPORT_DIR
-        self.module.REPORT_DIR = tmp_path
-        try:
-            result = self.module.record_retrospective(
-                {"goal": "t", "results": {"a": True}}
-            )
-            assert isinstance(result, bool)
-            # Verify fallback JSON was written
-            fallback_path = tmp_path / "retrospective_fallback.json"
-            assert fallback_path.exists()
-        finally:
-            self.module.REPORT_DIR = original_dir
+    def test_record_retrospective_fallback(self, tmp_path: Path, monkeypatch) -> None:
+        monkeypatch.setattr(self.module, "_HAS_RETRO", False)
+        monkeypatch.setattr(self.module, "REPORT_DIR", tmp_path)
+        result = self.module.record_retrospective({"goal": "t", "results": {"a": True}})
+        assert isinstance(result, bool)
+        fallback_path = tmp_path / "retrospective_fallback.json"
+        assert fallback_path.exists()
 
-    def test_extract_lessons_degraded(self) -> None:
-        self.module._HAS_LESSON_CACHE = False
+    def test_extract_lessons_degraded(self, monkeypatch) -> None:
+        monkeypatch.setattr(self.module, "_HAS_LESSON_CACHE", False)
         lessons = self.module.extract_lessons(
             {"results": {"a": False, "b": True, "c": False}}
         )
@@ -189,27 +166,21 @@ class TestDegradedMode:
         assert lessons[0]["source"] == "a"
         assert lessons[1]["source"] == "c"
 
-    def test_detect_patterns_degraded(self) -> None:
-        self.module._HAS_PATTERN = False
+    def test_detect_patterns_degraded(self, monkeypatch) -> None:
+        monkeypatch.setattr(self.module, "_HAS_PATTERN", False)
         patterns = self.module.detect_patterns()
         assert isinstance(patterns, list)
 
-    def test_everything_degraded(self, tmp_path: Path) -> None:
+    def test_everything_degraded(self, tmp_path: Path, monkeypatch) -> None:
         """All three _HAS_* flags off — every function must still work."""
-        self.module._HAS_RETRO = False
-        self.module._HAS_LESSON_CACHE = False
-        self.module._HAS_PATTERN = False
+        monkeypatch.setattr(self.module, "_HAS_RETRO", False)
+        monkeypatch.setattr(self.module, "_HAS_LESSON_CACHE", False)
+        monkeypatch.setattr(self.module, "_HAS_PATTERN", False)
+        monkeypatch.setattr(self.module, "REPORT_DIR", tmp_path)
 
-        original_dir = self.module.REPORT_DIR
-        self.module.REPORT_DIR = tmp_path
-        try:
-            assert self.module.record_retrospective(
-                {"results": {"a": True}}
-            ) is True
-            lessons = self.module.extract_lessons({"results": {"x": False}})
-            assert len(lessons) == 1
-            assert lessons[0]["source"] == "x"
-        finally:
-            self.module.REPORT_DIR = original_dir
+        assert self.module.record_retrospective({"results": {"a": True}}) is True
+        lessons = self.module.extract_lessons({"results": {"x": False}})
+        assert len(lessons) == 1
+        assert lessons[0]["source"] == "x"
 
         assert isinstance(self.module.detect_patterns(), list)

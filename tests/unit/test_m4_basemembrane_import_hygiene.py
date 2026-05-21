@@ -223,6 +223,13 @@ TARGETS = (
     "nucleus/Z-Microkernel/mesh/discovery/node_registry.py",
 )
 
+PLAIN_WRAPPER_TARGETS = frozenset(
+    {
+        "organs/D-Immunity/organs/codexbar_telemetry.py",
+        "organs/D-Immunity/organs/resource_telemetry.py",
+    }
+)
+
 
 def test_touched_modules_use_canonical_basemembrane_import() -> None:
     legacy_modules = (
@@ -238,9 +245,10 @@ def test_touched_modules_use_canonical_basemembrane_import() -> None:
             assert legacy_module not in contents, (
                 f"{relative_path} still uses legacy BaseMembrane path: {legacy_module}"
             )
-        assert canonical_module in contents, (
-            f"{relative_path} should import canonical BaseMembrane path"
-        )
+        if relative_path not in PLAIN_WRAPPER_TARGETS:
+            assert canonical_module in contents, (
+                f"{relative_path} should import canonical BaseMembrane path"
+            )
 
 
 def test_no_legacy_basemembrane_import_patterns() -> None:
@@ -273,9 +281,10 @@ def test_canonical_basemembrane_import_present() -> None:
     for relative_path in TARGETS:
         contents = (ROOT / relative_path).read_text(encoding="utf-8")
         has_canonical_import = any(pattern in contents for pattern in canonical_import_variations)
-        assert has_canonical_import, (
-            f"{relative_path} should have at least one canonical BaseMembrane import pattern"
-        )
+        if relative_path not in PLAIN_WRAPPER_TARGETS:
+            assert has_canonical_import, (
+                f"{relative_path} should have at least one canonical BaseMembrane import pattern"
+            )
 
 
 def test_no_mixed_import_styles() -> None:

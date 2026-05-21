@@ -90,6 +90,22 @@ def _get_connection(max_retries: int = 5) -> sqlite3.Connection:
             conn.isolation_level = ""  # Restore autocommit
             conn.execute("PRAGMA synchronous=NORMAL")
             conn.row_factory = sqlite3.Row
+            # Ensure the messages table exists (idempotent)
+            conn.executescript("""
+                CREATE TABLE IF NOT EXISTS messages (
+                    id TEXT PRIMARY KEY,
+                    source TEXT,
+                    target TEXT,
+                    phase INTEGER DEFAULT 0,
+                    summary TEXT,
+                    content TEXT,
+                    constraints TEXT,
+                    status TEXT DEFAULT 'pending',
+                    created_at REAL,
+                    energy_consumed REAL DEFAULT 0,
+                    roi_score REAL DEFAULT 0
+                );
+            """)
             return managed_connection(conn)
         except sqlite3.OperationalError as e:
             if "locked" in str(e) and attempt < max_retries - 1:
@@ -162,7 +178,7 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
     """
     messages = []
     with _get_connection() as conn:
-        conn.execute("BEGIN EXCLUSIVE")
+        conn.execute("BEGIN IMMEDIATE")
         try:
             cursor = conn.cursor()
             # The Mathematically Sound Query: Find pending messages where NO dependencies exist that are NOT processed.
@@ -225,7 +241,7 @@ def agent_ack(
     Mark a message as processed. If failed=True, marks it as 'failed' and cascades 'cancelled' to dependents.
     """
     with _get_connection() as conn:
-        conn.execute("BEGIN EXCLUSIVE")
+        conn.execute("BEGIN IMMEDIATE")
         try:
             cursor = conn.execute(
                 "SELECT source, content FROM messages WHERE id = ?", (message_id,)

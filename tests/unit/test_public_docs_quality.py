@@ -119,6 +119,18 @@ def test_cli_docs_explain_primary_and_compatibility_surfaces() -> None:
     assert "../03-operations/ops-governance-workflow.md" in runbook_compat
 
 
+def test_root_readme_and_active_debt_tracker_follow_runtime_truth() -> None:
+    readme = (PROJECT_ROOT / "README.md").read_text(encoding="utf-8")
+    debt_tracker = (
+        PROJECT_ROOT / "docs/25-implementation/milestones/tech-debt-tracker.md"
+    ).read_text(encoding="utf-8")
+
+    assert "bin/bos doctor" in readme
+    assert 'bin/bos task submit --intent' in readme
+    assert "非 operator 主路径" in readme
+    assert "历史状态，仅供追溯" in debt_tracker
+
+
 def test_compatibility_docs_redirect_to_canonical_pages_without_command_duplication() -> None:
     cli_compat = (PROJECT_ROOT / "docs/30-user-guides/33-cli-guide.md").read_text(encoding="utf-8")
     deployment_compat = (PROJECT_ROOT / "docs/40-operations/42-deployment-guide.md").read_text(

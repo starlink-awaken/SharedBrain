@@ -38,8 +38,11 @@ from nucleus.Z_Microkernel.infrastructure.bos_daemon.metrics import get_metrics_
 from nucleus.Z_Microkernel.organs.event_store import EventStore
 from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 
-health_controller = importlib.import_module(
-    "nucleus.Z_Microkernel.infrastructure.bos_daemon.health_controller"
+health_router = importlib.import_module(
+    "nucleus.Z_Microkernel.infrastructure.bos_daemon.health.router"
+)
+health_heartbeat = importlib.import_module(
+    "nucleus.Z_Microkernel.infrastructure.bos_daemon.health.heartbeat"
 )
 client = TestClient(app)
 
@@ -157,10 +160,10 @@ def _patch_heartbeat_dependencies(
     sleep: _SleepController,
     create_task: _CreateTaskRecorder,
 ) -> None:
-    monkeypatch.setattr(health_controller._api, "_get_discovery", lambda: discovery)
-    monkeypatch.setattr(health_controller._api, "_get_router", lambda: router)
-    monkeypatch.setattr(health_controller.asyncio, "sleep", sleep)
-    monkeypatch.setattr(health_controller.asyncio, "create_task", create_task)
+    monkeypatch.setattr(health_heartbeat._api(), "_get_discovery", lambda: discovery)
+    monkeypatch.setattr(health_heartbeat._api(), "_get_router", lambda: router)
+    monkeypatch.setattr(health_heartbeat.asyncio, "sleep", sleep)
+    monkeypatch.setattr(health_heartbeat.asyncio, "create_task", create_task)
 
 
 # ---------------------------------------------------------------------------
@@ -454,12 +457,12 @@ def test_update_live_gauges_resets_missing_failure_class_labels(
 ) -> None:
     collector = get_metrics_collector()
     monkeypatch.setattr(
-        health_controller,
+        health_router,
         "_check_workers",
         lambda: {"status": "healthy", "active_count": 0},
     )
     monkeypatch.setattr(
-        health_controller,
+        health_router,
         "_load_event_stream_snapshot",
         lambda: {
             "status": "active",
@@ -476,12 +479,12 @@ def test_update_live_gauges_resets_missing_failure_class_labels(
         },
     )
     monkeypatch.setattr(
-        health_controller,
+        health_router,
         "_check_daemon_runtime",
         lambda uptime: {"status": "healthy", "uptime_seconds": uptime},
     )
-    monkeypatch.setattr(health_controller, "_check_mcp_server", lambda: {"status": "healthy"})
-    monkeypatch.setattr(health_controller, "_check_database", lambda: {"status": "healthy"})
+    monkeypatch.setattr(health_router, "_check_mcp_server", lambda: {"status": "healthy"})
+    monkeypatch.setattr(health_router, "_check_database", lambda: {"status": "healthy"})
 
     postures = iter(
         [
@@ -511,15 +514,15 @@ def test_update_live_gauges_resets_missing_failure_class_labels(
             },
         ]
     )
-    monkeypatch.setattr(health_controller, "_check_control_plane_posture", lambda: next(postures))
+    monkeypatch.setattr(health_router, "_check_control_plane_posture", lambda: next(postures))
 
-    health_controller._update_live_gauges()
+    health_router._update_live_gauges()
     assert collector.get_value(
         "bos_control_plane_failure_class_total",
         labels={"failure_class": "network_error"},
     ) == pytest.approx(1.0)
 
-    health_controller._update_live_gauges()
+    health_router._update_live_gauges()
     assert collector.get_value(
         "bos_control_plane_failure_class_total",
         labels={"failure_class": "policy_timeout"},
@@ -551,7 +554,7 @@ async def test_heartbeat_loop_tolerates_oserror_during_discovery_registration_an
     )
 
     with pytest.raises(asyncio.CancelledError):
-        await health_controller.heartbeat_loop()
+        await health_heartbeat.heartbeat_loop()
 
     assert discovery.calls == 20
     assert router.uris.count("bos://gateway/p2p/status") == 20
@@ -576,7 +579,7 @@ async def test_heartbeat_loop_does_not_swallow_custom_discovery_registration_exc
     )
 
     with pytest.raises(_CustomDiscoveryError, match="discovery exploded"):
-        await health_controller.heartbeat_loop()
+        await health_heartbeat.heartbeat_loop()
 
     assert discovery.calls == 1
     assert router.uris == []
@@ -599,7 +602,7 @@ async def test_heartbeat_loop_tolerates_supported_router_status_failures_and_sti
     )
 
     with pytest.raises(asyncio.CancelledError):
-        await health_controller.heartbeat_loop()
+        await health_heartbeat.heartbeat_loop()
 
     assert router.uris.count("bos://gateway/p2p/status") == 20
     assert router.uris.count("bos://genesis/ego/spark") == 1
@@ -622,7 +625,7 @@ async def test_heartbeat_loop_tolerates_malformed_router_status_payload_and_stil
     )
 
     with pytest.raises(asyncio.CancelledError):
-        await health_controller.heartbeat_loop()
+        await health_heartbeat.heartbeat_loop()
 
     assert router.uris.count("bos://gateway/p2p/status") == 20
     assert router.uris.count("bos://genesis/ego/spark") == 1
@@ -645,7 +648,7 @@ async def test_heartbeat_loop_does_not_swallow_custom_pulse_dispatch_exceptions(
     )
 
     with pytest.raises(_CustomPulseError, match="pulse dispatch exploded"):
-        await health_controller.heartbeat_loop()
+        await health_heartbeat.heartbeat_loop()
 
     assert router.uris.count("bos://gateway/p2p/status") == 20
     assert router.uris.count("bos://genesis/ego/spark") == 1
@@ -668,7 +671,7 @@ async def test_heartbeat_loop_tolerates_typeerror_at_pulse_scheduling_boundary_a
     )
 
     with pytest.raises(asyncio.CancelledError):
-        await health_controller.heartbeat_loop()
+        await health_heartbeat.heartbeat_loop()
 
     assert router.uris.count("bos://gateway/p2p/status") == 21
     assert router.uris.count("bos://genesis/ego/spark") == 1

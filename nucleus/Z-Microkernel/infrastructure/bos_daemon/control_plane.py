@@ -53,17 +53,28 @@ from nucleus.Z_Spore.interfaces.contracts.control_plane_work_items import (
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
 from . import control_plane_pending_read_model as _pending_read_model
 from . import control_plane_truth_sync as _truth_sync
+from .control_plane_observability import (
+    approval_latency_seconds as _approval_latency_seconds,
+)
+from .control_plane_observability import build_control_plane_observability_snapshot
+from .control_plane_policy import (
+    is_high_blast_operation as _is_high_blast_operation,
+)
+from .control_plane_policy import (
+    normalize_control_plane_policies as _normalize_control_plane_policies,
+)
+from .control_plane_policy import (
+    normalize_required_fields as _normalize_required_fields,
+)
 from .execution_contract import expects_control_plane_gate
 
 router = APIRouter()
 _approval_submit_lock = asyncio.Lock()
 _approval_truth_router: Any = None
-_EXECUTION_SCOPE_ALIAS = "bos://execution/*"
 _CONTROL_PLANE_GATE_MODE_ENV = "BOS_CONTROL_PLANE_GATE_MODE"
 _CONTROL_PLANE_GATE_OPT_IN = "opt_in"
 _CONTROL_PLANE_GATE_DEFAULT_DENY = "default_deny"
 _CONTROL_PLANE_TRUTH_COMMITTEE_ID = "daemon-gate"
-_HIGH_BLAST_RADII: frozenset[str] = frozenset({"cluster", "global", "system"})
 
 
 def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
@@ -84,29 +95,6 @@ def _default_router_approval_ingress_surface(uri: str) -> str:
     if uri.startswith("bos://memory/"):
         return "organs/D-Memory/organs/uri_registrar.py"
     return "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
-
-
-def _is_high_blast_operation(*, governance_scope: str, blast_radius: str) -> bool:
-    normalized_scope = governance_scope.strip().lower()
-    normalized_radius = blast_radius.strip().lower()
-    return normalized_scope == "cluster" or normalized_radius in _HIGH_BLAST_RADII
-
-
-def _normalize_required_fields(
-    required_fields: Any,
-    *,
-    high_blast: bool,
-    require_consent_ack: bool,
-) -> list[str]:
-    if isinstance(required_fields, list):
-        normalized = [field for field in required_fields if isinstance(field, str) and field]
-    else:
-        normalized = []
-    if high_blast and "approval_receipt" not in normalized:
-        normalized.append("approval_receipt")
-    if require_consent_ack and "consent_acknowledged" not in normalized:
-        normalized.append("consent_acknowledged")
-    return normalized
 
 
 def _get_approval_truth_router() -> Any:
@@ -143,25 +131,6 @@ def _sync_truth_decision(
     )
 
 
-def _normalize_control_plane_policies(
-    policies: list[RolePolicyRecord], *, uri: str
-) -> list[RolePolicyRecord]:
-    """Expand canonical execution-scope aliases into the concrete runtime URI.
-
-    The control plane documents and client surfaces use ``bos://execution/*`` as a
-    coarse execution-domain scope marker. ``RolePolicyGate`` intentionally keeps
-    BOS-URI wildcard matching strict and single-segment, so the daemon normalizes
-    this alias before evaluation instead of widening the global matcher.
-    """
-    normalized: list[RolePolicyRecord] = []
-    for policy in policies:
-        if policy.get("resource") == _EXECUTION_SCOPE_ALIAS and uri.startswith("bos://execution/"):
-            normalized.append(cast(RolePolicyRecord, {**policy, "resource": uri}))
-        else:
-            normalized.append(policy)
-    return normalized
-
-
 def _record_control_plane_gate_metrics(*, outcome: str, block_type: str | None = None) -> None:
     collector = _api.get_metrics_collector()
     collector.inc("bos_control_plane_gate_decisions_total", labels={"outcome": outcome})
@@ -177,105 +146,6 @@ def _record_continuity_signal(signal: str) -> None:
         "bos_control_plane_continuity_signals_total",
         labels={"signal": signal},
     )
-
-
-def _parse_iso_age_seconds(created_at: Any, *, now: datetime) -> float:
-    if not isinstance(created_at, str) or not created_at:
-        return 0.0
-    try:
-        created = datetime.fromisoformat(created_at)
-    except ValueError:
-        return 0.0
-    if created.tzinfo is None:
-        created = created.replace(tzinfo=UTC)
-    return max(0.0, (now - created).total_seconds())
-
-
-def _approval_latency_seconds(proposal: dict[str, Any], *, now: datetime) -> float:
-    return _parse_iso_age_seconds(proposal.get("created_at"), now=now)
-
-
-def _failure_class_from_reason(reason: Any) -> str:
-    raw = str(reason or "").strip().lower()
-    if not raw:
-        return "unknown"
-    token = raw.split(":", 1)[0].replace(" ", "_").replace("-", "_")
-    normalized = "".join(ch for ch in token if ch.isalnum() or ch == "_")
-    return normalized or "unknown"
-
-
-def get_control_plane_observability() -> dict[str, Any]:
-    """Return queue/retry/failure/block telemetry for operator status surfaces."""
-    bridge = _api._get_control_plane_bridge()
-    now = datetime.now(UTC)
-
-    queued_proposals = [
-        record
-        for record in bridge.list_outbox(statuses={"queued"})
-        if record.get("topic") == "control_plane.proposals"
-    ]
-    queue_ages = [_parse_iso_age_seconds(record.get("created_at"), now=now) for record in queued_proposals]
-    oldest_queue_age = max(queue_ages, default=0.0)
-    avg_queue_age = (sum(queue_ages) / len(queue_ages)) if queue_ages else 0.0
-
-    retry_records = bridge.list_retries()
-    max_retry_attempt = max(
-        (int(record.get("attempt_count", 0)) for record in retry_records),
-        default=0,
-    )
-
-    dead_letter_records = bridge.list_dead_letters()
-    control_plane_dead_letters = [
-        record
-        for record in dead_letter_records
-        if str(record.get("topic", "")).startswith("control_plane.")
-    ]
-    failure_classes: dict[str, int] = {}
-    for record in control_plane_dead_letters:
-        failure_class = _failure_class_from_reason(record.get("reason"))
-        failure_classes[failure_class] = failure_classes.get(failure_class, 0) + 1
-
-    collector = _api.get_metrics_collector()
-    gate_total = collector.get_counter_sum("bos_control_plane_gate_decisions_total")
-    blocked_total = collector.get_counter_sum("bos_control_plane_governance_blocks_total")
-    block_rate = blocked_total / gate_total if gate_total else 0.0
-
-    return {
-        "queue": {
-            "pending_proposals": len(queued_proposals),
-            "oldest_pending_age_seconds": oldest_queue_age,
-            "avg_pending_age_seconds": avg_queue_age,
-        },
-        "retries": {
-            "total": len(retry_records),
-            "max_attempt_count": max_retry_attempt,
-        },
-        "failures": {
-            "total_dead_letters": len(control_plane_dead_letters),
-            "classes": failure_classes,
-        },
-        "gate": {
-            "decisions_total": gate_total,
-            "blocked_total": blocked_total,
-            "approval_required_total": collector.get_value(
-                "bos_control_plane_governance_blocks_total",
-                labels={"block_type": "approval_required"},
-            ),
-            "denied_total": collector.get_value(
-                "bos_control_plane_governance_blocks_total",
-                labels={"block_type": "denied"},
-            ),
-            "missing_envelope_total": collector.get_value(
-                "bos_control_plane_governance_blocks_total",
-                labels={"block_type": "missing_envelope"},
-            ),
-            "invalid_control_plane_total": collector.get_value(
-                "bos_control_plane_governance_blocks_total",
-                labels={"block_type": "invalid_control_plane"},
-            ),
-            "block_rate": block_rate,
-        },
-    }
 
 
 def _get_control_plane_gate_mode() -> str:
@@ -563,7 +433,10 @@ def get_control_plane_posture() -> dict[str, Any]:
         "default_behavior_without_envelope": default_behavior_without_envelope,
         "execution_fallback_mode": "explicit_only",
         "allowed_fallback_uris": ["bos://execution/swarm/governance_action"],
-        "observability": get_control_plane_observability(),
+        "observability": build_control_plane_observability_snapshot(
+            bridge=_api._get_control_plane_bridge(),
+            collector=_api.get_metrics_collector(),
+        ),
     }
 
 

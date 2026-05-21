@@ -389,7 +389,9 @@ def _rebuild_spore_registry() -> None:
         )
     except ImportError:
         _api._log.warning("PyYAML not available, spore registry unavailable")
-    except Exception as exc:
+    except yaml.YAMLError as exc:
+        _api._log.warning("Failed to parse spore registry: %s", exc)
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as exc:
         _api._log.warning("Failed to load spore registry: %s", exc)
 
 

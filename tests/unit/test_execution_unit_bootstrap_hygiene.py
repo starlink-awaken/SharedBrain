@@ -83,3 +83,10 @@ def test_execution_unit_tests_import_cleanly_via_package_paths() -> None:
             f"STDOUT:\n{result.stdout}\n"
             f"STDERR:\n{result.stderr}"
         )
+
+
+def test_compat_loader_delegates_local_bootstrap_loading_to_shared_bootstrap_module() -> None:
+    source = (PROJECT_ROOT / "tests/unit/organs/_compat_loader.py").read_text(encoding="utf-8")
+
+    assert "from tests.unit.bootstrap import load_adjacent_bootstrap_helper" in source
+    assert "tests_unit_organs_bootstrap" not in source

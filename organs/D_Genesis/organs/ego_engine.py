@@ -606,7 +606,7 @@ class EgoEngine:
         weight = 0.6 * eu_weight + 0.3 * fail_weight + 0.1 * load_weight
         return max(0.0, min(weight, 1.0))
 
-    def spark(self) -> list[AutonomousTask]:
+    def spark(self, force: bool = False) -> list[AutonomousTask]:
         """Entry point for URI-based invocation (bos://genesis/ego/spark).
 
         Triggers a heartbeat cycle and returns any newly generated tasks.

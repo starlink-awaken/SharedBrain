@@ -1,0 +1,142 @@
+# ---
+# domain: nucleus
+# layer: test
+# status: active
+# ---
+from __future__ import annotations
+
+from datetime import UTC, datetime
+from pathlib import Path
+
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import (
+    control_plane_observability as observability,
+)
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import (
+    control_plane_policy as policy,
+)
+
+ROOT = Path(__file__).resolve().parents[6]
+
+
+class _BridgeStub:
+    def list_outbox(self, statuses: set[str] | None = None) -> list[dict[str, object]]:
+        assert statuses == {"queued"}
+        return [
+            {
+                "topic": "control_plane.proposals",
+                "created_at": "2026-03-30T00:00:00+00:00",
+            },
+            {
+                "topic": "control_plane.proposals",
+                "created_at": "2026-03-30T00:00:10+00:00",
+            },
+            {
+                "topic": "other.topic",
+                "created_at": "2026-03-30T00:00:20+00:00",
+            },
+        ]
+
+    def list_retries(self) -> list[dict[str, object]]:
+        return [
+            {"attempt_count": 1},
+            {"attempt_count": 3},
+        ]
+
+    def list_dead_letters(self) -> list[dict[str, object]]:
+        return [
+            {"topic": "control_plane.proposals", "reason": "queue full: retry later"},
+            {"topic": "control_plane.decisions", "reason": "queue full"},
+            {"topic": "other.topic", "reason": "ignore"},
+        ]
+
+
+class _CollectorStub:
+    def get_counter_sum(self, name: str) -> float:
+        return {
+            "bos_control_plane_gate_decisions_total": 10.0,
+            "bos_control_plane_governance_blocks_total": 4.0,
+        }[name]
+
+    def get_value(self, name: str, *, labels: dict[str, str]) -> float:
+        values = {
+            ("bos_control_plane_governance_blocks_total", "approval_required"): 2.0,
+            ("bos_control_plane_governance_blocks_total", "denied"): 1.0,
+            ("bos_control_plane_governance_blocks_total", "missing_envelope"): 1.0,
+            ("bos_control_plane_governance_blocks_total", "invalid_control_plane"): 0.0,
+        }
+        return values[(name, labels["block_type"])]
+
+
+def test_control_plane_helper_modules_own_policy_and_observability_hotspots() -> None:
+    control_plane_source = (
+        ROOT / "nucleus" / "Z-Microkernel" / "infrastructure" / "bos_daemon" / "control_plane.py"
+    ).read_text(encoding="utf-8")
+
+    assert "from .control_plane_observability import build_control_plane_observability_snapshot" in control_plane_source
+    assert "from .control_plane_policy import (" in control_plane_source
+    assert "def _normalize_required_fields(" not in control_plane_source
+    assert "def _normalize_control_plane_policies(" not in control_plane_source
+    assert "def get_control_plane_observability(" not in control_plane_source
+
+
+def test_policy_helper_preserves_execution_alias_and_high_blast_contracts() -> None:
+    policies = [
+        {
+            "role_id": "role-governor",
+            "resource": "bos://execution/*",
+            "action": "call",
+            "effect": "require_approval",
+        },
+        {
+            "role_id": "role-governor",
+            "resource": "bos://memory/query",
+            "action": "call",
+            "effect": "allow",
+        },
+    ]
+
+    normalized = policy.normalize_control_plane_policies(
+        policies,
+        uri="bos://execution/task/kill",
+    )
+
+    assert normalized[0]["resource"] == "bos://execution/task/kill"
+    assert normalized[1]["resource"] == "bos://memory/query"
+    assert policy.is_high_blast_operation(governance_scope="cluster", blast_radius="local") is True
+    assert policy.is_high_blast_operation(governance_scope="team", blast_radius="system") is True
+    assert policy.normalize_required_fields(
+        ["approval_receipt"],
+        high_blast=True,
+        require_consent_ack=True,
+    ) == ["approval_receipt", "consent_acknowledged"]
+
+
+def test_observability_helper_builds_queue_retry_failure_and_gate_snapshot() -> None:
+    snapshot = observability.build_control_plane_observability_snapshot(
+        bridge=_BridgeStub(),
+        collector=_CollectorStub(),
+        now=datetime(2026, 3, 30, 0, 1, 10, tzinfo=UTC),
+    )
+
+    assert snapshot["queue"] == {
+        "pending_proposals": 2,
+        "oldest_pending_age_seconds": 70.0,
+        "avg_pending_age_seconds": 65.0,
+    }
+    assert snapshot["retries"] == {
+        "total": 2,
+        "max_attempt_count": 3,
+    }
+    assert snapshot["failures"] == {
+        "total_dead_letters": 2,
+        "classes": {"queue_full": 2},
+    }
+    assert snapshot["gate"] == {
+        "decisions_total": 10.0,
+        "blocked_total": 4.0,
+        "approval_required_total": 2.0,
+        "denied_total": 1.0,
+        "missing_envelope_total": 1.0,
+        "invalid_control_plane_total": 0.0,
+        "block_rate": 0.4,
+    }

@@ -187,6 +187,35 @@ def test_script_workflow_compat_modules_delegate_to_workflows() -> None:
     assert not offenders, "Script compatibility modules must delegate to workflows: " + ", ".join(offenders)
 
 
+def test_reflection_bridge_uses_fact_graph_path_seam() -> None:
+    """Reflection workflow must resolve FactGraph paths through the shared D-Memory seam."""
+    source = (ROOT / "workflows" / "reflection" / "bridge.py").read_text(encoding="utf-8")
+
+    assert "from organs.D_Memory.organs.fact_graph_access import (" in source
+    assert "resolve_fact_graph_db_path" in source
+    assert 'DB_PATH = str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db")' not in source
+
+
+def test_reflection_bridge_detect_patterns_uses_shared_fact_graph_query_seam() -> None:
+    """Reflection workflow must not own raw FactGraph SQL query logic."""
+    source = (ROOT / "workflows" / "reflection" / "bridge.py").read_text(encoding="utf-8")
+
+    assert "find_co_occurrence_patterns" in source
+    assert "sqlite3.connect(" not in source
+
+
+def test_reflection_bridge_tests_use_monkeypatch_for_degraded_flags() -> None:
+    """Reflection bridge tests must not mutate degraded-mode flags directly."""
+    source = (ROOT / "workflows" / "reflection" / "test_bridge.py").read_text(encoding="utf-8")
+
+    assert "monkeypatch.setattr(self.module, \"_HAS_RETRO\", False)" in source
+    assert "monkeypatch.setattr(self.module, \"_HAS_LESSON_CACHE\", False)" in source
+    assert "monkeypatch.setattr(self.module, \"_HAS_PATTERN\", False)" in source
+    assert "self.module._HAS_RETRO = False" not in source
+    assert "self.module._HAS_LESSON_CACHE = False" not in source
+    assert "self.module._HAS_PATTERN = False" not in source
+
+
 def test_script_scenario_modules_delegate_to_workflows() -> None:
     """Migrated scenario scripts should be facades over canonical workflows."""
     import importlib

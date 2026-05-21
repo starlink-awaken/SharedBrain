@@ -351,7 +351,8 @@ def _start_hatcher() -> None:
     Also starts the SwarmWatchdog background thread for auto-heal.
     """
     try:
-        from organs.D_Execution.organs.engine.hatcher import Hatcher
+        module = importlib.import_module("organs.D_Execution.organs.engine.hatcher")
+        Hatcher = module.Hatcher
 
         hatcher = Hatcher()
         _hatcher_ref["instance"] = hatcher
@@ -371,7 +372,7 @@ def _start_hatcher() -> None:
             _log.warning("SwarmWatchdog unavailable: %s", exc)
     except ImportError as exc:
         _log.warning("Hatcher unavailable: %s", exc)
-    except Exception as exc:
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
         _log.error("Failed to initialise Hatcher: %s", exc)
 
 
@@ -388,7 +389,7 @@ def _start_llm_worker() -> None:
     multi-provider fallback (Anthropic → OpenAI → Gemini → Mock).
     """
     try:
-        import organs.D_Execution.organs.engine.internal_llm_worker as llm_mod
+        llm_mod = importlib.import_module("organs.D_Execution.organs.engine.internal_llm_worker")
 
         worker = llm_mod.InternalLlmWorker(
             agent_id="internal_llm_01",
@@ -416,7 +417,7 @@ def _start_llm_worker() -> None:
         )
     except ImportError as exc:
         _log.warning("InternalLlmWorker unavailable: %s", exc)
-    except Exception as exc:
+    except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
         _log.error("Failed to start InternalLlmWorker: %s", exc)
 
 

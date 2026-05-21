@@ -1545,6 +1545,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 ## 2026-03-26 剩余高价值 TODO 落盘
 
+> **历史状态，仅供追溯**：以下波次记录保留当时的评估与状态快照，用于审计和演进回溯；当前活动台账仍以上方 Active / 审计结论为准。
+
 - `TD-002` 仍处于 `IN_PROGRESS`：现有类型清理已经推进，但 `organs/` 历史模块仍需继续补注解和收束导入。
 - `TD-021` 仍为 `PARTIAL`：传统测试对顶层模块导入的依赖尚未完全清除，测试收集稳定性还不算彻底收官。
 - `TD-023` 仍为 `PARTIAL`：包拓扑 / 别名目录 / `D-*` 命名仍阻碍全仓静态分析可靠性。

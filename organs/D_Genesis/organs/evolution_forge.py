@@ -158,6 +158,28 @@ class AsyncWriteQueue(BaseMembrane):
                 conn.execute("PRAGMA journal_mode=WAL")
                 cursor = conn.cursor()
                 conn.execute("BEGIN IMMEDIATE")
+                # Ensure tables exist (shared with MCP server)
+                cursor.executescript("""
+                    CREATE TABLE IF NOT EXISTS messages (
+                        id TEXT PRIMARY KEY,
+                        source TEXT,
+                        target TEXT,
+                        phase INTEGER DEFAULT 0,
+                        summary TEXT,
+                        content TEXT,
+                        constraints TEXT,
+                        status TEXT DEFAULT 'pending',
+                        created_at REAL,
+                        energy_consumed REAL DEFAULT 0,
+                        roi_score REAL DEFAULT 0
+                    );
+                    CREATE TABLE IF NOT EXISTS evolution_metrics (
+                        role_name TEXT PRIMARY KEY,
+                        lifetime_energy REAL DEFAULT 0,
+                        average_roi REAL DEFAULT 0,
+                        task_count INTEGER DEFAULT 0
+                    );
+                """)
                 for msg_id, source, _content, consumed_eu, roi in batch:
                     cursor.execute(
                         "UPDATE messages SET energy_consumed=?, roi_score=? WHERE id=?",

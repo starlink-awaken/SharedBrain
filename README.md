@@ -42,17 +42,22 @@ The system is built on a **7-Chakra Layered Model**, enforced by the **Z-Microke
 Follow the canonical onboarding guide: [`QUICKSTART.md`](./QUICKSTART.md)
 
 1.  **Initialize**: `bin/bos init`
-2.  **Launch Swarm**: `bin/bos daemon start`
-3.  **Submit Vision**: `bin/bos vision "Implement an autonomous agent for longevity research"`
-4.  **Monitor**: `bin/bos pulse --follow`
+2.  **Verify environment**: `bin/bos doctor`
+3.  **Launch daemon**: `bin/bos daemon start`
+4.  **Submit task**: `bin/bos task submit --intent "Implement an autonomous agent for longevity research"`
+5.  **Inspect progress**: `bin/bos task status <task_id>` then `bin/bos results show <task_id>`
+6.  **Monitor**: `bin/bos pulse --follow`
+
+> Runtime truth note: the canonical operator path is the runtime core flow above. Historical surfaces such as `bin/bos vision` remain compatibility-oriented and are not the primary runtime journey.
 
 ## 📜 Documentation
 -   Human docs hub: [docs/README.md](./docs/README.md)
 -   Machine docs router: [docs/AGENTS.md](./docs/AGENTS.md)
 -   Product architecture baseline: [ARCHITECTURE.md](./ARCHITECTURE.md)
+-   Active debt tracker (SSOT): [docs/25-implementation/milestones/tech-debt-tracker.md](./docs/25-implementation/milestones/tech-debt-tracker.md)
+-   当前主线实施项目（治理/路线图入口，非 operator 主路径）: [docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 -   Process docs (in-flight): [docs/99-internal/README.md](./docs/99-internal/README.md)
 -   Result docs (internal accepted): [docs/90-internal/README.md](./docs/90-internal/README.md)
--   当前主线实施项目: [docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 
 ## 🤝 Community
 -   [Contributing](./CONTRIBUTING.md)

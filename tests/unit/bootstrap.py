@@ -207,3 +207,14 @@ def load_module_from_path(module_name: str, module_path: Path | str) -> ModuleTy
     sys.modules[module_name] = module
     spec.loader.exec_module(module)
     return module
+
+
+def load_adjacent_bootstrap_helper(module_file: str) -> object:
+    """Load ``ensure_project_root_on_sys_path`` from a sibling bootstrap module."""
+    bootstrap_path = Path(module_file).with_name("bootstrap.py").resolve()
+    module_name = f"tests_unit_bootstrap_{bootstrap_path.parent.name}_{bootstrap_path.stem}"
+    bootstrap_module = load_module_from_path(module_name, bootstrap_path)
+    helper = getattr(bootstrap_module, "ensure_project_root_on_sys_path", None)
+    if not callable(helper):
+        raise ImportError(f"{bootstrap_path} does not export ensure_project_root_on_sys_path")
+    return helper

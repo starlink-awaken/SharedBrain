@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-DB_PATH = str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db")
 REPORT_DIR = PROJECT_ROOT / "data" / "planning_results"
 _log = logging.getLogger(__name__)
 
@@ -67,6 +66,15 @@ def _load_last_result() -> dict[str, Any]:
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     return {}
+
+
+def _fact_graph_db_path() -> str:
+    """Resolve the canonical FactGraph DB path through the shared D-Memory seam."""
+    from organs.D_Memory.organs.fact_graph_access import (
+        resolve_fact_graph_db_path,
+    )
+
+    return str(resolve_fact_graph_db_path())
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +183,7 @@ def detect_patterns() -> list[dict[str, Any]]:
             if inspect.iscoroutinefunction(FactGraph.federated_query):
                 _log.debug("Skipping PatternExtractor: FactGraph.federated_query is async")
             else:
-                fg = FactGraph(db_path=DB_PATH)
+                fg = FactGraph(db_path=_fact_graph_db_path())
                 extractor = PatternExtractor(fg, min_frequency=2)
                 raw = asyncio.run(extractor.extract_patterns())
                 return [
@@ -191,31 +199,17 @@ def detect_patterns() -> list[dict[str, Any]]:
             _log.debug("PatternExtractor failed, falling back to SQL: %s", exc)
             pass
 
-    # Fallback: simple co-occurrence query
-    patterns: list[dict[str, Any]] = []
-    conn: sqlite3.Connection | None = None
+    # Fallback: shared D-Memory access seam for simple co-occurrence query
     try:
-        conn = sqlite3.connect(DB_PATH)
-        conn.row_factory = sqlite3.Row
-        rows = conn.execute(
-            "SELECT sub, COUNT(*) as cnt FROM fact_triples GROUP BY sub HAVING cnt > 1"
-        ).fetchall()
-        for row in rows:
-            patterns.append(
-                {
-                    "pattern_type": "co_occurrence",
-                    "entities": [row["sub"]],
-                    "frequency": row["cnt"],
-                    "confidence": 0.5,
-                }
-            )
+        from organs.D_Memory.organs.fact_graph_access import find_co_occurrence_patterns
+
+        return find_co_occurrence_patterns(
+            db_path=_fact_graph_db_path(),
+            min_frequency=2,
+        )
     except sqlite3.Error as exc:
         _log.debug("SQL pattern fallback failed: %s", exc)
-    finally:
-        if conn is not None:
-            conn.close()
-
-    return patterns
+        return []
 
 
 def run_reflect(goal: str = "", auto: bool = True) -> bool:

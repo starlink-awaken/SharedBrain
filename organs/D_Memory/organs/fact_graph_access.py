@@ -14,6 +14,7 @@ from pathlib import Path
 from nucleus.Z_Microkernel.facades import get_path_resolver
 
 from .fact_graph import FactGraph, get_fact_graph
+from .storage_dal import SQLiteRelationalProvider
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,9 +86,37 @@ def write_fact_records(
     )
 
 
+def find_co_occurrence_patterns(
+    *,
+    db_path: str | None = None,
+    min_frequency: int = 2,
+) -> list[dict[str, object]]:
+    """Return simple subject co-occurrence summaries through the shared access seam."""
+    target_path = str(resolve_fact_graph_db_path()) if db_path is None else db_path
+    provider = SQLiteRelationalProvider(target_path)
+    try:
+        rows = provider.fetch_all(
+            "SELECT sub, COUNT(*) as cnt FROM fact_triples GROUP BY sub HAVING cnt >= ?",
+            (min_frequency,),
+        )
+    finally:
+        provider.disconnect()
+
+    return [
+        {
+            "pattern_type": "co_occurrence",
+            "entities": [row["sub"]],
+            "frequency": row["cnt"],
+            "confidence": 0.5,
+        }
+        for row in rows
+    ]
+
+
 __all__ = [
     "FactRecord",
     "FactWriteSummary",
+    "find_co_occurrence_patterns",
     "load_fact_graph",
     "resolve_fact_graph_db_path",
     "write_fact_records",

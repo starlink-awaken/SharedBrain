@@ -20,13 +20,13 @@ from nucleus.Z_Microkernel.infrastructure.bos_daemon.event_stream_health import 
 )
 
 ROOT = Path(__file__).resolve().parents[4]
-HEALTH_CONTROLLER_PATH = (
-    ROOT / "nucleus" / "Z-Microkernel" / "infrastructure" / "bos_daemon" / "health_controller.py"
+HEALTH_CHECKS_PATH = (
+    ROOT / "nucleus" / "Z-Microkernel" / "infrastructure" / "bos_daemon" / "health" / "checks.py"
 )
 
 
 def _function_call_names(function_name: str) -> set[str]:
-    module = ast.parse(HEALTH_CONTROLLER_PATH.read_text(encoding="utf-8"))
+    module = ast.parse(HEALTH_CHECKS_PATH.read_text(encoding="utf-8"))
     function = next(
         node
         for node in module.body

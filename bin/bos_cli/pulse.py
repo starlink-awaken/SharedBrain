@@ -266,6 +266,16 @@ def get_metrics_panel() -> Panel:
     uptime_s = data.get("uptime_seconds", 0.0)
     lines.append(f"⏱  [bold]Uptime:[/]   [cyan]{uptime_s:.0f}s[/]")
 
+    # LLM Quota
+    llm_quota = data.get("llm_quota", {})
+    if llm_quota:
+        qs = llm_quota.get("status", "unknown")
+        qc = "green" if qs == "healthy" else "yellow"
+        models = llm_quota.get("model_list", [])
+        model_str = ", ".join(models[:5]) if models else ""
+        if model_str:
+            lines.append(f"🤖 [bold]LLM Quota:[/] [{qc}]{qs}[/] · {model_str}")
+
     control_plane = data.get("control_plane", {})
     gate = control_plane.get("gate", {})
     approval = control_plane.get("approval", {})

@@ -29,6 +29,8 @@ import sys
 from importlib import import_module
 from pathlib import Path
 
+from tests.unit.bootstrap import load_adjacent_bootstrap_helper
+
 
 def load_dash_named_test_module(wrapper_file: str, dash_domain: str, target_filename: str) -> None:
     wrapper_path = Path(wrapper_file).resolve()
@@ -51,15 +53,6 @@ def resolve_local_bootstrap_helper(
     package_name: str | None,
 ):
     if package_name in {None, ""}:
-        bootstrap_path = Path(module_file).with_name("bootstrap.py")
-        spec = importlib.util.spec_from_file_location(
-            "tests_unit_organs_bootstrap",
-            bootstrap_path,
-        )
-        if spec is None or spec.loader is None:
-            raise ImportError(f"Cannot load bootstrap helper from {bootstrap_path}")
-        bootstrap_module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(bootstrap_module)
-        return bootstrap_module.ensure_project_root_on_sys_path
+        return load_adjacent_bootstrap_helper(module_file)
 
     return import_module(f"{package_name}.bootstrap").ensure_project_root_on_sys_path

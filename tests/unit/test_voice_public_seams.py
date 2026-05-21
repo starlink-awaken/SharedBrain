@@ -20,9 +20,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 # 功能 ⊢ {Test_Voice, Voice_Public, Public_Init}
 # =============================================================================
 
+from importlib import import_module, reload
 
-
-import organs.D_Voice as voice_package
 from organs.D_Execution import organs as execution_organs
 
 
@@ -36,6 +35,8 @@ def test_execution_organs_exports_voice_continuity_helpers():
 
 
 def test_dvoice_package_exports_runtime_voice_surfaces():
+    voice_package = reload(import_module("organs.D_Voice"))
+
     assert voice_package.VoiceConfig.__name__ == "VoiceConfig"
     assert voice_package.VoiceResult.__name__ == "VoiceResult"
     assert voice_package.TTSProviderFactory.__name__ == "TTSProviderFactory"

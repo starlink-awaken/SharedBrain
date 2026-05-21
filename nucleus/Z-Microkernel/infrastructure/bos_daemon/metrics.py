@@ -36,8 +36,8 @@ A process-global singleton is provided via get_metrics_collector().
 # 功能 ⊢ {Inc, Set, Observe, Render_Prometheus}
 # =============================================================================
 
-import logging
 import json
+import logging
 import sqlite3
 import time
 from collections import defaultdict

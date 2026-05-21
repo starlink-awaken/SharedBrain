@@ -21,6 +21,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 _API_PORT = int(os.environ.get("BOS_API_PORT", "7420"))
 _MCP_PORT = int(os.environ.get("BOS_MCP_PORT", "7421"))
 _HEALTH_PORT = int(os.environ.get("BOS_HEALTH_PORT", "8080"))
+_DAEMON_HTTP_TIMEOUT_S = float(os.environ.get("BOS_STATUS_HTTP_TIMEOUT_S", "1.0"))
 
 _DOMAIN_META: dict[str, dict[str, str]] = {
     "D-Gateway": {"phase": "10A", "note": "API & federation layer"},
@@ -205,7 +206,7 @@ def _probe_daemon_health() -> dict[str, object]:
     port = int(os.environ.get("BOS_API_PORT", "7420"))
     url = os.environ.get("BOS_DAEMON_URL", f"http://127.0.0.1:{port}") + "/health"
     try:
-        with urllib.request.urlopen(url, timeout=5.0) as response:
+        with urllib.request.urlopen(url, timeout=_DAEMON_HTTP_TIMEOUT_S) as response:
             data: dict[str, object] = json.loads(response.read().decode())
         return {"online": True, "data": data}
     except (json.JSONDecodeError, ValueError, OSError):
@@ -239,7 +240,7 @@ def _probe_federation() -> dict[str, object]:
         method="POST",
     )
     try:
-        with urllib.request.urlopen(request, timeout=5.0) as response:
+        with urllib.request.urlopen(request, timeout=_DAEMON_HTTP_TIMEOUT_S) as response:
             result = json.loads(response.read().decode())
         if result.get("status") == "success":
             return {
@@ -257,14 +258,14 @@ def collect_system_status(verbose: bool = False) -> dict[str, object]:
     alerts = _probe_alerts()
     workers = _probe_workers()
     gate = _probe_last_gate_review()
-    evolution = _probe_evolution()
-    discovered_tests = _discover_test_inventory()
-    federation = _probe_federation()
-
     daemon_probe = _probe_daemon_health()
     daemon_online = bool(daemon_probe.get("online", False))
     raw_daemon_data = daemon_probe.get("data", {})
     daemon_data = raw_daemon_data if isinstance(raw_daemon_data, dict) else {}
+    federation = _probe_federation() if daemon_online else {"online": False, "node_count": 0}
+
+    evolution = _probe_evolution()
+    discovered_tests = _discover_test_inventory()
 
     port_status = _probe_ports()
 

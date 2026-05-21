@@ -110,6 +110,11 @@ def test_collect_system_status_degrades_when_daemon_is_offline(monkeypatch) -> N
     )
     monkeypatch.setattr(
         system_status_module,
+        "_probe_federation",
+        lambda: (_ for _ in ()).throw(AssertionError("federation probe should be skipped")),
+    )
+    monkeypatch.setattr(
+        system_status_module,
         "_probe_ports",
         lambda: {7420: False, 7421: False, 8080: False},
     )
@@ -127,3 +132,4 @@ def test_collect_system_status_degrades_when_daemon_is_offline(monkeypatch) -> N
 
     assert data["daemon_online"] is False
     assert data["health"] == "DEGRADED"
+    assert data["federation"]["online"] is False
