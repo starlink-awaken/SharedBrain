@@ -181,6 +181,7 @@ class CliAvatarWorker(ISynapseWorker, BaseMembrane):
             logger.warning(f"⚠️ Failed to unregister from SynapseRegistry: {e}")
 
     def stop(self) -> None:
+        self._running = False
         if self._thread:
             self._thread.join(timeout=2)
         self._unregister_from_synapse_registry()
