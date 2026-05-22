@@ -90,6 +90,7 @@ htmlcov/
 .env
 .env.local
 .env.*.local
+.bos_env
 
 # Test Artifacts
 tests/test_fingerprints*.json
@@ -179,6 +180,7 @@ data/db/**/*.db
 data/db/**/*.sqlite*
 data/db/**/*.db-shm
 data/db/**/*.db-wal
+/data/db/execution/
 data/user/*
 data/cache/*
 data/db/organs/*/
@@ -222,6 +224,10 @@ nucleus/logs/*.jsonl
 # Corrupted DB backups - never commit
 *.db.bak
 *.db.corrupted.bak
+*.bak
+
+# Runtime and test spillover
+/tests/data/db/organs/immunity/quarantine/
 
 # Session files
 .session_*.json
