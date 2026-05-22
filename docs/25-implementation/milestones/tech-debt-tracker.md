@@ -84,25 +84,26 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | ✅ RESOLVED（LTW6：scripts 目录 module-scope side effects 清零并加 fail-close 护栏） |
 | TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |
 
-## 2026-05-22 活跃 SSOT 快照（debt-zero-doc-freshness）
+## 2026-05-22 活跃 SSOT 快照（debt-zero-tracker-truth-sync-v2）
 
 ### 当前统一门禁基线
 
-- ✅ `tests/unit`：`14791 passed, 103 skipped, 1 xpassed, 1 warning, 5 subtests passed`
+- ✅ `tests/unit`：`14792 passed, 103 skipped, 1 xpassed, 5 subtests passed`
 - ✅ `ruff check .`
 - ✅ `bin/metadata_audit.py --strict`
 - ✅ `bin/validate_layer_isolation.py --strict`
 - ✅ `bin/check_import_topology.py --include-organ-tests --check-env-mutations`
 - ✅ `tests/unit/test_public_docs_quality.py`
 
-结论：**当前无 gate-blocking debt；在 commit `4a2ed7340` 与本轮 debt-zeroing wave 之后，统一门禁已处于可复用的全绿基线。**
+结论：**当前无 gate-blocking debt；在 commit `4a2ed7340` 与本轮 residual warning retirement 之后，统一门禁已处于 warning-free、可复用的全绿基线。**
 
 ### 当前残留结构债务（非阻断）
 
 - 当前无 gate-blocking debt；残留项仅是兼容层与文档追溯长尾：
   - `README.md` 的 product baseline 已路由到 `PRODUCT_ARCHITECTURE.md`，且“历史状态，仅供追溯”护栏已由 `tests/unit/test_public_docs_quality.py` 固化；当前不再存在 README / tracker 主路径真相漂移。
-  - 全量测试仍有 `nucleus.interfaces` deprecation warning，后续继续向 `nucleus.Z_Spore.interfaces` 收口即可。
-  - `nucleus.interfaces` inventory 的 tests/docs migrate-now 列表仍需后续波次消化，但生产 Python 代码消费者已为 0，因此属于兼容面长尾而非运行阻断项。
+  - `CliAvatarWorker.stop()` 的后台线程泄漏已收口；当前 unified `tests/unit` 基线不再带 warning，先前由 `tests/unit/scripts/test_collect_baseline.py` 放大的 `PytestUnhandledThreadExceptionWarning` 已退出当前残留面。
+  - `nucleus.interfaces` 生产 Python 代码消费者已为 0；当前剩余引用主要是 compat-only seam、allowlisted 测试与历史/迁移文档说明，因此属于兼容面长尾而非运行阻断项。
+  - `nucleus.interfaces` 的后续治理重点不再是“消掉当前 warning”，而是按治理节奏继续收敛 allowlisted tests/docs residue。
   - 历史波次段落若出现 `IN_PROGRESS` / `PARTIAL` 等旧状态，均仅作追溯证据，不回写当前 Active 表与本节快照。
 
 ### 历史波次记录（历史状态，仅供追溯）

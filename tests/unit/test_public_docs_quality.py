@@ -140,22 +140,24 @@ def test_active_debt_tracker_snapshot_stays_fresh_and_subordinates_history() -> 
 
     _assert_in_order(
         debt_tracker,
-        "## 2026-05-22 活跃 SSOT 快照（debt-zero-doc-freshness）",
+        "## 2026-05-22 活跃 SSOT 快照（debt-zero-tracker-truth-sync-v2）",
         "### 当前统一门禁基线",
         "### 当前残留结构债务（非阻断）",
         "### 历史波次记录（历史状态，仅供追溯）",
     )
 
     assert "commit `4a2ed7340`" in debt_tracker
-    assert "`14791 passed, 103 skipped, 1 xpassed, 1 warning, 5 subtests passed`" in debt_tracker
+    assert "`14792 passed, 103 skipped, 1 xpassed, 5 subtests passed`" in debt_tracker
     assert "`14286 passed, 105 skipped, 1 xfailed, 1 warning, 5 subtests passed`" not in debt_tracker
     assert "`bin/validate_layer_isolation.py --strict`" in debt_tracker
     assert "`bin/check_import_topology.py --include-organ-tests --check-env-mutations`" in debt_tracker
     assert "当前无 gate-blocking debt；残留项仅是兼容层与文档追溯长尾" in debt_tracker
     assert "历史波次段落若出现 `IN_PROGRESS` / `PARTIAL` 等旧状态，均仅作追溯证据" in debt_tracker
     legacy_interface_name = "`nucleus" ".interfaces`"
-    assert f"{legacy_interface_name} deprecation warning" in debt_tracker
-    assert f"{legacy_interface_name} inventory 的 tests/docs migrate-now 列表" in debt_tracker
+    assert "warning-free、可复用的全绿基线" in debt_tracker
+    assert "PytestUnhandledThreadExceptionWarning" in debt_tracker
+    assert f"{legacy_interface_name} 生产 Python 代码消费者已为 0" in debt_tracker
+    assert "allowlisted 测试与历史/迁移文档说明" in debt_tracker
 
 
 def test_compatibility_docs_redirect_to_canonical_pages_without_command_duplication() -> None:
