@@ -32,6 +32,7 @@ Layer: L3
 
 import logging
 import uuid
+from collections.abc import Awaitable
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -185,7 +186,13 @@ class PatternExtractor(IPatternExtractor):
         # 注意：实际实现需要更复杂的查询逻辑
         try:
             # 使用federated_query获取数据
-            results = self.fact_graph.federated_query(filters)
+            query_filters = dict(filters)
+            query_filters.setdefault("_local_only", True)
+            results = self.fact_graph.federated_query(query_filters)
+            if isinstance(results, Awaitable):
+                results = await results
+            if isinstance(results, dict):
+                results = results.get("results", [])
             triples = []
             for r in results:
                 if "sub" in r and "pred" in r and "obj" in r:

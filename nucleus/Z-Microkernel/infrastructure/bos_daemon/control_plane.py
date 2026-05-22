@@ -53,21 +53,33 @@ from nucleus.Z_Spore.interfaces.contracts.control_plane_work_items import (
 from . import api as _api  # noqa: E402  # module ref — must be after stdlib/third-party
 from . import control_plane_pending_read_model as _pending_read_model
 from . import control_plane_truth_sync as _truth_sync
+from .control_plane_approval_runtime import (
+    build_approval_replay_request as _build_approval_replay_request,
+)
+from .control_plane_approval_runtime import (
+    persist_approval_decision as _persist_approval_decision,
+)
+from .control_plane_approval_runtime import (
+    proposal_has_decision as _proposal_has_decision,
+)
+from .control_plane_approval_runtime import (
+    retrieve_proposal as _retrieve_proposal,
+)
+from .control_plane_approval_runtime import (
+    retrieve_proposal_record as _retrieve_proposal_record,
+)
+from .control_plane_approval_runtime import (
+    stage_router_approval_proposal as _stage_router_approval_proposal,
+)
 from .control_plane_observability import (
     approval_latency_seconds as _approval_latency_seconds,
 )
 from .control_plane_observability import build_control_plane_observability_snapshot
 from .control_plane_policy import (
-    apply_approval_decision_params as _apply_approval_decision_params,
-)
-from .control_plane_policy import (
     build_approval_decision_record as _build_approval_decision_record,
 )
 from .control_plane_policy import (
     build_approval_resolution_payload as _build_approval_resolution_payload,
-)
-from .control_plane_policy import (
-    build_router_approval_proposal as _build_router_approval_proposal,
 )
 from .control_plane_policy import (
     build_runtime_approval_proposal as _build_runtime_approval_proposal,
@@ -423,49 +435,15 @@ def stage_router_approval_proposal(
     params: dict[str, Any],
     approval_result: dict[str, Any],
 ) -> None:
-    """Persist a router-originated approval request for later `/approval/submit` replay."""
-    proposal_id = approval_result.get("proposal_id")
-    if not isinstance(proposal_id, str) or not proposal_id:
-        return
-
-    proposal = _build_router_approval_proposal(
+    _stage_router_approval_proposal(
+        bridge=_api._get_control_plane_bridge(),
         uri=uri,
         params=params,
         approval_result=approval_result,
-        created_at=datetime.now(UTC).isoformat(),
+        ensure_truth_request_id=_ensure_truth_request_id,
+        record_continuity_signal=_record_continuity_signal,
+        now=datetime.now(UTC).isoformat(),
     )
-    is_continuity_requested = proposal["requested_by"] == "memory:legacy-continuity"
-    _ensure_truth_request_id(proposal)
-    _api._get_control_plane_bridge().stage_delivery(
-        source_id=proposal["requested_by"],
-        target_id="governance:approval-router",
-        topic="control_plane.proposals",
-        payload=dict(proposal),
-    )
-    if is_continuity_requested:
-        _record_continuity_signal("proposal_staged")
-
-
-def _retrieve_proposal_record(proposal_id: str) -> dict[str, Any] | None:
-    """Look up a queued approval proposal record by ID from the durable message bridge."""
-    bridge = _api._get_control_plane_bridge()
-    for record in bridge.list_outbox(statuses={"queued"}):
-        if (
-            record.get("topic") == "control_plane.proposals"
-            and record.get("payload", {}).get("proposal_id") == proposal_id
-        ):
-            return cast(dict[str, Any], record)
-    return None
-
-
-def _retrieve_proposal(proposal_id: str) -> dict[str, Any] | None:
-    record = _retrieve_proposal_record(proposal_id)
-    if record is None:
-        return None
-    payload = record.get("payload")
-    if isinstance(payload, dict):
-        return payload
-    return None
 
 
 def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
@@ -474,16 +452,6 @@ def _serialize_pending_proposal(proposal: dict[str, Any]) -> dict[str, Any]:
 
 def _list_pending_proposals(*, limit: int = 20) -> list[dict[str, Any]]:
     return _pending_read_model.list_pending_proposals(_api._get_control_plane_bridge(), limit=limit)
-
-
-def _proposal_has_decision(proposal_id: str) -> bool:
-    bridge = _api._get_control_plane_bridge()
-    return any(
-        record.get("topic") == "control_plane.decisions"
-        and record.get("payload", {}).get("proposal_id") == proposal_id
-        for record in bridge.list_outbox()
-    )
-
 
 @router.get(
     "/approval/pending",
@@ -506,7 +474,7 @@ async def approval_pending(limit: int = 20) -> JSONResponse:
     tags=["Governance"],
 )
 async def approval_pending_show(proposal_id: str) -> JSONResponse:
-    proposal = _retrieve_proposal(proposal_id)
+    proposal = _retrieve_proposal(_api._get_control_plane_bridge(), proposal_id)
     if proposal is None:
         return JSONResponse(
             status_code=404,
@@ -537,7 +505,8 @@ async def approval_pending_show(proposal_id: str) -> JSONResponse:
 async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
     """Accept or reject a pending approval proposal."""
     async with _approval_submit_lock:
-        if _proposal_has_decision(req.proposal_id):
+        bridge = _api._get_control_plane_bridge()
+        if _proposal_has_decision(bridge, req.proposal_id):
             return JSONResponse(
                 status_code=409,
                 content=_api._error_response(
@@ -547,7 +516,7 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                 ),
             )
 
-        proposal_record = _retrieve_proposal_record(req.proposal_id)
+        proposal_record = _retrieve_proposal_record(bridge, req.proposal_id)
         if proposal_record is None:
             return JSONResponse(
                 status_code=404,
@@ -558,7 +527,6 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                 ),
             )
 
-        bridge = _api._get_control_plane_bridge()
         proposal_data = proposal_record["payload"]
         continuity_requested = (
             str(proposal_data.get("requested_by", "") or "").strip() == "memory:legacy-continuity"
@@ -596,11 +564,10 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
         )
 
         try:
-            bridge.stage_delivery(
-                source_id=f"approver:{req.approver}",
-                target_id="control-plane:daemon-gate",
-                topic="control_plane.decisions",
-                payload=dict(decision_record),
+            _persist_approval_decision(
+                bridge,
+                approver=req.approver,
+                decision_record=decision_record,
             )
         except (OSError, RuntimeError, TypeError, ValueError, sqlite3.Error) as exc:
             _api._log.warning("Failed to record approval decision: %s", exc)
@@ -637,11 +604,8 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
     )
 
     if req.decision == "approve":
-        original = proposal_data.get("payload", {})
-        uri = original.get("uri", "")
-        params = _apply_approval_decision_params(
-            params=dict(original.get("params", {})),
-            required_fields=original.get("required_fields", []),
+        uri, params = _build_approval_replay_request(
+            proposal_data,
             decision_id=decision_id,
         )
 

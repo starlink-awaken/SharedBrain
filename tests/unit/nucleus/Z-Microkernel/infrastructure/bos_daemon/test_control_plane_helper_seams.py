@@ -9,11 +9,16 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import (
+    control_plane_approval_runtime as approval_runtime,
+)
+from nucleus.Z_Microkernel.infrastructure.bos_daemon import (
     control_plane_observability as observability,
 )
 from nucleus.Z_Microkernel.infrastructure.bos_daemon import (
     control_plane_policy as policy,
 )
+from nucleus.Z_Microkernel.organs.event_store import EventStore
+from nucleus.Z_Microkernel.syscall.durable_message_bridge import DurableMessageBridge
 
 ROOT = Path(__file__).resolve().parents[6]
 
@@ -72,11 +77,18 @@ def test_control_plane_helper_modules_own_policy_and_observability_hotspots() ->
         ROOT / "nucleus" / "Z-Microkernel" / "infrastructure" / "bos_daemon" / "control_plane.py"
     ).read_text(encoding="utf-8")
 
+    assert "from .control_plane_approval_runtime import (" in control_plane_source
+    assert "build_approval_replay_request as _build_approval_replay_request" in control_plane_source
+    assert "persist_approval_decision as _persist_approval_decision" in control_plane_source
+    assert "proposal_has_decision as _proposal_has_decision" in control_plane_source
+    assert "retrieve_proposal as _retrieve_proposal" in control_plane_source
+    assert "retrieve_proposal_record as _retrieve_proposal_record" in control_plane_source
+    assert "stage_router_approval_proposal as _stage_router_approval_proposal" in control_plane_source
     assert "from .control_plane_observability import build_control_plane_observability_snapshot" in control_plane_source
     assert "from .control_plane_policy import (" in control_plane_source
     assert "build_runtime_approval_proposal as _build_runtime_approval_proposal" in control_plane_source
-    assert "build_router_approval_proposal as _build_router_approval_proposal" in control_plane_source
-    assert "apply_approval_decision_params as _apply_approval_decision_params" in control_plane_source
+    assert "build_router_approval_proposal as _build_router_approval_proposal" not in control_plane_source
+    assert "apply_approval_decision_params as _apply_approval_decision_params" not in control_plane_source
     assert "build_approval_decision_record as _build_approval_decision_record" in control_plane_source
     assert "build_approval_resolution_payload as _build_approval_resolution_payload" in control_plane_source
     assert "def _normalize_required_fields(" not in control_plane_source
@@ -84,6 +96,146 @@ def test_control_plane_helper_modules_own_policy_and_observability_hotspots() ->
     assert "def _default_approval_ownership(" not in control_plane_source
     assert "def _default_router_approval_ingress_surface(" not in control_plane_source
     assert "def get_control_plane_observability(" not in control_plane_source
+
+
+def test_approval_runtime_helper_public_surface_stays_narrow() -> None:
+    assert approval_runtime.__all__ == [
+        "build_approval_replay_request",
+        "persist_approval_decision",
+        "proposal_has_decision",
+        "retrieve_proposal",
+        "retrieve_proposal_record",
+        "stage_router_approval_proposal",
+    ]
+
+
+def test_approval_runtime_helper_stages_router_proposal_and_marks_continuity() -> None:
+    bridge = DurableMessageBridge(EventStore())
+    truth_request_ids: list[str] = []
+    continuity_signals: list[str] = []
+
+    def _ensure_truth_request_id(proposal: dict[str, object]) -> str:
+        proposal["payload"]["truth_request_id"] = "truth-memory-1"
+        truth_request_ids.append(str(proposal["proposal_id"]))
+        return "truth-memory-1"
+
+    approval_runtime.stage_router_approval_proposal(
+        bridge=bridge,
+        uri="bos://memory/restore",
+        params={"archive_id": "archive-1", "blast_radius": "cluster"},
+        approval_result={
+            "proposal_id": "proposal-memory-1",
+            "approval_type": "legacy_continuity",
+            "requested_by": "memory:legacy-continuity",
+            "summary": "Approval required for restore on cluster-scope legacy continuity",
+            "governance_scope": "cluster",
+            "blast_radius": "cluster",
+            "required_fields": ["approval_receipt"],
+            "ownership": {
+                "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
+            },
+        },
+        ensure_truth_request_id=_ensure_truth_request_id,
+        record_continuity_signal=continuity_signals.append,
+        now="2026-03-30T00:00:00+00:00",
+    )
+
+    proposal_record = approval_runtime.retrieve_proposal_record(bridge, "proposal-memory-1")
+
+    assert truth_request_ids == ["proposal-memory-1"]
+    assert continuity_signals == ["proposal_staged"]
+    assert proposal_record is not None
+    assert proposal_record["payload"]["payload"]["truth_request_id"] == "truth-memory-1"
+    assert proposal_record["payload"]["payload"]["uri"] == "bos://memory/restore"
+
+
+def test_approval_runtime_helper_retrieves_pending_proposal_and_detects_decisions() -> None:
+    bridge = DurableMessageBridge(EventStore())
+    bridge.stage_delivery(
+        source_id="governance:hive-federation",
+        target_id="governance:approval-router",
+        topic="control_plane.proposals",
+        payload={
+            "proposal_id": "proposal-hive-1",
+            "work_id": "gate:bos://hive/federate/init_round",
+            "requested_by": "governance:hive-federation",
+            "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+            "created_at": "2026-03-30T00:00:00+00:00",
+            "payload": {
+                "uri": "bos://hive/federate/init_round",
+                "params": {"participant_twin_ids": ["family-alpha", "family-beta"]},
+                "approval_type": "governance",
+                "required_fields": ["consent_acknowledged", "approval_receipt"],
+            },
+            "approval_required": True,
+        },
+    )
+
+    proposal = approval_runtime.retrieve_proposal(bridge, "proposal-hive-1")
+
+    assert proposal == {
+        "proposal_id": "proposal-hive-1",
+        "work_id": "gate:bos://hive/federate/init_round",
+        "requested_by": "governance:hive-federation",
+        "summary": "Approval required for bos://hive/federate/init_round (cluster)",
+        "created_at": "2026-03-30T00:00:00+00:00",
+        "payload": {
+            "uri": "bos://hive/federate/init_round",
+            "params": {"participant_twin_ids": ["family-alpha", "family-beta"]},
+            "approval_type": "governance",
+            "required_fields": ["consent_acknowledged", "approval_receipt"],
+        },
+        "approval_required": True,
+    }
+    assert approval_runtime.proposal_has_decision(bridge, "proposal-hive-1") is False
+
+    approval_runtime.persist_approval_decision(
+        bridge,
+        approver="ops@bos",
+        decision_record={
+            "decision_id": "decision-1",
+            "proposal_id": "proposal-hive-1",
+            "work_id": "truth-1",
+            "outcome": "approved",
+            "approver": "ops@bos",
+            "reason": "Cluster federation approved",
+            "decided_at": "2026-03-30T00:01:00+00:00",
+        },
+    )
+
+    assert approval_runtime.proposal_has_decision(bridge, "proposal-hive-1") is True
+
+
+def test_approval_runtime_helper_builds_replay_request_without_mutating_payload() -> None:
+    params = {
+        "participant_twin_ids": ["family-alpha", "family-beta"],
+        "consent_acknowledged": False,
+    }
+    proposal = {
+        "payload": {
+            "uri": "bos://hive/federate/init_round",
+            "params": params,
+            "required_fields": ["consent_acknowledged", "approval_receipt"],
+        }
+    }
+
+    uri, replay_params = approval_runtime.build_approval_replay_request(
+        proposal,
+        decision_id="decision-1",
+    )
+
+    assert uri == "bos://hive/federate/init_round"
+    assert replay_params == {
+        "participant_twin_ids": ["family-alpha", "family-beta"],
+        "consent_acknowledged": True,
+        "approval_receipt": "decision-1",
+    }
+    assert params == {
+        "participant_twin_ids": ["family-alpha", "family-beta"],
+        "consent_acknowledged": False,
+    }
 
 
 def test_policy_helper_preserves_execution_alias_and_high_blast_contracts() -> None:

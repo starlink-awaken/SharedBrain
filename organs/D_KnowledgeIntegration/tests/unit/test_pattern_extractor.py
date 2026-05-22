@@ -72,6 +72,38 @@ class TestPatternExtractor:
         assert extractor is not None
         assert extractor.min_confidence == 0.7
 
+    def test_fetch_triples_awaits_async_federated_query_envelope(self) -> None:
+        """异步federated_query返回包裹结果时应正确解包三元组。"""
+        import asyncio
+
+        from organs.D_KnowledgeIntegration.services.pattern.pattern_extractor import (
+            PatternExtractor,
+        )
+
+        captured_filters: dict[str, object] = {}
+
+        class AsyncFactGraph:
+            async def federated_query(self, filters: dict[str, object]) -> dict[str, object]:
+                captured_filters.update(filters)
+                return {
+                    "status": "success",
+                    "results": [
+                        {"sub": "subject-1", "pred": "related_to", "obj": "object-1"},
+                        {"sub": "subject-2", "pred": "related_to", "obj": "object-2"},
+                        {"sub": "ignored"},
+                    ],
+                }
+
+        extractor = PatternExtractor(AsyncFactGraph())
+
+        triples = asyncio.run(extractor._fetch_triples({"domain": "reflection"}))
+
+        assert triples == [
+            ("subject-1", "related_to", "object-1"),
+            ("subject-2", "related_to", "object-2"),
+        ]
+        assert captured_filters == {"domain": "reflection", "_local_only": True}
+
     def test_validate_pattern(self) -> None:
         """测试模式验证"""
         from organs.D_KnowledgeIntegration.core.interfaces import EvolutionPattern

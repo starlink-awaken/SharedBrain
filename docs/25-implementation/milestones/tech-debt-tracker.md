@@ -84,27 +84,31 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 | TD-024 | 测试收集环境不纯：缺失 API、后台线程副作用、磁盘配额泄漏 | 深度扫描 2026-03-10 | P1 | CI 稳定性 / 本地诊断效率 | ✅ RESOLVED（LTW6：scripts 目录 module-scope side effects 清零并加 fail-close 护栏） |
 | TD-025 | config 包导入结构缺失导致测试失败 | 本次修复 | P0 | 测试可用性 / 系统稳定性 | ✅ RESOLVED |
 
-## 2026-05-14 最新深度审计（产品 / 架构 / 技术债）
+## 2026-05-22 活跃 SSOT 快照（debt-zero-doc-freshness）
 
-### 运行面快照（最新）
+### 当前统一门禁基线
 
-- ✅ `tests/unit`：`14286 passed, 105 skipped, 1 xfailed, 1 warning, 5 subtests passed`
+- ✅ `tests/unit`：`14791 passed, 103 skipped, 1 xpassed, 5 subtests passed`
 - ✅ `ruff check .`
 - ✅ `bin/metadata_audit.py --strict`
 - ✅ `bin/validate_layer_isolation.py --strict`
 - ✅ `bin/check_import_topology.py --include-organ-tests --check-env-mutations`
 - ✅ `tests/unit/test_public_docs_quality.py`
 
-结论：**运行阻断债务为 0（failed+error 口径）**。
+结论：**当前无 gate-blocking debt；在 commit `4a2ed7340` 与本轮 debt-zeroing wave 之后，统一门禁已处于可复用的全绿基线。**
 
-### 审计发现（非阻断类）
+### 当前残留结构债务（非阻断）
 
-- 产品 / 文档真相对齐：
-  - `README.md` 已将 product baseline 入口对齐到 `PRODUCT_ARCHITECTURE.md`；`ARCHITECTURE.md` 继续作为 architecture packet 使用。
-- 架构债务（兼容层长尾）：
-  - 全量测试存在 `nucleus.interfaces` deprecation warning，建议继续向 `nucleus.Z_Spore.interfaces` 完成迁移收口。
-- 技术债务（台账一致性）：
-  - 本文件 Active 表已显示债务基本 `RESOLVED`，但历史波次段落仍保留旧口径（如 `TD-002 IN_PROGRESS/PARTIAL` 的历史描述），需要在后续治理中显式标注“历史状态，仅供追溯”以降低误读。
+- 当前无 gate-blocking debt；残留项仅是兼容层与文档追溯长尾：
+  - `README.md` 的 product baseline 已路由到 `PRODUCT_ARCHITECTURE.md`，且“历史状态，仅供追溯”护栏已由 `tests/unit/test_public_docs_quality.py` 固化；当前不再存在 README / tracker 主路径真相漂移。
+  - 全量测试仍有 `nucleus.interfaces` deprecation warning，后续继续向 `nucleus.Z_Spore.interfaces` 收口即可。
+  - `nucleus.interfaces` inventory 的 tests/docs migrate-now 列表仍需后续波次消化，但生产 Python 代码消费者已为 0，因此属于兼容面长尾而非运行阻断项。
+  - 历史波次段落若出现 `IN_PROGRESS` / `PARTIAL` 等旧状态，均仅作追溯证据，不回写当前 Active 表与本节快照。
+
+### 历史波次记录（历史状态，仅供追溯）
+
+- 下方各波次/专项段落保留当时的验证结果与残留描述，用于审计追踪。
+- 若与上方 Active 表或“当前统一门禁基线 / 当前残留结构债务”冲突，一律以上方当前快照为准。
 
 ## 2026-05-17 `nucleus.interfaces` inventory slice（`backlog-interfaces-inventory`）
 

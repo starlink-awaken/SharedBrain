@@ -80,13 +80,8 @@ def _fact_graph_db_path() -> str:
 
 def _extract_patterns_with_owner_seam(db_path: str) -> list[dict[str, Any]]:
     import asyncio
-    import inspect
 
     from organs.D_Memory.organs.fact_graph import FactGraph
-
-    if inspect.iscoroutinefunction(FactGraph.federated_query):
-        _log.debug("Skipping PatternExtractor: FactGraph.federated_query is async")
-        return []
 
     fg = FactGraph(db_path=db_path)
     extractor = PatternExtractor(fg, min_frequency=2)

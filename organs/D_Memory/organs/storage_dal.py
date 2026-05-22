@@ -87,8 +87,22 @@ class IBlobProvider(IStorageProvider):
 
 
 class SQLiteRelationalProvider(IRelationalProvider):
-    def __init__(self, db_path: str) -> None:
+    def __init__(
+        self,
+        db_path: str,
+        *,
+        journal_mode: str = "WAL",
+        synchronous: str | None = None,
+        busy_timeout_ms: int = 30000,
+        foreign_keys: bool = True,
+        timeout: float = 30.0,
+    ) -> None:
         self.db_path = db_path
+        self._journal_mode = journal_mode
+        self._synchronous = synchronous
+        self._busy_timeout_ms = busy_timeout_ms
+        self._foreign_keys = foreign_keys
+        self._timeout = timeout
         self._conn: sqlite3.Connection | None = None
 
     def __enter__(self) -> SQLiteRelationalProvider:
@@ -112,11 +126,14 @@ class SQLiteRelationalProvider(IRelationalProvider):
 
         conn = sqlite3.connect(
             self.db_path,
-            timeout=30.0,
+            timeout=self._timeout,
             check_same_thread=check_same_thread,
         )
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute(f"PRAGMA busy_timeout={self._busy_timeout_ms}")
+        conn.execute(f"PRAGMA journal_mode={self._journal_mode}")
+        conn.execute(f"PRAGMA foreign_keys={'ON' if self._foreign_keys else 'OFF'}")
+        if self._synchronous is not None:
+            conn.execute(f"PRAGMA synchronous={self._synchronous}")
         conn.row_factory = sqlite3.Row
         return conn
 

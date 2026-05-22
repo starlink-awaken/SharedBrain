@@ -208,20 +208,15 @@ class HoloMemory(BaseMembrane):
         return self._fact_graph_seam
 
     def _open_connection(self) -> tuple[SQLiteRelationalProvider, Any]:
-        provider = SQLiteRelationalProvider(self.db_path)
+        provider = SQLiteRelationalProvider(
+            self.db_path,
+            busy_timeout_ms=30000,
+            synchronous="NORMAL",
+        )
         provider.connect()
         conn = provider._conn
         if conn is None:
             raise RuntimeError(f"failed to open holo memory database: {self.db_path}")
-        conn.execute("PRAGMA busy_timeout=30000")
-        previous_isolation = conn.isolation_level
-        conn.isolation_level = None
-        try:
-            conn.execute("PRAGMA journal_mode=DELETE")
-        except SQLiteOperationalError:
-            pass
-        conn.isolation_level = previous_isolation
-        conn.execute("PRAGMA synchronous=NORMAL")
         return provider, conn
 
     @contextlib.contextmanager

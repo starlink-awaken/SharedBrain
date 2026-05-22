@@ -11,10 +11,16 @@ import importlib
 import json
 import sqlite3
 import sys
+import types
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
+
+if "sentence_transformers" not in sys.modules:
+    sentence_transformers = types.ModuleType("sentence_transformers")
+    sentence_transformers.SentenceTransformer = object
+    sys.modules["sentence_transformers"] = sentence_transformers
 
 
 class TestRecordRetrospective:
@@ -204,6 +210,53 @@ class TestDetectPatterns:
             "min_frequency": 2,
             "primary_lookup": None,
         }
+
+    def test_owner_seam_runs_pattern_extractor_when_fact_graph_query_is_async(
+        self, monkeypatch
+    ) -> None:
+        captured: dict[str, object] = {}
+
+        class FakeFactGraph:
+            def __init__(self, db_path: str) -> None:
+                captured["db_path"] = db_path
+
+            async def federated_query(self, params: dict[str, object]) -> dict[str, object]:
+                return {"status": "success", "results": []}
+
+        class FakePattern:
+            pattern_type = "FREQUENT"
+            facts = [("subject-1", "related_to", "object-1")]
+            frequency = 2
+            confidence = 0.9
+
+        class FakeExtractor:
+            def __init__(self, fact_graph, min_frequency: int) -> None:
+                captured["extractor_fact_graph"] = fact_graph
+                captured["min_frequency"] = min_frequency
+
+            async def extract_patterns(self) -> list[FakePattern]:
+                captured["extract_patterns_called"] = True
+                return [FakePattern()]
+
+        monkeypatch.setattr(self.module, "PatternExtractor", FakeExtractor)
+        monkeypatch.setattr(
+            "organs.D_Memory.organs.fact_graph.FactGraph",
+            FakeFactGraph,
+        )
+
+        patterns = self.module._extract_patterns_with_owner_seam("memory/fact_graph.db")
+
+        assert patterns == [
+            {
+                "pattern_type": "FREQUENT",
+                "entities": ["('subject-1', 'related_to', 'object-1')"],
+                "frequency": 2,
+                "confidence": 0.9,
+            }
+        ]
+        assert captured["db_path"] == "memory/fact_graph.db"
+        assert captured["min_frequency"] == 2
+        assert captured["extract_patterns_called"] is True
 
 
 class TestRunReflect:

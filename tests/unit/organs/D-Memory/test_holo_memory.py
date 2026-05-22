@@ -262,13 +262,13 @@ class TestHoloMemory:
         assert mem.is_consolidated("durable_key") is True
         assert [event["key"] for event in mem.get_flow_events()] == ["durable_key"]
 
-    def test_holo_memory_connection_overrides_provider_pragmas(self, db_path):
-        """HoloMemory should keep its explicit SQLite overrides on top of DAL defaults."""
+    def test_holo_memory_connection_inherits_provider_pragmas(self, db_path):
+        """HoloMemory should align with the DAL journal mode and only extend shared config."""
         mem = HoloMemory(db_path)
 
         provider, conn = mem._open_connection()
         try:
-            assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "delete"
+            assert conn.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
             assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1
             assert conn.execute("PRAGMA busy_timeout").fetchone()[0] == 30000
             assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
