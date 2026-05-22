@@ -55,4 +55,9 @@ def resolve_local_bootstrap_helper(
     if package_name in {None, ""}:
         return load_adjacent_bootstrap_helper(module_file)
 
-    return import_module(f"{package_name}.bootstrap").ensure_project_root_on_sys_path
+    try:
+        return import_module("tests.unit.bootstrap").ensure_project_root_on_sys_path
+    except ModuleNotFoundError as exc:
+        if exc.name not in {"tests", "tests.unit", "tests.unit.bootstrap"}:
+            raise
+        return load_adjacent_bootstrap_helper(module_file)

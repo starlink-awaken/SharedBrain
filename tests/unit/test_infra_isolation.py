@@ -27,6 +27,17 @@ import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
+TRIVIAL_ORGAN_BOOTSTRAPS = (
+    "tests/unit/organs/D-Economy/bootstrap.py",
+    "tests/unit/organs/D-Gateway/bootstrap.py",
+    "tests/unit/organs/D-Governance/bootstrap.py",
+    "tests/unit/organs/D-Immunity/bootstrap.py",
+    "tests/unit/organs/d_logos/bootstrap.py",
+)
+RESILIENT_ORGAN_BOOTSTRAPS = (
+    "tests/unit/organs/D-Execution/bootstrap.py",
+    "tests/unit/organs/D-Monitoring/bootstrap.py",
+)
 
 
 def test_bos_root_isolation():
@@ -157,6 +168,26 @@ def test_organ_bootstrap_helpers_stay_project_root_only() -> None:
         assert helper_names == ["ensure_project_root_on_sys_path"], (
             f"{path.relative_to(PROJECT_ROOT)} exposes unexpected bootstrap helpers: {helper_names}"
         )
+
+
+def test_trivial_organ_bootstrap_helpers_delegate_directly_to_shared_unit_bootstrap() -> None:
+    for relative_path in TRIVIAL_ORGAN_BOOTSTRAPS:
+        source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+
+        assert "from tests.unit.bootstrap import" in source
+        assert "sys.path.insert" not in source
+        assert "os.environ.setdefault" not in source
+        assert "runpy.run_path" not in source
+
+
+def test_execution_and_monitoring_bootstrap_helpers_keep_resilient_shared_bootstrap_fallback() -> None:
+    for relative_path in RESILIENT_ORGAN_BOOTSTRAPS:
+        source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+
+        assert "from tests.unit.bootstrap import" in source
+        assert "runpy.run_path" in source
+        assert "load_module_from_path" in source
+        assert "os.environ.setdefault" not in source
 
 
 def test_hyphenated_organ_test_modules_avoid_ambiguous_top_level_bootstrap_imports() -> None:

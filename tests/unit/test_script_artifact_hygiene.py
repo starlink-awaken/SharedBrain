@@ -196,11 +196,19 @@ def test_reflection_bridge_uses_fact_graph_path_seam() -> None:
     assert 'DB_PATH = str(PROJECT_ROOT / "data" / "db" / "organs" / "memory" / "fact_graph.db")' not in source
 
 
+def test_reflection_bridge_delegates_retrospective_persistence_policy() -> None:
+    """Reflection workflow must not own degraded retrospective persistence details."""
+    source = (ROOT / "workflows" / "reflection" / "bridge.py").read_text(encoding="utf-8")
+
+    assert "record_reflection_retrospective" in source
+    assert "retrospective_fallback.json" not in source
+
+
 def test_reflection_bridge_detect_patterns_uses_shared_fact_graph_query_seam() -> None:
     """Reflection workflow must not own raw FactGraph SQL query logic."""
     source = (ROOT / "workflows" / "reflection" / "bridge.py").read_text(encoding="utf-8")
 
-    assert "find_co_occurrence_patterns" in source
+    assert "find_patterns_with_fallback" in source
     assert "sqlite3.connect(" not in source
 
 

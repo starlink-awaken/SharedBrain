@@ -46,6 +46,55 @@ class TestRecordRetrospective:
         result = self.module.record_retrospective({"results": {"a": True}})
         assert result is True
 
+    def test_delegates_retrospective_persistence_to_governance_seam(
+        self, tmp_path: Path, monkeypatch
+    ) -> None:
+        captured: dict[str, object] = {}
+
+        def fake_record_reflection_retrospective(
+            *,
+            iteration_id: str,
+            what_worked: list[str],
+            what_failed: list[str],
+            lessons: list[str],
+            recommendations: list[str],
+            fallback_dir: Path,
+        ) -> bool:
+            captured.update(
+                {
+                    "iteration_id": iteration_id,
+                    "what_worked": what_worked,
+                    "what_failed": what_failed,
+                    "lessons": lessons,
+                    "recommendations": recommendations,
+                    "fallback_dir": fallback_dir,
+                }
+            )
+            return True
+
+        monkeypatch.setattr(self.module, "_HAS_RETRO", True)
+        monkeypatch.setattr(self.module, "REPORT_DIR", tmp_path)
+        monkeypatch.setattr(
+            self.module,
+            "record_reflection_retrospective",
+            fake_record_reflection_retrospective,
+            raising=False,
+        )
+
+        result = self.module.record_retrospective(
+            {"goal": "retro_goal", "results": {"ingest": True, "reflect": False}}
+        )
+
+        assert result is True
+        assert captured == {
+            "iteration_id": "retro_goal",
+            "what_worked": ["ingest"],
+            "what_failed": ["reflect"],
+            "lessons": [],
+            "recommendations": [],
+            "fallback_dir": tmp_path,
+        }
+
 
 class TestExtractLessons:
     """extract_lessons only produces entries for failed steps."""
@@ -115,6 +164,47 @@ class TestDetectPatterns:
         patterns = self.module.detect_patterns()
         assert isinstance(patterns, list)
 
+    def test_delegates_pattern_fallback_policy_to_memory_seam(
+        self, monkeypatch
+    ) -> None:
+        sentinel = [{"pattern_type": "delegated"}]
+        captured: dict[str, object] = {}
+
+        def fake_find_patterns_with_fallback(
+            *,
+            db_path: str,
+            min_frequency: int,
+            primary_lookup,
+        ) -> list[dict[str, object]]:
+            captured.update(
+                {
+                    "db_path": db_path,
+                    "min_frequency": min_frequency,
+                    "primary_lookup": primary_lookup,
+                }
+            )
+            return sentinel
+
+        monkeypatch.setattr(self.module, "_HAS_PATTERN", False)
+        monkeypatch.setattr(
+            self.module, "_fact_graph_db_path", lambda: "memory/fact_graph.db"
+        )
+        monkeypatch.setattr(
+            self.module,
+            "find_patterns_with_fallback",
+            fake_find_patterns_with_fallback,
+            raising=False,
+        )
+
+        patterns = self.module.detect_patterns()
+
+        assert patterns == sentinel
+        assert captured == {
+            "db_path": "memory/fact_graph.db",
+            "min_frequency": 2,
+            "primary_lookup": None,
+        }
+
 
 class TestRunReflect:
     """run_reflect orchestrates the full cycle and always returns True."""
@@ -150,8 +240,19 @@ class TestDegradedMode:
         self.module = importlib.import_module("workflows.reflection.bridge")
 
     def test_record_retrospective_fallback(self, tmp_path: Path, monkeypatch) -> None:
+        def fake_record_reflection_retrospective(**kwargs) -> bool:
+            fallback_path = kwargs["fallback_dir"] / "retrospective_fallback.json"
+            fallback_path.write_text("{}", encoding="utf-8")
+            return True
+
         monkeypatch.setattr(self.module, "_HAS_RETRO", False)
         monkeypatch.setattr(self.module, "REPORT_DIR", tmp_path)
+        monkeypatch.setattr(
+            self.module,
+            "record_reflection_retrospective",
+            fake_record_reflection_retrospective,
+            raising=False,
+        )
         result = self.module.record_retrospective({"goal": "t", "results": {"a": True}})
         assert isinstance(result, bool)
         fallback_path = tmp_path / "retrospective_fallback.json"

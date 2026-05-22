@@ -7,14 +7,17 @@ from __future__ import annotations
 
 """Shared access seam for FactGraph consumer scripts and workflows."""
 
-from collections.abc import Mapping, Sequence
+import logging
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from nucleus.Z_Microkernel.facades import get_path_resolver
 
 from .fact_graph import FactGraph, get_fact_graph
-from .storage_dal import SQLiteRelationalProvider
+from .storage_dal import SQLiteError, SQLiteRelationalProvider
+
+_log = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,10 +116,34 @@ def find_co_occurrence_patterns(
     ]
 
 
+def find_patterns_with_fallback(
+    *,
+    db_path: str | None = None,
+    min_frequency: int = 2,
+    primary_lookup: Callable[[str], list[dict[str, object]]] | None = None,
+) -> list[dict[str, object]]:
+    """Run a preferred pattern lookup and fall back to the shared SQL summary."""
+    target_path = str(resolve_fact_graph_db_path()) if db_path is None else db_path
+
+    if primary_lookup is not None:
+        try:
+            primary_patterns = primary_lookup(target_path)
+            if primary_patterns:
+                return primary_patterns
+        except (OSError, RuntimeError, ValueError, TypeError, SQLiteError) as exc:
+            _log.debug("Primary pattern lookup failed, using SQL fallback: %s", exc)
+
+    return find_co_occurrence_patterns(
+        db_path=target_path,
+        min_frequency=min_frequency,
+    )
+
+
 __all__ = [
     "FactRecord",
     "FactWriteSummary",
     "find_co_occurrence_patterns",
+    "find_patterns_with_fallback",
     "load_fact_graph",
     "resolve_fact_graph_db_path",
     "write_fact_records",

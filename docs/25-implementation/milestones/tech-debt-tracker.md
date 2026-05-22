@@ -99,8 +99,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 ### 审计发现（非阻断类）
 
-- 产品债务（文档陈旧风险）：
-  - `PRODUCT_ARCHITECTURE.md` 顶部版本/日期仍停留在 `v10.0.0 / 2026-04-01`，与近阶段能力演进存在时间漂移风险。
+- 产品 / 文档真相对齐：
+  - `README.md` 已将 product baseline 入口对齐到 `PRODUCT_ARCHITECTURE.md`；`ARCHITECTURE.md` 继续作为 architecture packet 使用。
 - 架构债务（兼容层长尾）：
   - 全量测试存在 `nucleus.interfaces` deprecation warning，建议继续向 `nucleus.Z_Spore.interfaces` 完成迁移收口。
 - 技术债务（台账一致性）：

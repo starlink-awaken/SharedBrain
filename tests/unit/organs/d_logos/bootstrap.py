@@ -22,18 +22,15 @@ Authority: tests/AGENTS.md
 
 
 
-import os
-import sys
 from pathlib import Path
+
+from tests.unit.bootstrap import (
+    ensure_project_root_on_sys_path as _ensure_project_root_on_sys_path,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 
 
 def ensure_project_root_on_sys_path(project_root: Path | str | None = None) -> Path:
-    """Insert the selected project root once so nested d_logos tests can use package imports."""
-    resolved_root = Path(project_root or PROJECT_ROOT).resolve()
-    project_root_str = str(resolved_root)
-    if project_root_str not in sys.path:
-        sys.path.insert(0, project_root_str)
-    os.environ.setdefault("BOS_ROOT", project_root_str)
-    return resolved_root
+    """Delegate nested d_logos bootstrap path setup to the shared unit helper."""
+    return _ensure_project_root_on_sys_path(project_root or PROJECT_ROOT)

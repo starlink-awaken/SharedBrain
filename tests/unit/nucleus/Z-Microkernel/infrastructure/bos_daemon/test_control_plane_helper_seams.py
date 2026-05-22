@@ -74,8 +74,15 @@ def test_control_plane_helper_modules_own_policy_and_observability_hotspots() ->
 
     assert "from .control_plane_observability import build_control_plane_observability_snapshot" in control_plane_source
     assert "from .control_plane_policy import (" in control_plane_source
+    assert "build_runtime_approval_proposal as _build_runtime_approval_proposal" in control_plane_source
+    assert "build_router_approval_proposal as _build_router_approval_proposal" in control_plane_source
+    assert "apply_approval_decision_params as _apply_approval_decision_params" in control_plane_source
+    assert "build_approval_decision_record as _build_approval_decision_record" in control_plane_source
+    assert "build_approval_resolution_payload as _build_approval_resolution_payload" in control_plane_source
     assert "def _normalize_required_fields(" not in control_plane_source
     assert "def _normalize_control_plane_policies(" not in control_plane_source
+    assert "def _default_approval_ownership(" not in control_plane_source
+    assert "def _default_router_approval_ingress_surface(" not in control_plane_source
     assert "def get_control_plane_observability(" not in control_plane_source
 
 
@@ -109,6 +116,155 @@ def test_policy_helper_preserves_execution_alias_and_high_blast_contracts() -> N
         high_blast=True,
         require_consent_ack=True,
     ) == ["approval_receipt", "consent_acknowledged"]
+
+
+def test_policy_helper_builds_runtime_and_router_approval_proposals() -> None:
+    runtime_proposal = policy.build_runtime_approval_proposal(
+        uri="bos://execution/task/kill",
+        params={"task_id": "task-7"},
+        action="call",
+        role_state={"current_worker": "worker-1"},
+        proposal_id="proposal-runtime-1",
+        created_at="2026-03-30T00:00:00+00:00",
+    )
+
+    assert runtime_proposal == {
+        "proposal_id": "proposal-runtime-1",
+        "work_id": "gate:bos://execution/task/kill",
+        "requested_by": "worker-1",
+        "summary": "Approval required for call on bos://execution/task/kill",
+        "created_at": "2026-03-30T00:00:00+00:00",
+        "payload": {
+            "uri": "bos://execution/task/kill",
+            "params": {"task_id": "task-7"},
+            "action": "call",
+            "role_state": {"current_worker": "worker-1"},
+            "required_fields": ["approval_receipt"],
+            "ownership": {
+                "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                "ingress_surface": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+            },
+        },
+        "approval_required": True,
+    }
+
+    router_proposal = policy.build_router_approval_proposal(
+        uri="bos://memory/continuity/repair",
+        params={"scope": "legacy"},
+        approval_result={
+            "proposal_id": "proposal-memory-1",
+            "approval_type": "operations",
+            "requested_by": "memory:legacy-continuity",
+        },
+        created_at="2026-03-30T00:00:00+00:00",
+    )
+
+    assert router_proposal == {
+        "proposal_id": "proposal-memory-1",
+        "work_id": "gate:bos://memory/continuity/repair",
+        "requested_by": "memory:legacy-continuity",
+        "summary": "Approval required for bos://memory/continuity/repair",
+        "created_at": "2026-03-30T00:00:00+00:00",
+        "payload": {
+            "uri": "bos://memory/continuity/repair",
+            "params": {"scope": "legacy"},
+            "approval_type": "operations",
+            "governance_scope": "",
+            "blast_radius": "",
+            "required_fields": [],
+            "ownership": {
+                "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
+                "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
+                "ingress_surface": "organs/D-Memory/organs/uri_registrar.py",
+            },
+        },
+        "approval_required": True,
+    }
+
+
+def test_policy_helper_applies_approval_decision_params_without_mutating_input() -> None:
+    params = {"task_id": "task-7"}
+
+    resumed = policy.apply_approval_decision_params(
+        params=params,
+        required_fields=["consent_acknowledged", "approval_receipt", "", 1],
+        decision_id="decision-1",
+    )
+
+    assert resumed == {
+        "task_id": "task-7",
+        "consent_acknowledged": True,
+        "approval_receipt": "decision-1",
+    }
+    assert params == {"task_id": "task-7"}
+
+
+def test_policy_helper_builds_decision_record_and_resolution_payloads() -> None:
+    decision_record = policy.build_approval_decision_record(
+        proposal_id="proposal-1",
+        work_id="gate:bos://execution/task",
+        decision="approve",
+        approver="admin@bos",
+        reason="looks good",
+        decided_at="2026-03-30T00:00:00+00:00",
+        decision_id="decision-1",
+        truth_request_id="truth-1",
+    )
+
+    assert decision_record == {
+        "decision_id": "decision-1",
+        "proposal_id": "proposal-1",
+        "work_id": "truth-1",
+        "outcome": "approved",
+        "approver": "admin@bos",
+        "reason": "looks good",
+        "decided_at": "2026-03-30T00:00:00+00:00",
+    }
+
+    approved_payload = policy.build_approval_resolution_payload(
+        decision="approve",
+        proposal_id="proposal-1",
+        decision_id="decision-1",
+        approver="admin@bos",
+        reason="looks good",
+        result={"status": "success"},
+    )
+    denied_payload = policy.build_approval_resolution_payload(
+        decision="deny",
+        proposal_id="proposal-1",
+        decision_id="decision-1",
+        approver="admin@bos",
+        reason="policy violation",
+    )
+    raw_payload = policy.build_approval_resolution_payload(
+        decision="approve",
+        proposal_id="proposal-1",
+        decision_id="decision-1",
+        approver="admin@bos",
+        reason="looks good",
+        result="raw-result",
+    )
+
+    assert approved_payload == {
+        "status": "approved",
+        "proposal_id": "proposal-1",
+        "decision_id": "decision-1",
+        "result": {"status": "success"},
+    }
+    assert denied_payload == {
+        "status": "denied",
+        "proposal_id": "proposal-1",
+        "decision_id": "decision-1",
+        "approver": "admin@bos",
+        "reason": "policy violation",
+    }
+    assert raw_payload == {
+        "status": "approved",
+        "proposal_id": "proposal-1",
+        "decision_id": "decision-1",
+        "result": {"raw": "raw-result"},
+    }
 
 
 def test_observability_helper_builds_queue_retry_failure_and_gate_snapshot() -> None:

@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import json
 import logging
-import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from organs.D_Memory.organs.fact_graph_access import (
+    find_patterns_with_fallback,
+    resolve_fact_graph_db_path,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 REPORT_DIR = PROJECT_ROOT / "data" / "planning_results"
@@ -28,6 +32,7 @@ _HAS_PATTERN = False
 try:
     from organs.D_Governance.organs.retrospective.retrospective import (
         RetrospectiveEngine,  # noqa: F401
+        record_reflection_retrospective,
     )
     _HAS_RETRO = True
 except ImportError:
@@ -70,11 +75,31 @@ def _load_last_result() -> dict[str, Any]:
 
 def _fact_graph_db_path() -> str:
     """Resolve the canonical FactGraph DB path through the shared D-Memory seam."""
-    from organs.D_Memory.organs.fact_graph_access import (
-        resolve_fact_graph_db_path,
-    )
-
     return str(resolve_fact_graph_db_path())
+
+
+def _extract_patterns_with_owner_seam(db_path: str) -> list[dict[str, Any]]:
+    import asyncio
+    import inspect
+
+    from organs.D_Memory.organs.fact_graph import FactGraph
+
+    if inspect.iscoroutinefunction(FactGraph.federated_query):
+        _log.debug("Skipping PatternExtractor: FactGraph.federated_query is async")
+        return []
+
+    fg = FactGraph(db_path=db_path)
+    extractor = PatternExtractor(fg, min_frequency=2)
+    raw = asyncio.run(extractor.extract_patterns())
+    return [
+        {
+            "pattern_type": p.pattern_type,
+            "entities": [str(f) for f in p.facts],
+            "frequency": p.frequency,
+            "confidence": p.confidence,
+        }
+        for p in raw
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -88,9 +113,8 @@ def record_retrospective(pipeline_result: dict[str, Any] | None = None) -> bool:
     If *pipeline_result* is ``None`` the data is loaded from
     ``data/planning_results/last_result.json``.
 
-    When the ``RetrospectiveEngine`` organ is available it is used for
-    persistence; otherwise a JSON fallback is written to
-    ``data/planning_results/retrospective_fallback.json``.
+    Persistence policy is delegated to the governance owner seam so the
+    workflow only prepares the retrospective payload.
     """
     if pipeline_result is None:
         pipeline_result = _load_last_result()
@@ -99,32 +123,15 @@ def record_retrospective(pipeline_result: dict[str, Any] | None = None) -> bool:
     what_worked = [name for name, ok in results_data.items() if ok]
     what_failed = [name for name, ok in results_data.items() if not ok]
 
-    if _HAS_RETRO:
-        try:
-            engine = RetrospectiveEngine()
-            engine.record(
-                iteration_id=pipeline_result.get("goal", ""),
-                what_worked=what_worked,
-                what_failed=what_failed,
-                lessons=[],
-                recommendations=[],
-            )
-            return True
-        except (OSError, RuntimeError, ValueError, TypeError) as exc:
-            _log.debug("RetrospectiveEngine failed: %s", exc)
-            pass
-
-    # Fallback: write JSON to disk
-    fallback: dict[str, Any] = {
-        "timestamp": datetime.now(UTC).isoformat(),
-        "iteration_id": pipeline_result.get("goal", ""),
-        "what_worked": what_worked,
-        "what_failed": what_failed,
-    }
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    (REPORT_DIR / "retrospective_fallback.json").write_text(
-        json.dumps(fallback, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
+    if "record_reflection_retrospective" in globals():
+        return record_reflection_retrospective(
+            iteration_id=pipeline_result.get("goal", ""),
+            what_worked=what_worked,
+            what_failed=what_failed,
+            lessons=[],
+            recommendations=[],
+            fallback_dir=REPORT_DIR,
+        )
     return True
 
 
@@ -173,43 +180,11 @@ def detect_patterns() -> list[dict[str, Any]]:
 
     Returns a best-effort list of pattern dicts (may be empty).
     """
-    if _HAS_PATTERN:
-        try:
-            import asyncio
-            import inspect
-
-            from organs.D_Memory.organs.fact_graph import FactGraph
-
-            if inspect.iscoroutinefunction(FactGraph.federated_query):
-                _log.debug("Skipping PatternExtractor: FactGraph.federated_query is async")
-            else:
-                fg = FactGraph(db_path=_fact_graph_db_path())
-                extractor = PatternExtractor(fg, min_frequency=2)
-                raw = asyncio.run(extractor.extract_patterns())
-                return [
-                    {
-                        "pattern_type": p.pattern_type,
-                        "entities": [str(f) for f in p.facts],
-                        "frequency": p.frequency,
-                        "confidence": p.confidence,
-                    }
-                    for p in raw
-                ]
-        except (OSError, RuntimeError, ValueError, TypeError, sqlite3.Error) as exc:
-            _log.debug("PatternExtractor failed, falling back to SQL: %s", exc)
-            pass
-
-    # Fallback: shared D-Memory access seam for simple co-occurrence query
-    try:
-        from organs.D_Memory.organs.fact_graph_access import find_co_occurrence_patterns
-
-        return find_co_occurrence_patterns(
-            db_path=_fact_graph_db_path(),
-            min_frequency=2,
-        )
-    except sqlite3.Error as exc:
-        _log.debug("SQL pattern fallback failed: %s", exc)
-        return []
+    return find_patterns_with_fallback(
+        db_path=_fact_graph_db_path(),
+        min_frequency=2,
+        primary_lookup=_extract_patterns_with_owner_seam if _HAS_PATTERN else None,
+    )
 
 
 def run_reflect(goal: str = "", auto: bool = True) -> bool:

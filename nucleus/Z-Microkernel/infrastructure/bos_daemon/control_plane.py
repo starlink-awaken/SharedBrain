@@ -58,13 +58,22 @@ from .control_plane_observability import (
 )
 from .control_plane_observability import build_control_plane_observability_snapshot
 from .control_plane_policy import (
-    is_high_blast_operation as _is_high_blast_operation,
+    apply_approval_decision_params as _apply_approval_decision_params,
+)
+from .control_plane_policy import (
+    build_approval_decision_record as _build_approval_decision_record,
+)
+from .control_plane_policy import (
+    build_approval_resolution_payload as _build_approval_resolution_payload,
+)
+from .control_plane_policy import (
+    build_router_approval_proposal as _build_router_approval_proposal,
+)
+from .control_plane_policy import (
+    build_runtime_approval_proposal as _build_runtime_approval_proposal,
 )
 from .control_plane_policy import (
     normalize_control_plane_policies as _normalize_control_plane_policies,
-)
-from .control_plane_policy import (
-    normalize_required_fields as _normalize_required_fields,
 )
 from .execution_contract import expects_control_plane_gate
 
@@ -75,27 +84,6 @@ _CONTROL_PLANE_GATE_MODE_ENV = "BOS_CONTROL_PLANE_GATE_MODE"
 _CONTROL_PLANE_GATE_OPT_IN = "opt_in"
 _CONTROL_PLANE_GATE_DEFAULT_DENY = "default_deny"
 _CONTROL_PLANE_TRUTH_COMMITTEE_ID = "daemon-gate"
-
-
-def _default_approval_ownership(*, ingress_surface: str) -> dict[str, str]:
-    """Return the frozen ownership split for operator-visible approval journeys."""
-    return {
-        "truth_owner": "organs/D-Governance/organs/voting/approval_router.py",
-        "runtime_owner": "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py",
-        "ingress_surface": ingress_surface,
-    }
-
-
-def _default_router_approval_ingress_surface(uri: str) -> str:
-    """Infer a stable ingress surface for router-originated approval proposals."""
-    if uri.startswith("bos://hive/federate/"):
-        return "organs/D-Governance/organs/governance/routes/hive.py"
-    if uri.startswith("bos://governance/approval/"):
-        return "organs/D-Governance/organs/governance/routes/approval.py"
-    if uri.startswith("bos://memory/"):
-        return "organs/D-Memory/organs/uri_registrar.py"
-    return "nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
-
 
 def _get_approval_truth_router() -> Any:
     global _approval_truth_router
@@ -329,27 +317,16 @@ def _maybe_gate_control_plane_execution(
             outcome="approval_required",
             block_type="approval_required",
         )
-        required_fields = ["approval_receipt"]
         proposal_id = str(uuid.uuid4())
         now = datetime.now(UTC).isoformat()
-        proposal: DecisionProposalRecord = {
-            "proposal_id": proposal_id,
-            "work_id": f"gate:{uri}",
-            "requested_by": role_state.get("current_worker", "unknown"),
-            "summary": f"Approval required for {action} on {uri}",
-            "created_at": now,
-            "payload": {
-                "uri": uri,
-                "params": dict(params),
-                "action": action,
-                "role_state": dict(role_state),
-                "required_fields": required_fields,
-                "ownership": _default_approval_ownership(
-                    ingress_surface="nucleus/Z-Microkernel/infrastructure/bos_daemon/control_plane.py"
-                ),
-            },
-            "approval_required": True,
-        }
+        proposal = _build_runtime_approval_proposal(
+            uri=uri,
+            params=params,
+            action=action,
+            role_state=role_state,
+            proposal_id=proposal_id,
+            created_at=now,
+        )
         try:
             _ensure_truth_request_id(proposal)
         except RuntimeError as exc:
@@ -388,7 +365,7 @@ def _maybe_gate_control_plane_execution(
                 "status": "approval_required",
                 "proposal_id": proposal_id,
                 "approval_type": decision.approval_type,
-                "required_fields": required_fields,
+                "required_fields": proposal["payload"]["required_fields"],
                 "ownership": proposal["payload"]["ownership"],
             },
         )
@@ -451,55 +428,16 @@ def stage_router_approval_proposal(
     if not isinstance(proposal_id, str) or not proposal_id:
         return
 
-    approval_type = str(approval_result.get("approval_type", ""))
-    governance_scope = str(approval_result.get("governance_scope", ""))
-    blast_radius = str(approval_result.get("blast_radius", ""))
-    is_high_blast = _is_high_blast_operation(
-        governance_scope=governance_scope,
-        blast_radius=blast_radius,
+    proposal = _build_router_approval_proposal(
+        uri=uri,
+        params=params,
+        approval_result=approval_result,
+        created_at=datetime.now(UTC).isoformat(),
     )
-    required_fields = _normalize_required_fields(
-        approval_result.get("required_fields", []),
-        high_blast=is_high_blast,
-        require_consent_ack=uri.startswith("bos://hive/federate/") and governance_scope == "cluster",
-    )
-    ownership = approval_result.get("ownership")
-    ownership_payload = (
-        dict(ownership)
-        if isinstance(ownership, dict)
-        else _default_approval_ownership(ingress_surface=_default_router_approval_ingress_surface(uri))
-    )
-    requested_by = str(approval_result.get("requested_by", "") or "").strip()
-    if not requested_by:
-        if uri.startswith("bos://hive/federate/"):
-            requested_by = "governance:hive-federation"
-        elif uri.startswith("bos://memory/"):
-            requested_by = "memory:legacy-continuity"
-        else:
-            requested_by = "router"
-    summary = str(approval_result.get("summary", "") or "").strip()
-    summary_scope = f" ({governance_scope})" if governance_scope else ""
-    is_continuity_requested = requested_by == "memory:legacy-continuity"
-    proposal: DecisionProposalRecord = {
-        "proposal_id": proposal_id,
-        "work_id": f"gate:{uri}",
-        "requested_by": requested_by,
-        "summary": summary or f"Approval required for {uri}{summary_scope}",
-        "created_at": datetime.now(UTC).isoformat(),
-        "payload": {
-            "uri": uri,
-            "params": dict(params),
-            "approval_type": approval_type,
-            "governance_scope": governance_scope,
-            "blast_radius": blast_radius,
-            "required_fields": required_fields,
-            "ownership": ownership_payload,
-        },
-        "approval_required": True,
-    }
+    is_continuity_requested = proposal["requested_by"] == "memory:legacy-continuity"
     _ensure_truth_request_id(proposal)
     _api._get_control_plane_bridge().stage_delivery(
-        source_id=requested_by,
+        source_id=proposal["requested_by"],
         target_id="governance:approval-router",
         topic="control_plane.proposals",
         payload=dict(proposal),
@@ -628,16 +566,6 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
         now = datetime.now(UTC).isoformat()
         decision_id = str(uuid.uuid4())
 
-        decision_record: DecisionRecord = {
-            "decision_id": decision_id,
-            "proposal_id": req.proposal_id,
-            "work_id": proposal_data.get("work_id", ""),
-            "outcome": "approved" if req.decision == "approve" else "rejected",
-            "approver": req.approver,
-            "reason": req.reason,
-            "decided_at": now,
-        }
-
         try:
             truth_request_id = _sync_truth_decision(
                 proposal=proposal_data,
@@ -656,7 +584,16 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
                     detail={"proposal_id": req.proposal_id, "error": str(exc)},
                 ),
             )
-        decision_record["work_id"] = truth_request_id
+        decision_record: DecisionRecord = _build_approval_decision_record(
+            proposal_id=req.proposal_id,
+            work_id=str(proposal_data.get("work_id", "")),
+            decision=req.decision,
+            approver=req.approver,
+            reason=req.reason,
+            decided_at=now,
+            decision_id=decision_id,
+            truth_request_id=truth_request_id,
+        )
 
         try:
             bridge.stage_delivery(
@@ -702,17 +639,11 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
     if req.decision == "approve":
         original = proposal_data.get("payload", {})
         uri = original.get("uri", "")
-        params = dict(original.get("params", {}))
-        required_fields = original.get("required_fields", [])
-        normalized_required_fields = (
-            [field for field in required_fields if isinstance(field, str) and field]
-            if isinstance(required_fields, list)
-            else []
+        params = _apply_approval_decision_params(
+            params=dict(original.get("params", {})),
+            required_fields=original.get("required_fields", []),
+            decision_id=decision_id,
         )
-        if "consent_acknowledged" in normalized_required_fields:
-            params["consent_acknowledged"] = True
-        if "approval_receipt" in normalized_required_fields:
-            params["approval_receipt"] = decision_id
 
         router_inst = _api._get_router()
         if router_inst is None:
@@ -757,23 +688,25 @@ async def approval_submit(req: ApprovalSubmitRequest) -> JSONResponse:
 
         return JSONResponse(
             status_code=200,
-            content={
-                "status": "approved",
-                "proposal_id": req.proposal_id,
-                "decision_id": decision_id,
-                "result": result if isinstance(result, dict) else {"raw": str(result)},
-            },
+            content=_build_approval_resolution_payload(
+                decision=req.decision,
+                proposal_id=req.proposal_id,
+                decision_id=decision_id,
+                approver=req.approver,
+                reason=req.reason,
+                result=result,
+            ),
         )
 
     if continuity_requested:
         _record_continuity_signal("denied")
     return JSONResponse(
         status_code=200,
-        content={
-            "status": "denied",
-            "proposal_id": req.proposal_id,
-            "decision_id": decision_id,
-            "approver": req.approver,
-            "reason": req.reason,
-        },
+        content=_build_approval_resolution_payload(
+            decision=req.decision,
+            proposal_id=req.proposal_id,
+            decision_id=decision_id,
+            approver=req.approver,
+            reason=req.reason,
+        ),
     )

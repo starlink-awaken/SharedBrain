@@ -71,6 +71,31 @@ def test_lane_a_bootstrap_helpers_delegate_to_shared_unit_bootstrap() -> None:
     assert callable(shared_bootstrap.ensure_project_root_on_sys_path)
 
 
+def test_lane_c_trivial_organ_bootstrap_helpers_delegate_to_shared_unit_bootstrap() -> None:
+    delegate_bootstraps = (
+        "tests/unit/organs/D-Economy/bootstrap.py",
+        "tests/unit/organs/D-Gateway/bootstrap.py",
+        "tests/unit/organs/D-Governance/bootstrap.py",
+        "tests/unit/organs/D-Immunity/bootstrap.py",
+        "tests/unit/organs/d_logos/bootstrap.py",
+    )
+
+    for relative_path in delegate_bootstraps:
+        source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
+        assert (
+            "from tests.unit.bootstrap import" in source
+        ), f"{relative_path} must delegate path wiring to tests.unit.bootstrap"
+        assert "sys.path.insert" not in source, (
+            f"{relative_path} must not own direct sys.path mutation logic"
+        )
+        assert "os.environ.setdefault" not in source, (
+            f"{relative_path} must not own direct BOS_ROOT mutation logic"
+        )
+        assert "runpy.run_path" not in source, (
+            f"{relative_path} should not keep standalone fallback logic"
+        )
+
+
 def test_lane_a_bootstrap_helpers_are_loadable_from_non_repo_cwd(tmp_path) -> None:
     delegate_bootstraps = (
         "tests/integration/bootstrap.py",

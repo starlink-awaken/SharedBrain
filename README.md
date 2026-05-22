@@ -53,7 +53,7 @@ Follow the canonical onboarding guide: [`QUICKSTART.md`](./QUICKSTART.md)
 ## 📜 Documentation
 -   Human docs hub: [docs/README.md](./docs/README.md)
 -   Machine docs router: [docs/AGENTS.md](./docs/AGENTS.md)
--   Product architecture baseline: [ARCHITECTURE.md](./ARCHITECTURE.md)
+-   Product architecture baseline: [PRODUCT_ARCHITECTURE.md](./PRODUCT_ARCHITECTURE.md)
 -   Active debt tracker (SSOT): [docs/25-implementation/milestones/tech-debt-tracker.md](./docs/25-implementation/milestones/tech-debt-tracker.md)
 -   当前主线实施项目（治理/路线图入口，非 operator 主路径）: [docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 -   Process docs (in-flight): [docs/99-internal/README.md](./docs/99-internal/README.md)

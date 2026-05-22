@@ -128,7 +128,9 @@ def test_root_readme_and_active_debt_tracker_follow_runtime_truth() -> None:
     assert "bin/bos doctor" in readme
     assert 'bin/bos task submit --intent' in readme
     assert "非 operator 主路径" in readme
+    assert "Product architecture baseline: [PRODUCT_ARCHITECTURE.md](./PRODUCT_ARCHITECTURE.md)" in readme
     assert "历史状态，仅供追溯" in debt_tracker
+    assert "`PRODUCT_ARCHITECTURE.md` 顶部版本/日期仍停留在 `v10.0.0 / 2026-04-01`" not in debt_tracker
 
 
 def test_compatibility_docs_redirect_to_canonical_pages_without_command_duplication() -> None:

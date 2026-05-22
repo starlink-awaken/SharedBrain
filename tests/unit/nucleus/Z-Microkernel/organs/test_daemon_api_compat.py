@@ -974,8 +974,14 @@ def test_approval_submit_replays_memory_restore_with_decision_receipt(monkeypatc
             }
 
     bridge = DurableMessageBridge(EventStore())
+    continuity_signals: list[str] = []
     monkeypatch.setattr(daemon_api, "_get_router", lambda: _MemoryApprovalRouter)
     monkeypatch.setattr(daemon_api, "_get_control_plane_bridge", lambda: bridge)
+    monkeypatch.setattr(
+        daemon_control_plane,
+        "_record_continuity_signal",
+        continuity_signals.append,
+    )
 
     client = TestClient(daemon_api.app)
     initial = client.post(
@@ -1010,6 +1016,7 @@ def test_approval_submit_replays_memory_restore_with_decision_receipt(monkeypatc
     assert body["result"]["params"]["blast_radius"] == "cluster"
     assert body["result"]["params"]["approval_receipt"] == body["decision_id"]
     assert _MemoryApprovalRouter.last_uri == "bos://memory/restore"
+    assert continuity_signals == ["proposal_staged", "dispatch_succeeded"]
 
 
 def test_approval_submit_replays_memory_cluster_routes_with_decision_receipt(monkeypatch):

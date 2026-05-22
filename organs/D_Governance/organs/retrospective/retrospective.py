@@ -32,6 +32,7 @@ RetrospectiveEngine — records and queries project retrospectives.
 # 外延 ≝ {e | e ∈ D-Governance ∧ retro_entry(e)}
 # 功能 ⊢ {Record, Get, ListRecent, Search, GenerateSummary}
 # =============================================================================
+import json
 import logging
 import sqlite3
 import threading
@@ -47,6 +48,7 @@ _log = logging.getLogger(__name__)
 __all__ = [
     "RetrospectiveEntry",
     "RetrospectiveEngine",
+    "record_reflection_retrospective",
 ]
 
 
@@ -273,3 +275,43 @@ class RetrospectiveEngine:
             "top_worked": _deduplicate(all_worked),
             "top_failed": _deduplicate(all_failed),
         }
+
+
+def record_reflection_retrospective(
+    *,
+    iteration_id: str,
+    what_worked: list[str],
+    what_failed: list[str],
+    lessons: list[str],
+    recommendations: list[str],
+    fallback_dir: Path | str | None = None,
+) -> bool:
+    """Persist reflection retrospectives through the governance owner seam."""
+    try:
+        RetrospectiveEngine().record(
+            iteration_id=iteration_id,
+            what_worked=what_worked,
+            what_failed=what_failed,
+            lessons=lessons,
+            recommendations=recommendations,
+        )
+        return True
+    except (OSError, RuntimeError, ValueError, TypeError) as exc:
+        _log.debug("RetrospectiveEngine failed: %s", exc)
+
+    if fallback_dir is None:
+        return True
+
+    fallback_path = Path(fallback_dir) / "retrospective_fallback.json"
+    fallback = {
+        "timestamp": datetime.now(UTC).isoformat(),
+        "iteration_id": iteration_id,
+        "what_worked": what_worked,
+        "what_failed": what_failed,
+    }
+    fallback_path.parent.mkdir(parents=True, exist_ok=True)
+    fallback_path.write_text(
+        json.dumps(fallback, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return True
