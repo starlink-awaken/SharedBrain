@@ -88,7 +88,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/25-implementat
 
 ### 当前统一门禁基线
 
-- ✅ `tests/unit`：`14791 passed, 103 skipped, 1 xpassed, 5 subtests passed`
+- ✅ `tests/unit`：`14791 passed, 103 skipped, 1 xpassed, 1 warning, 5 subtests passed`
 - ✅ `ruff check .`
 - ✅ `bin/metadata_audit.py --strict`
 - ✅ `bin/validate_layer_isolation.py --strict`

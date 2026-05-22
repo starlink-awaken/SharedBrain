@@ -147,7 +147,7 @@ def test_active_debt_tracker_snapshot_stays_fresh_and_subordinates_history() -> 
     )
 
     assert "commit `4a2ed7340`" in debt_tracker
-    assert "`14791 passed, 103 skipped, 1 xpassed, 5 subtests passed`" in debt_tracker
+    assert "`14791 passed, 103 skipped, 1 xpassed, 1 warning, 5 subtests passed`" in debt_tracker
     assert "`14286 passed, 105 skipped, 1 xfailed, 1 warning, 5 subtests passed`" not in debt_tracker
     assert "`bin/validate_layer_isolation.py --strict`" in debt_tracker
     assert "`bin/check_import_topology.py --include-organ-tests --check-env-mutations`" in debt_tracker
