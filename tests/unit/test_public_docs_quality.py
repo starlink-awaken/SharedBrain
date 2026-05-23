@@ -49,6 +49,15 @@ def _assert_in_order(content: str, *snippets: str) -> None:
         cursor = position
 
 
+def _extract_section(content: str, start_snippet: str, end_snippet: str) -> str:
+    start = content.find(start_snippet)
+    end = content.find(end_snippet)
+    assert start != -1, start_snippet
+    assert end != -1, end_snippet
+    assert start < end, (start_snippet, end_snippet)
+    return content[start:end]
+
+
 def test_public_docs_do_not_ship_template_placeholders() -> None:
     for relative_path in PUBLIC_DOCS:
         content = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
@@ -137,6 +146,11 @@ def test_active_debt_tracker_snapshot_stays_fresh_and_subordinates_history() -> 
     debt_tracker = (
         PROJECT_ROOT / "docs/25-implementation/milestones/tech-debt-tracker.md"
     ).read_text(encoding="utf-8")
+    active_snapshot = _extract_section(
+        debt_tracker,
+        "## 2026-05-22 活跃 SSOT 快照（debt-zero-tracker-truth-sync-v2）",
+        "### 历史波次记录（历史状态，仅供追溯）",
+    )
 
     _assert_in_order(
         debt_tracker,
@@ -146,18 +160,20 @@ def test_active_debt_tracker_snapshot_stays_fresh_and_subordinates_history() -> 
         "### 历史波次记录（历史状态，仅供追溯）",
     )
 
-    assert "commit `4a2ed7340`" in debt_tracker
-    assert "`14792 passed, 103 skipped, 1 xpassed, 5 subtests passed`" in debt_tracker
+    assert "commit `4a2ed7340`" in active_snapshot
+    assert "`14795 passed, 103 skipped, 1 xpassed, 5 subtests passed`" in active_snapshot
     assert "`14286 passed, 105 skipped, 1 xfailed, 1 warning, 5 subtests passed`" not in debt_tracker
-    assert "`bin/validate_layer_isolation.py --strict`" in debt_tracker
-    assert "`bin/check_import_topology.py --include-organ-tests --check-env-mutations`" in debt_tracker
-    assert "当前无 gate-blocking debt；残留项仅是兼容层、测试与治理配置长尾" in debt_tracker
-    assert "历史波次段落若出现 `IN_PROGRESS` / `PARTIAL` 等旧状态，均仅作追溯证据" in debt_tracker
+    assert "`bin/validate_layer_isolation.py --strict`" in active_snapshot
+    assert "`bin/check_import_topology.py --include-organ-tests --check-env-mutations`" in active_snapshot
+    assert "当前无 gate-blocking debt；在 commit `4a2ed7340`" in active_snapshot
+    assert "残留项仅是兼容层、测试与治理配置长尾：" in active_snapshot
+    assert "当前无 gate-blocking debt；残留项仅是兼容层、测试与治理配置长尾" not in active_snapshot
+    assert "历史波次段落若出现 `IN_PROGRESS` / `PARTIAL` 等旧状态，均仅作追溯证据" in active_snapshot
     legacy_interface_name = "`nucleus" ".interfaces`"
-    assert "warning-free、可复用的全绿基线" in debt_tracker
-    assert "PytestUnhandledThreadExceptionWarning" in debt_tracker
-    assert f"{legacy_interface_name} 生产 Python 代码消费者已为 0" in debt_tracker
-    assert "allowlisted 测试与治理配置说明" in debt_tracker
+    assert "warning-free、可复用的全绿基线" in active_snapshot
+    assert "PytestUnhandledThreadExceptionWarning" in active_snapshot
+    assert f"{legacy_interface_name} 生产 Python 代码消费者已为 0" in active_snapshot
+    assert "allowlisted 测试与治理配置说明" in active_snapshot
 
 
 def test_compatibility_docs_redirect_to_canonical_pages_without_command_duplication() -> None:
