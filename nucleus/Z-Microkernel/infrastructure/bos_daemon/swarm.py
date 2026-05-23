@@ -38,6 +38,13 @@ import threading
 import time
 from collections.abc import Callable
 
+from .swarm_cli_workforce import (
+    start_cli_avatar_workers as _start_cli_avatar_workers,
+)
+from .swarm_cli_workforce import (
+    stop_cli_avatar_workers as _stop_cli_avatar_workers,
+)
+
 logger = logging.getLogger("bos_daemon.swarm")
 
 # ---------------------------------------------------------------------------
@@ -446,45 +453,9 @@ def start_swarm_standby_workers() -> None:
     # ------------------------------------------------------------------
     # 3. CLI-avatar workers — wrap real CLI tools as swarm workers
     # ------------------------------------------------------------------
-    cli_workforce = [
-        {
-            "id": "claude-code-worker",
-            "cmd": ["claude", "--dangerously-skip-permissions", "-p", "{TASK_PROMPT}"],
-            "persona": "Claude Code CLI — code generation & analysis",
-            "caps": ["code.generation.*", "code.review.*", "code.debug.*", "code.architecture.*"],
-        },
-        {
-            "id": "codex-worker",
-            "cmd": ["codex", "-p", "{TASK_PROMPT}"],
-            "persona": "OpenAI Codex CLI — code generation & review",
-            "caps": ["code.generation.*", "code.debug.*", "code.test.*"],
-        },
-        {
-            "id": "opencode-worker",
-            "cmd": ["opencode", "-m", "-p", "{TASK_PROMPT}"],
-            "persona": "OpenCode CLI — code generation & debugging",
-            "caps": ["code.generation.*", "code.debug.*"],
-        },
-    ]
-
-    _cli_workers = []
+    _cli_workers = _start_cli_avatar_workers(CliAvatarWorker, logger=logger)
     if CliAvatarWorker is None:
-        logger.warning("Skipping CLI avatar workers: CliAvatarWorker not available.")
         return
-    for cw in cli_workforce:
-        worker = CliAvatarWorker(
-            worker_id=cw["id"],
-            cli_command=cw["cmd"],
-            persona=cw["persona"],
-            capabilities=cw["caps"],
-        )
-        worker.start()
-        _cli_workers.append(worker)
-        logger.info(
-            "[%s] (Swarm) CLI Avatar Worker online as persona: %s",
-            cw["id"],
-            cw["persona"],
-        )
 
     logger.info("🌟 Swarm standby workforce successfully initialised (Hybrid Mode).")
 
@@ -493,11 +464,7 @@ def stop_swarm_standby_workers() -> None:
     """Stop swarm standby workers and release daemon-level singleton state."""
     global _swarm_manager, _cli_workers, _process_pool  # noqa: PLW0603
 
-    for worker in _cli_workers:
-        try:
-            worker.stop()
-        except (AttributeError, RuntimeError, OSError, ValueError) as exc:
-            logger.warning("Failed to stop CLI avatar worker %r: %s", worker, exc)
+    _stop_cli_avatar_workers(_cli_workers, logger=logger)
     _cli_workers = []
 
     if _process_pool is not None:

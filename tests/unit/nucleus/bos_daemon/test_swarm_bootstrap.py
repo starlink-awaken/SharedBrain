@@ -24,8 +24,11 @@ Summary: Focused regressions for bos_daemon swarm bootstrap and passive worker p
 import importlib
 import sys
 import types
+from pathlib import Path
 
 import pytest
+
+ROOT = Path(__file__).resolve().parents[4]
 
 
 def _install_swarm_bootstrap_fakes(
@@ -303,3 +306,84 @@ def test_execute_swarm_task_uses_engine_when_available(monkeypatch: pytest.Monke
 
     assert content == "engine produced this result"
     assert elapsed < 1.0
+
+
+def test_swarm_cli_workforce_helper_owns_cli_worker_hotspot() -> None:
+    swarm_source = (
+        ROOT / "nucleus" / "Z-Microkernel" / "infrastructure" / "bos_daemon" / "swarm.py"
+    ).read_text(encoding="utf-8")
+
+    assert "from .swarm_cli_workforce import (" in swarm_source
+    assert "start_cli_avatar_workers as _start_cli_avatar_workers" in swarm_source
+    assert "stop_cli_avatar_workers as _stop_cli_avatar_workers" in swarm_source
+    assert "cli_workforce = [" not in swarm_source
+
+
+def test_swarm_cli_workforce_helper_starts_and_stops_cli_workers() -> None:
+    helper = importlib.import_module(
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm_cli_workforce"
+    )
+    events: list[tuple[str, str]] = []
+
+    class _Logger:
+        def info(self, message: str, worker_id: str, persona: str) -> None:
+            events.append(("info", f"{worker_id}:{persona}"))
+
+        def warning(self, message: str, *args: object) -> None:
+            rendered = message % args if args else message
+            events.append(("warning", rendered))
+
+    class _FakeCliAvatarWorker:
+        def __init__(
+            self,
+            *,
+            worker_id: str,
+            cli_command: list[str],
+            persona: str,
+            capabilities: list[str],
+        ) -> None:
+            self.worker_id = worker_id
+            self.cli_command = cli_command
+            self.persona = persona
+            self.capabilities = capabilities
+            self.started = False
+            self.stopped = False
+
+        def start(self) -> None:
+            self.started = True
+
+        def stop(self) -> None:
+            self.stopped = True
+
+    workers = helper.start_cli_avatar_workers(_FakeCliAvatarWorker, logger=_Logger())
+
+    assert [worker.worker_id for worker in workers] == [
+        "claude-code-worker",
+        "codex-worker",
+        "opencode-worker",
+    ]
+    assert all(worker.started for worker in workers)
+
+    helper.stop_cli_avatar_workers(workers, logger=_Logger())
+
+    assert all(worker.stopped for worker in workers)
+    assert all(level == "info" for level, _message in events)
+
+
+def test_swarm_cli_workforce_helper_warns_when_cli_avatar_worker_is_unavailable() -> None:
+    helper = importlib.import_module(
+        "nucleus.Z_Microkernel.infrastructure.bos_daemon.swarm_cli_workforce"
+    )
+    warnings: list[str] = []
+
+    class _Logger:
+        def info(self, message: str, worker_id: str, persona: str) -> None:
+            raise AssertionError(f"unexpected info log: {message} {worker_id} {persona}")
+
+        def warning(self, message: str, *args: object) -> None:
+            warnings.append(message % args if args else message)
+
+    workers = helper.start_cli_avatar_workers(None, logger=_Logger())
+
+    assert workers == []
+    assert warnings == ["Skipping CLI avatar workers: CliAvatarWorker not available."]

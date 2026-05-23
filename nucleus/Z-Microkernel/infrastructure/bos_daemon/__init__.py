@@ -22,7 +22,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 
 
 
-__all__ = ["BosDaemon", "metrics"]
+__all__ = ["BosDaemon", "metrics", "swarm_cli_workforce"]
 
 
 def __getattr__(name: str):
@@ -32,4 +32,8 @@ def __getattr__(name: str):
 
         exports = {"BosDaemon": BosDaemon, "metrics": metrics}
         return exports[name]
+    if name == "swarm_cli_workforce":
+        from . import swarm_cli_workforce
+
+        return swarm_cli_workforce
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
