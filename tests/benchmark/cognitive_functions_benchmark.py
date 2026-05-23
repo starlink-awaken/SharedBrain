@@ -16,6 +16,8 @@ Layer: L3
 # 功能 ⊢ {Cognitive_Functions, Functions_Benchmark, Benchmark_Init}
 # =============================================================================
 
+from __future__ import annotations
+
 """
 Cognitive Functions Performance Benchmark
 
@@ -83,7 +85,7 @@ class BenchmarkResult:
     def max(self) -> float:
         return max(self.durations) if self.durations else 0.0
 
-    def improvement(self, baseline: "BenchmarkResult") -> float:
+    def improvement(self, baseline: BenchmarkResult) -> float:
         """Calculate improvement percentage over baseline."""
         if not baseline.mean:
             return 0.0
