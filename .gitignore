@@ -159,6 +159,11 @@ organs/D-Immunity/data/secure/.secret_key
 MEMORY/
 Plans/
 conductor/tracks/
+!/docs/superpowers/
+!/docs/superpowers/specs/
+!/docs/superpowers/specs/*.md
+!/docs/superpowers/plans/
+!/docs/superpowers/plans/*.md
 
 # Process ID files
 bos_daemon.pid
