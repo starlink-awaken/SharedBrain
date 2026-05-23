@@ -185,8 +185,9 @@ def test_execution_and_monitoring_bootstrap_helpers_keep_resilient_shared_bootst
         source = (PROJECT_ROOT / relative_path).read_text(encoding="utf-8")
 
         assert "from tests.unit.bootstrap import" in source
-        assert "runpy.run_path" in source
-        assert "load_module_from_path" in source
+        assert "importlib.util.spec_from_file_location" in source
+        assert "runpy.run_path" not in source
+        assert "load_module_from_path" not in source
         assert "os.environ.setdefault" not in source
 
 

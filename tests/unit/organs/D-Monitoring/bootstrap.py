@@ -22,7 +22,7 @@ Authority: tests/AGENTS.md
 
 
 
-import runpy
+import importlib.util
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -37,11 +37,11 @@ except ModuleNotFoundError as exc:
         raise
 
     bootstrap_path = PROJECT_ROOT / "tests" / "unit" / "bootstrap.py"
-    namespace = runpy.run_path(str(bootstrap_path))
-    load_module_from_path = namespace.get("load_module_from_path")
-    if not callable(load_module_from_path):
-        raise ImportError(f"Shared bootstrap module missing load_module_from_path: {bootstrap_path}") from exc
-    module = load_module_from_path("tests_unit_bootstrap", bootstrap_path)
+    spec = importlib.util.spec_from_file_location("tests_unit_bootstrap", bootstrap_path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Unable to load shared bootstrap module: {bootstrap_path}") from exc
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
     helper = getattr(module, "ensure_project_root_on_sys_path", None)
     if not callable(helper):
         raise ImportError(
