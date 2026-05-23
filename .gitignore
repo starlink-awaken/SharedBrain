@@ -163,7 +163,8 @@ conductor/tracks/
 !/docs/superpowers/specs/
 !/docs/superpowers/specs/*.md
 !/docs/superpowers/plans/
-!/docs/superpowers/plans/*.md
+/docs/superpowers/plans/*.md
+!/docs/superpowers/plans/2026-05-23-repo-wide-fresh-debt-audit.md
 
 # Process ID files
 bos_daemon.pid
