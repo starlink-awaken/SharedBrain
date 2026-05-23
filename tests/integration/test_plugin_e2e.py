@@ -20,8 +20,8 @@ Layer: L3
 
 """End-to-end plugin lifecycle integration tests.
 
-Tests exercise :class:`~nucleus.interfaces.plugin_loader.PluginLoader` and
-:class:`~nucleus.interfaces.plugin_interface.SynapsePlugin` using a real
+Tests exercise the canonical plugin loader/runtime surfaces and
+:class:`~nucleus.Z_Spore.interfaces.plugin_interface.SynapsePlugin` using a real
 (but minimal) test plugin written to a temporary directory.
 
 Run with::

@@ -47,7 +47,7 @@ ensure_project_root_on_sys_path = resolve_local_bootstrap_helper(__file__, __pac
 from organs.D_Economy.organs.energy_ledger import EnergyLedger, InsufficientEnergyError
 
 
-# Minimal TaskResult stub matching nucleus.interfaces.swarm.TaskResult fields
+# Minimal TaskResult stub matching the legacy swarm TaskResult shape
 @dataclass
 class _TaskResult:
     task_id: str

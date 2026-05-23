@@ -28,7 +28,7 @@ Summary: "Integration tests: BOSError structured-error serialisation round-trips
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
 
-Integration tests for nucleus.interfaces.structured_errors — verifying that
+Integration tests for the canonical structured-error surface — verifying that
 BOSError objects serialise to and from JSON/dict without data loss, and that
 all convenience subclasses behave correctly at the integration boundary.
 

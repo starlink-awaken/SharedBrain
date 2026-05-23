@@ -375,7 +375,7 @@ class TestEnumValues:
 
 
 # ===========================================================================
-# Integration — re-exported from nucleus.interfaces
+# Integration — re-exported from the canonical interfaces package
 # ===========================================================================
 
 

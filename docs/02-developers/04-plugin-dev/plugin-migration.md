@@ -716,8 +716,8 @@ bos ext publish ./my-extension
   - `organs.D_Execution.organs.extension_interface`
   - `organs.D_Execution.organs.extension_loader`
 - Remove old imports:
-  - `nucleus.interfaces.plugin`
-  - `nucleus.interfaces.worker`
+  - the legacy plugin compatibility module
+  - the legacy worker compatibility module
 
 ## Migration Checklist
 
