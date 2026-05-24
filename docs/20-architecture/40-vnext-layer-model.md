@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 2.1.0
 Owner: '@Prime'
-Updated: '2026-03-31'
+Updated: '2026-05-24'
 Authority: ARCHITECTURE.md
 Layer: L3
 Domain: docs
@@ -54,7 +54,7 @@ Constraint: "[!!] Preserve the physical runtime dependency law while extending s
 - 架构总入口：`./README.md`
 - contract map：`./41-hive-continuum-contract-map.md`
 - mapping registry：`./42-semantic-physical-mapping-matrix.md`
-- active next-phase plan：`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- active program：`../99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - active release gate：`../99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✍️ 操作规范
@@ -69,7 +69,7 @@ Constraint: "[!!] Preserve the physical runtime dependency law while extending s
 - 依赖 `ARCHITECTURE.md`
 - 依赖 `docs/20-architecture/41-hive-continuum-contract-map.md`
 - 依赖 `docs/20-architecture/42-semantic-physical-mapping-matrix.md`
-- 依赖 `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- 依赖 `docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - 依赖 `docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✅ 验证与测试
@@ -83,7 +83,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - 当前分层页：本文件
 - contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
 - mapping registry：`docs/20-architecture/42-semantic-physical-mapping-matrix.md`
-- active next-phase plan：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - active release gate：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## 🔄 如何更新本文件
@@ -119,12 +119,14 @@ SharedBrain 当前的物理分层仍然稳定且必要：
 
 `Coordination + Sovereign Lifeform + HIVE-CONTINUUM seams`
 
-当前执行 companion packet 位于：
+当前 active companion packet 位于：
 
-- `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- `docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - `docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
-旧的 `docs/25-implementation/active/20260325-hive-sovereignty-program/` 仍可作为兼容性历史材料读取，但不再是 current execution packet。
+其中 `20260524-ecosystem-control-plane-program.md` 是当前 active program；
+`20260327-hive-next-phase-plan.md` 与旧的 `docs/25-implementation/active/20260325-hive-sovereignty-program/`
+仍可作为兼容性历史材料读取，但不再是当前 active program。
 
 ## 2. Current vs Better vs HIVE-CONTINUUM vs Ideal
 
@@ -487,6 +489,6 @@ This model is recommended because it:
 
 - [`../../ARCHITECTURE.md`](../../ARCHITECTURE.md)
 - [`./41-hive-continuum-contract-map.md`](./41-hive-continuum-contract-map.md)
-- [`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`](../99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
+- [`../99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`](../99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md)
 - [`../99-internal/05-wip/active/release-readiness-checklist.md`](../99-internal/05-wip/active/release-readiness-checklist.md)
 - `../90-internal/governance/adr/ADR-020-coordination-lifeform-layers.md`

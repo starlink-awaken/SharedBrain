@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Prime'
-Updated: '2026-03-25'
+Updated: '2026-05-24'
 Layer: L1
 Domain: docs
 Authority: docs/90-internal/governance/rfc/RFC-2026-005-Hive-Sovereignty-Operating-Model.md
@@ -19,12 +19,12 @@ Tags:
 
 ## 🗺️ 位置与职责
 
-本文件冻结 Hive Sovereignty / HIVE-CONTINUUM 当前使用的关键术语，保证 PR、CI、release checklist 和实现讨论使用同一套对象名与治理动作词汇。
+本文件冻结当前 active packet 复用的 Hive Sovereignty / HIVE-CONTINUUM 关键术语，保证 PR、CI、release checklist 和实现讨论使用同一套对象名与治理动作词汇。
 
 ## 📁 路由表
 
 - 发布准备：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
-- 下一阶段计划：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- 当前 active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - 季度复盘模板：`docs/99-internal/05-wip/active/quarterly-review-template.md`
 - contract map：`docs/20-architecture/41-hive-continuum-contract-map.md`
 
@@ -32,13 +32,13 @@ Tags:
 
 - 新术语进入实现、PR 模板或 release gate 前，先在此处冻结名称与语义。
 - 术语定义优先描述 truth object、owner domain 或治理语义，不写成 UI / surface 口号。
-- 若术语发生语义收缩或扩展，必须同步更新 checklist / next-phase plan。
+- 若术语发生语义收缩或扩展，必须同步更新 checklist / active program。
 
 ## 🔗 依赖关系
 
 - 依赖 `docs/20-architecture/41-hive-continuum-contract-map.md`
 - 依赖 `docs/99-internal/05-wip/active/release-readiness-checklist.md`
-- 依赖 `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- 依赖 `docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 
 ## ✅ 验证与测试
 
@@ -50,7 +50,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 
 - 当前术语表：本文件
 - 发布准备：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
-- 下一阶段计划：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- 当前 active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 
 ## 🔄 如何更新本文件
 

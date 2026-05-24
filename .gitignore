@@ -165,6 +165,8 @@ conductor/tracks/
 !/docs/superpowers/plans/
 /docs/superpowers/plans/*.md
 !/docs/superpowers/plans/2026-05-23-repo-wide-fresh-debt-audit.md
+!/docs/superpowers/plans/2026-05-24-sharedbrain-ecosystem-control-plane.md
+!/docs/superpowers/plans/2026-05-24-integration-model-core.md
 
 # Process ID files
 bos_daemon.pid

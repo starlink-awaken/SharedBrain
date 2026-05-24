@@ -108,6 +108,18 @@ not running, those commands fail with a structured connection error and a startu
 | `knowledge guide` | Knowledge route chooser | Decide whether to start with `bos memory query`, `bos knowledge health`, `bos knowledge stats`, or `bos knowledge history`. |
 | `knowledge doctor` | Knowledge readiness check | Confirm the current first-hop path and the next command to run for fact lookup. |
 
+## Discover capability
+
+Before you route work, **discover capability** first: use the shared discovery surface model in
+`docs/99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml` to identify the right
+first-hop surface, command, and trust boundary.
+
+Recommended first hops:
+
+- `bos help` — discover capability entrypoints and the canonical next surfaces
+- `bos ecosystem list` — compare plugin / MCP / federation onboarding paths
+- `bos mcp status` — inspect whether the MCP bridge is available before using it as an ecosystem growth surface
+
 ### Guided entry helpers
 
 - `bos federation guide` -> `bos federation doctor` -> `bos federation status`
@@ -463,18 +475,28 @@ tasks. Budget exhaustion triggers a graceful pause until replenished.
 | `BOS_DEBUG` | *(unset)* | Set to `1` to print full stack traces on errors |
 ## MCP Server (Model Context Protocol)
 
-B-OS also exposes an MCP server for IDE integrations (Cursor, Claude Desktop):
+Use MCP only after you **discover capability** and confirm that you really need the bounded bridge.
+The canonical discovery projection lives in
+`docs/99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml`.
+
+B-OS also exposes an MCP server for IDE integrations and bounded ecosystem bridge use:
 
 ```bash
-# Start the MCP server (configured in pyproject.toml as `bos-mcp`)
-bos-mcp
+# Check whether the bridge is already available
+bos mcp status
 
-# Or directly:
-python3 -m nucleus.Z-Microkernel.organs.mcp_server.server
+# Start the MCP server
+bos mcp start
+
+# Stop the MCP server when you are done
+bos mcp stop
 ```
 
-Configure your IDE's MCP settings to point at the running server for tool-call access to
-all BOS-URI endpoints.
+MCP remains an **ecosystem growth surface**, not the runtime core default path. If the bridge is
+not healthy or not appropriate for the task, fall back to the CLI/API/core call path.
+
+Configure your IDE or MCP client to point at the running server for bounded tool-call access once
+`bos mcp status` confirms the bridge is available.
 ## bos doctor
 
 Run automated self-diagnosis to verify system health before deploying or debugging.

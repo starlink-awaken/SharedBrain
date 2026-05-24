@@ -6,6 +6,13 @@ Closes #[Issue Number]
 
 ## Architecture Impact
 
+### Ecosystem control plane classification
+- [ ] SharedBrain ecosystem control plane
+- [ ] Agent OS Runtime Console
+- [ ] External substrate / service / registry boundary
+- [ ] None of the above
+- Classification note:
+
 ### Layer(s) impacted
 - [ ] Surface
 - [ ] Coordination

@@ -276,6 +276,20 @@ def test_ci_runs_dual_import_topology_gates() -> None:
     )
 
 
+def test_architecture_governance_validates_ecosystem_control_plane_docs() -> None:
+    workflow = (WORKFLOWS_DIR / "architecture-governance.yml").read_text(encoding="utf-8")
+
+    assert (
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/20-architecture/43-ecosystem-control-plane-model.md" in workflow
+    )
+    assert (
+        "python organs/D-Logos/organs/context_compiler.py --validate "
+        "docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md"
+        in workflow
+    )
+
+
 def test_ci_personal_ingestion_working_directory_is_repo_relative() -> None:
     if not CI_YML.exists():
         return

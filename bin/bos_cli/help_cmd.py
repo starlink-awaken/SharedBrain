@@ -31,6 +31,7 @@ COMMAND_GROUPS = {
         ("init", "Initialize workspace with guided wizard"),
         ("doctor", "Run automated system diagnostics"),
         ("ecosystem", "Compare and inspect manifest-backed ecosystem onboarding paths"),
+        ("help", "Discover capability entrypoints and the canonical next surfaces"),
         ("federation guide", "Explain the safe federation default path before promotion"),
         ("federation doctor", "Check federation readiness and the next safe command"),
         ("approval guide", "Explain the preferred approval review and submit journey"),
@@ -100,6 +101,7 @@ QUICK_START_COMMANDS = [
         'bos task submit --intent "Summarise the current repository status" --yes',
         "Submit work into the main task journey",
     ),
+    ("bos mcp status", "Discover capability readiness before using the MCP bridge"),
     ("bos task status <task_id>", "Check the latest task state and see the next follow-up command"),
     ("bos results show <task_id>", "Read the final or failed output once the task finishes"),
     ("bos ecosystem list", "Compare plugin, MCP, and federation onboarding paths"),
@@ -117,7 +119,8 @@ QUICK_START_COMMANDS = [
 
 def register_help_parser(subparsers: argparse._SubParsersAction) -> None:
     help_parser = subparsers.add_parser(
-        "help", help="Show detailed help with grouped commands and quick-start guide"
+        "help",
+        help="Show detailed help, discover capability entrypoints, and the quick-start guide",
     )
     help_parser.add_argument("topic", nargs="?", help="Command to show detailed help for")
     help_parser.add_argument(

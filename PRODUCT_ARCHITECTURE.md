@@ -20,6 +20,37 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ### 一句话定义
 **SharedBrain B-OS** 是一个分布式的、器官式 AI 操作系统，让自主智能体群能够协作、学习和进化。
 
+### 生态定位（当前主定义）
+**SharedBrain** 当前的产品角色不是“吞并一切的超级应用”，而是 **Workspace ecosystem control plane + Agent OS Runtime Console**：在 Workspace / **DigitalBrainOS family umbrella** 中承担 **trusted runtime control plane** 的职责，负责运行时内核、治理控制面与 operator-facing runtime console。它负责 family hierarchy truth、承接 family → SharedBrain 的 **one way in** narrative handoff，并收束 operator 默认入口上的 **result-home** 与 evidence loop，而不是替代所有外部能力系统。
+
+在下一阶段，SharedBrain 进一步被定义为 **family-aware runtime console**：它不是 family umbrella，也不是任一 substrate 本身，而是把 family narrative 落到可执行 runtime path 的受治理阶段。换句话说，SharedBrain 负责 **one-way-in handoff**，让用户从 family entry 落到 runtime console，再把工作路由给 agentmesh / Agora / KOS / MetaOS / eCOS / Forge / bos-skill-cli 等 sibling systems，并把结果带回 **result-home and evidence loop**，而不是停在 stdout 或 subsystem 边界。
+
+再下一阶段，SharedBrain 需要明确成为 family 的 **operator home**。这意味着它不仅负责 runtime-stage truth，还必须定义 **result-home object** truth：当一次研究、执行、审批或观察结束后，结果、evidence、approval、memory、review 需要附着在一个可回顾对象上，而不是散落在不同工具边界。这个 operator home 还必须支持 **continue / recall / review loop**，让用户能回来继续工作、回顾历史、解释证据，而不是每次都从工具入口重新开始。
+
+在此之上，SharedBrain 还需要定义 family 的 **first meaningful task**。当前最合适的默认路径应是 research/result-home path：用户以研究型 intent 进入，由 SharedBrain host 整条 journey，再把执行分发给 sibling systems。也就是说，`pallas`、`minerva`、`ontoderive`、`Agora`、`KOS` 在这条路径上应被解释为 **journey backplanes**，而不是 default first hop destinations。
+
+| 项目 | 生态角色 |
+|------|----------|
+| **DigitalBrainOS** | 战略母体 / family umbrella |
+| **SharedBrain** | trusted runtime control plane |
+| **KOS** | knowledge substrate |
+| **Agora** | service convergence layer |
+| **gateway** | ingress / connectivity surface |
+| **agentmesh** | agent scheduling substrate |
+| **MetaOS** | cognitive-method system |
+| **eCOS** | environment / execution method system |
+| **Forge** | tool foundry / asset system |
+| **bos-skill-cli** | skill packaging and distribution surface |
+
+当前阶段唯一主旗舰 surface 是 **Agent OS Runtime Console**。这意味着 SharedBrain 先聚焦统一 capability map、control-plane verbs、operator journey 与治理入口，而不是并行孵化多个产品入口。
+
+下一轮主旗舰 journey 不再只是解释“有哪些能力”，而是定义 family-aware operator journey：
+
+1. family entry 给出总叙事
+2. SharedBrain runtime console 承接默认 first hop
+3. sibling systems 执行各自的 substrate / service / method 工作
+4. SharedBrain 回收 evidence、approval、memory 与 review，闭合 **result-home and evidence loop**
+
 ### 核心价值主张
 | 传统 AI 系统 | B-OS |
 |-------------|------|

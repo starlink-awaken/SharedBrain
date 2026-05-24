@@ -1,0 +1,98 @@
+- capability_id: sharedbrain.runtime_kernel
+  display_name: SharedBrain Runtime Kernel
+  project: SharedBrain
+  classification: runtime_kernel
+  owner_view: canonical runtime kernel and control-plane substrate
+  integration_shape: native
+  operator_visibility: actionable
+  status: active
+  primary_surface: runtime_console
+  governance_notes: SharedBrain owns runtime truth, routing, approvals, and observability for the control plane.
+
+- capability_id: kos.semantic_retrieval
+  display_name: KOS Semantic Retrieval
+  project: KOS
+  classification: substrate
+  owner_view: external knowledge substrate
+  integration_shape: service_adapter
+  operator_visibility: inspectable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: KOS remains an external substrate and should be integrated through explicit discovery and retrieval adapters.
+
+- capability_id: agora.service_convergence
+  display_name: Agora Service Convergence
+  project: Agora
+  classification: service
+  owner_view: external service convergence layer
+  integration_shape: service_adapter
+  operator_visibility: inspectable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: Agora is modeled as an external service domain rather than a SharedBrain-native runtime module.
+
+- capability_id: gateway.ingress_routing
+  display_name: Gateway Ingress Routing
+  project: gateway
+  classification: service
+  owner_view: external ingress and connectivity surface
+  integration_shape: mcp
+  operator_visibility: inspectable
+  status: partial
+  primary_surface: runtime_console
+  governance_notes: gateway remains an ingress/connectivity surface with explicit routing boundaries into SharedBrain.
+
+- capability_id: agentmesh.scheduling
+  display_name: Agentmesh Scheduling
+  project: agentmesh
+  classification: substrate
+  owner_view: external scheduling substrate
+  integration_shape: service_adapter
+  operator_visibility: inspectable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: agentmesh should be consumed as scheduling infrastructure, not collapsed into SharedBrain ownership.
+
+- capability_id: metaos.cognitive_protocols
+  display_name: MetaOS Cognitive Protocols
+  project: MetaOS
+  classification: method_engine
+  owner_view: external cognitive-method engine
+  integration_shape: planned
+  operator_visibility: hidden
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: MetaOS contributes higher-level cognitive protocols and remains external until a controlled adapter exists.
+
+- capability_id: ecos.execution_methods
+  display_name: eCOS Execution Methods
+  project: eCOS
+  classification: method_engine
+  owner_view: external execution-method engine
+  integration_shape: planned
+  operator_visibility: hidden
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: eCOS stays outside SharedBrain runtime ownership and should surface through explicit method-engine integration.
+
+- capability_id: forge.tool_forge
+  display_name: Forge Tool Foundry
+  project: Forge
+  classification: registry
+  owner_view: external tool and asset registry
+  integration_shape: cli
+  operator_visibility: inspectable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: Forge is treated as a registry/foundry surface for tool assets and packaging metadata.
+
+- capability_id: bos-skill-cli.skill_packaging
+  display_name: bos-skill-cli Skill Packaging
+  project: bos-skill-cli
+  classification: operator_tool
+  owner_view: external skill packaging tool
+  integration_shape: cli
+  operator_visibility: actionable
+  status: partial
+  primary_surface: runtime_console
+  governance_notes: bos-skill-cli remains an operator tool in the ecosystem and should be called through explicit packaging workflows.

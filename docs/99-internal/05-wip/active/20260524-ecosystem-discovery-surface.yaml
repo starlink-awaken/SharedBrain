@@ -1,0 +1,67 @@
+- capability_id: sharedbrain.runtime_kernel
+  discovery_label: SharedBrain Runtime Console
+  summary: discover the canonical runtime kernel entrypoint before routing or observing execution
+  primary_surface: runtime_console
+  primary_docs:
+    - docs/20-architecture/48-discovery-surface-model.md
+    - docs/01-users/03-guides/cli-guide.md
+  primary_commands:
+    - bos help
+    - bos status
+    - bos pulse --follow
+  recommended_first_verb: inspect
+  journey_stage: discover_capability
+  integration_mode: native
+  trust_boundary: sharedbrain_owned
+  status: active
+
+- capability_id: kos.semantic_retrieval
+  discovery_label: Knowledge Retrieval Surface
+  summary: discover the external retrieval substrate before deciding whether to stay in CLI or route through a knowledge workflow
+  primary_surface: cli_help
+  primary_docs:
+    - docs/20-architecture/48-discovery-surface-model.md
+    - docs/01-users/03-guides/cli-guide.md
+  primary_commands:
+    - bos knowledge guide --goal find-facts
+    - bos knowledge doctor --goal find-facts
+    - bos memory query "D-Execution"
+  recommended_first_verb: inspect
+  journey_stage: discover_capability
+  integration_mode: service_adapter
+  trust_boundary: governed_external
+  status: planned
+
+- capability_id: gateway.ingress_routing
+  discovery_label: MCP Gateway Bridge
+  summary: discover the bounded MCP bridge and confirm its health before using it as an ecosystem growth surface
+  primary_surface: mcp_help
+  primary_docs:
+    - docs/20-architecture/48-discovery-surface-model.md
+    - docs/02-developers/03-api/66-mcp-resources-and-prompts.md
+  primary_commands:
+    - bos mcp status
+    - bos mcp start
+    - bos help mcp
+  recommended_first_verb: inspect
+  journey_stage: discover_capability
+  integration_mode: mcp_surface
+  trust_boundary: governed_external
+  status: partial
+
+- capability_id: bos-skill-cli.skill_packaging
+  discovery_label: Skill Packaging Tooling
+  summary: discover the packaging tool boundary before choosing local plugin workflows or external publication paths
+  primary_surface: cli_help
+  primary_docs:
+    - docs/20-architecture/48-discovery-surface-model.md
+    - docs/01-users/03-guides/cli-guide.md
+  primary_commands:
+    - bos ext --help
+    - bos plugin --help
+    - bos help
+  recommended_first_verb: inspect
+  journey_stage: discover_capability
+  integration_mode: cli_tool
+  trust_boundary: external_visible_only
+  status: partial

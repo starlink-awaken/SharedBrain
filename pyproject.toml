@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [tool.black]
 line-length = 100
-target-version = ["py313"]
+target-version = ["py314"]
 
 [project]
 name = "sharedbrain"
@@ -26,11 +26,11 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Software Development :: Libraries :: Application Frameworks",
 ]
 
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "pyyaml>=6.0.1",
     "jsonschema>=4.17.3",
@@ -105,7 +105,7 @@ Changelog = "https://github.com/starlink-awaken/SharedBrain/blob/main/CHANGELOG.
 
 [tool.ruff]
 line-length = 100
-target-version = "py313"
+target-version = "py314"
 # Exclude governance metadata files with YAML frontmatter (not pure Python)
 exclude = [
     ".qoder/",
@@ -160,7 +160,7 @@ line_length = 100
 known_first_party = ["bin", "config", "nucleus", "organs"]
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 strict = false
 warn_return_any = true
 warn_unused_configs = true

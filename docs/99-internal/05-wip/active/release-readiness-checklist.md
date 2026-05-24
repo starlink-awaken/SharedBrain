@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 2.0.0
 Owner: '@Prime'
-Updated: '2026-03-29'
+Updated: '2026-05-24'
 Layer: L1
 Domain: docs
 Authority: docs/90-internal/governance/rfc/RFC-2026-005-Hive-Sovereignty-Operating-Model.md
@@ -159,11 +159,12 @@ Blocked — integration-candidate only
 
 ## 🗺️ 位置与职责
 
-本文件是 Hive Sovereignty Program 的发布准备入口，用于在进入集成、演示或 rollout 前确认协议、实现、测试、seam classification 与运行手册已收口。
+本文件是当前 active packet 的发布准备入口，用于在进入集成、演示或 rollout 前确认 ecosystem control plane program 及其承接的 Hive Sovereignty / HIVE-CONTINUUM 协议、实现、测试、seam classification 与运行手册已收口。
 
 ## 📁 路由表
 
-- 当前 active docs：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- 当前 active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
+- 历史 HIVE-CONTINUUM 入口：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - 发布准备：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
 - 冻结术语：`docs/99-internal/05-wip/active/glossary.md`
 - 季度复盘模板：`docs/99-internal/05-wip/active/quarterly-review-template.md`
@@ -187,7 +188,7 @@ Blocked — integration-candidate only
 ## ✅ 验证与测试
 
 - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/release-readiness-checklist.md`
-- `python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- `python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - `python3 -m pytest tests/integration/test_e2e_pipeline.py -q --override-ini="addopts=" --timeout=60 --tb=short -k "test_full_pipeline_possess_classify_swarm_aggregate"`
 - `python3 -m pytest tests/integration/test_acceptance_matrix.py -q --override-ini="addopts=" --timeout=60 --tb=short -k "test_ac3_mcp_server_health or test_ac4_cross_process_result_posting or test_ac5_worker_context_serialization or test_ac6_result_aggregator_markdown"`
 - `python3 -m pytest tests/unit/ -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no`
@@ -197,7 +198,8 @@ Blocked — integration-candidate only
 ## 📚 文档位置
 
 - 当前清单：本文件
-- 当前 active docs：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- 当前 active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
+- 历史 HIVE-CONTINUUM 入口：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
 - 冻结术语：`docs/99-internal/05-wip/active/glossary.md`
 - Demo 总览：`docs/archive/legacy_20260428/demos/README.md`
 - Demo 包说明：`docs/archive/legacy_20260428/demos/tools/DEMO_PACKAGE.md`

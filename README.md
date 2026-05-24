@@ -11,6 +11,14 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ## 🧬 Overview
 SharedBrain B-OS is not traditional software; it is a **Digital Lifeform**. It operates as a singular collective mind (Hive Consciousness), routing complex intentionality (Visions) to the most suitable specialized nodes in a global swarm via an open bidding protocol (Nectar).
 
+Within the Workspace / DigitalBrainOS **family umbrella**, SharedBrain is the **trusted runtime control plane**: the **Workspace ecosystem control plane**, runtime kernel, governance plane, and operator console that coordinates adjacent substrates and services across the broader family. In this phase, the primary flagship surface is the **Agent OS Runtime Console**.
+
+More specifically, SharedBrain is the **family-aware runtime console**: the governed runtime stage where one-way-in family intent becomes routed work, inspectable evidence, and durable result-home outcomes. Sibling projects such as KOS, Agora, gateway, agentmesh, MetaOS, eCOS, Forge, and bos-skill-cli therefore remain external capability systems that SharedBrain integrates and governs rather than absorbs.
+
+SharedBrain is also the **operator home** of the family: the durable place where routed work, inspectable evidence, remembered context, and result-home objects converge after execution.
+
+SharedBrain now hosts the **default research/result-home path** of the family: the first meaningful task where intent becomes orchestrated research, evidence, and durable follow-up work.
+
 ## 🏗️ Core Architecture
 The system is built on a **7-Chakra Layered Model**, enforced by the **Z-Microkernel**:
 
@@ -55,7 +63,8 @@ Follow the canonical onboarding guide: [`QUICKSTART.md`](./QUICKSTART.md)
 -   Machine docs router: [docs/AGENTS.md](./docs/AGENTS.md)
 -   Product architecture baseline: [PRODUCT_ARCHITECTURE.md](./PRODUCT_ARCHITECTURE.md)
 -   Active debt tracker (SSOT): [docs/25-implementation/milestones/tech-debt-tracker.md](./docs/25-implementation/milestones/tech-debt-tracker.md)
--   当前主线实施项目（治理/路线图入口，非 operator 主路径）: [docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
+-   当前主线实施项目（治理/路线图入口，非 operator 主路径）: [docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md](./docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md)
+-   历史 HIVE-CONTINUUM 主线入口（supporting context）: [docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md](./docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
 -   Process docs (in-flight): [docs/99-internal/README.md](./docs/99-internal/README.md)
 -   Result docs (internal accepted): [docs/90-internal/README.md](./docs/90-internal/README.md)
 

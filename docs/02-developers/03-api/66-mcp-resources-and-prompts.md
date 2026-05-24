@@ -21,6 +21,8 @@ Tags:
 >
 > MCP is an **ecosystem growth surface** (`emerging` maturity). It is a bounded integration bridge, not baseline runtime core. Never make MCP the sole production-critical route.
 >
+> **Discover capability first**: use `docs/99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml`, `bos help`, and `bos mcp status` to confirm that MCP is the right first-hop surface before you start the bridge.
+>
 > **Minimum supported MCP journey**: `start -> health-check -> list-resources -> invoke-bounded-request`  
 > **Fallback to core**: stop MCP-dependent route and use CLI/API/core call path  
 > **Journey ID**: `mcp-min-supported-journey`
@@ -75,6 +77,7 @@ Constraint: "[!!] MCP docs must align with supported ports and startup entrypoin
 | `66-mcp-resources-and-prompts.md` | MCP API 主入口 | 需要连接 MCP bridge、查看 tools/resources/prompts surface 时 |
 | `README.md` | API 目录导航 | 需要在 API 参考之间切换时 |
 | `64-tool-registry-and-tool-calling.md` | tool calling 参考 | 需要对齐 tool registry 与调用语义时 |
+| `../../99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml` | discovery surface SSOT | 需要先 discover capability，再决定是否进入 MCP bridge 时 |
 | `../../03-operations/ecosystem-productization-profile.md` | ecosystem 边界模型 | 需要确认 MCP 只是增长面而非 core path 时 |
 | `../../03-operations/ecosystem-rollback-runbook.md` | rollback / fail-close 执行 | 需要停桥并切回 CLI/API/core path 时 |
 
@@ -88,6 +91,7 @@ Constraint: "[!!] MCP docs must align with supported ports and startup entrypoin
 
 - 上级入口：`README.md`
 - 实现来源：`organs/D_Gateway/organs/mcp_server.py`
+- discovery projection：`../../99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml`
 - 回滚与放行：`../../03-operations/ecosystem-rollback-runbook.md`、`../../03-operations/ecosystem-governance-readiness.md`
 - 机读真值：`../../04-releases/_truth/ecosystem-fail-close-contract.json`
 

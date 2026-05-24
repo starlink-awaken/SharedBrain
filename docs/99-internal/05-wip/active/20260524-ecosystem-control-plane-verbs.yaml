@@ -1,0 +1,97 @@
+- verb_id: submit
+  display_name: Submit
+  operator_goal: send a new intent or work item into the SharedBrain control plane
+  primary_commands:
+    - bos task submit
+    - bos call bos://execution/intent/digest
+  primary_surface: cli
+  daemon_requirement: daemon_required
+  approval_posture: conditional
+  status: active
+  evidence_anchor: docs/01-users/03-guides/cli-guide.md
+
+- verb_id: observe
+  display_name: Observe
+  operator_goal: watch live runtime state, pulse, health, and execution evidence
+  primary_commands:
+    - bos pulse --follow
+    - bos health
+  primary_surface: cli
+  daemon_requirement: mixed
+  approval_posture: none
+  status: active
+  evidence_anchor: docs/01-users/03-guides/cli-guide.md
+
+- verb_id: inspect
+  display_name: Inspect
+  operator_goal: inspect task state, topology, or routed subsystem details without changing truth
+  primary_commands:
+    - bos task status
+    - bos task list
+    - bos call bos://execution/task/status
+  primary_surface: cli
+  daemon_requirement: mixed
+  approval_posture: none
+  status: active
+  evidence_anchor: docs/01-users/03-guides/cli-guide.md
+
+- verb_id: approve
+  display_name: Approve
+  operator_goal: review and submit explicit approval decisions for governed operations
+  primary_commands:
+    - bos approval pending
+    - bos approval show
+    - bos approval submit
+  primary_surface: cli
+  daemon_requirement: daemon_required
+  approval_posture: required
+  status: active
+  evidence_anchor: docs/03-operations/ops-governance-workflow.md
+
+- verb_id: route
+  display_name: Route
+  operator_goal: direct work or requests to a specific BOS-URI, subsystem, or capability boundary
+  primary_commands:
+    - bos call
+    - bos federation guide
+  primary_surface: cli
+  daemon_requirement: daemon_required
+  approval_posture: conditional
+  status: partial
+  evidence_anchor: docs/01-users/03-guides/cli-guide.md
+
+- verb_id: register
+  display_name: Register
+  operator_goal: add or publish external capability surfaces into the ecosystem control plane
+  primary_commands:
+    - bos ext
+    - bos plugin
+  primary_surface: cli
+  daemon_requirement: mixed
+  approval_posture: conditional
+  status: partial
+  evidence_anchor: docs/01-users/03-guides/cli-guide.md
+
+- verb_id: sync
+  display_name: Sync
+  operator_goal: synchronize capability state or ecosystem context across external systems and SharedBrain
+  primary_commands:
+    - planned control-plane sync surface
+  primary_surface: runtime_console
+  daemon_requirement: planned
+  approval_posture: planned
+  status: planned
+  evidence_anchor: docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md
+
+- verb_id: govern
+  display_name: Govern
+  operator_goal: execute the canonical governance workflow around evidence, blast radius, and controlled remediation
+  primary_commands:
+    - bos approval guide
+    - bos approval doctor
+    - ops/governance/workflow
+  primary_surface: cli
+  daemon_requirement: mixed
+  approval_posture: conditional
+  status: active
+  evidence_anchor: docs/03-operations/ops-governance-workflow.md

@@ -1,0 +1,63 @@
+- stage_id: discover_capability
+  display_name: Discover Capability
+  goal: identify the right ecosystem capability, boundary, and canonical next surface before execution
+  primary_verbs:
+    - inspect
+  primary_docs:
+    - docs/99-internal/05-wip/active/20260524-ecosystem-capability-map.yaml
+    - docs/99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml
+    - docs/01-users/03-tutorials/user-journeys-and-stories.md
+  handoff_to: route_task
+  success_outcome: the operator knows which capability and surface should handle the next action
+  status: active
+
+- stage_id: route_task
+  display_name: Route Task
+  goal: direct the chosen task or request through the appropriate control-plane boundary
+  primary_verbs:
+    - route
+    - submit
+  primary_docs:
+    - docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-verbs.yaml
+    - docs/01-users/03-guides/cli-guide.md
+  handoff_to: observe_execution
+  success_outcome: the task has entered the intended control-plane path with a clear runtime owner
+  status: active
+
+- stage_id: observe_execution
+  display_name: Observe Execution
+  goal: watch runtime progress, pulse, health, and task state after the task is routed
+  primary_verbs:
+    - observe
+  primary_docs:
+    - docs/01-users/03-guides/cli-guide.md
+    - docs/03-operations/runbook.md
+  handoff_to: govern_and_approve
+  success_outcome: the operator has live evidence about execution progress and any governance boundary ahead
+  status: active
+
+- stage_id: govern_and_approve
+  display_name: Govern and Approve
+  goal: execute the evidence-aware governance path when the journey crosses approval or release boundaries
+  primary_verbs:
+    - govern
+    - approve
+  primary_docs:
+    - docs/03-operations/ops-governance-workflow.md
+    - docs/01-users/03-guides/cli-guide.md
+  handoff_to: inspect_evidence
+  success_outcome: the operator has a recorded governance decision or explicit evidence that approval was not needed
+  status: active
+
+- stage_id: inspect_evidence
+  display_name: Inspect Evidence
+  goal: inspect the final runtime evidence, status, and artifacts that prove the journey outcome
+  primary_verbs:
+    - inspect
+    - observe
+  primary_docs:
+    - docs/03-operations/ops-governance-workflow.md
+    - docs/01-users/03-guides/cli-guide.md
+  handoff_to: end
+  success_outcome: the operator can explain the outcome with evidence, not just surface-level success text
+  status: active

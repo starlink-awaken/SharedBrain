@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 1.1.0
 Owner: '@Prime'
-Updated: '2026-03-31'
+Updated: '2026-05-24'
 Authority: docs/20-architecture/40-vnext-layer-model.md
 Layer: L3
 Domain: docs
@@ -48,7 +48,7 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 - mapping registry：`42-semantic-physical-mapping-matrix.md`
 - 架构总入口：`README.md`
 - active glossary：`../99-internal/05-wip/active/glossary.md`
-- active next-phase plan：`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- active program：`../99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - active release gate：`../99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✍️ 操作规范
@@ -63,7 +63,7 @@ Constraint: "[!!] These seams extend ADR-020; they do not repeal the runtime dep
 - 依赖 `docs/20-architecture/40-vnext-layer-model.md`
 - 依赖 `docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - 依赖 `docs/99-internal/05-wip/active/glossary.md`
-- 依赖 `docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- 依赖 `docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - 依赖 `docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## ✅ 验证与测试
@@ -78,7 +78,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - layer model：`docs/20-architecture/40-vnext-layer-model.md`
 - mapping registry：`docs/20-architecture/42-semantic-physical-mapping-matrix.md`
 - active glossary：`docs/99-internal/05-wip/active/glossary.md`
-- active next-phase plan：`docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md`
+- active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - active release gate：`docs/99-internal/05-wip/active/release-readiness-checklist.md`
 
 ## 🔄 如何更新本文件
@@ -222,5 +222,5 @@ For any HIVE-CONTINUUM change, answer:
 
 - [`40-vnext-layer-model.md`](./40-vnext-layer-model.md)
 - [`../99-internal/05-wip/active/glossary.md`](../99-internal/05-wip/active/glossary.md)
-- [`../99-internal/05-wip/active/20260327-hive-next-phase-plan.md`](../99-internal/05-wip/active/20260327-hive-next-phase-plan.md)
+- [`../99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`](../99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md)
 - [`../99-internal/05-wip/active/release-readiness-checklist.md`](../99-internal/05-wip/active/release-readiness-checklist.md)

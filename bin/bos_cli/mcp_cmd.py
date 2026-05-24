@@ -204,6 +204,8 @@ def register_mcp_parser(subparsers: argparse._SubParsersAction) -> None:
             "Manage the B-OS Model Context Protocol (MCP) server.\n\n"
             "The MCP server enables cross-process context sharing between agents\n"
             "and external tools via a long-running background process.\n\n"
+            "MCP is an ecosystem growth surface, not the runtime core default path.\n"
+            "Discover capability first, then use `bos mcp status` to confirm bridge readiness.\n\n"
             "  start   — launch MCP server in the background\n"
             "  stop    — stop the running MCP server\n"
             "  status  — show current port and uptime\n"

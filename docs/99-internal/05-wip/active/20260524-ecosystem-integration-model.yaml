@@ -1,0 +1,89 @@
+- capability_id: sharedbrain.runtime_kernel
+  integration_mode: native
+  trust_boundary: sharedbrain_owned
+  read_path: runtime_console -> sharedbrain runtime state
+  write_path: runtime console actions -> bos://execution/*
+  fallback_posture: fail_closed
+  approval_requirement: conditional
+  evidence_requirement: audit_log
+  status: active
+
+- capability_id: kos.semantic_retrieval
+  integration_mode: service_adapter
+  trust_boundary: governed_external
+  read_path: runtime_console.discovery -> retrieval adapter -> KOS query surface
+  write_path: none
+  fallback_posture: read_only
+  approval_requirement: none
+  evidence_requirement: health_check
+  status: planned
+
+- capability_id: agora.service_convergence
+  integration_mode: service_adapter
+  trust_boundary: governed_external
+  read_path: runtime_console.discovery -> service adapter -> Agora service surface
+  write_path: governed request dispatch -> Agora service workflow
+  fallback_posture: bounded_degrade
+  approval_requirement: conditional
+  evidence_requirement: health_check
+  status: planned
+
+- capability_id: gateway.ingress_routing
+  integration_mode: mcp_surface
+  trust_boundary: governed_external
+  read_path: gateway ingress -> sharedbrain control-plane inspection
+  write_path: explicit routed call boundary
+  fallback_posture: bounded_degrade
+  approval_requirement: conditional
+  evidence_requirement: audit_log
+  status: partial
+
+- capability_id: agentmesh.scheduling
+  integration_mode: service_adapter
+  trust_boundary: governed_external
+  read_path: runtime_console.observe -> scheduling adapter -> agentmesh status
+  write_path: governed route task -> scheduling adapter
+  fallback_posture: read_only
+  approval_requirement: conditional
+  evidence_requirement: health_check
+  status: planned
+
+- capability_id: metaos.cognitive_protocols
+  integration_mode: planned
+  trust_boundary: governed_external
+  read_path: planned protocol registry -> runtime_console.discovery
+  write_path: none
+  fallback_posture: planned
+  approval_requirement: planned
+  evidence_requirement: planned
+  status: planned
+
+- capability_id: ecos.execution_methods
+  integration_mode: planned
+  trust_boundary: governed_external
+  read_path: planned method engine registry -> runtime_console.discovery
+  write_path: none
+  fallback_posture: planned
+  approval_requirement: planned
+  evidence_requirement: planned
+  status: planned
+
+- capability_id: forge.tool_forge
+  integration_mode: cli_tool
+  trust_boundary: external_visible_only
+  read_path: forge catalog metadata -> runtime_console.inspect
+  write_path: explicit forge packaging commands
+  fallback_posture: planned
+  approval_requirement: conditional
+  evidence_requirement: health_check
+  status: planned
+
+- capability_id: bos-skill-cli.skill_packaging
+  integration_mode: cli_tool
+  trust_boundary: external_visible_only
+  read_path: cli packaging metadata -> operator review
+  write_path: explicit packaging and publish commands
+  fallback_posture: planned
+  approval_requirement: conditional
+  evidence_requirement: health_check
+  status: partial

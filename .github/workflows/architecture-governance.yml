@@ -99,7 +99,9 @@ jobs:
           python organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/40-vnext-layer-model.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/41-hive-continuum-contract-map.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/42-semantic-physical-mapping-matrix.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/43-ecosystem-control-plane-model.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/release-readiness-checklist.md
+          python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/20260327-hive-next-phase-plan.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/quarterly-review-template.md
           python organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05-wip/active/glossary.md
