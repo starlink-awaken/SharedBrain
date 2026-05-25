@@ -142,7 +142,7 @@ jobs:
       
       - name: Post PR Comment
         if: always()
-        uses: marocchino/sticky-pull-request-comment@v2
+        uses: marocchino/sticky-pull-request-comment@v3
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           path: /tmp/quality-report.md
