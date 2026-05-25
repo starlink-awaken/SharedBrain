@@ -15,38 +15,24 @@ Tags:
   - slo
 ---
 
-## Ecosystem boundary notice
+## Federation boundary and handoff
 
-> **Runtime core default path**: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
->
-> Federation is an **ecosystem growth surface** (maturity: `usable-but-narrow` to `emerging`, tiered by deployment). The `single-node` tier is the only baseline default. Promotion to higher tiers requires explicit governance approval. Federation tiers are never runtime core.
->
-> **Minimum supported journey — Federation**: `single-node-baseline -> promotion-review -> trusted-cluster-rollout -> tier-health-check`  
-> **Fallback**: demote from current tier to a lower-risk tier, ending at `single-node`  
-> **Journey ID**: `federation-min-supported-journey`  
-> **Primary actor**: operator  
-> **Proof artifacts**: `docs/04-releases/_truth/federation-productization-profile.json`, `docs/03-operations/federation-productization-profile.md`
->
-> For readiness, rollback, and fail-close posture, see:
-> - `docs/03-operations/ecosystem-productization-profile.md`
-> - `docs/03-operations/ecosystem-rollback-runbook.md` (Federation rollback path section)
+Federation remains an **ecosystem growth surface**. The `single-node` tier is
+the only baseline default, and federation is never runtime core. This page owns
+federation-specific tier, golden path, demotion, acceptance, and starter-pack
+guidance; use the linked ecosystem packet for the shared boundary model,
+readiness gate, and rollback execution.
 
-## Fail-close and rollback
-
-| Condition | Fail-close or degrade? | Operator action | Rollback target | Required evidence |
-|---|---|---|---|---|
-| Partition health breach | Fail-close to lower tier | Demote tier; confirm SLO recovery | Lower tier, ending at single-node | Health snapshot + partition log |
-| Tier promotion evidence missing | Fail-close (block promotion) | Do not promote; require evidence | Hold at current lower tier | Evidence gap record |
-| Cross-domain trust contract gap | Fail-close on affected domain | Isolate domain; demote | Lower tier or single-node | Trust contract audit |
-| Rollback rehearsal missing for promoted tier | Fail-close (block) | Require rehearsal before production-critical use | n/a | Rehearsal record |
-
-Machine-readable contract: `docs/04-releases/_truth/ecosystem-fail-close-contract.json`
+- Boundary model: `docs/03-operations/ecosystem-productization-profile.md`
+- Readiness / approval gate: `docs/03-operations/ecosystem-governance-readiness.md`
+- Rollback / demotion execution: `docs/03-operations/ecosystem-rollback-runbook.md`
+- Shared fail-close contract: `docs/04-releases/_truth/ecosystem-fail-close-contract.json`
 
 # Federation Productization Profile
 
 ## 🗺️ 位置与职责
 
-本页位于 `docs/03-operations/`，负责定义 federation growth surface 的 tier model、golden path、governance boundary 与 acceptance checks。
+本页位于 `docs/03-operations/`，负责定义 federation growth surface 的 tier model、golden path、demotion path 与 acceptance checks。
 它面向 operator 与 governance owner，帮助他们判断 federation 何时只能停留在 `single-node`，何时可以受控提升到更高 tier。
 
 ## 📁 路由表

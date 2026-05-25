@@ -28,3 +28,15 @@ def test_ops_readme_stays_router_and_hands_off_ecosystem_packet() -> None:
     assert "ecosystem-productization-profile.md" in content
     assert "## Ecosystem productization docs" not in content
     assert "Runtime core default path" not in content
+
+
+def test_federation_profile_stays_federation_specific_and_links_packet_docs() -> None:
+    content = _read("docs/03-operations/federation-productization-profile.md")
+
+    assert "## Tier summary" in content
+    assert "## Federation Golden Path" in content
+    assert "ecosystem-productization-profile.md" in content
+    assert "ecosystem-governance-readiness.md" in content
+    assert "ecosystem-rollback-runbook.md" in content
+    assert "## Ecosystem boundary notice" not in content
+    assert "## Fail-close and rollback" not in content
