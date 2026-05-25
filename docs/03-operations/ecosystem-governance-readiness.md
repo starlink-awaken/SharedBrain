@@ -22,9 +22,6 @@ Tags:
 
 This is the canonical governance and operator readiness checklist for the three ecosystem growth surfaces: plugin, MCP, and federation.
 
-**Runtime core default path (never changes):**  
-`CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
-
 Machine-readable SSOT: `docs/04-releases/_truth/ecosystem-operator-readiness.json`  
 Canonical surface manifest: `docs/04-releases/_truth/ecosystem-surface-manifest.json`  
 Adoption gate: `docs/04-releases/_truth/ecosystem-adoption-gate.json`  
@@ -90,7 +87,7 @@ Promotion criteria must always include:
 1. current proof bundle reference
 2. explicit rollout class
 3. rehearsed fallback / rollback path or a blocked decision
-4. unchanged runtime core default path
+4. unchanged boundary model and documented core fallback
 
 ---
 

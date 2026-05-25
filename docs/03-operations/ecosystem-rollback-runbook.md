@@ -67,13 +67,11 @@ python3 -m json.tool docs/04-releases/_truth/ecosystem-fail-close-contract.json
 - 新增 fail-close trigger 或 evidence 字段时同步更新本页和 truth artifact。
 - 修改后运行本页列出的结构校验与 JSON 校验。
 
-This runbook is the canonical operator reference for fail-close decisions, rollback execution, and post-rollback verification for the three ecosystem growth surfaces: plugin, MCP, and federation.
-
-**Runtime core default path (never changes):**  
-`CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
+This runbook is the canonical operator reference for fail-close decisions, rollback execution, and post-rollback verification for plugin, MCP, and federation.
 
 Machine-readable fail-close contract: `docs/04-releases/_truth/ecosystem-fail-close-contract.json`  
-Governance readiness: `docs/03-operations/ecosystem-governance-readiness.md`
+Governance readiness: `docs/03-operations/ecosystem-governance-readiness.md`  
+Boundary model: `docs/03-operations/ecosystem-productization-profile.md`
 
 ---
 

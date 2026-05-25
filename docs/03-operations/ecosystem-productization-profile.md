@@ -103,20 +103,11 @@ Proof artifacts: `docs/04-releases/_truth/federation-productization-profile.json
 
 Full contract: `docs/04-releases/_truth/ecosystem-fail-close-contract.json`
 
-## Operator and governance readiness
+## Governance and rollback handoff
 
-Before promoting any ecosystem route to production-critical, the following fields are required:
+For promotion criteria, readiness fields, and approval records, use `docs/03-operations/ecosystem-governance-readiness.md` together with `docs/04-releases/_truth/ecosystem-operator-readiness.json`.
 
-- surface, journey_id, readiness_level (must be `r3-production` or explicitly approved equivalent)
-- owner, on_call
-- default_path, fallback_path, fail_close_mode
-- proof_artifacts
-- rollback_rehearsed (must be true)
-- operator_runbook, governance_approval_record
-
-Runbook: `docs/03-operations/ecosystem-rollback-runbook.md`  
-Governance checklist: `docs/03-operations/ecosystem-governance-readiness.md`  
-Machine-readable SSOT: `docs/04-releases/_truth/ecosystem-operator-readiness.json`
+For fail-close triggers, rollback execution, and post-rollback verification, use `docs/03-operations/ecosystem-rollback-runbook.md`.
 
 ## Operator Acceptance View
 
