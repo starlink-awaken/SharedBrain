@@ -28,7 +28,7 @@ Tags:
 
 | 路径 | 职责 | 何时进入 |
 |---|---|---|
-| `docs/superpowers/specs/2026-05-17-task-journey-ux-design.md` | 本设计草案 | 需要确认 task journey UX 范围时 |
+| `docs/90-internal/archive/superpowers/specs/2026-05-17-task-journey-ux-design.md` | 本设计草案 | 需要确认 task journey UX 范围时 |
 | `bin/bos_cli/task_cmd.py` | task CLI 入口 | 需要查看 submit/list/status/watch 当前行为时 |
 | `bin/bos_cli/help_cmd.py` | CLI help / quick-start 入口 | 需要对齐 discoverability 时 |
 | `docs/01-users/03-guides/cli-guide.md` | CLI narrative contract | 需要让文档与 CLI 输出一致时 |
@@ -315,7 +315,7 @@ Tags:
 ## ✅ 验证与测试
 
 - 设计阶段：
-  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-17-task-journey-ux-design.md`
+  - `python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-17-task-journey-ux-design.md`
 - 实施阶段建议验证：
   - `python3 -m pytest tests/integration/test_bos_cli_contracts.py tests/integration/test_cli_journey.py -q --override-ini="addopts=" --tb=no`
   - `python3 -m pytest tests/unit/bin/test_main_command_contract.py tests/unit/bin/test_api_client_rpc.py -q --override-ini="addopts=" --tb=no`

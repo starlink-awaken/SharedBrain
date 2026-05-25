@@ -18,7 +18,7 @@ Summary: Design for the Integration Model Core subproject that will define how e
 
 ## 📁 路由表
 
-- 执行程序总设计：`docs/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
+- 执行程序总设计：`docs/90-internal/archive/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
 - 当前 active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - capability map SSOT：`docs/99-internal/05-wip/active/20260524-ecosystem-capability-map.yaml`
 - control-plane verbs taxonomy：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-verbs.yaml`
@@ -39,12 +39,12 @@ Summary: Design for the Integration Model Core subproject that will define how e
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-24-integration-model-core-design.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-24-integration-model-core-design.md
 ```
 
 ## 📚 文档位置
 
-- 执行程序总设计：`docs/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
+- 执行程序总设计：`docs/90-internal/archive/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
 - ecosystem capability map companion：`docs/20-architecture/44-ecosystem-capability-map.md`
 - control-plane verbs taxonomy companion：`docs/20-architecture/45-control-plane-verbs-taxonomy.md`
 - operator journey model：`docs/20-architecture/46-operator-journey-model.md`

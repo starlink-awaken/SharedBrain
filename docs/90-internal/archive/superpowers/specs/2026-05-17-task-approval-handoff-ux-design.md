@@ -30,7 +30,7 @@ Tags:
 
 | 路径 | 职责 | 何时进入 |
 |---|---|---|
-| `docs/superpowers/specs/2026-05-17-task-approval-handoff-ux-design.md` | 本设计草案 | 需要确认本轮 task→approval handoff 边界时 |
+| `docs/90-internal/archive/superpowers/specs/2026-05-17-task-approval-handoff-ux-design.md` | 本设计草案 | 需要确认本轮 task→approval handoff 边界时 |
 | `bin/bos_cli/task_cmd.py` | task CLI 入口 | 需要查看 `submit/list/status/watch` 当前行为时 |
 | `bin/bos_cli/approval.py` | approval journey helper | 需要复用现有 guide/doctor/show/submit hints 时 |
 | `bin/bos_cli/memory.py` | 已有 approval-required handoff 样例 | 需要参考现有 CLI presenter 模式时 |
@@ -301,7 +301,7 @@ Tags:
 设计文档本身的验证：
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-17-task-approval-handoff-ux-design.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-17-task-approval-handoff-ux-design.md
 ```
 
 预期实现阶段的聚焦验证：
@@ -314,7 +314,7 @@ python3 -m pytest tests/integration/test_bos_cli_contracts.py -q --override-ini=
 
 ## 📚 文档位置
 
-- 上一轮主链 spec：`docs/superpowers/specs/2026-05-17-task-journey-ux-design.md`
+- 上一轮主链 spec：`docs/90-internal/archive/superpowers/specs/2026-05-17-task-journey-ux-design.md`
 - approval surface：`bin/bos_cli/approval.py`
 - task surface：`bin/bos_cli/task_cmd.py`
 - 参考样例：`bin/bos_cli/memory.py`

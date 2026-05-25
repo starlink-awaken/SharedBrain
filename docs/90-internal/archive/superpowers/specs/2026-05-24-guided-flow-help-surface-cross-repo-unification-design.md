@@ -284,7 +284,7 @@ Summary: Design for productizing SharedBrain's guided operator flow, thin help s
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-24-guided-flow-help-surface-cross-repo-unification-design.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-24-guided-flow-help-surface-cross-repo-unification-design.md
 ```
 
 ## 📚 文档位置

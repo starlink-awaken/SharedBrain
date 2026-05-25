@@ -27,7 +27,7 @@ Tags:
 
 | 路径 | 职责 | 何时进入 |
 |---|---|---|
-| `docs/superpowers/specs/2026-05-17-ecosystem-surface-recommendation-design.md` | 本设计草案 | 需要确认 recommendation slice 边界时 |
+| `docs/90-internal/archive/superpowers/specs/2026-05-17-ecosystem-surface-recommendation-design.md` | 本设计草案 | 需要确认 recommendation slice 边界时 |
 | `bin/bos_cli/ecosystem_cmd.py` | 当前 ecosystem CLI 入口 | 需要查看 list/show/doctor 已有职责时 |
 | `docs/04-releases/_truth/ecosystem-surface-manifest.json` | per-surface onboarding source-map | 需要读取每个 surface 的 starter / rollback / readiness / guidance 时 |
 | `docs/01-users/03-guides/role-ecosystem-packaging.md` | 当前 human-facing choose-when narrative | 需要对齐 CLI recommendation 与 narrative guidance 时 |

@@ -24,7 +24,7 @@ Summary: Design for the next Runtime Console productization slice: a shared disc
 ## 📁 路由表
 
 - active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
-- parallel execution design：`docs/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
+- parallel execution design：`docs/90-internal/archive/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
 - capability map SSOT：`docs/99-internal/05-wip/active/20260524-ecosystem-capability-map.yaml`
 - integration model SSOT：`docs/99-internal/05-wip/active/20260524-ecosystem-integration-model.yaml`
 - verbs taxonomy SSOT：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-verbs.yaml`
@@ -50,13 +50,13 @@ Summary: Design for the next Runtime Console productization slice: a shared disc
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-24-discovery-help-convergence-design.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-24-discovery-help-convergence-design.md
 ```
 
 ## 📚 文档位置
 
 - 主 program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
-- 共享执行设计：`docs/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
+- 共享执行设计：`docs/90-internal/archive/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md`
 - CLI surface truth：`docs/01-users/03-guides/cli-guide.md`
 - MCP surface truth：`docs/02-developers/03-api/66-mcp-resources-and-prompts.md`
 

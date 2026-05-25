@@ -27,7 +27,7 @@ Tags:
 
 | 路径 | 职责 | 何时进入 |
 |---|---|---|
-| `docs/superpowers/specs/2026-05-16-ecosystem-real-starter-assets-design.md` | 本设计规格 | 需要确认真实 starter 资产方案时 |
+| `docs/90-internal/archive/superpowers/specs/2026-05-16-ecosystem-real-starter-assets-design.md` | 本设计规格 | 需要确认真实 starter 资产方案时 |
 | `docs/04-releases/_truth/ecosystem-starter-kit-baseline.json` | starter-kit 基线真值 | 需要修改 starter mode / starter path contract 时 |
 | `docs/04-releases/_truth/ecosystem-supported-journeys.json` | 统一 journey source map | 需要同步入口与 starter 路由时 |
 | `docs/02-developers/03-api/66-mcp-resources-and-prompts.md` | MCP 入口叙事文档 | 需要同步 MCP starter narrative 时 |
@@ -231,7 +231,7 @@ This is intentionally a single execution wave. It improves actual adopter reusab
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-16-ecosystem-real-starter-assets-design.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-16-ecosystem-real-starter-assets-design.md
 
 python3 -m pytest \
   tests/unit/test_ecosystem_starter_kit_baseline.py \

@@ -28,7 +28,7 @@ Tags:
 
 | 路径 | 职责 | 何时进入 |
 |---|---|---|
-| `docs/superpowers/specs/2026-05-17-guided-surface-journey-automation-design.md` | 本设计草案 | 需要确认“guide → doctor/checklist”产品化边界时 |
+| `docs/90-internal/archive/superpowers/specs/2026-05-17-guided-surface-journey-automation-design.md` | 本设计草案 | 需要确认“guide → doctor/checklist”产品化边界时 |
 | `bin/bos_cli/federation.py` | federation 当前 CLI 入口 | 需要查看 `guide/status/connect/ping` 现状时 |
 | `bin/bos_cli/approval.py` | approval 当前 CLI 入口 | 需要查看 `guide/pending/show/submit` 现状时 |
 | `bin/bos_cli/knowledge.py` | knowledge 当前 CLI 入口 | 需要查看 `guide/stats/health/history` 现状时 |
@@ -314,12 +314,12 @@ JSON 模式统一建议字段：
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-17-guided-surface-journey-automation-design.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-17-guided-surface-journey-automation-design.md
 ```
 
 ## 📚 文档位置
 
-- 本设计草案：`docs/superpowers/specs/2026-05-17-guided-surface-journey-automation-design.md`
+- 本设计草案：`docs/90-internal/archive/superpowers/specs/2026-05-17-guided-surface-journey-automation-design.md`
 - 相关实现计划（上一轮）：`docs/superpowers/plans/2026-05-17-guided-surface-usability-wave.md`
 
 ## 🔄 如何更新本文件

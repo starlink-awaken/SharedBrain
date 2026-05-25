@@ -40,7 +40,7 @@ Summary: Parallel execution design for the next Runtime Console Productization l
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/90-internal/archive/superpowers/specs/2026-05-24-runtime-console-parallel-execution-design.md
 ```
 
 ## 📚 文档位置

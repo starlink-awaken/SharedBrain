@@ -27,7 +27,7 @@ Tags:
 
 | 路径 | 职责 | 何时进入 |
 |---|---|---|
-| `docs/superpowers/specs/2026-05-17-ecosystem-executable-onboarding-design.md` | 本设计草案 | 需要确认 executable onboarding 范围时 |
+| `docs/90-internal/archive/superpowers/specs/2026-05-17-ecosystem-executable-onboarding-design.md` | 本设计草案 | 需要确认 executable onboarding 范围时 |
 | `docs/04-releases/_truth/ecosystem-surface-manifest.json` | canonical per-surface source-map | 需要读取 starter / smoke / rollback / proof 路由时 |
 | `docs/04-releases/_truth/ecosystem-operator-readiness.json` | per-surface readiness records | 需要展示 readiness / fail-close posture 时 |
 | `docs/04-releases/_truth/ecosystem-adoption-gate.json` | rollout class / promotion criteria | 需要展示 adoption posture 时 |
