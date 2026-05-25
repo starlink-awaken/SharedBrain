@@ -203,6 +203,19 @@ def test_starter_kit_baseline_matches_supported_journeys_for_shared_fields() -> 
         assert baseline["proof_artifacts"] == journey["proof_artifacts"]
 
 
+def test_surface_proof_artifacts_resolve_to_tracked_docs() -> None:
+    for surface in ("plugin", "mcp", "federation"):
+        artifacts = _surface(surface)["proof_artifacts"]
+        assert artifacts, f"{surface} must declare proof artifacts"
+        for artifact in artifacts:
+            assert artifact.startswith("docs/"), (
+                f"{surface} proof artifact must be a tracked docs artifact, got: {artifact}"
+            )
+            assert _resolve_ref(artifact).is_file(), (
+                f"{surface} proof artifact does not exist: {artifact}"
+            )
+
+
 def test_starter_kit_baseline_is_registered_and_routed() -> None:
     registry = json.loads(MATURITY_REGISTRY_JSON.read_text(encoding="utf-8"))
     manifest_truth_source = "docs/04-releases/_truth/ecosystem-surface-manifest.json"

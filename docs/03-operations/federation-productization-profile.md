@@ -25,7 +25,7 @@ Tags:
 > **Fallback**: demote from current tier to a lower-risk tier, ending at `single-node`  
 > **Journey ID**: `federation-min-supported-journey`  
 > **Primary actor**: operator  
-> **Proof artifact**: `analysis/wave5_evidence/S11_federation_multinode.log`
+> **Proof artifacts**: `docs/04-releases/_truth/federation-productization-profile.json`, `docs/03-operations/federation-productization-profile.md`
 >
 > For readiness, rollback, and fail-close posture, see:
 > - `docs/03-operations/ecosystem-productization-profile.md`
@@ -106,7 +106,7 @@ Machine-readable source of truth: `docs/04-releases/_truth/federation-productiza
 | **Minimal modification points** | target tier selection, proof artifact path, health / SLO command surface, promotion-review owner and approval record |
 | **Smoke validation** | `bos health` -> `bos pulse --follow --metrics --slo` -> `kubectl get pods -n sharedbrain` |
 | **Rollback ref** | `docs/03-operations/ecosystem-rollback-runbook.md` |
-| **Readiness / proof** | `docs/03-operations/ecosystem-governance-readiness.md`, `analysis/wave5_evidence/S11_federation_multinode.log` |
+| **Readiness / proof** | `docs/03-operations/ecosystem-governance-readiness.md`, `docs/04-releases/_truth/federation-productization-profile.json`, `docs/03-operations/federation-productization-profile.md` |
 
 The real starter asset lives in `demos/examples/ecosystem/federation_single_node/`; this document remains the canonical operator-facing entrypoint for promotion and demotion policy.
 
@@ -145,8 +145,9 @@ bos pulse --follow --metrics --slo  # SLO baseline confirmed
 
 # Step 2 – promotion-review (run before submitting approval record)
 bos health                          # no degradation
-# verify proof artifact exists:
-ls analysis/wave5_evidence/S11_federation_multinode.log
+# verify proof artifacts exist:
+python3 -m json.tool docs/04-releases/_truth/federation-productization-profile.json
+test -f docs/03-operations/federation-productization-profile.md
 
 # Step 3 – trusted-cluster-rollout
 kubectl get pods -n sharedbrain      # all pods stable

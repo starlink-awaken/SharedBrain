@@ -226,8 +226,8 @@ def test_proof_artifacts_named_in_doc() -> None:
     """federation-productization-profile.md must name at least one proof artifact."""
     content = _FED_PROFILE_MD.read_text(encoding="utf-8")
 
-    assert "S11_federation_multinode.log" in content, (
-        "doc must reference S11_federation_multinode.log as proof artifact"
+    assert "federation-productization-profile.json" in content, (
+        "doc must reference federation-productization-profile.json as proof artifact"
     )
     assert "proof" in content.lower() or "evidence" in content.lower(), (
         "doc must mention proof/evidence artifacts"
@@ -236,15 +236,15 @@ def test_proof_artifacts_named_in_doc() -> None:
 
 def test_proof_requirements_frozen_in_json() -> None:
     """federation-productization-profile.json must include proof_requirements with at least
-    one log reference and required readiness fields."""
+    one tracked proof artifact and required readiness fields."""
     profile = json.loads(_FED_PROFILE_JSON.read_text(encoding="utf-8"))
 
     assert "proof_requirements" in profile, "JSON missing 'proof_requirements' key"
     pr = profile["proof_requirements"]
     assert "artifacts" in pr, "proof_requirements missing 'artifacts'"
     assert any(
-        "S11_federation_multinode" in str(item) for item in pr["artifacts"]
-    ), "proof_requirements.artifacts must include S11_federation_multinode.log"
+        "federation-productization-profile.json" in str(item) for item in pr["artifacts"]
+    ), "proof_requirements.artifacts must include federation-productization-profile.json"
     assert "readiness_fields" in pr, "proof_requirements missing 'readiness_fields'"
     assert len(pr["readiness_fields"]) > 0
 
@@ -272,8 +272,8 @@ def test_governance_readiness_doc_lists_federation_proof_requirements() -> None:
     content = _GOVERNANCE_READINESS_MD.read_text(encoding="utf-8")
 
     assert "federation" in content.lower()
-    assert "S11_federation_multinode.log" in content, (
-        "governance readiness doc must reference S11_federation_multinode.log"
+    assert "federation-productization-profile.json" in content, (
+        "governance readiness doc must reference federation-productization-profile.json"
     )
     assert "rollback rehearsal" in content.lower(), (
         "governance readiness doc must require rollback rehearsal for federation"

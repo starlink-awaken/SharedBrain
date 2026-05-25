@@ -22,6 +22,7 @@ import os
 import sqlite3
 import time
 from collections.abc import Callable, Generator
+from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
@@ -87,6 +88,8 @@ class PerceptionManager(BaseMembrane):
 
     def _get_connection(self) -> Generator[sqlite3.Connection]:
         """获取数据库连接"""
+        if not self.db_path.startswith("file:"):
+            Path(self.db_path).expanduser().parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path, timeout=30)
         conn.execute("PRAGMA busy_timeout=30000")
         conn.isolation_level = None  # Set to None to execute PRAGMA

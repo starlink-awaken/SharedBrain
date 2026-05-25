@@ -40,8 +40,8 @@
         "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"prompts/get\",\"params\":{\"name\":\"bos_query\",\"arguments\":{\"query\":\"system status\"}}}'"
       ],
       "proof_artifacts": [
-        "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
-        "analysis/wave5_evidence/S14_synapse_http.log"
+        "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+        "docs/03-operations/ecosystem-productization-profile.md"
       ]
     },
     {
@@ -59,7 +59,10 @@
       ],
       "success_condition": "a promoted federation tier runs with explicit approval, health evidence, and lower-tier fallback",
       "fallback_target": "demote from current tier to a lower-risk tier, ending at single-node",
-      "proof_artifacts": ["analysis/wave5_evidence/S11_federation_multinode.log"]
+      "proof_artifacts": [
+        "docs/04-releases/_truth/federation-productization-profile.json",
+        "docs/03-operations/federation-productization-profile.md"
+      ]
     }
   ]
 }

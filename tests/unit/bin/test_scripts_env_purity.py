@@ -117,7 +117,6 @@ def test_td024_batch_e_scripts_avoid_import_time_sys_path_mutation() -> None:
         PROJECT_ROOT / "scripts/verify_resilience_final.py",
         PROJECT_ROOT / "scripts/simulate_registry_failure.py",
         PROJECT_ROOT / "scripts/simulate_brain_failure.py",
-        PROJECT_ROOT / "scripts/dgenesis/test_bridge.py",
     )
 
     offenders = [

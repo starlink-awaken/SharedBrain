@@ -52,7 +52,7 @@ _ROOT = Path(__file__).resolve().parents[4]
 # We import the module once; the decorator wraps the function in-place
 # but the underlying Python callable is still accessible as a module attribute.
 # ---------------------------------------------------------------------------
-from organs.D_Gateway.mcp_server.server import governance_submit  # noqa: E402
+from organs.D_Gateway.mcp_server.server import FORMAT_VERSION, governance_submit  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -91,8 +91,8 @@ def _call_governance_submit(**kwargs: Any) -> dict[str, Any]:
 
 
 class TestGovernanceSubmitHappyPath:
-    def test_returns_request_id_status_message(self) -> None:
-        """Successful submit must return a dict with request_id, status, message."""
+    def test_returns_request_id_status_message_and_format_version(self) -> None:
+        """Successful submit must return the core fields plus MCP format_version."""
         mock_req = _make_mock_request("req-001", "pending")
         mock_router = MagicMock()
         mock_router.submit_request.return_value = mock_req
@@ -100,11 +100,11 @@ class TestGovernanceSubmitHappyPath:
         with patch(_APPROVAL_ROUTER_PATH, return_value=mock_router):
             result = _call_governance_submit()
 
-        assert result == {
-            "request_id": "req-001",
-            "status": "pending",
-            "message": "submitted",
-        }
+        assert result["request_id"] == "req-001"
+        assert result["status"] == "pending"
+        assert result["message"] == "submitted"
+        assert result["format_version"] == FORMAT_VERSION
+        assert set(result) == {"request_id", "status", "message", "format_version"}
 
     def test_request_id_matches_router_response(self) -> None:
         """request_id in the response must equal ApprovalRequest.id."""

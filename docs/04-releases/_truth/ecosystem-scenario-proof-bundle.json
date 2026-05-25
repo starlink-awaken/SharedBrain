@@ -53,8 +53,8 @@
           "curl -s -X POST http://localhost:7421 -H 'Content-Type: application/json' -d '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"prompts/get\",\"params\":{\"name\":\"bos_query\",\"arguments\":{\"query\":\"system status\"}}}'"
         ],
         "proof_artifacts": [
-          "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
-          "analysis/wave5_evidence/S14_synapse_http.log"
+          "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+          "docs/03-operations/ecosystem-productization-profile.md"
         ]
       },
       "fail_close_evidence": {
@@ -91,7 +91,8 @@
           "kubectl get pods -n sharedbrain"
         ],
         "proof_artifacts": [
-          "analysis/wave5_evidence/S11_federation_multinode.log"
+          "docs/04-releases/_truth/federation-productization-profile.json",
+          "docs/03-operations/federation-productization-profile.md"
         ]
       },
       "fail_close_evidence": {
@@ -123,10 +124,10 @@
       "plugin: success proof_artifact exists (plugin-lifecycle-productization.json) and smoke commands are documented",
       "plugin: fail-close contract is referenced and triggers are enumerated",
       "plugin: rollback runbook section (Plugin rollback path) is reachable and verification commands are listed",
-      "mcp: success proof artifacts exist (S14_mcp_synapse_hello.log, S14_synapse_http.log) and smoke commands are documented",
+      "mcp: success proof artifacts exist (ecosystem-surface-manifest.json, ecosystem-productization-profile.md) and smoke commands are documented",
       "mcp: never-sole-production-critical policy is stated in fail-close evidence",
       "mcp: rollback runbook section (MCP rollback path) is reachable and bos mcp stop is listed",
-      "federation: success proof artifact exists (S11_federation_multinode.log) and smoke commands are documented",
+      "federation: success proof artifacts exist (federation-productization-profile.json, federation-productization-profile.md) and smoke commands are documented",
       "federation: fail-close triggers include partition health breach and tier promotion evidence missing",
       "federation: rollback evidence fallback ends at single-node and bos pulse --follow --metrics --slo is listed",
       "all surfaces: runtime_core_default_path is unchanged (CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers)",

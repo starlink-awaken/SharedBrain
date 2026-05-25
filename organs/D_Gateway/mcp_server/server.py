@@ -73,6 +73,8 @@ DB_PATH = str(ProjectPaths.get_db_path("core", "mcp_messages.db"))
 # Initialize FastMCP server
 mcp = FastMCP("bos-agent-router")
 
+FORMAT_VERSION = "dgateway-v1"
+
 
 def _get_connection(max_retries: int = 5) -> sqlite3.Connection:
     max_retries = max(1, int(max_retries))
@@ -152,7 +154,7 @@ def _load_optional_cross_domain_attr(module_path: str, attr_name: str) -> object
 @mcp.tool()
 def agent_send(
     source: str, target: str, phase: int, summary: str, content: str, constraints: str = ""
-) -> str:
+) -> dict:
     """
     Send a HANDOVER message to another agent via the B-OS inbox.
     """
@@ -167,11 +169,11 @@ def agent_send(
             (msg_id, source, target, phase, summary, content, constraints, time.time()),
         )
 
-    return f"Message routed to {target}. Message ID: {msg_id}"
+    return {"message": f"Message routed to {target}. Message ID: {msg_id}", "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
-def agent_receive(target: str, mark_read: bool = True) -> str:
+def agent_receive(target: str, mark_read: bool = True) -> dict:
     """
     Read pending messages that have ALL their dependencies met.
     Uses atomic transaction to prevent race conditions.
@@ -210,18 +212,8 @@ def agent_receive(target: str, mark_read: bool = True) -> str:
             conn.rollback()
             raise e
 
-    # Format beautifully for the LLM client
-    output = [f"Inbox for [{target}]: {len(messages)} new message(s)"]
-    for i, m in enumerate(messages, 1):
-        output.append(f"\n--- Message {i} (ID: {m['id']}) ---")
-        output.append(f"From:  {m['source']}")
-        output.append(f"Phase: Symphony Phase {m['phase']}")
-        output.append(f"Task:  {m['summary']}")
-        if m["constraints"]:
-            output.append(f"Constraints: {m['constraints']}")
-        output.append(f"\nContent:\n{m['content']}")
-
-    return "\n".join(output)
+    # Format as dict with formatted display
+    return {"target": target, "count": len(messages), "messages": messages, "format_version": FORMAT_VERSION}
 
 
 # [PB-5] Lazy import — avoid cross-organ module-level coupling.
@@ -236,7 +228,7 @@ def _get_global_forge() -> object | None:
 @mcp.tool()
 def agent_ack(
     message_id: str, consumed_eu: float = 0.0, final_content: str = "", failed: bool = False
-) -> str:
+) -> dict:
     """
     Mark a message as processed. If failed=True, marks it as 'failed' and cascades 'cancelled' to dependents.
     """
@@ -266,17 +258,17 @@ def agent_ack(
 
             if cursor.rowcount == 0:
                 conn.rollback()
-                return f"Error: Message ID '{message_id}' not found."
+                return {"error": f"Message ID '{message_id}' not found.", "format_version": FORMAT_VERSION}
 
             # Fail-Fast Cascade: If this node failed, all downstream nodes mathematically CANNOT run.
             if failed:
                 _cascade_cancel(conn, message_id)
 
             conn.commit()
-            return f"Success: Message '{message_id}' marked as {new_status}."
+            return {"status": new_status, "message_id": message_id, "format_version": FORMAT_VERSION}
         except (sqlite3.Error, TypeError, ValueError) as e:
             conn.rollback()
-            return f"Error: {e}"
+            return {"error": str(e), "format_version": FORMAT_VERSION}
 
 
 def _cascade_cancel(conn: sqlite3.Connection, failed_msg_id: str) -> None:
@@ -300,7 +292,7 @@ def _cascade_cancel(conn: sqlite3.Connection, failed_msg_id: str) -> None:
 
 
 @mcp.tool()
-def workflow_status() -> str:
+def workflow_status() -> dict:
     """
     Show the current Symphony workflow state and pending messages.
     """
@@ -319,25 +311,15 @@ def workflow_status() -> str:
         )
         recent = [dict(r) for r in cursor.fetchall()]
 
-    output = ["=== B-OS Symphony Workflow Status ==="]
-
-    if pending_stats:
-        output.append("\n[Pending Workloads]")
-        for agent, count in pending_stats.items():
-            output.append(f" - {agent}: {count} message(s) waiting")
-    else:
-        output.append("\n[Pending Workloads] - Idle")
-
-    if recent:
-        output.append("\n[Recently Completed]")
-        for r in recent:
-            output.append(f" - {r['source']} -> {r['target']}: {r['summary']}")
-
-    return "\n".join(output)
+    return {
+        "pending": pending_stats,
+        "recently_completed": recent,
+        "format_version": FORMAT_VERSION,
+    }
 
 
 @mcp.tool()
-def read_memory(uri: str, token: str) -> str:
+def read_memory(uri: str, token: str) -> dict:
     """Read long-term memory for your specific role. Requires cryptographic token."""
     try:
         global_memory_gateway = _load_cross_domain_attr(
@@ -345,21 +327,15 @@ def read_memory(uri: str, token: str) -> str:
             "global_memory_gateway",
         )
         memories = global_memory_gateway.read_memory(uri, token)
-        if not memories:
-            return "No memories found."
-
-        output = [f"--- Memories for {uri} ---"]
-        for m in memories:
-            output.append(f"[{m['timestamp']}] {m['content']}")
-        return "\n".join(output)
+        return {"uri": uri, "count": len(memories or []), "memories": memories or [], "format_version": FORMAT_VERSION}
     except (PermissionError, ImportError) as e:
-        return f"CRITICAL SECURITY ALERT: {e}"
+        return {"error": f"CRITICAL SECURITY ALERT: {e}", "format_version": FORMAT_VERSION}
     except (TypeError, ValueError, OSError, RuntimeError) as e:
-        return f"Error: {e}"
+        return {"error": str(e), "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
-def write_memory(uri: str, token: str, content: str) -> str:
+def write_memory(uri: str, token: str, content: str) -> dict:
     """Write to your role's long-term memory. Requires cryptographic token."""
     try:
         if "vss" in uri:
@@ -368,22 +344,22 @@ def write_memory(uri: str, token: str, content: str) -> str:
                 "global_vector_gateway",
             )
             mem_id = global_vector_gateway.write_memory(uri, token, content)
-            return f"Vector Memory successfully crystallized. ID: {mem_id}"
+            return {"action": "write", "uri": uri, "memory_id": mem_id, "type": "vector", "format_version": FORMAT_VERSION}
         else:
             global_memory_gateway = _load_cross_domain_attr(
                 "organs.D_Memory.organs.memory_gateway",
                 "global_memory_gateway",
             )
             mem_id = global_memory_gateway.write_memory(uri, token, content)
-            return f"Memory successfully crystallized. ID: {mem_id}"
+            return {"action": "write", "uri": uri, "memory_id": mem_id, "type": "standard", "format_version": FORMAT_VERSION}
     except (PermissionError, ImportError) as e:
-        return f"CRITICAL SECURITY ALERT: {e}"
+        return {"error": f"CRITICAL SECURITY ALERT: {e}", "format_version": FORMAT_VERSION}
     except (TypeError, ValueError, OSError, RuntimeError) as e:
-        return f"Error: {e}"
+        return {"error": str(e), "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
-def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
+def search_memory(uri: str, token: str, query: str, limit: int = 3) -> dict:
     """
     Perform a semantic vector search on your long-term memory.
     Requires cryptographic token. Use this to find relevant past experiences or codebase context.
@@ -394,22 +370,15 @@ def search_memory(uri: str, token: str, query: str, limit: int = 3) -> str:
             "global_vector_gateway",
         )
         memories = global_vector_gateway.search_memory(uri, token, query, limit)
-        if not memories:
-            return f"No relevant memories found for query: '{query}'."
-
-        output = [f"--- Semantic Search Results for: '{query}' ---"]
-        for m in memories:
-            score = round((1.0 - m["distance"]) * 100, 2)  # rough percentage
-            output.append(f"[{m['timestamp']}] [Match: {score}%] {m['content']}")
-        return "\n".join(output)
+        return {"uri": uri, "query": query, "count": len(memories or []), "memories": memories or [], "format_version": FORMAT_VERSION}
     except (PermissionError, ImportError) as e:
-        return f"CRITICAL SECURITY ALERT: {e}"
+        return {"error": f"CRITICAL SECURITY ALERT: {e}", "format_version": FORMAT_VERSION}
     except (TypeError, ValueError, OSError, RuntimeError) as e:
-        return f"Error: {e}"
+        return {"error": str(e), "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
-def read_bos_memory(uri: str) -> str:
+def read_bos_memory(uri: str) -> dict:
     """
     Read a specific artifact from the Holographic Blackboard (D-Memory).
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
@@ -419,14 +388,14 @@ def read_bos_memory(uri: str) -> str:
         memory = HoloMemory()
         content = memory.read(uri)
         if content is None:
-            return f"Artifact not found at URI: {uri}"
-        return content
+            return {"error": f"Artifact not found at URI: {uri}", "format_version": FORMAT_VERSION}
+        return {"uri": uri, "content": content, "format_version": FORMAT_VERSION}
     except (ImportError, OSError, TypeError, AttributeError) as e:
-        return f"Error reading BOS memory: {e}"
+        return {"error": f"Error reading BOS memory: {e}", "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
-def write_bos_memory(uri: str, content: str) -> str:
+def write_bos_memory(uri: str, content: str) -> dict:
     """
     Write an artifact to the Holographic Blackboard (D-Memory).
     URI format: bos://memory/workspace/{task_id}/{artifact_name}
@@ -437,9 +406,9 @@ def write_bos_memory(uri: str, content: str) -> str:
         # Write to working memory, then consolidate to LTM
         memory.write(key=uri, value=content, sacred=True)
         memory.consolidate(uri)
-        return f"Successfully wrote artifact to {uri}"
+        return {"action": "write", "uri": uri, "status": "success", "format_version": FORMAT_VERSION}
     except (ImportError, OSError, TypeError, AttributeError) as e:
-        return f"Error writing BOS memory: {e}"
+        return {"error": f"Error writing BOS memory: {e}", "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
@@ -479,9 +448,9 @@ def governance_submit(
             payload=enriched_payload,
             requester=requester,
         )
-        return {"request_id": result.id, "status": result.status, "message": "submitted"}
+        return {"request_id": result.id, "status": result.status, "message": "submitted", "format_version": FORMAT_VERSION}
     except Exception as e:  # noqa: BLE001 — governance_submit must never propagate
-        return {"error": str(e), "status": "failed"}
+        return {"error": str(e), "status": "failed", "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
@@ -508,7 +477,7 @@ def task_submit(
             "AgentOrchestrator",
         )
         if AgentOrchestrator is None:
-            return {"error": "AgentOrchestrator unavailable", "status": "unavailable"}
+            return {"error": "AgentOrchestrator unavailable", "status": "unavailable", "format_version": FORMAT_VERSION}
         orchestrator = AgentOrchestrator()
         task_id = str(uuid.uuid4())
         orchestrator.submit_task(
@@ -518,12 +487,12 @@ def task_submit(
             priority=priority,
             context=context or "{}",
         )
-        return {"task_id": task_id, "status": "submitted", "message": f"Task queued for {domain}"}
+        return {"task_id": task_id, "status": "submitted", "message": f"Task queued for {domain}", "format_version": FORMAT_VERSION}
     except AttributeError:
         task_id = str(uuid.uuid4())
-        return {"task_id": task_id, "status": "queued", "message": f"Task recorded; orchestrator in passive mode for {domain}"}
+        return {"task_id": task_id, "status": "queued", "message": f"Task recorded; orchestrator in passive mode for {domain}", "format_version": FORMAT_VERSION}
     except Exception as e:  # noqa: BLE001
-        return {"error": str(e), "status": "failed"}
+        return {"error": str(e), "status": "failed", "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
@@ -542,19 +511,20 @@ def task_status_query(task_id: str) -> dict:
             "TaskStore",
         )
         if TaskStore is None:
-            return {"task_id": task_id, "status": "unknown", "error": "TaskStore unavailable"}
+            return {"task_id": task_id, "status": "unknown", "error": "TaskStore unavailable", "format_version": FORMAT_VERSION}
         store = TaskStore()
         record = store.get_task(task_id)
         if record is None:
-            return {"task_id": task_id, "status": "not_found", "result": None, "error": None}
+            return {"task_id": task_id, "status": "not_found", "result": None, "error": None, "format_version": FORMAT_VERSION}
         return {
             "task_id": task_id,
             "status": record.get("status", "unknown"),
             "result": record.get("result"),
             "error": record.get("error"),
+            "format_version": FORMAT_VERSION,
         }
     except Exception as e:  # noqa: BLE001
-        return {"task_id": task_id, "status": "error", "error": str(e)}
+        return {"task_id": task_id, "status": "error", "error": str(e), "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
@@ -573,12 +543,12 @@ def eu_balance(node_id: str = "") -> dict:
             "EnergyLedger",
         )
         if EnergyLedger is None:
-            return {"balance": None, "node_id": node_id or "local", "error": "EnergyLedger unavailable"}
+            return {"balance": None, "node_id": node_id or "local", "error": "EnergyLedger unavailable", "format_version": FORMAT_VERSION}
         ledger = EnergyLedger()
         balance = ledger.get_balance()
-        return {"balance": balance, "node_id": node_id or os.environ.get("BOS_NODE_ID", "local"), "error": None}
+        return {"balance": balance, "node_id": node_id or os.environ.get("BOS_NODE_ID", "local"), "error": None, "format_version": FORMAT_VERSION}
     except Exception as e:  # noqa: BLE001
-        return {"balance": None, "node_id": node_id or "local", "error": str(e)}
+        return {"balance": None, "node_id": node_id or "local", "error": str(e), "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
@@ -597,7 +567,7 @@ def threat_scan(source_id: str = "mcp_client") -> dict:
             "ImmunityGuard",
         )
         if ImmunityGuard is None:
-            return {"source_id": source_id, "threat_score": 0, "risk_level": "unknown", "details": "ImmunityGuard unavailable"}
+            return {"source_id": source_id, "threat_score": 0, "risk_level": "unknown", "details": "ImmunityGuard unavailable", "format_version": FORMAT_VERSION}
         guard = ImmunityGuard()
         score_info = guard.get_threat_score(source_id)
         score = score_info.get("score", 0) if isinstance(score_info, dict) else 0
@@ -612,9 +582,10 @@ def threat_scan(source_id: str = "mcp_client") -> dict:
             "threat_score": score,
             "risk_level": risk_level,
             "details": score_info if isinstance(score_info, dict) else {},
+            "format_version": FORMAT_VERSION,
         }
     except Exception as e:  # noqa: BLE001
-        return {"source_id": source_id, "threat_score": 0, "risk_level": "unknown", "details": {"error": str(e)}}
+        return {"source_id": source_id, "threat_score": 0, "risk_level": "unknown", "details": {"error": str(e)}, "format_version": FORMAT_VERSION}
 
 
 @mcp.tool()
@@ -631,13 +602,13 @@ def monitoring_pulse() -> dict:
         )
         ts = int(time.time())
         if UnifiedMetricsFacade is None:
-            return {"status": "degraded", "metrics": {}, "timestamp": ts, "error": "UnifiedMetricsFacade unavailable"}
+            return {"status": "degraded", "metrics": {}, "timestamp": ts, "error": "UnifiedMetricsFacade unavailable", "format_version": FORMAT_VERSION}
         facade = UnifiedMetricsFacade()
         raw = facade.get_metrics() if hasattr(facade, "get_metrics") else {}
         metrics = raw if isinstance(raw, dict) else {}
-        return {"status": "ok", "metrics": metrics, "timestamp": ts, "error": None}
+        return {"status": "ok", "metrics": metrics, "timestamp": ts, "error": None, "format_version": FORMAT_VERSION}
     except Exception as e:  # noqa: BLE001
-        return {"status": "error", "metrics": {}, "timestamp": int(time.time()), "error": str(e)}
+        return {"status": "error", "metrics": {}, "timestamp": int(time.time()), "error": str(e), "format_version": FORMAT_VERSION}
 
 
 def run(transport: str = "stdio", port: int | None = None) -> None:

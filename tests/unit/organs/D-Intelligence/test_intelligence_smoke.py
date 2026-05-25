@@ -64,6 +64,15 @@ class TestPerceptionManager:
         mgr = PerceptionManager(db_path=str(tmp_path / "perception.db"))
         assert mgr is not None
 
+    def test_construction_creates_missing_parent_directory(self, tmp_path):
+        from organs.D_Intelligence.organs.perception_manager import PerceptionManager
+
+        db_path = tmp_path / "nested" / "perception.db"
+        mgr = PerceptionManager(db_path=str(db_path))
+
+        assert mgr is not None
+        assert db_path.parent.is_dir()
+
 
 class TestSemanticMatcher:
     def test_importable(self):

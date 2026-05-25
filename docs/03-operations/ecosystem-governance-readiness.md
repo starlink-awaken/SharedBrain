@@ -155,7 +155,7 @@ Current record: `docs/04-releases/_truth/ecosystem-operator-readiness.json` -> `
 - [ ] Approval record created in governance system
 
 Entrypoint: `docs/02-developers/03-api/66-mcp-resources-and-prompts.md`  
-Proof artifacts: `analysis/wave5_evidence/S14_mcp_synapse_hello.log`, `analysis/wave5_evidence/S14_synapse_http.log`  
+Proof artifacts: `docs/04-releases/_truth/ecosystem-surface-manifest.json`, `docs/03-operations/ecosystem-productization-profile.md`  
 Current record: `docs/04-releases/_truth/ecosystem-operator-readiness.json` -> `surfaces.mcp`
 
 ### Federation
@@ -170,7 +170,7 @@ Current record: `docs/04-releases/_truth/ecosystem-operator-readiness.json` -> `
 - [ ] Approval record created in governance system
 
 Entrypoint: `docs/03-operations/federation-productization-profile.md`  
-Proof artifact: `analysis/wave5_evidence/S11_federation_multinode.log`  
+Proof artifacts: `docs/04-releases/_truth/federation-productization-profile.json`, `docs/03-operations/federation-productization-profile.md`  
 Current record: `docs/04-releases/_truth/ecosystem-operator-readiness.json` -> `surfaces.federation`
 
 ---

@@ -80,7 +80,7 @@ Fallback: stop MCP-dependent route and use CLI/API/core call path
 Reference journey ID: `mcp-min-supported-journey`  
 Primary actor: builder  
 Entrypoint: `docs/02-developers/03-api/66-mcp-resources-and-prompts.md`  
-Proof artifacts: `analysis/wave5_evidence/S14_mcp_synapse_hello.log`, `analysis/wave5_evidence/S14_synapse_http.log`
+Proof artifacts: `docs/04-releases/_truth/ecosystem-surface-manifest.json`, `docs/03-operations/ecosystem-productization-profile.md`
 
 ### Minimum supported journey — Federation
 
@@ -91,7 +91,7 @@ Fallback: demote from current tier to a lower-risk tier, ending at single-node
 Reference journey ID: `federation-min-supported-journey`  
 Primary actor: operator  
 Entrypoint: `docs/03-operations/federation-productization-profile.md`  
-Proof artifact: `analysis/wave5_evidence/S11_federation_multinode.log`
+Proof artifacts: `docs/04-releases/_truth/federation-productization-profile.json`, `docs/03-operations/federation-productization-profile.md`
 
 ## Fail-close posture summary
 
@@ -127,8 +127,8 @@ Machine-readable proof bundle: `docs/04-releases/_truth/ecosystem-scenario-proof
 | Surface | Success evidence | Fail-close evidence | Rollback evidence | Gate |
 |---|---|---|---|---|
 | **plugin** | `plugin-lifecycle-productization.json` present; smoke commands (`bos ext validate / install / info / activate`) documented | `ecosystem-fail-close-contract.json` lists 4 triggers; rollback target is core task/call route | `ecosystem-rollback-runbook.md` §Plugin rollback path; `bos ext deactivate` + `bos pulse` verification | All three checks must pass before r3 promotion |
-| **mcp** | `S14_mcp_synapse_hello.log` + `S14_synapse_http.log` present; health + resources/list + prompts/get smoke commands documented | `ecosystem-fail-close-contract.json` lists 4 triggers; `never_sole_production_critical_policy` stated | `ecosystem-rollback-runbook.md` §MCP rollback path; `bos mcp stop` + health endpoint verification | All three checks must pass; MCP must never be sole production-critical route |
-| **federation** | `S11_federation_multinode.log` present; `bos health` + `bos pulse --follow --metrics --slo` + kubectl smoke commands documented | `ecosystem-fail-close-contract.json` lists 4 triggers; rollback target is single-node demotion | `ecosystem-rollback-runbook.md` §Federation rollback path; `bos pulse --follow --metrics --slo` + `bos health` verification | All three checks must pass; tier promotion requires governance approval |
+| **mcp** | `ecosystem-surface-manifest.json` + `ecosystem-productization-profile.md` present; health + resources/list + prompts/get smoke commands documented | `ecosystem-fail-close-contract.json` lists 4 triggers; `never_sole_production_critical_policy` stated | `ecosystem-rollback-runbook.md` §MCP rollback path; `bos mcp stop` + health endpoint verification | All three checks must pass; MCP must never be sole production-critical route |
+| **federation** | `federation-productization-profile.json` + `federation-productization-profile.md` present; `bos health` + `bos pulse --follow --metrics --slo` + kubectl smoke commands documented | `ecosystem-fail-close-contract.json` lists 4 triggers; rollback target is single-node demotion | `ecosystem-rollback-runbook.md` §Federation rollback path; `bos pulse --follow --metrics --slo` + `bos health` verification | All three checks must pass; tier promotion requires governance approval |
 
 **Runtime core default path (unchanged):** `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
 

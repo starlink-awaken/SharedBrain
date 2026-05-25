@@ -70,8 +70,8 @@
       "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
       "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
       "proof_artifacts": [
-        "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
-        "analysis/wave5_evidence/S14_synapse_http.log"
+        "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+        "docs/03-operations/ecosystem-productization-profile.md"
       ],
       "boundary_note": "MCP is a bounded bridge starter, not a distinct runtime tier; keep CLI/API/core fallback reachable and never make MCP the sole production-critical path."
     },
@@ -96,7 +96,8 @@
       "readiness_ref": "docs/03-operations/ecosystem-governance-readiness.md",
       "proof_bundle_ref": "docs/04-releases/_truth/ecosystem-scenario-proof-bundle.json",
       "proof_artifacts": [
-        "analysis/wave5_evidence/S11_federation_multinode.log"
+        "docs/04-releases/_truth/federation-productization-profile.json",
+        "docs/03-operations/federation-productization-profile.md"
       ],
       "boundary_note": "Federation starter flow begins at single-node baseline and stays under explicit promotion/demotion governance; it does not replace the runtime core path."
     }

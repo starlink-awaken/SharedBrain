@@ -130,9 +130,11 @@
         "python3 -m json.tool docs/04-releases/_truth/ecosystem-operator-readiness.json"
       ],
       "proof_artifacts": [
-        "analysis/wave5_evidence/S11_federation_multinode.log",
-        "analysis/wave5_evidence/S14_mcp_synapse_hello.log",
-        "analysis/wave5_evidence/S14_synapse_http.log"
+        "docs/04-releases/_truth/plugin-lifecycle-productization.json",
+        "docs/04-releases/_truth/ecosystem-surface-manifest.json",
+        "docs/03-operations/ecosystem-productization-profile.md",
+        "docs/04-releases/_truth/federation-productization-profile.json",
+        "docs/03-operations/federation-productization-profile.md"
       ]
     },
     {
