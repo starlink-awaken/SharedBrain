@@ -46,3 +46,14 @@ def test_analysis_doc_covers_required_scenarios_and_is_routed() -> None:
     assert "s5 生态扩展场景" in analysis_doc
     assert "s6 mcp / agent tool 场景" in analysis_doc
     assert "54-sharedbrain-architecture-journey-scenario-analysis.md" in architecture_index
+
+
+def test_analysis_doc_remains_a_synthesis_companion() -> None:
+    analysis_doc = (
+        PROJECT_ROOT / "docs/20-architecture/54-sharedbrain-architecture-journey-scenario-analysis.md"
+    ).read_text(encoding="utf-8").lower()
+
+    assert "current-state architecture analysis" in analysis_doc
+    assert "scenario map" in analysis_doc
+    assert "convergence recommendations" in analysis_doc
+    assert "result-home object truth" not in analysis_doc

@@ -48,3 +48,14 @@ def test_active_program_promotes_family_journey_truth() -> None:
     assert "family-aware operator journey" in active_program
     assert "one-way-in handoff" in active_program
     assert "result-home and evidence loop" in active_program
+
+
+def test_family_runtime_console_blueprint_stays_on_runtime_stage_truth() -> None:
+    blueprint = (
+        PROJECT_ROOT / "docs/20-architecture/50-family-aware-runtime-console-blueprint.md"
+    ).read_text(encoding="utf-8").lower()
+
+    assert "one-way-in handoff" in blueprint
+    assert "runtime-stage first hop" in blueprint
+    assert "result-home object" not in blueprint
+    assert "journey backplanes" not in blueprint

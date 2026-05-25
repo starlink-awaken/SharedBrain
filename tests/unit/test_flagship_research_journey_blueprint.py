@@ -49,3 +49,14 @@ def test_active_program_promotes_flagship_journey_truth() -> None:
     assert "flagship family journey" in active_program
     assert "research/result-home journey" in active_program
     assert "journey backplanes" in active_program
+
+
+def test_flagship_journey_blueprint_stays_on_path_and_backplanes() -> None:
+    blueprint = (
+        PROJECT_ROOT / "docs/20-architecture/52-flagship-research-result-home-journey.md"
+    ).read_text(encoding="utf-8").lower()
+
+    assert "first meaningful family task" in blueprint
+    assert "journey backplanes" in blueprint
+    assert "one-way-in handoff" not in blueprint
+    assert "result-home object" not in blueprint

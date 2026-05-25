@@ -20,7 +20,7 @@ Tags:
 
 ## 🗺️ 位置与职责
 
-本文件是 SharedBrain 的 journey-truth companion：它不重新定义 hierarchy truth，而是在 `49-workspace-product-line-blueprint.md` 之上说明 family entry 如何把工作交给 SharedBrain，SharedBrain 如何把工作交给 sibling systems，以及结果如何回到 result-home and evidence loop。
+本文件是 SharedBrain 的 runtime-stage truth companion：它不重新定义 hierarchy truth，而是在 `49-workspace-product-line-blueprint.md` 之上说明 family entry 如何把工作交给 SharedBrain，以及 SharedBrain 如何完成 one-way-in handoff、runtime-stage first hop 与 runtime boundary rules。
 
 ## 📁 路由表
 
@@ -70,11 +70,11 @@ The canonical **family-aware operator journey** is:
 1. **Enter family**
    - The user arrives through the Workspace / DigitalBrainOS umbrella story.
 2. **Land in SharedBrain runtime console**
-   - SharedBrain becomes the default operator-facing runtime stage.
+   - SharedBrain becomes the default operator-facing runtime stage and the runtime-stage first hop.
 3. **Discover or route capability**
    - SharedBrain decides which capability, substrate, or service path fits the work.
-4. **Execute through sibling systems**
-   - `agentmesh`, `Agora`, `KOS`, `MetaOS`, `eCOS`, `Forge`, or `bos-skill-cli` do their specialist work.
+4. **Hand work to the appropriate execution path**
+   - SharedBrain keeps routing authority at the runtime stage; flagship path details and backplane composition are defined in `52-flagship-research-result-home-journey.md`.
 5. **Observe, approve, and inspect evidence**
    - SharedBrain exposes the runtime, governance, and evidence surfaces.
 6. **Return to result-home**
@@ -103,9 +103,9 @@ This means SharedBrain is not just a router. It is the stage that makes the fami
 
 - `43-ecosystem-control-plane-model.md` answers ecosystem role truth.
 - `49-workspace-product-line-blueprint.md` answers hierarchy truth.
-- `50-family-aware-runtime-console-blueprint.md` answers journey truth: one-way-in handoff, family-aware operator journey, and the result-home/evidence-loop contract.
-
-`51-operator-home-blueprint.md` extends journey truth into home truth: once SharedBrain has accepted the family handoff and routed work to substrates, operator value is completed only when results, evidence, and next actions converge back into a durable operator home.
+- `50-family-aware-runtime-console-blueprint.md` owns runtime-stage truth.
+- `51-operator-home-blueprint.md` owns home truth.
+- `52-flagship-research-result-home-journey.md` owns flagship path composition.
 
 ## ✅ 验证与测试
 

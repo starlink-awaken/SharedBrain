@@ -40,6 +40,8 @@ Summary: Mixed-audience analysis of SharedBrain current-state architecture, targ
 - 依赖 `52-flagship-research-result-home-journey.md`
 - 依赖 `docs/superpowers/specs/2026-05-25-sharedbrain-architecture-journey-scenario-analysis-design.md`
 
+This page synthesizes the active packet rather than redefining it: `50` provides runtime-stage truth, `51` provides operator-home truth, and `52` provides flagship path truth. This document combines those truths into a current-state / target-state / scenario view.
+
 ## Current-State Architecture Analysis
 
 SharedBrain currently operates as the **trusted runtime control plane** inside the Workspace / DigitalBrainOS family umbrella. Its physical runtime law remains `organs/D-* -> nucleus/Z-Microkernel -> nucleus/Z-Core -> nucleus/Z-Spore`, while its product-facing role is `family umbrella -> SharedBrain runtime console / control plane -> sibling capability substrates`.

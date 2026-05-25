@@ -48,3 +48,13 @@ def test_active_program_promotes_operator_home_truth() -> None:
     assert "operator home" in active_program
     assert "result-home object truth" in active_program
     assert "continue / recall / review loop" in active_program
+
+
+def test_operator_home_blueprint_stays_on_home_object_truth() -> None:
+    blueprint = (
+        PROJECT_ROOT / "docs/20-architecture/51-operator-home-blueprint.md"
+    ).read_text(encoding="utf-8").lower()
+
+    assert "result-home object" in blueprint
+    assert "continue / recall / review loop" in blueprint
+    assert "journey backplanes" not in blueprint

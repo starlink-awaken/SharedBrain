@@ -20,7 +20,7 @@ Tags:
 
 ## 🗺️ 位置与职责
 
-本文件把 SharedBrain 从 operator home 再推进为第一条 default family product path 的 host。它回答的问题是：哪条 journey 应该成为用户默认 first meaningful task，以及 SharedBrain 和 sibling repos 在这条 path 里分别扮演什么角色。
+本文件把 SharedBrain 定义为第一条 default family product path 的 host。它回答的问题是：哪条 journey 应该成为用户默认 first meaningful family task，以及 SharedBrain 和 sibling backplanes 在这条 canonical path 里分别扮演什么角色。
 
 ## 📁 路由表
 
@@ -61,6 +61,8 @@ The research/result-home journey uses sibling systems as **journey backplanes**:
 - `KOS` as knowledge backplane
 
 These systems are essential, but they are not the default first hop of the family story.
+
+Runtime-stage handoff is defined in `50-family-aware-runtime-console-blueprint.md`, and the durable home that receives this journey is defined in `51-operator-home-blueprint.md`.
 
 ## 4. Continuation loop
 

@@ -30,10 +30,10 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 | `42-semantic-physical-mapping-matrix.md` | 受控映射矩阵 | 查看 concern 级 owner / truth / surface / verification |
 | `43-ecosystem-control-plane-model.md` | 生态控制面 companion | 查看 SharedBrain 与 sibling projects 的产品层角色边界 |
 | `49-workspace-product-line-blueprint.md` | workspace product-line companion | 查看 DigitalBrainOS / SharedBrain / capability substrate hierarchy truth |
-| `50-family-aware-runtime-console-blueprint.md` | family-aware runtime console companion | 查看 one-way-in handoff、family-aware operator journey 与 result-home/evidence-loop contract |
-| `51-operator-home-blueprint.md` | operator-home companion | 查看 result-home object、continue/recall/review loop 与 flagship journey |
-| `52-flagship-research-result-home-journey.md` | flagship journey companion | 查看 first meaningful task、journey host、journey backplanes 与 continuation loop |
-| `54-sharedbrain-architecture-journey-scenario-analysis.md` | mixed analysis companion | 查看 current-state architecture、target-state convergence、user journey 与 scenario map |
+| `50-family-aware-runtime-console-blueprint.md` | family-aware runtime console companion | 查看 family handoff、one-way-in handoff 与 runtime-stage first hop |
+| `51-operator-home-blueprint.md` | operator-home companion | 查看 result-home object、completion point 与 continue/recall/review loop |
+| `52-flagship-research-result-home-journey.md` | flagship journey companion | 查看 first meaningful family task、journey host 与 journey backplanes |
+| `54-sharedbrain-architecture-journey-scenario-analysis.md` | mixed analysis companion | 查看 current-state / target-state / journey / scenario synthesis |
 | `44-ecosystem-capability-map.md` | capability map companion | 查看 ecosystem capability entry、分类与接入形态 SSOT |
 | `47-ecosystem-integration-model.md` | integration model companion | 查看 capability 接入方式、trust boundary 与 read/write path SSOT |
 | `48-discovery-surface-model.md` | discovery surface companion | 查看 discover capability 阶段的 projection、首跳命令与 help/doc 收敛入口 |
@@ -64,9 +64,9 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 - concern 级语义到物理落点，统一收敛到 `42-semantic-physical-mapping-matrix.md`
 - 产品层 ecosystem role map 与 flagship surface 约束收敛到 `43-ecosystem-control-plane-model.md`
 - umbrella / workspace / substrate hierarchy truth 收敛到 `49-workspace-product-line-blueprint.md`
-- family-aware runtime-stage handoff 与 result-home/evidence-loop truth 收敛到 `50-family-aware-runtime-console-blueprint.md`
+- family-aware runtime-stage handoff 收敛到 `50-family-aware-runtime-console-blueprint.md`
 - operator-home truth 与 result-home object model 收敛到 `51-operator-home-blueprint.md`
-- flagship family journey 与 research/result-home canonical path 收敛到 `52-flagship-research-result-home-journey.md`
+- flagship family journey 与 journey backplanes 收敛到 `52-flagship-research-result-home-journey.md`
 - mixed-audience architecture / journey / scenario analysis 收敛到 `54-sharedbrain-architecture-journey-scenario-analysis.md`
 - ecosystem capability entry 与 integration shape 收敛到 `44-ecosystem-capability-map.md`
 - ecosystem integration truth 与 trust/read-write posture 收敛到 `47-ecosystem-integration-model.md`

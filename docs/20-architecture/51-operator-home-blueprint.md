@@ -66,15 +66,19 @@ The operator home must support a **continue / recall / review loop**:
 - **recall** prior outcomes and their context
 - **review** the history, evidence, and decisions attached to the result-home object
 
-## 4. Flagship journey
+## 4. Flagship journey fit
 
-The first flagship journey for operator-home truth is the **research/result-home journey**. It best matches the Workspace product constitution: the user starts with a goal, gets a result, and comes back to a durable place for follow-up work.
+The first flagship journey for operator-home truth is the **research/result-home journey** because it exercises the home object completely: the user receives a result, returns to a durable home, and continues the work through recall and review.
+
+The journey host and sibling backplane composition are defined in `52-flagship-research-result-home-journey.md`.
 
 ## 5. Relationship to runtime truth
 
-`50-family-aware-runtime-console-blueprint.md` defines how SharedBrain accepts the family handoff and routes work. This file defines what must happen after that routing succeeds: results, evidence, and next actions converge back into the operator home instead of dispersing into subsystem boundaries.
+`50-family-aware-runtime-console-blueprint.md` defines the runtime-stage first hop and one-way-in handoff.
 
-`52-flagship-research-result-home-journey.md` extends operator-home truth into product-path truth: it selects the first meaningful family task, defines SharedBrain as the journey host, and frames sibling systems as journey backplanes rather than first-hop destinations.
+This file defines the object the user returns to after that work finishes.
+
+`52-flagship-research-result-home-journey.md` defines the canonical path that exercises this home object.
 
 ## ✅ 验证与测试
 
