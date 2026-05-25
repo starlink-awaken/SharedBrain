@@ -65,16 +65,18 @@ Use this matrix to choose the right surface for your operator need.
 
 
 
-## Ecosystem productization docs
+## Ecosystem and federation handoff
 
-> **Runtime core default path**: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`  
-> Plugin, MCP, and federation are ecosystem growth surfaces — not runtime core. Use the canonical ecosystem packet below for default route, fail-close decisions, and rollback paths.
+Use this page to route operators. When the question is about shared ecosystem
+boundary rules, promotion evidence, or rollback execution, hand off to the
+canonical packet below instead of re-explaining it here.
 
-| Doc | Who uses it | Answers |
-|---|---|---|
-| [ecosystem-productization-profile.md](ecosystem-productization-profile.md) | Builder, operator, governance | What is the default route? What are the minimum supported journeys? |
-| [ecosystem-rollback-runbook.md](ecosystem-rollback-runbook.md) | Operator, on-call | When do we fail closed? Where is the rollback path? |
-| [ecosystem-governance-readiness.md](ecosystem-governance-readiness.md) | Governance owner | Who approves promotion? What evidence is required? |
+| Need | Canonical next stop |
+|---|---|
+| Boundary model / default route | [ecosystem-productization-profile.md](ecosystem-productization-profile.md) |
+| Promotion evidence / approval gate | [ecosystem-governance-readiness.md](ecosystem-governance-readiness.md) |
+| Rollback / demotion execution | [ecosystem-rollback-runbook.md](ecosystem-rollback-runbook.md) |
+| Federation tier / golden path | [federation-productization-profile.md](federation-productization-profile.md) |
 
 ## Route class
 
