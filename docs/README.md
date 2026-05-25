@@ -17,6 +17,9 @@ This is the canonical human-facing documentation entrypoint for the repository.
 
 ## Choose your path
 
+SharedBrain is the family host for the default research/result-home journey.  
+Use `QUICKSTART.md` for the first meaningful task, then continue through the user and operations routes without leaving the runtime-home/result-home story.
+
 | Role | Canonical path | Evidence |
 |---|---|---|
 | New user | [快速开始（规范入口）](../QUICKSTART.md) -> [01-users/README.md](01-users/README.md) | `analysis/wave5_evidence/S01_cli_init.log` |
@@ -77,6 +80,8 @@ Historical convergence + canonical-route de-dup policy: [90-internal/governance/
 | Technical debt status | `docs/25-implementation/milestones/tech-debt-tracker.md` |
 | Agent routing/governance | `AGENTS.md` + `docs/AGENTS.md` |
 | Release history | `CHANGELOG.md` + `docs/04-releases/changelog.md` |
+
+Current family product path: SharedBrain-hosted research/result-home journey with result-home continuation.
 
 ## 📁 路由表
 

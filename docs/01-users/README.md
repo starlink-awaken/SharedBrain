@@ -19,6 +19,9 @@ Tags:
 
 Canonical onboarding starts at [仓库根目录 QUICKSTART.md](../../QUICKSTART.md).
 
+The current first meaningful task is the SharedBrain-hosted research/result-home path.  
+This user-docs router assumes the reader has entered through the family host, and now needs the next canonical step without losing the runtime-home/result-home continuation loop.
+
 ## 🗺️ 位置与职责
 
 本页是 SharedBrain 的用户文档入口，负责把用户路由到 onboarding、核心概念、指南、教程和 FAQ。
@@ -52,7 +55,7 @@ Canonical onboarding starts at [仓库根目录 QUICKSTART.md](../../QUICKSTART.
 
 | Route | Purpose | When to use |
 |---|---|---|
-| [01-getting-started/](01-getting-started/01-installation.md) | 安装与 first success | 首次进入项目 |
+| [01-getting-started/](01-getting-started/01-installation.md) | 安装与 first success | 首次进入 SharedBrain-hosted first meaningful task |
 | [02-core-concepts/README.md](02-core-concepts/README.md) | 产品定义、术语与能力地图 | 需要理解系统是什么 |
 | [03-guides/](03-guides/cli-guide.md) | 日常使用与角色包装 | 已完成 first success 后 |
 | [03-tutorials/README.md](03-tutorials/README.md) | 目标导向学习路径 | 需要按场景选路线 |

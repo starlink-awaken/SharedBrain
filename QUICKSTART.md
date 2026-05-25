@@ -65,6 +65,9 @@ bin/bos results show <task_id>
 bin/bos pulse --follow
 ```
 
+> This first-success path is the canonical **runtime-home** entry for the family default journey.  
+> It should end in a **result-home** object (`bos results show <task_id>`), then continue with the next safe action such as `bos pulse --follow`, `bos memory query "<topic>"`, or another guided task.
+
 ### 4. Use approvals only when prompted
 ```bash
 bin/bos approval pending --limit 10
@@ -85,7 +88,7 @@ bin/bos dashboard
 
 ## 🗺️ 位置与职责
 
-本文件是仓库根级 quick start，负责给新用户一个最短 first-success 路径。  
+本文件是仓库根级 quick start，负责给新用户一个最短 first-success 路径，同时把 SharedBrain 作为 family runtime-home / result-home surface 明确下来。  
 更完整的命令解释进入 `docs/01-users/03-guides/cli-guide.md`，更细的首任务教程进入 `docs/01-users/01-getting-started/03-first-task.md`。
 
 ## 📁 路由表

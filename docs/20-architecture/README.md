@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/architecture
 Status: ACTIVE
-Updated: 2026-05-24
+Updated: 2026-05-25
 Authority: docs/AGENTS.md
 Keywords: [architecture, design, blueprint, system, structure]
 Summary: Active architecture navigator for system views, blueprints, protocols, and RFCs.
@@ -33,6 +33,7 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 | `50-family-aware-runtime-console-blueprint.md` | family-aware runtime console companion | 查看 one-way-in handoff、family-aware operator journey 与 result-home/evidence-loop contract |
 | `51-operator-home-blueprint.md` | operator-home companion | 查看 result-home object、continue/recall/review loop 与 flagship journey |
 | `52-flagship-research-result-home-journey.md` | flagship journey companion | 查看 first meaningful task、journey host、journey backplanes 与 continuation loop |
+| `54-sharedbrain-architecture-journey-scenario-analysis.md` | mixed analysis companion | 查看 current-state architecture、target-state convergence、user journey 与 scenario map |
 | `44-ecosystem-capability-map.md` | capability map companion | 查看 ecosystem capability entry、分类与接入形态 SSOT |
 | `47-ecosystem-integration-model.md` | integration model companion | 查看 capability 接入方式、trust boundary 与 read/write path SSOT |
 | `48-discovery-surface-model.md` | discovery surface companion | 查看 discover capability 阶段的 projection、首跳命令与 help/doc 收敛入口 |
@@ -66,6 +67,7 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 - family-aware runtime-stage handoff 与 result-home/evidence-loop truth 收敛到 `50-family-aware-runtime-console-blueprint.md`
 - operator-home truth 与 result-home object model 收敛到 `51-operator-home-blueprint.md`
 - flagship family journey 与 research/result-home canonical path 收敛到 `52-flagship-research-result-home-journey.md`
+- mixed-audience architecture / journey / scenario analysis 收敛到 `54-sharedbrain-architecture-journey-scenario-analysis.md`
 - ecosystem capability entry 与 integration shape 收敛到 `44-ecosystem-capability-map.md`
 - ecosystem integration truth 与 trust/read-write posture 收敛到 `47-ecosystem-integration-model.md`
 - ecosystem discovery projection 与 first-hop surface 收敛到 `48-discovery-surface-model.md`
@@ -91,6 +93,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/50-family-aware-runtime-console-blueprint.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/51-operator-home-blueprint.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/52-flagship-research-result-home-journey.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/54-sharedbrain-architecture-journey-scenario-analysis.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/44-ecosystem-capability-map.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/47-ecosystem-integration-model.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/48-discovery-surface-model.md
@@ -108,6 +111,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - [50-family-aware-runtime-console-blueprint.md](50-family-aware-runtime-console-blueprint.md) — one-way-in handoff / family-aware journey / result-home companion
 - [51-operator-home-blueprint.md](51-operator-home-blueprint.md) — operator home / result object / continue-recall-review companion
 - [52-flagship-research-result-home-journey.md](52-flagship-research-result-home-journey.md) — flagship research/result-home journey companion
+- [54-sharedbrain-architecture-journey-scenario-analysis.md](54-sharedbrain-architecture-journey-scenario-analysis.md) — mixed analysis companion
 - [44-ecosystem-capability-map.md](44-ecosystem-capability-map.md) — ecosystem capability entry companion
 - [47-ecosystem-integration-model.md](47-ecosystem-integration-model.md) — ecosystem integration truth companion
 - [48-discovery-surface-model.md](48-discovery-surface-model.md) — discovery-stage projection companion

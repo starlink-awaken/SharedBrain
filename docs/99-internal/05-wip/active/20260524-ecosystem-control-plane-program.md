@@ -122,6 +122,14 @@ python3 -m pytest tests/unit/test_ecosystem_control_plane_positioning.py -q --ov
    - 明确 **research/result-home journey**：SharedBrain 承接 first meaningful task，回收结果并提供继续路径。
    - 明确 **journey backplanes**：`pallas` / `minerva` / `ontoderive` / `Agora` / `KOS` 是执行与知识 backplanes，而不是 default first hop。
 
+10. **Workspace root truth sync**
+   - 把 `~/Workspace` 根级 family narrative 与 SharedBrain host truth 对齐。
+   - 明确 SharedBrain 是 family default host，而不是项目清单中的一个晚到选项。
+
+11. **Runtime-home surface convergence**
+   - 把 `README.md`、`QUICKSTART.md`、`docs/README.md`、`docs/01-users/README.md` 收成同一条 guided operator flow。
+   - 让 runtime-home / result-home / continue loop 出现在真实入口，而不只出现在 architecture packet。
+
 ## 3. Non-goals
 
 - 不做 everything-app 扩张

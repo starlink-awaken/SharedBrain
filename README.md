@@ -17,7 +17,7 @@ More specifically, SharedBrain is the **family-aware runtime console**: the gove
 
 SharedBrain is also the **operator home** of the family: the durable place where routed work, inspectable evidence, remembered context, and result-home objects converge after execution.
 
-SharedBrain now hosts the **default research/result-home path** of the family: the first meaningful task where intent becomes orchestrated research, evidence, and durable follow-up work.
+SharedBrain now hosts the **default research/result-home path** of the family: the first meaningful task where intent becomes orchestrated research, evidence, and durable follow-up work. In the current productization phase, this path is also the family-facing runtime-home surface: users enter here, complete work here, and continue from here.
 
 ## 🏗️ Core Architecture
 The system is built on a **7-Chakra Layered Model**, enforced by the **Z-Microkernel**:
