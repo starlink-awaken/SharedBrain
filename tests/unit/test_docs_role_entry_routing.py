@@ -100,3 +100,21 @@ def test_role_entry_routes_expose_scenario_proof_status() -> None:
 
     assert "### 13.2 Role entry mirror" in whitepaper
     assert "Proof status: available" in whitepaper
+
+
+def test_docs_hub_stays_on_human_docs_routing_not_repo_positioning() -> None:
+    docs_hub = _read("docs/README.md").lower()
+
+    assert "## choose your path" in docs_hub
+    assert "## canonical source map" in docs_hub
+    assert "digital lifeform" not in docs_hub
+    assert "bin/bos task submit" not in docs_hub
+
+
+def test_user_index_stays_on_user_route_not_global_role_hub() -> None:
+    users = _read("docs/01-users/README.md").lower()
+
+    assert "## recommended reading order" in users
+    assert "## i want to..." in users
+    assert "developer" not in users
+    assert "operator" not in users

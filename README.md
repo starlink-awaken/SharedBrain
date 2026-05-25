@@ -49,14 +49,12 @@ The system is built on a **7-Chakra Layered Model**, enforced by the **Z-Microke
 ## 🛠️ Quick Start
 Follow the canonical onboarding guide: [`QUICKSTART.md`](./QUICKSTART.md)
 
-1.  **Initialize**: `bin/bos init`
-2.  **Verify environment**: `bin/bos doctor`
-3.  **Launch daemon**: `bin/bos daemon start`
-4.  **Submit task**: `bin/bos task submit --intent "Implement an autonomous agent for longevity research"`
-5.  **Inspect progress**: `bin/bos task status <task_id>` then `bin/bos results show <task_id>`
-6.  **Monitor**: `bin/bos pulse --follow`
+This repository root explains what SharedBrain is and why the family default path lands here.
+The shortest first-success command chain belongs in `QUICKSTART.md`.
 
-> Runtime truth note: the canonical operator path is the runtime core flow above. Historical surfaces such as `bin/bos vision` remain compatibility-oriented and are not the primary runtime journey.
+Canonical runtime-home anchor: `bin/bos doctor` -> `bin/bos task submit --intent "<goal>"` -> `bin/bos results show <task_id>` -> `bin/bos pulse --follow`
+
+> Runtime truth note: historical surfaces such as `bin/bos vision` remain compatibility-oriented and are not the primary runtime journey.
 
 ## 📜 Documentation
 -   Human docs hub: [docs/README.md](./docs/README.md)

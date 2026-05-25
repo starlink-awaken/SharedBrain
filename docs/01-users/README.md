@@ -19,8 +19,8 @@ Tags:
 
 Canonical onboarding starts at [仓库根目录 QUICKSTART.md](../../QUICKSTART.md).
 
-The current first meaningful task is the SharedBrain-hosted research/result-home path.  
-This user-docs router assumes the reader has entered through the family host, and now needs the next canonical step without losing the runtime-home/result-home continuation loop.
+This page is the user-docs router after that handoff.  
+It focuses on onboarding, concepts, guides, tutorials, and FAQ for user-facing continuation without re-explaining the repo-root positioning.
 
 ## 🗺️ 位置与职责
 
@@ -47,9 +47,8 @@ This user-docs router assumes the reader has entered through the family host, an
 - **New user**: [../../QUICKSTART.md](../../QUICKSTART.md) -> [01-getting-started/02-quick-start.md](01-getting-started/02-quick-start.md) -> [01-getting-started/03-first-task.md](01-getting-started/03-first-task.md)  
   Evidence: `analysis/wave5_evidence/S01_cli_init.log`
   Proof status: available
-- **Governance owner**: [../04-releases/README.md](../04-releases/README.md) -> `docs/04-releases/_truth/`  
-  Evidence: `analysis/wave5_evidence/S04_governance_flow.log`
-  Proof status: available
+
+For governance truth and release evidence, route directly to [../04-releases/README.md](../04-releases/README.md).
 
 ## 📁 路由表
 

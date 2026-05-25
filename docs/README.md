@@ -17,8 +17,8 @@ This is the canonical human-facing documentation entrypoint for the repository.
 
 ## Choose your path
 
-SharedBrain is the family host for the default research/result-home journey.  
-Use `QUICKSTART.md` for the first meaningful task, then continue through the user and operations routes without leaving the runtime-home/result-home story.
+This page is the canonical human-facing docs router.  
+Readers arrive here after the repo root / quickstart handoff and choose a role- or topic-based route without leaving the runtime-home/result-home story.
 
 | Role | Canonical path | Evidence |
 |---|---|---|
