@@ -98,15 +98,18 @@ def test_ops_governance_workflow_compatibility_entrypoints_are_consistent() -> N
     assert "../03-operations/runbook.md" in operations_compat
 
 
-def test_ops_governance_workflow_has_executable_closure_chain() -> None:
+def test_ops_governance_workflow_hands_execution_to_runbook_and_keeps_closure_requirements() -> None:
     canonical_workflow = (
         PROJECT_ROOT / "docs/03-operations/ops-governance-workflow.md"
     ).read_text(encoding="utf-8")
+    canonical_workflow_lower = canonical_workflow.lower()
 
-    assert "Executable command chain (copy/paste baseline)" in canonical_workflow
-    assert "bos pulse --follow" in canonical_workflow
-    assert "kubectl rollout restart deploy/sharedbrain-bos -n sharedbrain" in canonical_workflow
-    assert "kubectl rollout status deploy/sharedbrain-bos -n sharedbrain" in canonical_workflow
+    assert "docs/03-operations/runbook.md" in canonical_workflow
+    assert "Runbook handoff and evidence-capture baseline" in canonical_workflow
+    assert "approval" in canonical_workflow_lower
+    assert "done criteria" in canonical_workflow_lower
+    assert "Executable command chain (copy/paste baseline)" not in canonical_workflow
+    assert "kubectl rollout restart deploy/sharedbrain-bos -n sharedbrain" not in canonical_workflow
 
 
 def test_cli_docs_explain_primary_and_compatibility_surfaces() -> None:
