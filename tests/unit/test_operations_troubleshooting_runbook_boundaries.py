@@ -28,3 +28,13 @@ def test_troubleshooting_keeps_diagnosis_semantics_and_hands_remediation_to_runb
     assert "信息收集" in troubleshooting or "错误日志" in troubleshooting
     assert "docs/03-operations/runbook.md" in troubleshooting
     assert "docker compose restart harness-core" not in troubleshooting
+
+
+def test_runbook_keeps_procedure_ownership_and_hands_diagnosis_to_troubleshooting() -> None:
+    runbook = _read_doc("docs/03-operations/runbook.md")
+    intro = runbook.split("# b-os operations runbook", 1)[1].split("## 🗺️ 位置与职责", 1)[0]
+    handoff = runbook.split("## governance closure handoff", 1)[1].split("## structured log access", 1)[0]
+
+    assert "canonical executable path" in runbook
+    assert "continuity chain" in runbook
+    assert "docs/03-operations/troubleshooting.md" in intro or "docs/03-operations/troubleshooting.md" in handoff
