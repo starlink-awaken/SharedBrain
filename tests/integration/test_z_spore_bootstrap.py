@@ -125,8 +125,6 @@ def test_mesh_and_orchestrator_symlinks_resolve() -> None:
         ROOT
         / "nucleus/Z-Microkernel/mesh/bus/cognitive_bus.py": "../../../Z-Spore/engine/cognitive_bus.py",
         ROOT
-        / "nucleus/Z-Microkernel/mesh/discovery/capability_registry.py": "../../../Z-Spore/engine/capability_registry.py",
-        ROOT
         / "nucleus/Z-Microkernel/mesh/protocols/a2a_protocol.py": "../../../Z-Spore/engine/a2a_protocol.py",
         ROOT
         / "nucleus/Z-Microkernel/mesh/synapse/hub.py": "../../../Z-Spore/engine/synapse_hub.py",

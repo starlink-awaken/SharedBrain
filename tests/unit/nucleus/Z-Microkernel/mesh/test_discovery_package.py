@@ -34,7 +34,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[5]
 
 def test_mesh_discovery_package_exports_canonical_capability_registry() -> None:
     from nucleus.Z_Microkernel.mesh.discovery import CapabilityRegistry  # noqa: PLC0415
-    from nucleus.Z_Microkernel.mesh.discovery.capability_registry import (  # noqa: PLC0415
+    from nucleus.Z_Microkernel.organs.capability_registry import (  # noqa: PLC0415
         CapabilityRegistry as CanonicalCapabilityRegistry,
     )
 
@@ -47,7 +47,8 @@ def test_mesh_discovery_package_source_prefers_local_capability_registry() -> No
     )
 
     assert (
-        "from nucleus.Z_Microkernel.mesh.discovery.capability_registry import CapabilityRegistry"
+        "from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry"
         in source
     )
     assert "from nucleus.Z_Spore.engine.capability_registry import CapabilityRegistry" not in source
+    assert "from nucleus.Z_Microkernel.mesh.discovery.capability_registry" not in source
