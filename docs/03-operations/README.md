@@ -31,6 +31,15 @@ Quick operator paths:
 - **Live pulse monitoring**: `bos pulse --follow`
 - **Incident / recovery**: see [runbook.md](runbook.md) Failure modes section
 
+## Four-surface operator router
+
+| Surface | Canonical route | Use it to |
+|---|---|---|
+| Observe | [monitoring.md](monitoring.md) | observe / projection / next-surface selection |
+| Diagnose | [troubleshooting.md](troubleshooting.md) | diagnose / narrow / evidence routing |
+| Execute | [runbook.md](runbook.md) | execute / recover / continuity validation |
+| Close | [ops-governance-workflow.md](ops-governance-workflow.md) | close / evidence filing / approval trail |
+
 ## 🗺️ 位置与职责
 
 本页是 SharedBrain 的运维入口，负责把 operator/SRE 路由到部署、runbook、监控、联邦产品化和故障处理等当前有效操作文档。
@@ -58,10 +67,10 @@ Use this matrix to choose the right surface for your operator need.
 | I need to… | Start here |
 |---|---|
 | Quick health check | `bos health` → [health-check.md](health-check.md) |
-| State snapshot | `bos status` → [monitoring.md](monitoring.md) |
-| Live pulse stream | `bos pulse --follow` → [monitoring.md](monitoring.md) |
-| Incident recovery | [runbook.md](runbook.md) |
-| Continuity drill / recovery proof | [runbook.md](runbook.md) → `docs/04-releases/_truth/continuity-observability-contract.json` |
+| Observe current state / choose next surface | `bos status` / `bos pulse --follow` → [monitoring.md](monitoring.md) |
+| Diagnose a fault / route evidence | [troubleshooting.md](troubleshooting.md) |
+| Execute recovery / continuity validation | [runbook.md](runbook.md) |
+| Close with filing / approval trail | [ops-governance-workflow.md](ops-governance-workflow.md) |
 
 
 
@@ -96,10 +105,10 @@ canonical packet below instead of re-explaining it here.
 
 ## Role entry
 
-- **Operator**: this page -> [运维手册](runbook.md) -> [监控看板](monitoring.md)  
+- **Operator**: this page -> [monitoring.md](monitoring.md) (observe / projection / next-surface selection) -> [troubleshooting.md](troubleshooting.md) (diagnose / narrow / evidence routing) -> [runbook.md](runbook.md) (execute / recover / continuity validation) -> [ops-governance-workflow.md](ops-governance-workflow.md) (close / evidence filing / approval trail)  
   Evidence: `analysis/wave5_evidence/S16_governance_observability_bridge.log`
   Proof status: available
-- **Governance owner**: [../04-releases/README.md](../04-releases/README.md) -> `docs/04-releases/_truth/continuity-observability-contract.json`  
+- **Governance owner**: [ops-governance-workflow.md](ops-governance-workflow.md) -> [../04-releases/README.md](../04-releases/README.md) -> `docs/04-releases/_truth/continuity-observability-contract.json`  
   Evidence: `analysis/wave5_evidence/S04_governance_flow.log`, `analysis/wave5_evidence/S18_e2e_fullchain.log`
   Proof status: available
 
@@ -108,10 +117,10 @@ canonical packet below instead of re-explaining it here.
 | Route | Purpose | When to use |
 |---|---|---|
 | [deployment.md](deployment.md) | 部署入口 | 首次部署或环境重建 |
-| [runbook.md](runbook.md) | 运维主手册 | 值班、恢复、连续性验证 |
-| [monitoring.md](monitoring.md) | 观测与看板 | 需要看 live health / pulse 时 |
-| [ops-governance-workflow.md](ops-governance-workflow.md) | 运维治理闭环 | 需要 incident 到治理闭环时 |
-| [troubleshooting.md](troubleshooting.md) | 故障排查 | 遇到已知问题时 |
+| [monitoring.md](monitoring.md) | observe / projection / next-surface selection | 先看 live health、pulse、status，再决定下一跳 |
+| [troubleshooting.md](troubleshooting.md) | diagnose / narrow / evidence routing | 需要缩小故障面、整理证据链时 |
+| [runbook.md](runbook.md) | execute / recover / continuity validation | 值班执行、恢复处置、连续性验证 |
+| [ops-governance-workflow.md](ops-governance-workflow.md) | close / evidence filing / approval trail | 需要把 incident 收口到治理与审批链路时 |
 
 ## 📚 文档导航
 
@@ -122,21 +131,22 @@ canonical packet below instead of re-explaining it here.
 |------|------|------|
 | [部署指南](deployment.md) | 生产环境部署 | 首次部署 |
 | [Bootstrap 使用](bootstrap.md) | 系统启动 | 启动流程 |
-| [健康检查](health-check.md) | 健康检查配置 | 监控设置 |
+| [健康检查](health-check.md) | 健康检查入口 | readiness / probe 基线 |
 
 ### 📊 运维手册
-日常运维操作：
+稳定化四面路由：
 
 | 文档 | 描述 |
 |------|------|
-| [运维手册](runbook.md) | 日常运维操作 |
-| [治理工作流](ops-governance-workflow.md) | 值班治理闭环与产物 |
+| [监控看板](monitoring.md) | observe / projection / next-surface selection |
+| [故障排查](troubleshooting.md) | diagnose / narrow / evidence routing |
+| [运维手册](runbook.md) | execute / recover / continuity validation |
+| [治理工作流](ops-governance-workflow.md) | close / evidence filing / approval trail |
 | [联邦产品化分层](federation-productization-profile.md) | 单节点/可信集群/WAN 联邦分层与 SLO 期望 |
 | [生态产品化边界](ecosystem-productization-profile.md) | 运行时主链 vs 生态增长面，最小支持旅程 |
 | [生态 Rollback 手册](ecosystem-rollback-runbook.md) | 失败关闭决策、回滚执行、回滚后验证 |
 | [生态治理就绪](ecosystem-governance-readiness.md) | 升级审批、生产关键放行、证据门控 |
 | [租户 + 经济包运行手册](tenant-economy-package.md) | 租户生命周期、配额与 EU 账本操作 |
-| [监控看板](monitoring.md) | 监控配置 |
 
 ### 🔧 故障排查
 问题解决指南：
@@ -153,10 +163,10 @@ canonical packet below instead of re-explaining it here.
 |--------|------|
 | 部署系统 | [部署指南](deployment.md) |
 | 启动服务 | [Bootstrap 使用](bootstrap.md) |
-| 配置监控 | [监控看板](monitoring.md) |
-| 排查问题 | [故障排查](troubleshooting.md) |
-| 日常运维 | [运维手册](runbook.md) |
-| 执行治理闭环 | [治理工作流](ops-governance-workflow.md) |
+| 观察状态并选择下一面 | [监控看板](monitoring.md) |
+| 排查问题并路由证据 | [故障排查](troubleshooting.md) |
+| 执行恢复或连续性验证 | [运维手册](runbook.md) |
+| 收口治理闭环 | [治理工作流](ops-governance-workflow.md) |
 | 选择联邦产品化层级 | [联邦产品化分层](federation-productization-profile.md) |
 | 了解生态扩展边界 | [生态产品化边界](ecosystem-productization-profile.md) |
 | 执行生态回滚 | [生态 Rollback 手册](ecosystem-rollback-runbook.md) |
