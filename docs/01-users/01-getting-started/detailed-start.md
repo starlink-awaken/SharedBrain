@@ -28,7 +28,7 @@ Constraint: "[!!] Prefer verified bootstrap paths over aspirational workflows"
 > 2. README quick start 之后需要进一步解释时
 >
 > **禁止行为**:
-> - 不要把本页当成生产部署手册；部署请转到 `docs/40-operations/`
+> - 不要把本页当成生产部署手册；部署请转到 `docs/03-operations/README.md`
 
 
 

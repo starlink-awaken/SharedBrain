@@ -252,7 +252,7 @@
 | `00-overview/` | 产品概览、入门、术语 | 新用户首次访问 |
 | `01-users/` | 用户入门、教程、常见问题 | 用户学习与上手 |
 | `02-developers/` | 开发者指南、API 与贡献说明 | 开发与扩展 |
-| `03-operations/` | 运维架构、监控和操作流程 | 内部运维 |
+| `03-operations/` | 当前运维入口、监控与操作路由 | Operator / SRE 当前路径 |
 | `04-deploy/` | 部署指南、环境配置 | 生产部署 |
 | `04-releases/` | 发布说明、变更记录 | 了解版本变化 |
 | `05-agents/` | Agent 框架与操作文档 | Agent 开发与协作 |
@@ -260,7 +260,7 @@
 | `20-architecture/` | 架构设计、RFC、蓝图 | 理解系统设计 |
 | `25-implementation/` | 实施、开发、里程碑 | 开发参考 |
 | `30-user-guides/` | 用户手册、指南 | 日常使用 |
-| `40-operations/` | 运维、部署、故障排查 | 生产运维 |
+| `40-operations/` | 历史兼容运维路径 | 旧 public path / compatibility redirect |
 | `50-reference/` | 参考文档、标准 | 查阅规范 |
 | `60-api/` | API 参考、OpenAPI | 接口对接 |
 | `70-community/` | 社区资源、参与指南 | 社区协作 |
@@ -1087,4 +1087,3 @@
 | `first_principles/` | 第一性原理分析器 | 接入新的分析视角时 |
 | `tools/` | 预留：跨 recipe 共享的小工具（当前为空） | 抽出第二个 recipe 复用的工具时再创建 |
 | `experiments/` | 预留：未提升为 scenario 的探索性管线（当前为空） | 实验性 recipe 还未稳定时落地这里 |
-
