@@ -23,7 +23,7 @@ Use canonical targets in new docs; keep compatibility links only for migration w
 | Project onboarding | `QUICKSTART.md` | `docs/01-users/01-getting-started/02-quick-start.md` | First-success onboarding flow |
 | User docs hub | `docs/01-users/README.md` | `docs/30-user-guides/README.md` | User documentation entrypoint |
 | CLI contract guide | `docs/01-users/03-guides/cli-guide.md` | `README.md` CLI snippets | Runtime command truth |
-| Operations runbook | `docs/03-operations/runbook.md` | `docs/40-operations/README.md` | Operational procedures |
+| Operations runbook | `docs/03-operations/runbook.md` | `docs/40-operations/46-runbook.md` | Operational procedures |
 | Role + ecosystem packaging | `docs/01-users/03-guides/role-ecosystem-packaging.md` | `docs/FEATURES_OVERVIEW.md` role sections | Capability packaging and maturity |
 | Releases hub | `docs/04-releases/README.md` | `CHANGELOG.md` | Release truth and machine-readable governance artifacts |
 

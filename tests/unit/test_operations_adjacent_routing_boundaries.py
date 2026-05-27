@@ -37,3 +37,16 @@ def test_adjacent_docs_route_deployment_and_directory_readers_to_canonical_opera
         in bos_uri_reference
     )
     assert "| `40-operations/` | 运维、部署、故障排查 | 生产运维 |" not in bos_uri_reference
+
+
+def test_canonical_routing_table_points_operations_runbook_to_matching_compatibility_leaf() -> None:
+    routing_table = _read("docs/01-users/03-guides/canonical-routing-table.md")
+
+    assert (
+        "| Operations runbook | `docs/03-operations/runbook.md` | `docs/40-operations/46-runbook.md` | Operational procedures |"
+        in routing_table
+    )
+    assert (
+        "| Operations runbook | `docs/03-operations/runbook.md` | `docs/40-operations/README.md` | Operational procedures |"
+        not in routing_table
+    )
