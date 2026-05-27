@@ -1,14 +1,101 @@
 ---
-Type: Document
+Type: LeafNavigator
 Status: ACTIVE
+Version: 1.0.0
+Owner: '@Prime'
+Updated: '2026-05-27'
 Authority: docs/AGENTS.md
+Layer: L3
+Domain: docs/operations
+Summary: Canonical operator observability context for reading projections, choosing the next surface, and handing execution and closure to the right pages.
+Tags:
+- operations
+- monitoring
+- observability
+- projection
+- alerts
 ---
+
+## 0. 形式化摘要 ≝
+
+```logic
+Document(OperationsMonitoringContext) :
+    Define(Goal)    : 为 operator 提供运行态投影的阅读入口与跳转边界
+    Define(Scope)   : pulse、dashboard、health/status、alert interpretation、handoff routing
+□ (Projection_Readable ↔ Operators_can_distinguish_projection_from_truth_and_choose_next_step)
+Constraint: "[!!] Monitoring pages must not replace executable runbook or governance closure workflow"
+```
+
+## 🤖 AI Semantic Context
+
+> **AI 指引**: 当用户需要读取 live state、判断应该看哪个 observability surface、或解释 alert / pulse / dashboard snapshot 时，优先使用本页。
+>
+> **使用时机**:
+> 1. 需要判断系统现在“看起来怎样”时
+> 2. 需要决定何时从观测切换到执行或治理闭环时
+>
+> **禁止行为**:
+> - 不要把 projection 当作 truth source
+> - 不要把本页扩写成 recovery procedure 或 closure checklist
+
 # Unified Monitoring Dashboard — B-OS Observability
 
-> **Sources:** D-Harvest (`observability/`) + D-Monitoring (`organs/`)
-> **Updated:** 2026-03-25
+This page is the canonical operator projection / observability context page. Use it to read runtime projections, compare observability surfaces, and decide the next handoff. If you need to execute remediation, rollback, restart, or continuity validation, use `docs/03-operations/runbook.md`. If you need governance closure, evidence filing, approval capture, or post-incident follow-up, switch to `docs/03-operations/ops-governance-workflow.md`.
 
----
+## 🗺️ 位置与职责
+
+本页位于 `docs/03-operations/`，负责 SharedBrain operator 的观测入口：pulse、dashboard、health/status、alert context 与 projection interpretation。
+它面向值班工程师与 operator owner，帮助他们先回答“系统现在看起来怎样、下一跳该去哪里”；一旦进入动作执行，切换到 `docs/03-operations/runbook.md`，一旦进入 governance closure 或 evidence filing，切换到 `docs/03-operations/ops-governance-workflow.md`。
+
+## 📁 路由表
+
+| Route | Purpose | When to use |
+|---|---|---|
+| `monitoring.md` | canonical observability context | 需要读取 projection、对比观测面、判断下一跳时 |
+| `runbook.md` | canonical executable path | 需要执行 remediation、rollback、restart 或 continuity validation 时 |
+| `ops-governance-workflow.md` | governance closure handoff | 需要 approval、evidence filing、post-incident 或 done criteria 时 |
+| `health-check.md` | live health evidence | 需要补充 health probe、blast radius 或 readiness 证据时 |
+| `troubleshooting.md` | diagnosis and root-cause follow-up | 需要 failure analysis、复盘输入或 deeper investigation 时 |
+
+## ✍️ 操作规范
+
+- 本页只负责 projection reading、surface selection 与 handoff，不复制 `docs/03-operations/runbook.md` 的命令链。
+- pulse、dashboard、health/status、alerts 都是 runtime projections；不要把它们当作 machine truth 或 governance truth。
+- 当 operator 已经从“看状态”转入“开始执行动作”时，显式切换到 `docs/03-operations/runbook.md`。 Use the runbook to act.
+- 当执行完成，需要 governance closure、evidence filing、approval record、post-incident owner 或 done criteria 时，显式切换到 `docs/03-operations/ops-governance-workflow.md`。
+- 深度 metrics/exporter/dashboard 配置只保留为 supporting reference；不要让 supporting reference 盖过 operator routing。
+
+## 🔗 依赖关系
+
+- 上级入口：`README.md`
+- canonical executable path：`runbook.md`
+- governance closure：`ops-governance-workflow.md`
+- live health evidence：`health-check.md`
+- root-cause follow-up：`troubleshooting.md`
+- machine truth：`docs/04-releases/_truth/continuity-observability-contract.json`
+- supporting API/reference：`docs/60-api/65-monitoring-and-observability.md`
+
+## ✅ 验证与测试
+
+```bash
+/Users/xiamingxing/Workspace/SharedBrain/.venv/bin/python -m pytest tests/unit/test_operations_monitoring_runbook_boundaries.py::test_monitoring_keeps_projection_semantics_and_hands_execution_and_closure_without_reference_dump tests/unit/test_public_docs_quality.py -q --timeout=60 --override-ini="addopts=" --continue-on-collection-errors --tb=no
+/Users/xiamingxing/Workspace/SharedBrain/.venv/bin/python organs/D-Logos/organs/context_compiler.py --validate docs/03-operations/monitoring.md
+```
+
+## 📚 文档位置
+
+- 运营入口：`docs/03-operations/README.md`
+- canonical observability context：`docs/03-operations/monitoring.md`
+- canonical executable path：`docs/03-operations/runbook.md`
+- governance closure：`docs/03-operations/ops-governance-workflow.md`
+- supporting runtime evidence：`docs/03-operations/health-check.md`
+- API/reference：`docs/60-api/65-monitoring-and-observability.md`
+
+## 🔄 如何更新本文件
+
+- observability surface、handoff wording 或 truth-vs-projection boundary 变化时更新本页。
+- 若 execution ownership、closure artifact 或 evidence filing 流程发生变化，同时核对 `runbook.md` 与 `ops-governance-workflow.md`。
+- 修改后运行本页列出的 pytest 与 `context_compiler` 校验，确认 schema、边界与 handoff 仍然成立。
 
 ## Observability truth vs projection boundary
 
@@ -16,350 +103,82 @@ Authority: docs/AGENTS.md
 
 | Surface | Role |
 |---|---|
-| `bos pulse --follow` | **Projection** — live stream of runtime events |
-| `bos dashboard` | **Projection** — full-screen TUI rendering of runtime state |
-| `bos health` / `bos status` | **Entry points** — help decide where to enter the procedure; not the truth object |
-| `docs/04-releases/_truth/continuity-observability-contract.json` | **Machine truth** — canonical vocabulary for steps, evidence, failure modes |
-| `docs/03-operations/runbook.md` | **Procedure** — operator recovery and continuity procedure |
-
-Use `pulse` and `dashboard` to observe and detect. Use the continuity contract to record what happened. Use the runbook to act.
-
----
-
-
-
-All metrics follow the B-OS naming convention `{prefix}_{domain}_{name}_{unit}`.
-
-### Prefix Map
-
-| Prefix | Component | Port |
-|--------|-----------|------|
-| `bos_` | D-Monitoring · GrafanaExporter | 9090 (prometheus_client) |
-| `d_harvest_` | D-Harvest · HarvestMetricsCollector | 9091 (WSGI) |
-
-Both endpoints serve Prometheus text format and can be scraped simultaneously.
-
----
-
-## 2. Key Metrics Per Organ
-
-### D-Harvest — HarvestMetricsCollector
-
-#### Harvesting
-| Metric | Type | Labels | Description |
-|--------|------|--------|-------------|
-| `d_harvest_harvests_total` | Counter | `source` | Total harvest operations |
-| `d_harvest_items_harvested_total` | Counter | `source` | Knowledge items extracted |
-| `d_harvest_harvest_errors_total` | Counter | `source` | Harvest errors |
-| `d_harvest_harvest_error_rate` | Gauge | — | Error rate as percentage |
-
-#### Harvesting Duration (Histogram, buckets: 0.1–300s)
-| Metric | Description |
-|--------|-------------|
-| `d_harvest_harvest_duration_seconds` | Total harvest cycle |
-| `d_harvest_harvest_extract_duration_seconds` | Extraction phase |
-| `d_harvest_harvest_store_duration_seconds` | Storage phase |
-| `d_harvest_harvest_sync_duration_seconds` | Sync phase |
-
-#### Scheduling
-| Metric | Type | Description |
-|--------|------|-------------|
-| `d_harvest_scheduler_jobs_total` | Gauge | Total jobs |
-| `d_harvest_scheduler_running_jobs` | Gauge | Currently running |
-| `d_harvest_scheduler_concurrent_limit` | Gauge | Concurrent limit config |
-| `d_harvest_scheduler_concurrent_usage` | Gauge | Current concurrency |
-| `d_harvest_schedule_execution_delay_seconds` | Histogram | Delay from due to start |
-| `d_harvest_schedule_queue_wait_seconds` | Histogram | Queue wait time |
-
-#### Quality Gates
-| Metric | Type | Description |
-|--------|------|-------------|
-| `d_harvest_quality_score` | Histogram | Per-item quality score (0–1) |
-| `d_harvest_quality_score_avg` | Gauge | Average quality score |
-| `d_harvest_quality_gate_passed_total` | Counter | Gate passes |
-| `d_harvest_quality_gate_failed_total` | Counter | Gate rejections |
-| `d_harvest_quality_gate_pass_rate` | Gauge | Pass rate percentage |
-
-#### Storage & Sync
-| Metric | Type | Description |
-|--------|------|-------------|
-| `d_harvest_storage_items_total` | Gauge | Total stored items |
-| `d_harvest_storage_insert_duration_seconds` | Histogram | DB insert latency |
-| `d_harvest_storage_query_duration_seconds` | Histogram | Query latency |
-| `d_harvest_storage_duplicates_skipped_total` | Counter | Deduplication skips |
-| `d_harvest_sync_factgraph_lag_items` | Gauge | Items pending FactGraph sync |
-| `d_harvest_sync_vector_lag_items` | Gauge | Items pending vectorization |
-
-#### Resources
-| Metric | Type | Description |
-|--------|------|-------------|
-| `d_harvest_db_connections_active` | Gauge | Active DB connections |
-| `d_harvest_db_connections_idle` | Gauge | Idle DB connections |
-| `d_harvest_cache_size_items` | Gauge | Cache size |
-| `d_harvest_cache_hit_rate` | Gauge | Cache hit rate % |
-
-#### Business
-| Metric | Type | Description |
-|--------|------|-------------|
-| `d_harvest_knowledge_coverage_sources` | Gauge | Covered knowledge sources |
-| `d_harvest_knowledge_freshness_seconds` | Gauge | Age of newest knowledge |
-
-### D-Monitoring — GrafanaExporter (prometheus_client on :9090)
-
-#### Economic Pulse
-| Metric | Type | Description |
-|--------|------|-------------|
-| `bos_eu_reserve_total` | Gauge | EU reserved in AMM pool |
-| `bos_token_reserve_total` | Gauge | Tokens reserved in AMM pool |
-| `bos_amm_swaps_total` | Counter | AMM swap count |
-
-#### Execution Matrix
-| Metric | Type | Description |
-|--------|------|-------------|
-| `bos_tasks_pending` | Gauge | Pending tasks |
-| `bos_tasks_running` | Gauge | Running tasks |
-| `bos_tasks_completed_total` | Counter | Completed tasks |
-
-#### Synapse Activity
-| Metric | Type | Description |
-|--------|------|-------------|
-| `bos_synapse_cache_hits_total` | Counter | Association cache hits |
-| `bos_synapse_cache_misses_total` | Counter | Association cache misses |
-| `bos_rerank_duration_seconds` | Histogram | Semantic reranking latency |
-
-#### Domain Vitality
-| Metric | Type | Labels | Description |
-|--------|------|--------|-------------|
-| `bos_domain_maturity_pct` | Gauge | `domain` | Maturity % per domain |
-| `bos_domain_health_status` | Gauge | `domain` | 1=healthy, 0=degraded |
-
-### D-Monitoring — AlertAggregator
-
-SQLite-backed alert deduplication and correlation engine (`data/db/organs/monitoring/alert_aggregation.db`):
+| `bos pulse --follow` | **Projection** — live event stream for runtime awareness |
+| `bos dashboard` | **Projection** — full-screen operator view of current runtime posture |
+| `bos health` / `bos status` | **Projection entry points** — quick state summaries that help choose the next surface |
+| alerts / health snapshots | **Projection evidence inputs** — operator-readable signals, not closure records by themselves |
+| `docs/04-releases/_truth/continuity-observability-contract.json` | **Machine truth** — canonical vocabulary for continuity and observability acceptance |
 
-| Feature | Value |
-|---------|-------|
-| Deduplication window | 300 s |
-| Grouping | `endpoint + severity + message[0:50]` |
-| Correlation types | CAUSAL, TEMPORAL, TOPOLOGICAL, SEMANTIC |
-| Silence rules | JSON matcher + time-window |
-
-### D-Monitoring — AnomalyDetector
-
-Z-score / IQR-based anomaly detection (`data/db/organs/monitoring/anomaly.db`):
-
-| Parameter | Value |
-|---------|-------|
-| Z-score threshold | 3.0 |
-| IQR multiplier | 1.5 |
-| Spike / drop threshold | 2.0× baseline |
-| Baseline cache TTL | 5 min |
-| Baseline window | 1-hour rolling (min 30 samples) |
-| Detection methods | z-score outlier, IQR outlier, spike, drop, trend drift |
+Use projections to observe and interpret. Use the runbook to act. Use the governance workflow for governance closure and evidence filing.
 
-### D-Monitoring — DistributedTracing
-
-OpenTelemetry integration (`nucleus/interfaces/trace_context.py`):
+## Operator observability surfaces
 
-| Feature | Detail |
-|---------|--------|
-| Exporters | `console`, `otlp`, `jaeger`, `tempo` |
-| Context propagation | `traceparent` header (W3C TraceContext) |
-| B-OS correlation headers | `X-BOS-Trace-ID`, `X-BOS-Root-Span` |
-| Decorator | `@traced("operation_name")` for automatic spans |
-| Batch timeout | 30 s |
-| Max queue size | 2048 |
+### 1. `bos pulse --follow`
 
-### D-Monitoring — SLODashboard & RLDashboard
+Use when you need the fastest live projection of runtime activity, alert movement, or continuity progress.
 
-| Component | Description |
-|-----------|-------------|
-| `SLODashboard` | Rolling 1000-sample window; P50/P95/P99 per operation; ASCII terminal render; singleton via `get_slo_dashboard()` |
-| `RLDashboard` | SQLite-backed Q-learning agent (`data/db/organs/monitoring/rl_history.db`); tracks reward trend, top actions, Q-table; configurable alpha/gamma/epsilon decay |
+- Best for: live watch, narrow incident timeline, before/after action confirmation
+- Do not use alone for: declaring recovery complete or closing the governance record
+- Next hop:
+  - stay in monitoring if you are still reading the situation
+  - switch to `docs/03-operations/runbook.md` when you know which recovery action to perform
 
-### D-Monitoring — TaskMonitor (via event subscriptions)
+### 2. `bos dashboard`
 
-> Exposed via `bos_tasks_*` GrafanaExporter metrics. Internally tracks:
-> - `task_id`, `created_at`, `started_at`, `completed_at`, `duration`, `status`, `error`, `source`
+Use when you need a broader operator projection across multiple signals at once.
 
-### D-Monitoring — MetricsCollector (SQLite-backed, rolling 5-min window)
+- Best for: correlated situational awareness, comparing several live indicators, team-room visibility
+- Do not use alone for: deciding closure semantics or replacing stepwise execution
+- Next hop:
+  - switch to `health-check.md` if you need explicit health evidence
+  - switch to `runbook.md` when the dashboard indicates a concrete remediation path
 
-| Metric | Type | Labels | Description |
-|--------|------|--------|-------------|
-| `bos_rpc_calls_total` | Counter | — | Total RPC calls received |
-| `bos_rpc_errors_total` | Counter | — | Total RPC errors |
-| `bos_agent_spawns_total` | Counter | — | Total agent spawn attempts |
-| `bos_agent_spawn_failures_total` | Counter | — | Agent spawn failures |
-| `bos_active_agents_count` | Gauge | — | Current active agent count |
-| `bos_rpc_latency_p99_seconds` | Gauge | — | Last observed P99 RPC latency |
+### 3. `bos health` / `bos status`
 
-> **File:** `organs/D_Monitoring/organs/metrics_collector.py`
-> Computes P50/P95/P99 percentiles over a rolling 5-minute window. See `docs/60-api/65-monitoring-and-observability.md` for API usage.
-
-### D-Monitoring — PrometheusBridge (custom namespace)
-
-| Metric | Type | Labels | Description |
-|--------|------|--------|-------------|
-| `slo_compliance_pct` | Gauge | `endpoint` | SLO compliance % |
-| `alert_count` | Gauge | `severity` | Active alert count |
-| `alert_escalation_total` | Counter | `severity`, `source` | Total escalations |
-| `slo_violation_total` | Counter | `endpoint`, `violation_type` | Total SLO violations |
-| `eu_consumption_gauge` | Gauge | `agent_id` | EU token consumption |
-| `memory_usage_gauge` | Gauge | `component` | Memory usage in MB |
-| `request_latency_ms` | Gauge | `endpoint`, `status` | Request latency |
-| `request_throughput` | Gauge | `endpoint` | Requests per second |
-| `cache_hit_ratio` | Gauge | `cache_name` | Cache hit ratio |
+Use as fast entry points when you need a compact projection before choosing a deeper surface.
 
-### D-Monitoring — UnifiedMetricsFacade
+- Best for: first glance, triage, confirming whether to keep observing or escalate
+- Do not use alone for: continuity acceptance or governance closure
+- Next hop:
+  - `monitoring.md` if you still need interpretation
+  - `runbook.md` if the state already implies execution
+  - `ops-governance-workflow.md` if execution is done and you are filing evidence
 
-Merges `MetricsCollector` + `HarvestMetricsCollector` + `GrafanaExporter` into a single Prometheus text block on demand:
+## Reading projections without over-claiming truth
 
-```python
-from organs.D_Monitoring.organs.unified_metrics_facade import UnifiedMetricsFacade
-facade = UnifiedMetricsFacade()
-print(facade.get_metrics())  # Prometheus text format
-```
+When reading metrics, alerts, or snapshots, keep the following interpretation model:
 
----
+1. **Projection answers “what does the runtime appear to be doing right now?”**
+2. **Truth answers “what vocabulary and acceptance rules are authoritative?”**
+3. **Procedure answers “what should the operator execute next?”**
+4. **Governance closure answers “what evidence filing and approval trail closes the loop?”**
 
-## 3. Alert Thresholds
+If a projection looks degraded, do not treat that alone as closure failure or recovery success. Route to:
 
-### D-Harvest Alerts (HarvestAlertManager)
+- `docs/03-operations/runbook.md` for execution and continuity steps
+- `docs/03-operations/health-check.md` for focused health evidence
+- `docs/03-operations/ops-governance-workflow.md` for governance closure, evidence filing, and post-incident tracking
 
-| Alert | Expression | Severity | Duration |
-|-------|-----------|----------|----------|
-| Harvest error rate high | `d_harvest_harvest_error_rate > 0.1` | WARNING | 10 min |
-| Quality gate pass rate low | `d_harvest_quality_gate_pass_rate < 0.5` | WARNING | 30 min |
-| Vector sync lag critical | `d_harvest_sync_vector_lag_items > 10000` | CRITICAL | 10 min |
+## Minimal operator handoff chain
 
-### D-Monitoring — AlertRouter (latency + error rate)
+| Stage | Primary question | Canonical page |
+|---|---|---|
+| Observe | What does the system projection show right now? | `docs/03-operations/monitoring.md` |
+| Execute | What recovery or continuity step should I perform? | `docs/03-operations/runbook.md` |
+| Verify | What focused live health evidence should I capture? | `docs/03-operations/health-check.md` |
+| Close | Where do governance closure and evidence filing happen? | `docs/03-operations/ops-governance-workflow.md` |
 
-**Latency (p95)**
+This keeps truth-vs-projection semantics explicit: monitoring interprets projections, the runbook owns execution, and the governance workflow owns closure semantics.
 
-| Threshold | Level |
-|-----------|-------|
-| p95 > 500 ms | WARNING |
-| p95 > 1000 ms | CRITICAL |
-| p95 > 3000 ms | EMERGENCY |
+## Supporting reference (compact)
 
-**Error Rate**
+Use these as supporting references when deeper detail is needed, but not as the primary operator path:
 
-| Threshold | Level |
-|-----------|-------|
-| > 5% errors | WARNING |
-| > 15% errors | CRITICAL |
-| > 50% errors | EMERGENCY |
+| Reference | Why it exists |
+|---|---|
+| `observability/` | implementation-side observability assets and source material |
+| `organs/D_Monitoring/` | runtime monitoring components behind the projection surfaces |
+| `docs/60-api/65-monitoring-and-observability.md` | deeper API/reference detail for monitoring and observability |
+| `docs/04-releases/_truth/continuity-observability-contract.json` | truth vocabulary for continuity / observability acceptance |
 
-**Combined EMERGENCY:** p95 ≥ 3000 ms **AND** error rate ≥ 50% → EMERGENCY.
-
-### Routing
-
-| Level | Recipient |
-|-------|-----------|
-| INFO / WARNING | `@Operator` |
-| CRITICAL / EMERGENCY | `@Prime` |
-
-### Suppression
-
-All alerts in AlertRouter respect a **5-minute suppression window** (same key = no re-fire for 300 s).
-
----
-
-## 4. Dashboard Layout Suggestion
-
-### Prometheus Targets
-
-```
-# prometheus.yml (scrape_configs)
-- job_name: 'bos-monitoring'
-  static_configs:
-    - targets: ['localhost:9090']   # D-Monitoring / GrafanaExporter
-
-- job_name: 'bos-harvest'
-  static_configs:
-    - targets: ['localhost:9091']   # D-Harvest / PrometheusServer
-```
-
-### Grafana Panels (GrafanaExporter.export())
-
-| # | Panel Title | Type | Expression |
-|---|------------|------|-----------|
-| 1 | EU Reserve | Stat | `bos_eu_reserve_total` |
-| 2 | Token Reserve | Stat | `bos_token_reserve_total` |
-| 3 | AMM Swaps | Timeseries | `rate(bos_amm_swaps_total[5m])` |
-| 4 | Tasks Pending | Timeseries | `bos_tasks_pending` |
-| 5 | Tasks Running | Timeseries | `bos_tasks_running` |
-| 6 | Tasks Completed | Timeseries | `rate(bos_tasks_completed_total[5m])` |
-| 7 | Domain Maturity | Bar Gauge | `bos_domain_maturity_pct` |
-| 8 | Domain Health | State Timeline | `bos_domain_health_status` |
-| 9 | Synapse Cache Hits | Timeseries | `rate(bos_synapse_cache_hits_total[5m])` |
-|10 | Synapse Cache Misses | Timeseries | `rate(bos_synapse_cache_misses_total[5m])` |
-|11 | Rerank Duration | Timeseries | `histogram_quantile(0.95, bos_rerank_duration_seconds)` |
-
-### Suggested Grafana Dashboard Grid
-
-```
-Row 1 — Economic Pulse
-  [EU Reserve - Stat]  [Token Reserve - Stat]  [AMM Swaps - Timeseries]
-
-Row 2 — Execution Matrix
-  [Tasks Pending - Timeseries]  [Tasks Running - Timeseries]  [Tasks Completed - Timeseries]
-
-Row 3 — Synapse Activity
-  [Cache Hits - Timeseries]  [Cache Misses - Timeseries]  [Rerank P95 - Timeseries]
-
-Row 4 — Domain Vitality
-  [Domain Maturity - Bar Gauge (w=24)]
-
-Row 5 — D-Harvest Harvesting (from d_harvest_ namespace)
-  [Harvest Rate - Timeseries]  [Error Rate - Timeseries]  [Quality Pass Rate - Timeseries]
-
-Row 6 — D-Harvest Storage & Sync
-  [Items Total - Stat]  [Vector Lag - Timeseries]  [DB Query Latency - Timeseries]
-```
-
-### Variables (Templating)
-
-| Variable | Query | Description |
-|----------|-------|-------------|
-| `DS_PROMETHEUS` | `prometheus` | Prometheus datasource |
-| `domain` | `label_values(bos_domain_maturity_pct, domain)` | Domain filter |
-
-### Alerts to Configure in Grafana
-
-| Alert Name | Condition | For | Severity |
-|-----------|-----------|-----|----------|
-| `HarvestErrorRateHigh` | `d_harvest_harvest_error_rate > 10` | 10m | Warning |
-| `VectorSyncLagCritical` | `d_harvest_sync_vector_lag_items > 10000` | 10m | Critical |
-| `QualityPassRateLow` | `d_harvest_quality_gate_pass_rate < 50` | 30m | Warning |
-| `DomainHealthDegraded` | `bos_domain_health_status == 0` | 5m | Warning |
-| `TaskFailureRateHigh` | `rate(bos_tasks_completed_total[5m]) / rate(bos_tasks_completed_total[5m] + bos_rpc_errors_total[5m]) < 0.9` | 5m | Critical |
-
----
-
-## Truth vs Projection boundary
-
-Observability surfaces (`bos pulse`, `bos dashboard`, Grafana dashboards) are **projections** of system state — they provide visibility but are not truth sources. The authoritative truth artifacts are:
-
-- Continuity and acceptance criteria: `docs/04-releases/_truth/continuity-observability-contract.json`
-- Operator procedures: `docs/03-operations/runbook.md`
-
-Do not treat live metric snapshots as governance truth. Use them for operational awareness; route to the contract and runbook for definitive acceptance criteria.
-
----
-
-## Quick Start
-
-```python
-# Start D-Harvest metrics server (port 9091)
-from organs.D_Harvest.observability.prometheus_server import start_prometheus_server
-start_prometheus_server(port=9091)
-
-# Start D-Monitoring exporter (port 9090)
-from organs.D_Monitoring.organs.grafana_exporter import GrafanaExporter
-exporter = GrafanaExporter.get_instance(port=9090)
-exporter.start()
-
-# Export Grafana dashboard JSON
-print(exporter.export_json())
-```
+Keep these references subordinate to the operator journey on this page.
