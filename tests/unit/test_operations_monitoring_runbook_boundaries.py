@@ -42,3 +42,24 @@ def test_monitoring_keeps_projection_semantics_and_hands_execution_and_closure_w
     assert "opentelemetry integration" not in monitoring_lower
     assert "targets: ['localhost:9090']" not in monitoring
     assert "export grafana dashboard json" not in monitoring_lower
+
+
+def test_runbook_keeps_executable_procedure_ownership_and_hands_observability_context_to_monitoring() -> None:
+    runbook = _read_doc("docs/03-operations/runbook.md")
+    runbook_lower = runbook.lower()
+    intro = runbook_lower.split("# b-os operations runbook", 1)[1].split("## 🗺️ 位置与职责", 1)[0]
+    observability = runbook_lower.split("## observability acceptance (cli-first)", 1)[1].split(
+        "## governance closure handoff", 1
+    )[0]
+
+    assert "canonical executable path" in runbook_lower
+    assert "continuity chain" in runbook_lower
+    assert (
+        "docs/03-operations/monitoring.md" in intro or "docs/03-operations/monitoring.md" in observability
+    ), "runbook should explicitly hand observability context to monitoring.md from its intro or observability acceptance section"
+    assert (
+        ("switch to `docs/03-operations/monitoring.md`" in intro)
+        or ("route to `docs/03-operations/monitoring.md`" in intro)
+        or ("switch to `docs/03-operations/monitoring.md`" in observability)
+        or ("route to `docs/03-operations/monitoring.md`" in observability)
+    ), "runbook should use explicit handoff language when observability context belongs in monitoring.md"

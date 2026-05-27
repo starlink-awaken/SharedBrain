@@ -38,7 +38,7 @@ Constraint: "[!!] Runbook steps must remain operationally actionable"
 
 # B-OS Operations Runbook
 
-This page is the canonical executable path for on-call operators. Use it to run commands and validate continuity; if you need diagnosis or failure investigation before acting, switch to `docs/03-operations/troubleshooting.md`, then hand governance closure back to `docs/03-operations/ops-governance-workflow.md`.
+This page is the canonical executable path for on-call operators. Use it to run commands and validate continuity; if you need pulse/dashboard/health/status/alerts context before acting, switch to `docs/03-operations/monitoring.md`; if you need diagnosis or failure investigation before acting, switch to `docs/03-operations/troubleshooting.md`, then hand governance closure back to `docs/03-operations/ops-governance-workflow.md`.
 
 ## 🗺️ 位置与职责
 
