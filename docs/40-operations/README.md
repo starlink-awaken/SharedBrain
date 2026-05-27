@@ -16,12 +16,12 @@ Tags:
 
 # 40-operations Compatibility Index
 
-This page is a **compatibility-only** navigator for historical `docs/40-operations/` links. It is **not the active operator router**. Use [../03-operations/README.md](../03-operations/README.md) as the canonical operations entrypoint.
+This page is a **compatibility-only** navigator for historical `docs/40-operations/` links. It is **not the active operator router**. Use [03-operations/README.md](../03-operations/README.md) as the canonical operations entrypoint.
 
 ## 🗺️ 位置与职责
 
 - 本页仅保留旧公开路径的兼容入口，避免历史链接失效。
-- 当前有效的运维主页与路由入口在 [../03-operations/README.md](../03-operations/README.md)。
+- 当前有效的运维主页与路由入口在 [03-operations/README.md](../03-operations/README.md)。
 - 本页不复制 active operations 内容，只负责把读者转到 canonical router 或兼容叶子页。
 
 ## 📁 路由表
