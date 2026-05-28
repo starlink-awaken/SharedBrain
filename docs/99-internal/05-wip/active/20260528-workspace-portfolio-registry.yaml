@@ -1,0 +1,142 @@
+- project_id: DigitalBrainOS
+  display_name: DigitalBrainOS
+  portfolio_layer: family_program
+  integration_posture: external_visible_only
+  maturity_stage: blueprint
+  default_surface: family_blueprint
+  default_entrypoint: ../DigitalBrainOS/README.md
+  capability_refs: []
+  primary_journey: family_narrative_handoff
+  notes: Family umbrella, standards, interfaces, and long-range portfolio governance.
+
+- project_id: SharedBrain
+  display_name: SharedBrain B-OS
+  portfolio_layer: control_plane
+  integration_posture: owned
+  maturity_stage: host
+  default_surface: runtime_console
+  default_entrypoint: ./README.md
+  capability_refs:
+    - sharedbrain.runtime_kernel
+  primary_journey: runtime_home
+  notes: Default runtime host, operator home, result-home loop, and composition control plane.
+
+- project_id: agentmesh
+  display_name: agentmesh
+  portfolio_layer: substrate_engine
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: service_registry
+  default_entrypoint: ../agentmesh/README.md
+  capability_refs:
+    - agentmesh.scheduling
+  primary_journey: orchestration_backplane
+  notes: Scheduling substrate that should stay behind the SharedBrain host surface.
+
+- project_id: MetaOS
+  display_name: MetaOS
+  portfolio_layer: substrate_engine
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: expert_workbench
+  default_entrypoint: ../MetaOS/README.md
+  capability_refs:
+    - metaos.cognitive_protocols
+  primary_journey: orchestration_backplane
+  notes: Cross-process and cognitive protocol engine; integrate through controlled adapters.
+
+- project_id: eCOS
+  display_name: eCOS
+  portfolio_layer: substrate_engine
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: expert_workbench
+  default_entrypoint: ../eCOS/README.md
+  capability_refs:
+    - ecos.execution_methods
+  primary_journey: orchestration_backplane
+  notes: External cognition and execution-method infrastructure; not a SharedBrain-owned kernel.
+
+- project_id: minerva
+  display_name: Minerva
+  portfolio_layer: knowledge_reasoning
+  integration_posture: governed_external
+  maturity_stage: managed
+  default_surface: runtime_console
+  default_entrypoint: ../minerva/README.md
+  capability_refs:
+    - minerva.research
+  primary_journey: flagship_research
+  notes: Deep-research engine that should anchor the flagship research journey.
+
+- project_id: sophia
+  display_name: Sophia
+  portfolio_layer: knowledge_reasoning
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: expert_workbench
+  default_entrypoint: ../sophia/README.md
+  capability_refs:
+    - sophia.symbolic_reasoning
+  primary_journey: flagship_research
+  notes: Symbolic paradigm engine backing Minerva and later research-result loops.
+
+- project_id: kronos
+  display_name: Kronos
+  portfolio_layer: knowledge_reasoning
+  integration_posture: governed_external
+  maturity_stage: managed
+  default_surface: runtime_console
+  default_entrypoint: ../kronos/README.md
+  capability_refs:
+    - kronos.ingestion
+  primary_journey: flagship_research
+  notes: Knowledge-ingestion pipeline that turns external sources into structured portfolio inputs.
+
+- project_id: SSOT
+  display_name: SSOT
+  portfolio_layer: knowledge_reasoning
+  integration_posture: governed_external
+  maturity_stage: managed
+  default_surface: runtime_console
+  default_entrypoint: ../SSOT/README.md
+  capability_refs:
+    - ssot.truth_source
+  primary_journey: flagship_research
+  notes: Canonical truth source for structured facts, validated relationships, and domain state.
+
+- project_id: agora
+  display_name: Agora
+  portfolio_layer: tooling_protocol
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: service_registry
+  default_entrypoint: ../agora/README.md
+  capability_refs:
+    - agora.service_convergence
+  primary_journey: protocol_ingress
+  notes: Service convergence and MCP/A2A ingress hub for external capability routing.
+
+- project_id: gateway
+  display_name: gateway
+  portfolio_layer: tooling_protocol
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: service_registry
+  default_entrypoint: ../gateway/README.md
+  capability_refs:
+    - gateway.ingress_routing
+  primary_journey: protocol_ingress
+  notes: Frontend ingress and wrapper layer that should stay explicit at the protocol boundary.
+
+- project_id: bos-skill-cli
+  display_name: bos-skill-cli
+  portfolio_layer: tooling_protocol
+  integration_posture: external_visible_only
+  maturity_stage: integrated
+  default_surface: builder_console
+  default_entrypoint: ../bos-skill-cli/README.md
+  capability_refs:
+    - bos-skill-cli.skill_packaging
+  primary_journey: builder_growth
+  notes: Builder packaging surface for growing SharedBrain without turning the runtime host into a skill manager.
