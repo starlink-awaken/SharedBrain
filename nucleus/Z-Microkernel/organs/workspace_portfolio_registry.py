@@ -60,7 +60,7 @@ class WorkspacePortfolioRegistry:
 
     def resolve_entrypoint(self, project_id: str) -> Path:
         project = self.get_project(project_id)
-        return self._workspace_root / project.default_entrypoint
+        return self._resolve_workspace_entrypoint(project.default_entrypoint)
 
     def _discover_workspace_root(self) -> Path:
         if PROJECT_ROOT.parent.name in {".worktrees", "worktrees"}:
@@ -93,7 +93,9 @@ class WorkspacePortfolioRegistry:
                 primary_journey=str(raw_project["primary_journey"]),
                 notes=str(raw_project["notes"]),
             )
-            entrypoint_path = self._workspace_root / card.default_entrypoint
+            if card.project_id in projects:
+                raise ValueError(f"Duplicate workspace project_id: {card.project_id}")
+            entrypoint_path = self._resolve_workspace_entrypoint(card.default_entrypoint)
             if not entrypoint_path.exists():
                 raise ValueError(
                     f"Workspace entrypoint for project {card.project_id} does not exist: "
@@ -102,6 +104,21 @@ class WorkspacePortfolioRegistry:
             projects[card.project_id] = card
 
         return projects
+
+    def _resolve_workspace_entrypoint(self, raw_entrypoint: str) -> Path:
+        entrypoint = Path(raw_entrypoint)
+        if entrypoint.is_absolute():
+            raise ValueError(f"Workspace entrypoint must stay within workspace root: {raw_entrypoint}")
+
+        workspace_root = self._workspace_root.resolve()
+        resolved = (workspace_root / entrypoint).resolve()
+        try:
+            resolved.relative_to(workspace_root)
+        except ValueError as exc:
+            raise ValueError(
+                f"Workspace entrypoint must stay within workspace root: {raw_entrypoint}"
+            ) from exc
+        return resolved
 
     def _load_capability_ids(self) -> set[str]:
         raw_capabilities = yaml.safe_load(self._capability_map_path.read_text(encoding="utf-8")) or []

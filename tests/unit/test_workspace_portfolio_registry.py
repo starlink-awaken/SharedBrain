@@ -83,6 +83,10 @@ def _workspace_root_for_tests() -> Path:
     return PROJECT_ROOT.parent
 
 
+def _write_yaml(path: Path, content: object) -> None:
+    path.write_text(yaml.safe_dump(content, sort_keys=False), encoding="utf-8")
+
+
 def test_workspace_portfolio_registry_reuses_existing_capability_map_ssot() -> None:
     assert CAPABILITY_MAP_PATH.exists(), (
         "Expected existing capability map SSOT for workspace portfolio registry slice: "
@@ -237,3 +241,41 @@ def test_workspace_portfolio_registry_loader_exposes_immutable_capability_refs()
     with pytest.raises(AttributeError):
         project.capability_refs.append("bogus.capability")
     assert registry.get_project("SharedBrain").capability_refs == ("sharedbrain.runtime_kernel",)
+
+
+@pytest.mark.parametrize("bad_entrypoint", ["/etc/passwd", "../DigitalBrainOS/README.md"])
+def test_workspace_portfolio_registry_loader_rejects_entrypoints_outside_workspace_root(
+    tmp_path: Path, bad_entrypoint: str
+) -> None:
+    module = _load_registry_module()
+    entries = _load_yaml_list(PROJECT_REGISTRY_PATH)
+    bad_registry = tmp_path / "bad-project-registry.yaml"
+
+    bad_entry = dict(entries[0])
+    bad_entry["project_id"] = f"bad-{entries[0]['project_id']}"
+    bad_entry["default_entrypoint"] = bad_entrypoint
+    _write_yaml(bad_registry, [bad_entry])
+
+    with pytest.raises(ValueError, match="workspace root"):
+        module.WorkspacePortfolioRegistry(
+            project_registry_path=bad_registry,
+            capability_map_path=CAPABILITY_MAP_PATH,
+            workspace_root=_workspace_root_for_tests(),
+        )
+
+
+def test_workspace_portfolio_registry_loader_rejects_duplicate_project_ids(tmp_path: Path) -> None:
+    module = _load_registry_module()
+    entries = _load_yaml_list(PROJECT_REGISTRY_PATH)
+    duplicate_registry = tmp_path / "duplicate-project-registry.yaml"
+
+    duplicate_entry = dict(entries[1])
+    duplicate_entry["notes"] = "duplicate entry must fail fast"
+    _write_yaml(duplicate_registry, [entries[1], duplicate_entry])
+
+    with pytest.raises(ValueError, match="Duplicate workspace project_id"):
+        module.WorkspacePortfolioRegistry(
+            project_registry_path=duplicate_registry,
+            capability_map_path=CAPABILITY_MAP_PATH,
+            workspace_root=_workspace_root_for_tests(),
+        )
