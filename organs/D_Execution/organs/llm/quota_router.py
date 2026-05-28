@@ -60,10 +60,10 @@ class CodexBarCache:
             return dict(self._data)
 
     # Providers to query individually (some hang on 'all')
+    # Active providers only — pruned from 11 to 5 (we only use these)
     _KNOWN_PROVIDERS = [
         "deepseek", "openai", "anthropic", "gemini",
-        "openrouter", "codex", "claude", "cursor",
-        "copilot", "mistral", "perplexity",
+        "openrouter",
     ]
 
     def _fetch_unlocked(self) -> None:
@@ -78,7 +78,7 @@ class CodexBarCache:
             return
 
         merged: dict[str, dict] = {}
-        per_provider_timeout = 8  # seconds each
+        per_provider_timeout = 5  # seconds each (reduced from 8s — 5 providers × 5s = 25s max)
         failures: list[str] = []
 
         for prov in self._KNOWN_PROVIDERS:
