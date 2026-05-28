@@ -52,6 +52,44 @@ repos:
         files: '\.py$'
         exclude: '^(bin/devtools/migration/|nucleus/Z-Microkernel/organs/paths\.py)'
 
+      # 架构治理：反向依赖检查
+      - id: no-reverse-dep
+        name: 检查反向依赖（微内核→器官）
+        entry: bash scripts/governance/governance-check.sh
+        language: system
+        stages: [commit, push]
+        pass_filenames: false
+
+      - id: no-sys-path-insert
+        name: 检查 sys.path.insert
+        entry: bash -c '! grep -rn "sys.path.insert\|sys.path.append" bin/ --include="*.py" 2>/dev/null | grep .'
+        language: system
+        stages: [commit, push]
+        pass_filenames: false
+
+      - id: no-bare-except
+        name: "检查裸 except:"
+        entry: bash -c '! grep -rn "^except\s*:" bin/ nucleus/ organs/ --include="*.py" 2>/dev/null | grep -v ".venv" | grep .'
+        language: system
+        stages: [commit, push]
+        pass_filenames: false
+
+      # 格式检查：YAML 文件
+      - id: check-yaml
+        name: check yaml
+        entry: yamllint
+        language: system
+        files: '\.(yaml|yml)$'
+        stages: [commit, push]
+
+      # 格式检查：Markdown 文件
+      - id: markdownlint
+        name: check markdown
+        entry: markdownlint
+        language: system
+        files: '\.md$'
+        stages: [commit, push]
+
   # Python code quality
   - repo: https://github.com/psf/black
     rev: 24.1.1

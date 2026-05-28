@@ -126,6 +126,7 @@ select = [
     "UP",  # pyupgrade
     "BLE", # flake8-blind-except: ban bare `except Exception` (R1-D06)
     "TID251", # flake8-tidy-imports: banned API paths
+    "D100", # pydocstyle: public module must have docstring
 ]
 ignore = [
     "E501", # line too long (handled by formatter)
@@ -239,6 +240,8 @@ markers = [
     "e2e: marks tests as end-to-end tests",
     "ollama: marks tests that require a running Ollama instance (skip in CI by default)",
     "requires_daemon: marks tests that require a running B-OS daemon (skip in CI by default)",
+    "property_test: marks property-based tests (hypothesis)",
+    "timeout: marks tests with a timeout in seconds",
 ]
 
 [tool.coverage.run]
@@ -264,3 +267,10 @@ exclude_lines = [
 
 [tool.coverage.html]
 directory = "htmlcov"
+
+[tool.codeanalyze.layers]
+rules = [
+    {low = "organs", high = "nucleus/Z-Microkernel", description = "器官依赖微内核"},
+    {low = "nucleus/Z-Microkernel", high = "nucleus/Z-Core", description = "微内核依赖核心"},
+    {low = "nucleus/Z-Core", high = "nucleus/Z-Spore", description = "核心依赖基因组"},
+]
