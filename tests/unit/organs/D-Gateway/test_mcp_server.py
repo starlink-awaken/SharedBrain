@@ -18,7 +18,7 @@ Layer: L3
 
 import json
 from pathlib import Path
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -66,26 +66,131 @@ async def test_mcp_server_listing_tools(tmp_path: Path):
     assert any(t.name == "query_fact" for t in tools)
 
 @pytest.mark.asyncio
-async def test_mcp_server_tool_execution():
-    """Verify that calling an MCP tool routes correctly to URIRouter."""
+async def test_mcp_server_tool_execution_uses_registry_dispatch(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import organs.D_Gateway.organs.mcp_server as mcp_server
     from organs.D_Gateway.organs.mcp_server import BosMcpServer
+    from organs.D_Gateway.organs.mcp_tools import ToolContext
 
     server = BosMcpServer()
+    seen: dict[str, object] = {}
 
-    # Patch the global Router proxy object itself
-    with patch("nucleus.Z_Microkernel.mesh.routing.uri_router.Router.call_async",
-               new_callable=AsyncMock) as mock_router_call:
-        mock_router_call.return_value = {"status": "success", "data": "result"}
+    class FakeRegistry:
+        def get(self, name: str) -> object | None:
+            return object() if name == "query_fact" else None
 
-        # Call tool via MCP interface
-        result = await server.handle_tool_call("query_fact", {"query": "test"})
+        def dispatch(
+            self, method: str, params: dict[str, object], ctx: ToolContext
+        ) -> dict[str, object]:
+            seen["method"] = method
+            seen["params"] = params
+            seen["ctx"] = ctx
+            return {"status": "success", "data": "registry-result"}
 
-        # If it still fails, it means the import in mcp_server.py
-        # is getting the original object before the patch or the proxy is tricky.
-        # Let's try patching where it's imported.
-        if result.get("status") == "error":
-             with patch("organs.D_Gateway.organs.mcp_server.Router.call_async", new_callable=AsyncMock) as mock_inner:
-                 mock_inner.return_value = {"status": "success"}
-                 result = await server.handle_tool_call("query_fact", {"query": "test"})
+    monkeypatch.setattr(mcp_server, "build_default_registry", lambda: FakeRegistry())
+    router_call = AsyncMock(
+        side_effect=AssertionError("Router.call_async must not be used for registry hits")
+    )
+    monkeypatch.setattr(
+        "nucleus.Z_Microkernel.mesh.routing.uri_router.Router.call_async",
+        router_call,
+    )
 
-        assert result["status"] == "success"
+    result = await server.handle_tool_call("query_fact", {"query": "test"})
+
+    assert result == {"status": "success", "data": "registry-result"}
+    assert seen["method"] == "query_fact"
+    assert seen["params"] == {"query": "test"}
+    assert isinstance(seen["ctx"], ToolContext)
+    router_call.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_mcp_server_unknown_tool_returns_structured_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import organs.D_Gateway.organs.mcp_server as mcp_server
+    from organs.D_Gateway.organs.mcp_server import BosMcpServer
+
+    class EmptyRegistry:
+        def get(self, name: str) -> object | None:
+            return None
+
+    monkeypatch.setattr(mcp_server, "build_default_registry", lambda: EmptyRegistry())
+    router_call = AsyncMock(
+        side_effect=AssertionError(
+            "unknown tools must not fall back to Router.call_async"
+        )
+    )
+    monkeypatch.setattr(
+        "nucleus.Z_Microkernel.mesh.routing.uri_router.Router.call_async",
+        router_call,
+    )
+
+    result = await BosMcpServer().handle_tool_call("missing/tool", {})
+
+    assert result == {
+        "status": "error",
+        "code": "unknown_tool",
+        "message": "Unknown MCP tool: missing/tool",
+        "detail": {"tool": "missing/tool"},
+    }
+    router_call.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_mcp_server_param_error_returns_structured_invalid_params(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import organs.D_Gateway.organs.mcp_server as mcp_server
+    from organs.D_Gateway.organs.mcp_server import BosMcpServer
+    from organs.D_Gateway.organs.mcp_tools import _ParamError
+
+    class ParamErrorRegistry:
+        def get(self, name: str) -> object | None:
+            return object()
+
+        def dispatch(
+            self, method: str, params: dict[str, object], ctx: object
+        ) -> dict[str, object]:
+            raise _ParamError("Missing required parameter: 'query'")
+
+    monkeypatch.setattr(mcp_server, "build_default_registry", lambda: ParamErrorRegistry())
+
+    result = await BosMcpServer().handle_tool_call("query_fact", {})
+
+    assert result == {
+        "status": "error",
+        "code": "invalid_params",
+        "message": "Missing required parameter: 'query'",
+        "detail": {"tool": "query_fact"},
+    }
+
+
+@pytest.mark.asyncio
+async def test_mcp_server_runtime_failure_returns_structured_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import organs.D_Gateway.organs.mcp_server as mcp_server
+    from organs.D_Gateway.organs.mcp_server import BosMcpServer
+
+    class ExplodingRegistry:
+        def get(self, name: str) -> object | None:
+            return object()
+
+        def dispatch(
+            self, method: str, params: dict[str, object], ctx: object
+        ) -> dict[str, object]:
+            raise RuntimeError("boom")
+
+    monkeypatch.setattr(mcp_server, "build_default_registry", lambda: ExplodingRegistry())
+
+    result = await BosMcpServer().handle_tool_call("query_fact", {"query": "test"})
+
+    assert result == {
+        "status": "error",
+        "code": "tool_execution_failed",
+        "message": "MCP tool 'query_fact' failed",
+        "detail": {"tool": "query_fact", "error": "boom"},
+    }

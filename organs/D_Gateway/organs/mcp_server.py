@@ -14,16 +14,19 @@ from __future__ import annotations
 import json
 import logging
 import threading
-import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from typing import Any
 
 from nucleus.Z_Microkernel.facades import get_path_resolver
-from nucleus.Z_Microkernel.mesh.routing.uri_router import Router
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
 from organs.D_Gateway.organs import mcp_tools as _mcp_tools
-from organs.D_Gateway.organs.mcp_tools import _ParamError, build_default_registry
+from organs.D_Gateway.organs.mcp_tools import (
+    MCPToolRegistry,
+    ToolContext,
+    _ParamError,
+    build_default_registry,
+)
 from organs.D_Gateway.organs.mcp_transport import _MCPRequestHandler, _ThreadingHTTPServer
 
 _log = logging.getLogger(__name__)
@@ -57,6 +60,7 @@ class BosMcpServer(BaseMembrane):
         super().__init__(metadata_path="organs/D-Gateway/organs/mcp_server.py")
         # Use PathResolverFacade to resolve skill paths
         self._path_resolver = get_path_resolver()
+        self._registry: MCPToolRegistry | None = None
 
     async def list_tools(self) -> list[McpTool]:
         """
@@ -97,27 +101,65 @@ class BosMcpServer(BaseMembrane):
 
     async def handle_tool_call(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         """
-        处理 MCP 工具调用请求，转发至系统的 URIRouter。
+        处理 MCP 工具调用请求，转发至已注册的 MCP 工具处理器。
         """
         _log.info("🔌 [MCP-Server] Handling tool call: %s", name)
 
-        # 启发式路由：尝试寻找关联该工具名的 URI
-        # 在实际 Phase 3 中，我们会使用 URIRouter.find_by_concept
-
-        # 基础逻辑：假设工具名对应一个 bos:// 动作
-        # 这里为了演示和 TDD，我们直接尝试调用
-        # 真实场景需要更复杂的映射表
-
-        uri = f"bos://ext/tool/{name}" # 示例伪 URI
-
+        registry = self._get_registry()
+        if registry.get(name) is None:
+            return self._tool_error(
+                "unknown_tool",
+                f"Unknown MCP tool: {name}",
+                detail={"tool": name},
+            )
         try:
-            # 所有的工具调用必须经过安全审计 (SovereignShield)
-            # 这里通过 Router 调用会自动触发底层膜验证
-            result = await Router.call_async(uri, arguments)
-            return result
-        except Exception as e:  # noqa: BLE001
-            _log.error("❌ [MCP-Server] Tool call failed: %s", e)
-            return {"status": "error", "message": str(e)}
+            return registry.dispatch(name, arguments, self._build_tool_context())
+        except _ParamError as exc:
+            return self._tool_error(
+                "invalid_params",
+                str(exc),
+                detail={"tool": name},
+            )
+        except Exception as exc:  # noqa: BLE001
+            _log.error("❌ [MCP-Server] Tool call failed: %s", exc)
+            return self._tool_error(
+                "tool_execution_failed",
+                f"MCP tool '{name}' failed",
+                detail={"tool": name, "error": str(exc)},
+            )
+
+    def _get_registry(self) -> MCPToolRegistry:
+        if self._registry is None:
+            self._registry = build_default_registry()
+        return self._registry
+
+    def _build_tool_context(self) -> ToolContext:
+        handler_cls = _MCPRequestHandler
+        file_lock = getattr(handler_cls, "_file_lock", None)
+        if file_lock is None:
+            file_lock = threading.Lock()
+            handler_cls._file_lock = file_lock
+        return ToolContext(
+            data_dir=str(getattr(handler_cls, "DATA_DIR", "")),
+            start_time=float(getattr(handler_cls, "_start_time", 0.0)),
+            file_lock=file_lock,
+        )
+
+    @staticmethod
+    def _tool_error(
+        code: str,
+        message: str,
+        *,
+        detail: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        payload: dict[str, Any] = {
+            "status": "error",
+            "code": code,
+            "message": message,
+        }
+        if detail is not None:
+            payload["detail"] = detail
+        return payload
 
 
 def _get_synapse_link() -> object | None:
