@@ -83,6 +83,8 @@ Project cards and capability cards are intentionally separate:
 
 This keeps the family story readable without creating a second capability SSOT.
 
+`default_entrypoint` is a **workspace-root-relative** path contract. Consumers should resolve it from the Workspace root rather than from the registry file location or the current working directory inside a git worktree.
+
 ## 3. First-slice portfolio shape
 
 The first slice freezes five bounded portfolio layers:

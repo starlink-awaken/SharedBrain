@@ -4,7 +4,7 @@
   integration_posture: external_visible_only
   maturity_stage: blueprint
   default_surface: family_blueprint
-  default_entrypoint: ../DigitalBrainOS/README.md
+  default_entrypoint: DigitalBrainOS/README.md
   capability_refs: []
   primary_journey: family_narrative_handoff
   notes: Family umbrella, standards, interfaces, and long-range portfolio governance.
@@ -15,7 +15,7 @@
   integration_posture: owned
   maturity_stage: host
   default_surface: runtime_console
-  default_entrypoint: ./README.md
+  default_entrypoint: SharedBrain/README.md
   capability_refs:
     - sharedbrain.runtime_kernel
   primary_journey: runtime_home
@@ -27,7 +27,7 @@
   integration_posture: governed_external
   maturity_stage: integrated
   default_surface: service_registry
-  default_entrypoint: ../agentmesh/README.md
+  default_entrypoint: agentmesh/README.md
   capability_refs:
     - agentmesh.scheduling
   primary_journey: orchestration_backplane
@@ -39,7 +39,7 @@
   integration_posture: governed_external
   maturity_stage: integrated
   default_surface: expert_workbench
-  default_entrypoint: ../MetaOS/README.md
+  default_entrypoint: MetaOS/README.md
   capability_refs:
     - metaos.cognitive_protocols
   primary_journey: orchestration_backplane
@@ -51,7 +51,7 @@
   integration_posture: governed_external
   maturity_stage: integrated
   default_surface: expert_workbench
-  default_entrypoint: ../eCOS/README.md
+  default_entrypoint: eCOS/README.md
   capability_refs:
     - ecos.execution_methods
   primary_journey: orchestration_backplane
@@ -63,7 +63,7 @@
   integration_posture: governed_external
   maturity_stage: managed
   default_surface: runtime_console
-  default_entrypoint: ../minerva/README.md
+  default_entrypoint: minerva/README.md
   capability_refs:
     - minerva.research
   primary_journey: flagship_research
@@ -75,7 +75,7 @@
   integration_posture: governed_external
   maturity_stage: integrated
   default_surface: expert_workbench
-  default_entrypoint: ../sophia/README.md
+  default_entrypoint: sophia/README.md
   capability_refs:
     - sophia.symbolic_reasoning
   primary_journey: flagship_research
@@ -87,7 +87,7 @@
   integration_posture: governed_external
   maturity_stage: managed
   default_surface: runtime_console
-  default_entrypoint: ../kronos/README.md
+  default_entrypoint: kronos/README.md
   capability_refs:
     - kronos.ingestion
   primary_journey: flagship_research
@@ -99,7 +99,7 @@
   integration_posture: governed_external
   maturity_stage: managed
   default_surface: runtime_console
-  default_entrypoint: ../SSOT/README.md
+  default_entrypoint: SSOT/README.md
   capability_refs:
     - ssot.truth_source
   primary_journey: flagship_research
@@ -111,7 +111,7 @@
   integration_posture: governed_external
   maturity_stage: integrated
   default_surface: service_registry
-  default_entrypoint: ../agora/README.md
+  default_entrypoint: agora/README.md
   capability_refs:
     - agora.service_convergence
   primary_journey: protocol_ingress
@@ -123,7 +123,7 @@
   integration_posture: governed_external
   maturity_stage: integrated
   default_surface: service_registry
-  default_entrypoint: ../gateway/README.md
+  default_entrypoint: gateway/README.md
   capability_refs:
     - gateway.ingress_routing
   primary_journey: protocol_ingress
@@ -135,7 +135,7 @@
   integration_posture: external_visible_only
   maturity_stage: integrated
   default_surface: builder_console
-  default_entrypoint: ../bos-skill-cli/README.md
+  default_entrypoint: bos-skill-cli/README.md
   capability_refs:
     - bos-skill-cli.skill_packaging
   primary_journey: builder_growth

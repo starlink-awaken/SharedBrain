@@ -77,6 +77,12 @@ def _load_yaml_list(path: Path) -> list[dict[str, object]]:
     return content
 
 
+def _workspace_root_for_tests() -> Path:
+    if PROJECT_ROOT.parent.name in {".worktrees", "worktrees"}:
+        return PROJECT_ROOT.parents[2]
+    return PROJECT_ROOT.parent
+
+
 def test_workspace_portfolio_registry_reuses_existing_capability_map_ssot() -> None:
     assert CAPABILITY_MAP_PATH.exists(), (
         "Expected existing capability map SSOT for workspace portfolio registry slice: "
@@ -132,6 +138,18 @@ def test_project_registry_capability_refs_resolve_against_existing_capability_ma
         capability_refs = entry["capability_refs"]
         assert isinstance(capability_refs, list)
         assert {str(item) for item in capability_refs} <= capability_ids
+
+
+def test_project_registry_default_entrypoints_resolve_from_workspace_root() -> None:
+    entries = _load_yaml_list(PROJECT_REGISTRY_PATH)
+    workspace_root = _workspace_root_for_tests()
+
+    for entry in entries:
+        resolved = workspace_root / str(entry["default_entrypoint"])
+        assert resolved.exists(), (
+            "Project default_entrypoint must resolve from workspace root: "
+            f"{entry['project_id']} -> {entry['default_entrypoint']}"
+        )
 
 
 def test_project_registry_companion_and_routers_expose_new_assets() -> None:
@@ -197,3 +215,25 @@ def test_workspace_portfolio_registry_loader_rejects_unknown_project_ids() -> No
 
     with pytest.raises(KeyError, match="Unknown workspace project"):
         registry.get_project("unknown-project")
+
+
+def test_workspace_portfolio_registry_loader_resolves_entrypoints_against_workspace_root() -> None:
+    module = _load_registry_module()
+
+    registry = module.WorkspacePortfolioRegistry()
+    resolved = registry.resolve_entrypoint("DigitalBrainOS")
+
+    assert resolved.exists()
+    assert resolved.name == "README.md"
+
+
+def test_workspace_portfolio_registry_loader_exposes_immutable_capability_refs() -> None:
+    module = _load_registry_module()
+
+    registry = module.WorkspacePortfolioRegistry()
+    project = registry.get_project("SharedBrain")
+
+    assert isinstance(project.capability_refs, tuple)
+    with pytest.raises(AttributeError):
+        project.capability_refs.append("bogus.capability")
+    assert registry.get_project("SharedBrain").capability_refs == ("sharedbrain.runtime_kernel",)

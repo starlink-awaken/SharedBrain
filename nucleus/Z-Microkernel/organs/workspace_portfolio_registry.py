@@ -32,7 +32,7 @@ class WorkspaceProjectCard:
     maturity_stage: str
     default_surface: str
     default_entrypoint: str
-    capability_refs: list[str]
+    capability_refs: tuple[str, ...]
     primary_journey: str
     notes: str
 
@@ -42,9 +42,11 @@ class WorkspacePortfolioRegistry:
         self,
         project_registry_path: Path = DEFAULT_PROJECT_REGISTRY_PATH,
         capability_map_path: Path = DEFAULT_CAPABILITY_MAP_PATH,
+        workspace_root: Path | None = None,
     ) -> None:
         self._project_registry_path = Path(project_registry_path)
         self._capability_map_path = Path(capability_map_path)
+        self._workspace_root = Path(workspace_root) if workspace_root else self._discover_workspace_root()
         self._projects = self._load_projects()
 
     def list_projects(self) -> list[WorkspaceProjectCard]:
@@ -55,6 +57,15 @@ class WorkspacePortfolioRegistry:
             return self._projects[project_id]
         except KeyError as exc:
             raise KeyError(f"Unknown workspace project: {project_id}") from exc
+
+    def resolve_entrypoint(self, project_id: str) -> Path:
+        project = self.get_project(project_id)
+        return self._workspace_root / project.default_entrypoint
+
+    def _discover_workspace_root(self) -> Path:
+        if PROJECT_ROOT.parent.name in {".worktrees", "worktrees"}:
+            return PROJECT_ROOT.parents[2]
+        return PROJECT_ROOT.parent
 
     def _load_projects(self) -> dict[str, WorkspaceProjectCard]:
         capability_ids = self._load_capability_ids()
@@ -78,10 +89,16 @@ class WorkspacePortfolioRegistry:
                 maturity_stage=str(raw_project["maturity_stage"]),
                 default_surface=str(raw_project["default_surface"]),
                 default_entrypoint=str(raw_project["default_entrypoint"]),
-                capability_refs=capability_refs,
+                capability_refs=tuple(capability_refs),
                 primary_journey=str(raw_project["primary_journey"]),
                 notes=str(raw_project["notes"]),
             )
+            entrypoint_path = self._workspace_root / card.default_entrypoint
+            if not entrypoint_path.exists():
+                raise ValueError(
+                    f"Workspace entrypoint for project {card.project_id} does not exist: "
+                    f"{card.default_entrypoint}"
+                )
             projects[card.project_id] = card
 
         return projects
