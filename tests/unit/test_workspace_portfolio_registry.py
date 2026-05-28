@@ -58,6 +58,8 @@ ALLOWED_MATURITY_STAGES = {
 REQUIRED_PROJECTS = {
     "DigitalBrainOS",
     "SharedBrain",
+    "KOS",
+    "Forge",
     "agentmesh",
     "MetaOS",
     "eCOS",
@@ -65,7 +67,7 @@ REQUIRED_PROJECTS = {
     "sophia",
     "kronos",
     "SSOT",
-    "agora",
+    "Agora",
     "gateway",
     "bos-skill-cli",
 }
@@ -142,6 +144,17 @@ def test_project_registry_capability_refs_resolve_against_existing_capability_ma
         capability_refs = entry["capability_refs"]
         assert isinstance(capability_refs, list)
         assert {str(item) for item in capability_refs} <= capability_ids
+
+
+def test_capability_map_projects_resolve_to_exactly_one_project_card() -> None:
+    project_entries = _load_yaml_list(PROJECT_REGISTRY_PATH)
+    capability_entries = _load_yaml_list(CAPABILITY_MAP_PATH)
+
+    project_ids = [str(entry["project_id"]) for entry in project_entries]
+    capability_projects = {str(entry["project"]) for entry in capability_entries}
+
+    assert len(project_ids) == len(set(project_ids))
+    assert capability_projects <= set(project_ids)
 
 
 def test_project_registry_default_entrypoints_resolve_from_workspace_root() -> None:

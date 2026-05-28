@@ -21,6 +21,18 @@
   primary_journey: runtime_home
   notes: Default runtime host, operator home, result-home loop, and composition control plane.
 
+- project_id: KOS
+  display_name: KOS
+  portfolio_layer: knowledge_reasoning
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: runtime_console
+  default_entrypoint: kos/README.md
+  capability_refs:
+    - kos.semantic_retrieval
+  primary_journey: flagship_research
+  notes: Knowledge substrate and retrieval backplane that should remain external while feeding the flagship research journey.
+
 - project_id: agentmesh
   display_name: agentmesh
   portfolio_layer: substrate_engine
@@ -105,7 +117,7 @@
   primary_journey: flagship_research
   notes: Canonical truth source for structured facts, validated relationships, and domain state.
 
-- project_id: agora
+- project_id: Agora
   display_name: Agora
   portfolio_layer: tooling_protocol
   integration_posture: governed_external
@@ -116,6 +128,18 @@
     - agora.service_convergence
   primary_journey: protocol_ingress
   notes: Service convergence and MCP/A2A ingress hub for external capability routing.
+
+- project_id: Forge
+  display_name: Forge
+  portfolio_layer: tooling_protocol
+  integration_posture: governed_external
+  maturity_stage: integrated
+  default_surface: builder_console
+  default_entrypoint: Forge/README.md
+  capability_refs:
+    - forge.tool_forge
+  primary_journey: builder_growth
+  notes: Tool and asset registry surface that supports builder workflows without becoming SharedBrain-owned runtime truth.
 
 - project_id: gateway
   display_name: gateway
