@@ -52,6 +52,11 @@ Follow the canonical onboarding guide: [`QUICKSTART.md`](./QUICKSTART.md)
 This repository root explains what SharedBrain is and why the family default path lands here.
 The shortest first-success command chain belongs in `QUICKSTART.md`.
 
+When you need the official big-picture explanation, start with
+[Unified product architecture and core journeys](./docs/00-overview/product-architecture-overview.md).
+Use [Runtime core vs growth surfaces](./docs/00-overview/runtime-core-vs-growth-surfaces.md)
+when deciding whether a capability belongs to the default runtime path or an opt-in growth surface.
+
 Canonical runtime-home anchor: `bin/bos doctor` -> `bin/bos task submit --intent "<goal>"` -> `bin/bos results show <task_id>` -> `bin/bos pulse --follow`
 
 > Runtime truth note: historical surfaces such as `bin/bos vision` remain compatibility-oriented and are not the primary runtime journey.
@@ -59,6 +64,8 @@ Canonical runtime-home anchor: `bin/bos doctor` -> `bin/bos task submit --intent
 ## 📜 Documentation
 -   Human docs hub: [docs/README.md](./docs/README.md)
 -   Machine docs router: [docs/AGENTS.md](./docs/AGENTS.md)
+-   Unified product architecture and core journeys: [docs/00-overview/product-architecture-overview.md](./docs/00-overview/product-architecture-overview.md)
+-   Runtime core vs growth surfaces: [docs/00-overview/runtime-core-vs-growth-surfaces.md](./docs/00-overview/runtime-core-vs-growth-surfaces.md)
 -   Product architecture baseline: [PRODUCT_ARCHITECTURE.md](./PRODUCT_ARCHITECTURE.md)
 -   Active debt tracker (SSOT): [docs/25-implementation/milestones/tech-debt-tracker.md](./docs/25-implementation/milestones/tech-debt-tracker.md)
 -   当前主线实施项目（治理/路线图入口，非 operator 主路径）: [docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md](./docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md)

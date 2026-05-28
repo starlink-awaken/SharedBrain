@@ -27,6 +27,8 @@ Root navigation only. Detailed rules live in each directory's `AGENTS.md` and `d
 | Roles | `config/roles/` |
 | Plugins | `config/plugins/` |
 | MCP Server | `organs/D-Gateway/mcp_server/` |
+| Unified product architecture / core journeys | `docs/00-overview/product-architecture-overview.md` |
+| Runtime core vs growth surfaces | `docs/00-overview/runtime-core-vs-growth-surfaces.md` |
 | Architecture deep-dive | `docs/20-architecture/` |
 | System constitution | `docs/archive/root_cleanup_20260428/SOUL.md` |
 | **🆕 Phase 4 Components** | |
@@ -168,10 +170,12 @@ Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>"
 
 ## 📚 文档位置
 
-- Quick start: `docs/00-overview/02-quick-start.md`
-- Architecture: `docs/20-architecture/`, `docs/50-reference/53-architecture-simplified.md`
-- User guides: `docs/30-user-guides/`
-- Operations: `docs/40-operations/`
+- Quick start: `QUICKSTART.md`
+- Unified product architecture / core journeys: `docs/00-overview/product-architecture-overview.md`
+- Runtime boundary companion: `docs/00-overview/runtime-core-vs-growth-surfaces.md`
+- Architecture deep dive: `docs/20-architecture/`, `docs/50-reference/53-architecture-simplified.md`
+- User guides: `docs/01-users/`
+- Operations: `docs/03-operations/README.md`
 - API reference: `docs/60-api/`
 - ADR decisions: `docs/90-internal/governance/adr/`
 - Tech debt: `docs/25-implementation/milestones/tech-debt-tracker.md`

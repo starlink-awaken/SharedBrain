@@ -19,8 +19,9 @@ Tags:
 
 Canonical onboarding starts at [仓库根目录 QUICKSTART.md](../../QUICKSTART.md).
 
-This page is the user-docs router after that handoff.  
-It focuses on onboarding, concepts, guides, tutorials, and FAQ for user-facing continuation without re-explaining the repo-root positioning.
+If you need the official big-picture explanation first, read
+[统一产品架构与核心旅程](../00-overview/product-architecture-overview.md).
+本页继续用户任务路径，不是重复产品总览。
 
 ## 🗺️ 位置与职责
 
@@ -36,7 +37,7 @@ It focuses on onboarding, concepts, guides, tutorials, and FAQ for user-facing c
 
 | Topic | Canonical route | Supporting route | Historical / process route |
 |---|---|---|---|
-| Product | this page + [02-core-concepts/comprehensive-product-solution.md](02-core-concepts/comprehensive-product-solution.md) | [../../QUICKSTART.md](../../QUICKSTART.md) | `docs/99-internal/`, `docs/archive/` |
+| Product | [../00-overview/product-architecture-overview.md](../00-overview/product-architecture-overview.md) | [../../QUICKSTART.md](../../QUICKSTART.md) | `docs/99-internal/`, `docs/archive/` |
 | Architecture | [../20-architecture/README.md](../20-architecture/README.md) | [../../ARCHITECTURE.md](../../ARCHITECTURE.md) | `docs/archive/`, `docs/99-internal/` |
 | Operations | [../03-operations/README.md](../03-operations/README.md) | [../03-operations/runbook.md](../03-operations/runbook.md) | `docs/40-operations/` |
 | FAQ | [04-faq/faq.md](04-faq/faq.md) | [04-faq/glossary.md](04-faq/glossary.md) | `docs/beta/`, `docs/archive/` |
@@ -64,14 +65,15 @@ For governance truth and release evidence, route directly to [../04-releases/REA
 
 1. [01-getting-started/02-quick-start.md](01-getting-started/02-quick-start.md)
 2. [01-getting-started/03-first-task.md](01-getting-started/03-first-task.md)
-3. [02-core-concepts/comprehensive-product-solution.md](02-core-concepts/comprehensive-product-solution.md)
-4. [Product Capability Map](02-core-concepts/product-capability-map.md)
-5. [User Journeys and Stories](03-tutorials/user-journeys-and-stories.md)
-6. [03-guides/comprehensive-user-guide.md](03-guides/comprehensive-user-guide.md)
-7. [03-guides/cli-guide.md](03-guides/cli-guide.md)
-8. [03-guides/role-ecosystem-packaging.md](03-guides/role-ecosystem-packaging.md)
-9. [03-guides/canonical-routing-table.md](03-guides/canonical-routing-table.md)
-10. [02-user-manual/user-manual.md](02-user-manual/user-manual.md)
+3. [统一产品架构与核心旅程](../00-overview/product-architecture-overview.md)
+4. [02-core-concepts/comprehensive-product-solution.md](02-core-concepts/comprehensive-product-solution.md)
+5. [Product Capability Map](02-core-concepts/product-capability-map.md)
+6. [User Journeys and Stories](03-tutorials/user-journeys-and-stories.md)
+7. [03-guides/comprehensive-user-guide.md](03-guides/comprehensive-user-guide.md)
+8. [03-guides/cli-guide.md](03-guides/cli-guide.md)
+9. [03-guides/role-ecosystem-packaging.md](03-guides/role-ecosystem-packaging.md)
+10. [03-guides/canonical-routing-table.md](03-guides/canonical-routing-table.md)
+11. [02-user-manual/user-manual.md](02-user-manual/user-manual.md)
 
 ## Sections
 
