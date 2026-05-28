@@ -18,8 +18,10 @@ Authority: docs/AGENTS.md
 # status: active
 # ---
 
+from importlib import import_module
 from pathlib import Path
 
+import pytest
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -152,8 +154,46 @@ def test_project_registry_companion_and_routers_expose_new_assets() -> None:
     assert "20260528-workspace-portfolio-registry.yaml" in active_program
 
 
-def test_workspace_portfolio_registry_loader_module_is_planned_but_not_implemented_yet() -> None:
-    assert LOADER_MODULE_PATH.exists(), (
-        "Missing planned workspace portfolio registry loader module: "
-        "nucleus/Z-Microkernel/organs/workspace_portfolio_registry.py"
-    )
+def _load_registry_module():
+    return import_module("nucleus.Z_Microkernel.organs.workspace_portfolio_registry")
+
+
+def test_workspace_portfolio_registry_loader_loads_project_cards_from_ssot() -> None:
+    module = _load_registry_module()
+
+    registry = module.WorkspacePortfolioRegistry()
+    projects = registry.list_projects()
+    expected_entries = _load_yaml_list(PROJECT_REGISTRY_PATH)
+
+    assert LOADER_MODULE_PATH.exists()
+    assert {project.project_id for project in projects} == {
+        str(entry["project_id"]) for entry in expected_entries
+    }
+
+
+def test_workspace_portfolio_registry_loader_returns_typed_sharedbrain_card() -> None:
+    module = _load_registry_module()
+
+    registry = module.WorkspacePortfolioRegistry()
+    project = registry.get_project("SharedBrain")
+
+    assert isinstance(project, module.WorkspaceProjectCard)
+    assert project.default_surface == "runtime_console"
+
+
+def test_workspace_portfolio_registry_loader_preserves_sharedbrain_capability_refs() -> None:
+    module = _load_registry_module()
+
+    registry = module.WorkspacePortfolioRegistry()
+    project = registry.get_project("SharedBrain")
+
+    assert "sharedbrain.runtime_kernel" in project.capability_refs
+
+
+def test_workspace_portfolio_registry_loader_rejects_unknown_project_ids() -> None:
+    module = _load_registry_module()
+
+    registry = module.WorkspacePortfolioRegistry()
+
+    with pytest.raises(KeyError, match="Unknown workspace project"):
+        registry.get_project("unknown-project")
