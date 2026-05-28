@@ -38,7 +38,6 @@ Quick executor — fast-start mode that bypasses full daemon startup.
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HeadlessExecution)}
 # 功能 ⊢ {Exec_Quick, Classify_Intent, Route_Local, Complete_In_5s}
 # =============================================================================
-import importlib
 import logging
 import os
 import sys
@@ -47,6 +46,8 @@ import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
+
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 from pathlib import Path
 from typing import Any
 
@@ -58,13 +59,8 @@ _log = logging.getLogger(__name__)
 
 
 def _create_intent_classifier() -> Any | None:
-    """Resolve the optional execution-domain intent classifier lazily."""
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.intent_classifier")
-    except ImportError:
-        return None
-
-    classifier_cls = getattr(module, "IntentClassifier", None)
+    """Resolve the optional execution-domain intent classifier via DomainRegistry."""
+    classifier_cls = DomainRegistry.get_symbol("IntentClassifier")
     if classifier_cls is None:
         return None
     return classifier_cls(llm_enhance=False)

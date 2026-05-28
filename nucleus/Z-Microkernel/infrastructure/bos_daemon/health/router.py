@@ -28,6 +28,8 @@ from typing import Any
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
+
 
 def _api() -> object:
     """Lazy import to avoid circular import with api.py."""
@@ -536,10 +538,9 @@ async def immunity_threat_scores(top: int = 5) -> dict[str, Any]:
     """
     top = min(max(top, 1), 50)
     try:
-        import importlib
-
-        _tr_module = importlib.import_module("organs.D_Immunity.organs.threat_response")
-        _handler_cls = _tr_module.ThreatResponseHandler
+        _handler_cls = DomainRegistry.get_symbol("ThreatResponseHandler")
+        if _handler_cls is None:
+            return {"status": "error", "message": "ThreatResponseHandler not registered"}
         handler = _handler_cls.get_instance()
         sources = handler.top_threat_sources(n=top)
         return {"status": "ok", "top": top, "sources": sources}

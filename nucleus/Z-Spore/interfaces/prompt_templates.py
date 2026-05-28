@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: interface
@@ -12,6 +10,8 @@ Summary: 'Versioned prompt template registry with A/B support and 3 built-in tem
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,7 +20,6 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PromptTemplateRegistry)}
 # 功能 ⊢ {Register_Template, Get_Template, Render_Template, List_Templates}
 # =============================================================================
-
 import logging
 import re
 from dataclasses import dataclass, field

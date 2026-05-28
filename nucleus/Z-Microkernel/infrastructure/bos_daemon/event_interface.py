@@ -25,16 +25,17 @@ Layer: L3
 # ---
 """EventEmitter Protocol — clean interface for Z-Microkernel ↔ D-Execution event boundary.
 
-Decouples Z-Microkernel from the concrete ``organs.D_Execution.organs.engine.event_bus``
-implementation.  Any object satisfying this Protocol can be injected without
-importing from the D-Execution layer at module load time.
+Resolves the EventBus implementation via DomainRegistry.
+D-Execution organ must register at startup:
+  DomainRegistry.register_symbol("EventBus", EventBus)
 
 ARCH-01: Provides the abstraction layer that keeps Z-Microkernel self-contained.
 """
 
 
-import importlib
 from typing import Any, Protocol, runtime_checkable
+
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 
 
 @runtime_checkable
@@ -58,16 +59,12 @@ class EventEmitter(Protocol):
 
 
 def _load_event_bus_class() -> type | None:  # noqa: PLC0415
-    """Lazy-load the concrete EventBus class from D-Execution (single crossing point).
+    """Lazy-load the concrete EventBus class via DomainRegistry (single crossing point).
 
     Keeps the Z-Microkernel ↔ D-Execution boundary explicit: only this function
-    contains the upward import; all call-sites use this helper instead of
+    contains the upward lookup; all call-sites use this helper instead of
     inlining the import.
 
-    Returns ``None`` when the D-Execution organ is not installed/importable.
+    Returns ``None`` when the D-Execution organ has not registered.
     """
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.engine.event_bus")
-        return module.EventBus
-    except ImportError:
-        return None
+    return DomainRegistry.get_symbol("EventBus")

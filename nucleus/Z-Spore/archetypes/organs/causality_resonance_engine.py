@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Prime'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
+
+Summary: 'Authority chain verification and event ripple emission for B-OS physical writes'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,26 +31,19 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Prime'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] CAUSALITY_KERNEL_PRIMITIVE"
-Summary: 'Authority chain verification and event ripple emission for B-OS physical writes'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🌀 因果共振引擎 (Causality Resonance Engine)
 # 职责:
 #   1. verify_authority_chain(path) — 校验文件 frontmatter 的 Authority 溯源链是否合法。
 #   2. emit_ripple(path, event)     — 将一次物理写操作广播为系统事件，写入事件日志。
 # 层级: L3 (微内核原语)，仅供 SyscallGateway / CapabilityMesh / WorkerOrchestrator 调用。
-
-
 import json
 import logging
 import sqlite3

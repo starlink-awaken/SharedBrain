@@ -25,16 +25,19 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # =============================================================================
 
 
-import importlib
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 
 
 def __getattr__(name: str) -> object:
     if name == "ConflictArbitrator":
-        try:
-            module = importlib.import_module("organs.D_Execution.organs.arbitrator")
-            return module.ConflictArbitrator
-        except ImportError:
-            raise AttributeError(f"{name} requires organs.D_Execution (not installed)") from None
+        # 通过 DomainRegistry 查找，而非直接 import organs
+        symbol = DomainRegistry.get_symbol("ConflictArbitrator")
+        if symbol is not None:
+            return symbol
+        raise AttributeError(
+            "ConflictArbitrator requires D-Execution to register it via "
+            "DomainRegistry.register_symbol('ConflictArbitrator', ...)"
+        ) from None
     raise AttributeError(name)
 
 

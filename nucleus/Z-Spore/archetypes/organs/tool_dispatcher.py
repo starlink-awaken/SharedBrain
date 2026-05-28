@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Interface
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Gemini-CLI'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] DISPATCHER_INTERFACE_ONLY"
+
+Summary: 'IToolDispatcher ABC and proxy for Synapse tool invocation with EU audit logging'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Interface
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Gemini-CLI'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] DISPATCHER_INTERFACE_ONLY"
-Summary: 'IToolDispatcher ABC and proxy for Synapse tool invocation with EU audit logging'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # ⚙️ 工具分发器接口 (Tool Dispatcher Interface)
 # 职责: 负责物理突触工具（Synapses）的精准调用与 EU 计费审计。
-
 import importlib
 import logging
 import uuid

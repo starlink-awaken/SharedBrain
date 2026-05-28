@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Interface
@@ -17,6 +15,8 @@ Tags:
   - bootstrap
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -25,9 +25,6 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, ExternalOnboarding)}
 # 功能 ⊢ {External_Onboarding, Init_External, Validate_Onboarding}
 # =============================================================================
-
-
-
 from dataclasses import asdict, dataclass, field
 from typing import Any
 

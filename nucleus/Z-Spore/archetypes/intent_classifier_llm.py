@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Archetype
@@ -12,6 +10,8 @@ Summary: 'Hybrid intent classifier using rules for SIMPLE cases and LLM for COMP
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,9 +20,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IntentClassifierLlm)}
 # 功能 ⊢ {Intent_Classifier, Classifier_Llm, Llm_Init}
 # =============================================================================
-
-
-
 import logging
 from dataclasses import dataclass
 from enum import Enum, auto

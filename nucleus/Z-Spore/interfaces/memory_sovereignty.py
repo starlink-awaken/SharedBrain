@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Interface
@@ -15,6 +13,8 @@ Tags:
 Authority: nucleus/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -23,9 +23,6 @@ Authority: nucleus/AGENTS.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, MemorySovereignty)}
 # 功能 ⊢ {Memory_Sovereignty, Init_Memory, Validate_Sovereignty}
 # =============================================================================
-
-
-
 from dataclasses import dataclass, field
 from typing import Any
 

@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Infrastructure
@@ -11,6 +9,8 @@ Layer: L0-L2
 Summary: 'ILS archetype shared enums, DTOs, and errors.'
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,9 +19,6 @@ Summary: 'ILS archetype shared enums, DTOs, and errors.'
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IlsTypes)}
 # 功能 ⊢ {Ils_Types, Init_Ils, Validate_Types}
 # =============================================================================
-
-
-
 import time
 from dataclasses import dataclass, field
 from enum import StrEnum

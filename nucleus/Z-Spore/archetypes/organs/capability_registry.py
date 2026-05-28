@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Gemini-CLI'
+
+Authority: AGENTS.md
+
+Layer: L2
+
+Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
+
+Summary: 'B-OS capability registration, heartbeat tracking, task routing, and pub/sub mesh'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Gemini-CLI'
-Authority: AGENTS.md
-Layer: L2
-Constraint: "[!!] DYNAMIC_CAPABILITY_MESH"
-Summary: 'B-OS capability registration, heartbeat tracking, task routing, and pub/sub mesh'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🌐 能力注册中心与任务路由 (Capability Registry & Mesh)
 # 职责: 执行《分布式 Agent 注册与动态任务分发协议 v1.0》的注册、心跳、撮合与发布订阅。
-
 import collections
 import fnmatch
 import json

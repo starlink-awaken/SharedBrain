@@ -31,15 +31,14 @@ import uuid
 from collections.abc import Callable
 from typing import Any, Literal, Protocol, cast
 
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
+
 # ── SLO recording (TD-015) ────────────────────────────────────────────────────
 
 
 def _get_slo_recorder() -> Any:
-    """Lazy singleton factory — avoids circular imports at module load time."""
-    try:
-        return importlib.import_module("organs.D_Monitoring.organs.slo_recorder").SLORecorder()
-    except ImportError:
-        return None
+    """Lazy singleton factory — resolves via DomainRegistry, no direct organ import."""
+    return DomainRegistry.get_slo_recorder()
 
 
 _slo_recorder: Any = None
@@ -79,19 +78,8 @@ class TraceIntegrator(Protocol):
 
 
 def _load_trace_integrator() -> type[TraceIntegrator] | None:
-    try:
-        integrator_cls = getattr(
-            importlib.import_module(
-            "organs.D_Monitoring.organs.trace_integrator"
-            ),
-            "TraceIntegrator",
-            None,
-        )
-        if integrator_cls is None:
-            return None
-        return cast(type[TraceIntegrator], integrator_cls)
-    except ImportError:
-        return None
+    """Resolve TraceIntegrator via DomainRegistry, no direct organ import."""
+    return DomainRegistry.get_trace_integrator().__class__ if DomainRegistry.get_trace_integrator() else None
 
 
 _trace_integrator: TraceIntegrator | Literal[False] | None = None
@@ -148,108 +136,108 @@ def _get_trace_integrator() -> TraceIntegrator | None:
 
 
 def _register_memory_domain_routes(router: Any) -> None:
-    """Delegate D-Memory route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Memory.organs.uri_registrar")
-        registrar.register_memory_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Memory registrar not available, skipping route registration")
+    """Delegate D-Memory route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Memory")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Memory registrar not in DomainRegistry, skipping")
 
 
 def _register_immunity_domain_routes(router: Any) -> None:
-    """Delegate D-Immunity route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Immunity.organs.uri_registrar")
-        registrar.register_immunity_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Immunity registrar not available, skipping route registration")
+    """Delegate D-Immunity route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Immunity")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Immunity registrar not in DomainRegistry, skipping")
 
 
 def _register_economy_domain_routes(router: Any) -> None:
-    """Delegate D-Economy route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Economy.organs.uri_registrar")
-        registrar.register_economy_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Economy registrar not available, skipping route registration")
+    """Delegate D-Economy route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Economy")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Economy registrar not in DomainRegistry, skipping")
 
 
 def _register_genesis_domain_routes(router: Any) -> None:
-    """Delegate D-Genesis route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Genesis.organs.uri_registrar")
-        registrar.register_genesis_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Genesis registrar not available, skipping route registration")
+    """Delegate D-Genesis route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Genesis")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Genesis registrar not in DomainRegistry, skipping")
 
 
 def _register_gateway_domain_routes(router: Any) -> None:
-    """Delegate D-Gateway route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Gateway.organs.uri_registrar")
-        registrar.register_gateway_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Gateway registrar not available, skipping route registration")
+    """Delegate D-Gateway route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Gateway")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Gateway registrar not in DomainRegistry, skipping")
 
 
 def _register_governance_domain_routes(router: Any) -> None:
-    """Delegate D-Governance route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Governance.organs.uri_registrar")
-        registrar.register_governance_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Governance registrar not available, skipping route registration")
+    """Delegate D-Governance route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Governance")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Governance registrar not in DomainRegistry, skipping")
 
 
 def _register_monitoring_domain_routes(router: Any) -> None:
-    """Delegate D-Monitoring route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Monitoring.organs.uri_registrar")
-        registrar.register_monitoring_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Monitoring registrar not available, skipping route registration")
+    """Delegate D-Monitoring route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Monitoring")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Monitoring registrar not in DomainRegistry, skipping")
 
 
 def _register_logos_domain_routes(router: Any) -> None:
-    """Delegate D-Logos route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Logos.organs.uri_registrar")
-        registrar.register_logos_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Logos registrar not available, skipping route registration")
+    """Delegate D-Logos route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Logos")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Logos registrar not in DomainRegistry, skipping")
 
 
 def _register_harvest_domain_routes(router: Any) -> None:
-    """Delegate D-Harvest route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Harvest.organs.uri_registrar")
-        registrar.register_harvest_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Harvest registrar not available, skipping route registration")
+    """Delegate D-Harvest route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Harvest")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Harvest registrar not in DomainRegistry, skipping")
 
 
 def _register_knowledge_domain_routes(router: Any) -> None:
-    """Delegate D-KnowledgeIntegration route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_KnowledgeIntegration.uri_registrar")
-        registrar.register_knowledge_routes(router)
-    except ImportError:
+    """Delegate D-KnowledgeIntegration route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("KnowledgeIntegration")
+    if registrar is not None:
+        registrar(router)
+    else:
         _log.debug(
-            "[URIRouter] D-KnowledgeIntegration registrar not available, skipping route registration"
+            "[URIRouter] D-KnowledgeIntegration registrar not in DomainRegistry, skipping"
         )
 
 
 def _register_continuity_domain_routes(router: Any) -> None:
-    """Delegate D-Continuity route registration to the domain-owned registrar."""
-    try:
-        registrar = importlib.import_module("organs.D_Continuity.organs.uri_registrar")
-        registrar.register_continuity_routes(router)
-    except ImportError:
-        _log.debug("[URIRouter] D-Continuity registrar not available, skipping route registration")
+    """Delegate D-Continuity route registration via DomainRegistry."""
+    registrar = DomainRegistry.get_route_registrar("Continuity")
+    if registrar is not None:
+        registrar(router)
+    else:
+        _log.debug("[URIRouter] D-Continuity registrar not in DomainRegistry, skipping")
 
 
 def _register_meta_protocol_routes(router: Any) -> None:
-    """Delegate Meta-Protocol route registration to the domain-owned registrar."""
+    """Register Meta-Protocol routes — internal microkernel reference, not an organ."""
     try:
         registrar = importlib.import_module(
             "nucleus.Z_Microkernel.organs.meta_protocol.uri_registrar"
@@ -456,54 +444,49 @@ class URIRouter:
         self._active_routes.set(total_routes)
 
     def _auto_register_execution_organs(self):
-        """自动注册 D-Execution 域的 organs"""
+        """Auto-register D-Execution domain handlers via DomainRegistry.
 
-        def _import_symbol(module_name: str, attr_name: str) -> object:
-            module = importlib.import_module(module_name)
-            return getattr(module, attr_name)
+        Organs must self-register with DomainRegistry at startup time.
+        Falls back gracefully if no execution handlers are registered.
+        """
 
-        def _bind_required_route(
-            *, domain: str, resource: str, module_name: str, attr_name: str, handler_attr: str | None = None
+        def _bind_from_registry(
+            *, domain: str, resource: str, handler_name: str, handler_attr: str | None = None
         ) -> None:
-            try:
-                symbol = _import_symbol(module_name, attr_name)
-                handler = getattr(symbol, handler_attr) if handler_attr else symbol
-                if handler_attr and not callable(handler):
-                    binding = f"{module_name}.{attr_name}"
-                    if handler_attr:
-                        binding = f"{binding}.{handler_attr}"
-                    raise TypeError(f"{binding} must be callable")
-                self.register(domain, resource, handler)
-            except (ImportError, AttributeError, TypeError) as exc:
-                binding = f"{module_name}.{attr_name}"
-                if handler_attr:
-                    binding = f"{binding}.{handler_attr}"
-                raise CoreRouteRegistrationError(
-                    f"Required core route bos://{domain}/{resource} failed during bootstrap at {binding}: {exc}"
-                ) from exc
+            symbol = DomainRegistry.get_execution_handler(handler_name)
+            if symbol is None:
+                raise ImportError(
+                    f"Execution handler '{handler_name}' not registered in DomainRegistry"
+                )
+            handler = getattr(symbol, handler_attr) if handler_attr else symbol
+            if handler_attr and not callable(handler):
+                raise TypeError(f"Handler {handler_name}.{handler_attr} must be callable")
+            self.register(domain, resource, handler)
 
-        _bind_required_route(
-            domain="execution",
-            resource="coordinator",
-            module_name="organs.D_Execution.organs.execution_coordinator",
-            attr_name="Coordinator",
-            handler_attr="call",
-        )
-        _bind_required_route(
-            domain="agent",
-            resource="orchestrator",
-            module_name="organs.D_Execution.organs.agent_orchestrator",
-            attr_name="Orchestrator",
-        )
-        _bind_required_route(
-            domain="tool",
-            resource="dispatcher",
-            module_name="organs.D_Execution.organs.tool_dispatcher",
-            attr_name="Dispatcher",
-            handler_attr="call",
-        )
-
-        _log.info("[*] D-Execution organs registered")
+        try:
+            _bind_from_registry(
+                domain="execution",
+                resource="coordinator",
+                handler_name="coordinator",
+                handler_attr="call",
+            )
+            _bind_from_registry(
+                domain="agent",
+                resource="orchestrator",
+                handler_name="orchestrator",
+            )
+            _bind_from_registry(
+                domain="tool",
+                resource="dispatcher",
+                handler_name="dispatcher",
+                handler_attr="call",
+            )
+            _log.info("[*] D-Execution organs registered via DomainRegistry")
+        except ImportError:
+            _log.debug(
+                "[URIRouter] D-Execution handlers not in DomainRegistry — "
+                "organs not yet loaded"
+            )
 
     def _register_cross_domain_stubs(self) -> None:
         """Deprecated: use _register_domain_routes() which covers all domains."""
@@ -674,12 +657,10 @@ class URIRouter:
                     if uri.startswith("bos://execution/"):
                         handler = await self.resolve("bos://execution/coordinator")
                         return await handler(uri, params)
-                    coordinator_module = importlib.import_module(
-                        "organs.D_Execution.organs.execution_coordinator"
-                    )
-                    Coordinator = coordinator_module.Coordinator
-                    return await Coordinator.call(uri, params)
-                except (ImportError, KeyError):
+                    coordinator = DomainRegistry.get_execution_handler("coordinator")
+                    if coordinator is not None:
+                        return await coordinator.call(uri, params)
+                except (KeyError, AttributeError):
                     pass
 
             # 否则解析并调用

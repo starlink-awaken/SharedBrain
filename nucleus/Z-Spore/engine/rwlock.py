@@ -1,3 +1,22 @@
+"""
+
+---
+
+Type: Infrastructure
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Sage'
+
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+
+Layer: L3
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,20 +27,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sage'
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
-Layer: L3
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🔒 读写锁实现 (Read-Write Lock)
 # 目的: 实现读写锁机制，允许多个读者同时访问，写者需要独占访问，优化并发性能
-
 import logging
 import threading
 from contextlib import AbstractContextManager

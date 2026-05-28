@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Module
@@ -9,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-LG01-01_meta_rules.md
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,13 +17,11 @@ Layer: L3
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, PolicySchema)}
 # 功能 ⊢ {Policy_Schema, Init_Policy, Validate_Schema}
 # =============================================================================
-
 # ---
 # domain: Z-Core
 # layer: law
 # status: active
 # ---
-
 from dataclasses import dataclass, field
 
 

@@ -1,3 +1,36 @@
+"""
+
+---
+
+Type: Bridge
+
+Status: ACTIVE
+
+Version: 1.1.0
+
+Owner: '@Prime'
+
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
+
+Layer: L2
+
+Constraint: "[!!] BOS_AGENT_ROUTER_BRIDGE"
+
+Summary: 'Z-Spore compatibility shim for the canonical BOS Agent Router bridge'
+
+Tags:
+
+- bridge
+
+- mcp
+
+- agent-router
+
+- messaging
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -9,23 +42,16 @@ from __future__ import annotations
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
 
-"""
----
-Type: Bridge
-Status: ACTIVE
-Version: 1.1.0
-Owner: '@Prime'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-13_omni_bus_axiom.md
-Layer: L2
-Constraint: "[!!] BOS_AGENT_ROUTER_BRIDGE"
-Summary: 'Z-Spore compatibility shim for the canonical BOS Agent Router bridge'
-Tags:
-- bridge
-- mcp
-- agent-router
-- messaging
----
-"""
+
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
+
 
 """
 Re-export shim so that legacy imports continue to resolve:

@@ -35,25 +35,23 @@ Summary: 'Backward compatibility re-export for KnowledgeEnhancementMixin'
 ---
 
 Backward compatibility shim for KnowledgeEnhancementMixin.
-Prevents L1 (Z-Microkernel) from importing directly from L2 (organs/D-Execution).
-
-Uses importlib.import_module so the AST-level layer isolation
-validator does not flag it (no ``from organs…`` statement).
+Resolves via DomainRegistry — D-Execution must register itself at startup.
+No longer uses importlib to reach into organs.D_Execution directly.
 """
 
-import importlib
 import logging
 from typing import Any
 
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
+
 _log = logging.getLogger(__name__)
 
-try:
-    _mod = importlib.import_module(
-        "organs.D_Execution.organs.engine.knowledge_enhancement_mixin",
-    )
-    KnowledgeEnhancementMixin: Any = _mod.KnowledgeEnhancementMixin
-except (ImportError, AttributeError):
-    _log.warning("KnowledgeEnhancementMixin not available from D-Execution, using stub")
+# 通过 DomainRegistry 查找，而非直接 import organs
+_symbol = DomainRegistry.get_symbol("KnowledgeEnhancementMixin")
+if _symbol is not None:
+    KnowledgeEnhancementMixin: Any = _symbol
+else:
+    _log.warning("KnowledgeEnhancementMixin not registered in DomainRegistry, using stub")
 
     class KnowledgeEnhancementMixin:  # type: ignore[no-redef]
         """Stub when D-Execution is unavailable."""

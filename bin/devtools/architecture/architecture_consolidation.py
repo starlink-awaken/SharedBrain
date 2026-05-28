@@ -28,9 +28,9 @@ from pathlib import Path
 
 import click
 
-# 添加项目根目录到路径
+# Project root for relative path resolution.  sys.path manipulation was
+# removed here (PB-5) — install the project with `pip install -e .` instead.
 PROJECT_ROOT = Path(__file__).parent.parent
-# [PB-5] sys.path.insert(0, str(PROJECT_ROOT))
 
 
 class ArchitectureConsolidator:

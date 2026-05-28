@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Framework
+
+Status: ACTIVE
+
+Version: 2.0.0
+
+Owner: '@Kiro'
+
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+
+Layer: L2
+
+Constraint: "[!!] CONFIGURATION_DRIVEN"
+
+Source: D-Excretion/data/worker.py (RFC-20260216-DYNAMIC-WORKER)
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,23 +31,17 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Framework
-Status: ACTIVE
-Version: 2.0.0
-Owner: '@Kiro'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
-Layer: L2
-Constraint: "[!!] CONFIGURATION_DRIVEN"
-Source: D-Excretion/data/worker.py (RFC-20260216-DYNAMIC-WORKER)
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🎭 Worker Profile Models (Worker 配置模型)
 # 职责: 定义 Worker 的配置结构和验证规则
 # 基于: RFC-20260216-DYNAMIC-WORKER (Board 4/4 票通过)
-
 import logging
 from enum import StrEnum
 from typing import Any

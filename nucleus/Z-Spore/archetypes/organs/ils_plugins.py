@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Infrastructure
@@ -11,6 +9,8 @@ Layer: L0-L2
 Summary: 'ILS archetype plugin protocols for authorization, health, and event logging.'
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,9 +19,6 @@ Summary: 'ILS archetype plugin protocols for authorization, health, and event lo
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IlsPlugins)}
 # 功能 ⊢ {Ils_Plugins, Init_Ils, Validate_Plugins}
 # =============================================================================
-
-
-
 from abc import abstractmethod
 
 from .ils_types import ActionIntent, Event

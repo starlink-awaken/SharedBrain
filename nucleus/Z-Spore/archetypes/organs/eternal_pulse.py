@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Organ
@@ -8,6 +6,8 @@ Owner: "@Prime"
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -16,9 +16,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, EternalPulse)}
 # 功能 ⊢ {Eternal_Pulse, Init_Eternal, Validate_Pulse}
 # =============================================================================
-
-
-
 import importlib
 import logging
 from typing import Any

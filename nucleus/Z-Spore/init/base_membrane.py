@@ -1,3 +1,24 @@
+"""
+
+---
+
+Type: Infrastructure
+
+Status: ACTIVE
+
+Version: 1.3.0
+
+Owner: '@Prime'
+
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
+
+Layer: L3
+
+Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +29,16 @@ from __future__ import annotations
 # 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
 # 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
 # =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.3.0
-Owner: '@Prime'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-ST01-04_membrane_specification.md
-Layer: L3
-Constraint: "[!!] SYSTEM_BASE_SANDBOXED_WITH_METABOLIC_TAX"
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Microkernel_Component ≡ System_Bus
+# 内涵 ≝ {Routing, Scheduling, Communication}
+# 外延 ≝ {m | m ∈ Z-Microkernel ∧ orchestrates(m, Communication)}
+# 功能 ⊢ {RouteMessages, ScheduleTasks, ManageBus}
+# =============================================================================
 # 🧱 B-OS 基础细胞膜协议 (Base Membrane Protocol v1.3.0)
 # 目的: 提供物理沙盒拦截、基于威胁等级的访问控制、以及强制性能量代谢（EU 计费）。
-
-
 import logging
 import os
 import sqlite3

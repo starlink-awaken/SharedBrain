@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: ACTIVE
+
+Version: 1.1.0
+
+Owner: '@Claude-Code'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] EU_LEDGER_ATOMICITY"
+
+Summary: 'Atomic EU energy accounting — deduction, credit, emergency loans, and ledger integrity'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.1.0
-Owner: '@Claude-Code'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] EU_LEDGER_ATOMICITY"
-Summary: 'Atomic EU energy accounting — deduction, credit, emergency loans, and ledger integrity'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🔋 能量账本 (Energy Ledger)
 # 职责: 执行《EU 代谢数学模型 v1.0》的扣税、充值与借贷逻辑。
-
 import logging
 import os
 import sqlite3

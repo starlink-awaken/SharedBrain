@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Genomic Component
@@ -11,6 +9,8 @@ Summary: ProjectPaths - L0 authority for filesystem topology.
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,9 +19,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, Paths)}
 # 功能 ⊢ {Init_Paths, Execute_Paths, Validate_Paths}
 # =============================================================================
-
-
-
 from pathlib import Path
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver

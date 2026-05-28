@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Interface
@@ -16,6 +14,8 @@ Tags:
   - runtime
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,9 +24,6 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, HiveNode)}
 # 功能 ⊢ {Hive_Node, Init_Hive, Validate_Node}
 # =============================================================================
-
-
-
 from dataclasses import asdict, dataclass, field
 from typing import Any
 

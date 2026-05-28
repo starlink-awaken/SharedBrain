@@ -21,39 +21,29 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 
 
 
-import importlib
 import inspect
 import logging
 from collections.abc import AsyncIterator
 from typing import Any
 
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
+
 _log = logging.getLogger(__name__)
 
 
 def _create_semantic_reranker() -> Any | None:
-    """Resolve the optional D-Execution reranker lazily."""
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.engine.reranker")
-    except ImportError:
-        return None
-
-    reranker_cls = getattr(module, "SemanticReranker", None)
+    """Resolve the optional D-Execution reranker via DomainRegistry."""
+    reranker_cls = DomainRegistry.get_symbol("SemanticReranker")
     if reranker_cls is None:
         return None
     return reranker_cls()
 
 
 def _load_association_engine() -> Any | None:
-    """Resolve the optional D-Execution association engine lazily."""
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.engine.association_engine")
-    except ImportError:
-        return None
-
-    association_engine_cls = getattr(module, "AssociationEngine", None)
+    """Resolve the optional D-Execution association engine via DomainRegistry."""
+    association_engine_cls = DomainRegistry.get_symbol("AssociationEngine")
     if association_engine_cls is None:
         return None
-
     get_instance = getattr(association_engine_cls, "get_instance", None)
     if get_instance is None:
         return None
@@ -200,12 +190,9 @@ class InferenceOracle:
 
     async def _execute_inference(self, pid: str, prompt: str, **kwargs) -> dict[str, Any]:
         """执行单次推理（带异步转换与指数退避重试）。"""
-        import importlib
-        try:
-            with_llm_retry = importlib.import_module(
-                "organs.D_Immunity.organs.llm_retry"
-            ).with_llm_retry
-        except ImportError:
+        # Resolve LLM retry wrapper via DomainRegistry
+        with_llm_retry = DomainRegistry.get_symbol("with_llm_retry")
+        if with_llm_retry is None:
             def with_llm_retry(fn, **_kw): return fn()
 
         try:
@@ -214,8 +201,6 @@ class InferenceOracle:
             def _call_provider():
                 # 检测是否为异步方法 (Note: with_llm_retry expects sync callable)
                 if hasattr(provider, "generate"):
-                    # Use a small wrapper to handle both sync and async if needed
-                    # but here we assume sync generate() is available as per provider contract
                     return provider.generate(prompt, **kwargs)
                 elif hasattr(provider, "complete"):
                     return provider.complete(prompt, **kwargs)

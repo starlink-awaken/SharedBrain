@@ -1,3 +1,24 @@
+"""
+
+---
+
+Type: Framework
+
+Status: ACTIVE
+
+Version: 2.0.0
+
+Owner: '@Kiro'
+
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
+
+Layer: L2
+
+Constraint: "[!!] CONFIGURATION_DRIVEN"
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +29,17 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Framework
-Status: ACTIVE
-Version: 2.0.0
-Owner: '@Kiro'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
-Layer: L2
-Constraint: "[!!] CONFIGURATION_DRIVEN"
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🌐 通用 Worker 引擎 (Universal Worker Engine)
 # 职责: 基于配置文件动态创建和管理 worker 实例
 # 集成: worker_profile.py + agent_daemon_base.py
-
 import logging
 import threading
 import time

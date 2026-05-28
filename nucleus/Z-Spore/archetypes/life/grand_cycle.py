@@ -1,3 +1,24 @@
+"""
+
+---
+
+Type: Infrastructure
+
+Status: ACTIVE
+
+Version: 1.1.0
+
+Owner: '@Prime'
+
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
+
+Layer: L3
+
+Constraint: "[!!] FULL_LIFECYCLE"
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,19 +29,14 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.1.0
-Owner: '@Prime'
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-01_prime_axiom.md
-Layer: L3
-Constraint: "[!!] FULL_LIFECYCLE"
----
-"""
-
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 import importlib
 import logging
 from typing import Any

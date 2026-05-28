@@ -34,15 +34,17 @@ Version: 1.0.0
 Summary: Governance organs facade — lazy re-exports D-Governance classes for L1 callers
 ---
 
-Re-exports ApprovalRouter, GovernanceEngine, and ApprovalQueue so that
-Z-Microkernel code can access them without a direct top-level import from
-organs/D-Governance.  Uses importlib so the AST-level layer-isolation
-validator stays clean.
+Resolves D-Governance symbols via DomainRegistry.
+D-Governance organ must register at startup:
+  DomainRegistry.register_symbol("ApprovalRouter", ApprovalRouter)
+  DomainRegistry.register_symbol("GovernanceEngine", GovernanceEngine)
+  DomainRegistry.register_symbol("ApprovalQueue", ApprovalQueue)
 """
 
-import importlib
 import logging
 from typing import Any
+
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 
 _log = logging.getLogger(__name__)
 
@@ -59,11 +61,9 @@ def _resolve_approval_router() -> type | None:
     if _resolved_ar:
         return _ApprovalRouter
     _resolved_ar = True
-    try:
-        mod = importlib.import_module("organs.D_Governance.organs.voting.approval_router")
-        _ApprovalRouter = getattr(mod, "ApprovalRouter", None)
-    except (ImportError, AttributeError):
-        _log.debug("ApprovalRouter not available from D-Governance")
+    _ApprovalRouter = DomainRegistry.get_symbol("ApprovalRouter")
+    if _ApprovalRouter is None:
+        _log.debug("ApprovalRouter not registered in DomainRegistry")
     return _ApprovalRouter
 
 
@@ -72,11 +72,9 @@ def _resolve_governance_engine() -> type | None:
     if _resolved_ge:
         return _GovernanceEngine
     _resolved_ge = True
-    try:
-        mod = importlib.import_module("organs.D_Governance.organs.governance.governance_engine")
-        _GovernanceEngine = getattr(mod, "GovernanceEngine", None)
-    except (ImportError, AttributeError):
-        _log.debug("GovernanceEngine not available from D-Governance")
+    _GovernanceEngine = DomainRegistry.get_symbol("GovernanceEngine")
+    if _GovernanceEngine is None:
+        _log.debug("GovernanceEngine not registered in DomainRegistry")
     return _GovernanceEngine
 
 
@@ -85,11 +83,9 @@ def _resolve_approval_queue() -> type | None:
     if _resolved_aq:
         return _ApprovalQueue
     _resolved_aq = True
-    try:
-        mod = importlib.import_module("organs.D_Governance.organs.approval_queue")
-        _ApprovalQueue = getattr(mod, "ApprovalQueue", None)
-    except (ImportError, AttributeError):
-        _log.debug("ApprovalQueue not available from D-Governance")
+    _ApprovalQueue = DomainRegistry.get_symbol("ApprovalQueue")
+    if _ApprovalQueue is None:
+        _log.debug("ApprovalQueue not registered in DomainRegistry")
     return _ApprovalQueue
 
 

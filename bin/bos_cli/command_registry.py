@@ -263,6 +263,29 @@ def _register_core_parsers(subparsers: argparse._SubParsersAction) -> None:  # t
     results_show = results_subparsers.add_parser("show", help="Show full output for a task")
     results_show.add_argument("task_id", help="Task ID to inspect")
 
+    research_parser = subparsers.add_parser(
+        "research",
+        help="查看研究对象（来自 workspace CLI）",
+        description=(
+            "浏览和查看来自 workspace CLI 的研究结果。\n\n"
+            "  list  — 列出所有研究\n"
+            "  open  — 查看研究全文\n\n"
+            "从 workspace（wksp）的本地 SQLite 数据库读取数据。"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "Examples:\n"
+            "  bos research list             # 列出所有研究\n"
+            "  bos research open 1           # 打开研究 #1\n"
+            "  bos research open 1 --full    # 查看研究全文\n"
+        ),
+    )
+    research_subparsers = research_parser.add_subparsers(dest="research_cmd", required=True)
+    research_subparsers.add_parser("list", help="列出所有研究对象")
+    research_open = research_subparsers.add_parser("open", help="查看研究详情")
+    research_open.add_argument("research_id", type=int, help="研究 ID")
+    research_open.add_argument("--full", action="store_true", help="显示全文")
+
     subparsers.add_parser(
         "version",
         help="Print B-OS version information",

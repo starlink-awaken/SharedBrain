@@ -22,8 +22,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 
 
 
-import importlib
 import logging
+
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -33,13 +34,8 @@ _log = logging.getLogger(__name__)
 
 
 def _create_distributed_pool() -> Any | None:
-    """Create the optional distributed pool without a direct organ import."""
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
-    except ImportError:
-        return None
-
-    manager_cls = getattr(module, "SwarmLifecycleManager", None)
+    """Resolve the optional distributed pool via DomainRegistry."""
+    manager_cls = DomainRegistry.get_symbol("SwarmLifecycleManager")
     if manager_cls is None:
         return None
     return manager_cls()

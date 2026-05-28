@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Module
@@ -8,7 +6,7 @@ Layer: L3
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom.md
 ---
 """
-
+from __future__ import annotations
 
 """
 ---

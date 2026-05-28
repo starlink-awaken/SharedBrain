@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Claude-Code'
+
+Authority: AGENTS.md
+
+Layer: L4
+
+Constraint: "[!!] OLLAMA_SYNAPSE_LOCAL_ONLY"
+
+Summary: 'Ollama synapse driver — integrates local LLM compute into the Leviathan cognitive grid'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Claude-Code'
-Authority: AGENTS.md
-Layer: L4
-Constraint: "[!!] OLLAMA_SYNAPSE_LOCAL_ONLY"
-Summary: 'Ollama synapse driver — integrates local LLM compute into the Leviathan cognitive grid'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🔌 Ollama 突触驱动 (Ollama Synapse Driver)
 # 职责: 对接本地 Ollama 服务，将本地 LLM 算力并入利维坦认知网格。
-
 import json
 import logging
 import time

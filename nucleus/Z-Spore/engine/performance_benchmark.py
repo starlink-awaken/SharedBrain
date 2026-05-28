@@ -1,3 +1,22 @@
+"""
+
+---
+
+Type: Infrastructure
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Sage'
+
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
+
+Layer: L3
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,20 +27,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sage'
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-ST01-01_architecture_standard.md
-Layer: L3
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🚀 性能基准测试套件 (Performance Benchmark Suite)
 # 目的: 用于测试和监控关键组件的性能，提供性能分析和优化依据
-
 import logging
 import statistics
 import time

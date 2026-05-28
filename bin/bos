@@ -28,6 +28,9 @@ def _load_bootstrap_helper():
 
 def bootstrap() -> None:
     """Initialize environment and launch CLI without runpy overhead."""
+    # 加载 Forge Registry 环境变量（如果有）
+    _load_forge_env()
+
     try:
         ensure_project_root_on_sys_path = _load_bootstrap_helper()
     except ImportError as exc:
@@ -47,6 +50,37 @@ def bootstrap() -> None:
     except KeyboardInterrupt:
         # Avoid messy stack traces on Ctrl+C
         raise SystemExit(130) from None
+
+
+def _load_forge_env() -> None:
+    """Load environment variables from Forge Registry via bootstrap.sh.
+
+    Uses subprocess to call config.py env and sets os.environ.
+    Falls back silently if the .workspace directory or config doesn't exist.
+    """
+    import subprocess
+    import os
+
+    config_py = os.path.expanduser("~/.workspace/config.py")
+    if not os.path.isfile(config_py):
+        return
+    try:
+        result = subprocess.run(
+            ["python3", config_py, "env"],
+            capture_output=True, text=True, timeout=5,
+        )
+        if result.returncode == 0:
+            for line in result.stdout.strip().splitlines():
+                line = line.strip()
+                if line.startswith("export "):
+                    parts = line[7:].split("=", 1)
+                    if len(parts) == 2:
+                        key, val = parts[0], parts[1]
+                        # Only set if not already set
+                        if key not in os.environ:
+                            os.environ[key] = val
+    except Exception:
+        pass  # Silently fall back
 
 
 if __name__ == '__main__':

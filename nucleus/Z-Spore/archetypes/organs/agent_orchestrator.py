@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Interface
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Gemini-CLI'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] ORCHESTRATOR_INTERFACE_ONLY"
+
+Summary: 'IAgentOrchestrator ABC and AgentOrchestratorProxy for multi-agent task decomposition'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Interface
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Gemini-CLI'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] ORCHESTRATOR_INTERFACE_ONLY"
-Summary: 'IAgentOrchestrator ABC and AgentOrchestratorProxy for multi-agent task decomposition'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🎭 智能体编排器接口 (Agent Orchestrator Interface)
 # 职责: 负责多智能体任务的拆解、指派与生命周期管理。
-
 import logging
 import re
 import uuid

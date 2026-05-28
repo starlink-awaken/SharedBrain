@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Interface
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Gemini-CLI'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] COORDINATOR_INTERFACE_ONLY"
+
+Summary: 'IExecutionCoordinator ABC and proxy for Symphony 4-phase flow synchronization'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Interface
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Gemini-CLI'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] COORDINATOR_INTERFACE_ONLY"
-Summary: 'IExecutionCoordinator ABC and proxy for Symphony 4-phase flow synchronization'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🎼 执行协调器接口 (Execution Coordinator Interface)
 # 职责: 负责跨 Agent、跨工具的 Symphony 4-Phase 流程同步与原子性保障。
-
 import logging
 import uuid
 from abc import ABC, abstractmethod

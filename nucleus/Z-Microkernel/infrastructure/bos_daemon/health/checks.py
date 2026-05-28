@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 from nucleus.Z_Microkernel.utilities.sqlite_utils import managed_connection
 
 
@@ -141,10 +142,9 @@ def _check_llm_quota() -> dict[str, Any]:
     blocks the health endpoint.
     """
     try:
-        import importlib
-
-        module = importlib.import_module("organs.D_Execution.organs.llm.quota_router")
-        CodexBarQuotaRouter = module.CodexBarQuotaRouter
+        CodexBarQuotaRouter = DomainRegistry.get_symbol("CodexBarQuotaRouter")
+        if CodexBarQuotaRouter is None:
+            return {"status": "error", "message": "CodexBarQuotaRouter not registered"}
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             fut = pool.submit(CodexBarQuotaRouter().get_available_models)

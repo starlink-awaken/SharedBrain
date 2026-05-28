@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: interface
@@ -12,6 +10,8 @@ Summary: 'Thread-safe LRU cache with TTL=1h for intent classification results.'
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,7 +20,6 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IntentCache)}
 # 功能 ⊢ {Get_Intent, Put_Intent, Invalidate, Stats}
 # =============================================================================
-
 import hashlib
 import logging
 import re

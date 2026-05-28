@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Interface
@@ -16,6 +14,8 @@ Tags:
   - possession
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -24,9 +24,6 @@ Tags:
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, NodeIdentity)}
 # 功能 ⊢ {Node_Identity, Init_Node, Validate_Identity}
 # =============================================================================
-
-
-
 from dataclasses import asdict, dataclass
 from typing import Any
 

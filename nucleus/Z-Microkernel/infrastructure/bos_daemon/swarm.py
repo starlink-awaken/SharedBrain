@@ -30,13 +30,13 @@ resolved at *call time* so the module may be safely imported in environments
 that lack the full nucleus/organs tree.
 """
 
-import importlib
 import logging
 import multiprocessing
-import sys
 import threading
 import time
 from collections.abc import Callable
+
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 
 from .swarm_cli_workforce import (
     start_cli_avatar_workers as _start_cli_avatar_workers,
@@ -152,23 +152,13 @@ _process_pool: WorkerProcessPool | None = None
 
 
 def _load_evolution_forge():
-    module = sys.modules.get("organs.D_Genesis.organs.evolution_forge")
-    if module is None:
-        try:
-            module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
-        except ImportError:
-            return None
-    return getattr(module, "global_forge", None)
+    """Resolve D-Genesis global_forge via DomainRegistry."""
+    return DomainRegistry.get_symbol("global_forge")
 
 
 def _load_cli_avatar_worker_class():
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.engine.cli_avatar_worker")
-    except ImportError:
-        module = sys.modules.get("organs.D_Execution.organs.engine.cli_avatar_worker")
-        if module is None:
-            return None
-    return getattr(module, "CliAvatarWorker", None)
+    """Resolve CliAvatarWorker via DomainRegistry."""
+    return DomainRegistry.get_symbol("CliAvatarWorker")
 
 
 def get_lifecycle_manager():
@@ -365,14 +355,8 @@ def _execute_swarm_task(worker_id: str, msg: dict) -> tuple[str, float]:
 
 
 def _load_swarm_lifecycle_manager_class():
-    try:
-        module = importlib.import_module("organs.D_Execution.organs.swarm_lifecycle_manager")
-    except ImportError:
-        module = sys.modules.get("organs.D_Execution.organs.swarm_lifecycle_manager")
-        if module is None:
-            logger.debug("SwarmLifecycleManager unavailable (D-Execution not installed)")
-            return None
-    return getattr(module, "SwarmLifecycleManager", None)
+    """Resolve SwarmLifecycleManager via DomainRegistry."""
+    return DomainRegistry.get_symbol("SwarmLifecycleManager")
 
 
 def start_swarm_standby_workers() -> None:

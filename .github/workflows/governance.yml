@@ -1,0 +1,18 @@
+name: 架构治理检查
+on: [push, pull_request]
+jobs:
+  governance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: 安装依赖
+        run: pip install ruff
+      - name: 架构违规检查
+        run: bash scripts/governance/governance-check.sh
+      - name: sys.path.insert 检查
+        run: '! grep -rn "sys.path.insert\|sys.path.append" bin/ --include="*.py" | grep .'
+      - name: ruff 文档规则
+        run: ruff check --select D100,D101,D103 nucleus/ --no-cache

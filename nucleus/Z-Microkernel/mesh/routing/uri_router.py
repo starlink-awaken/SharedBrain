@@ -27,13 +27,13 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 ---
 """
 
-import importlib
 import logging
 import time
 from collections.abc import Callable
 from typing import Any
 
 from .lru_cache import LRUCache
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 
 _log = logging.getLogger(__name__)
 
@@ -170,75 +170,74 @@ class URIRouter:
         self._active_routes.set(total_routes)
 
     def _auto_register_execution_organs(self):
-        """Auto-register D-Execution organs via proper package imports."""
-        try:
-            coordinator_module = importlib.import_module(
-                "organs.D_Execution.organs.execution_coordinator"
-            )
-            Coordinator = coordinator_module.Coordinator
+        """Auto-register D-Execution and D-Memory handlers via DomainRegistry.
 
-            self.register("execution", "coordinator", Coordinator.call)
+        Organs must register themselves with DomainRegistry at startup.
+        Falls back gracefully if no organs have registered yet.
+        """
+        # Try DomainRegistry first for execution handlers
+        coordinator = DomainRegistry.get_execution_handler("coordinator")
+        if coordinator is not None:
+            self.register("execution", "coordinator", coordinator.call)
 
-            orchestrator_module = importlib.import_module(
-                "organs.D_Execution.organs.agent_orchestrator"
-            )
-            Orchestrator = orchestrator_module.Orchestrator
+        orchestrator = DomainRegistry.get_execution_handler("orchestrator")
+        if orchestrator is not None:
+            self.register("agent", "orchestrator", orchestrator)
 
-            self.register("agent", "orchestrator", Orchestrator)
+        dispatcher = DomainRegistry.get_execution_handler("dispatcher")
+        if dispatcher is not None:
+            self.register("tool", "dispatcher", dispatcher.call)
 
-            dispatcher_module = importlib.import_module("organs.D_Execution.organs.tool_dispatcher")
-            Dispatcher = dispatcher_module.Dispatcher
+        # Register System Hot-Reload (TRK-026)
+        async def _hot_reload_handler(uri: str, params: dict | None = None) -> Any:
+            from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
+            loader = HotLoader()
+            module_name = (params or {}).get("module")
+            if not module_name:
+                return {"status": "error", "message": "Missing 'module' parameter"}
 
-            self.register("tool", "dispatcher", Dispatcher.call)
+            module = await loader.safe_reload(module_name)
+            if module:
+                return {"status": "success", "message": f"Module '{module_name}' reloaded"}
+            return {"status": "error", "message": f"Failed to reload '{module_name}'"}
 
-            # Register System Hot-Reload (TRK-026)
-            async def _hot_reload_handler(uri: str, params: dict | None = None) -> Any:
-                from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
-                loader = HotLoader()
-                module_name = (params or {}).get("module")
-                if not module_name:
-                    return {"status": "error", "message": "Missing 'module' parameter"}
+        self.register("sys", "hot-reload", _hot_reload_handler)
 
-                module = await loader.safe_reload(module_name)
-                if module:
-                    return {"status": "success", "message": f"Module '{module_name}' reloaded"}
-                return {"status": "error", "message": f"Failed to reload '{module_name}'"}
+        # [TRK-028] Initial Semantic Bridge Annotations
+        self.annotate_semantic("bos://sys/hot-reload", "bos:SystemEvolution")
+        self.annotate_semantic("bos://memory/fact/add", "bos:KnowledgeIngestion")
+        self.annotate_semantic("bos://execution/task/create", "bos:TaskOrchestration")
 
-            self.register("sys", "hot-reload", _hot_reload_handler)
+        async def _reload_status_handler(uri: str, params: dict | None = None) -> Any:
+            from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
+            return {
+                "status": "success",
+                "generations": HotLoader.get_all_generations(),
+                "patch_counts": HotLoader.get_patch_counts(),
+                "security_violations": HotLoader.get_security_violations()
+            }
 
-            # [TRK-028] Initial Semantic Bridge Annotations
-            self.annotate_semantic("bos://sys/hot-reload", "bos:SystemEvolution")
-            self.annotate_semantic("bos://memory/fact/add", "bos:KnowledgeIngestion")
-            self.annotate_semantic("bos://execution/task/create", "bos:TaskOrchestration")
+        self.register("sys", "reload-status", _reload_status_handler)
 
-            async def _reload_status_handler(uri: str, params: dict | None = None) -> Any:
-                from nucleus.Z_Microkernel.infrastructure.hot_loader import HotLoader
-                return {
-                    "status": "success",
-                    "generations": HotLoader.get_all_generations(),
-                    "patch_counts": HotLoader.get_patch_counts(),
-                    "security_violations": HotLoader.get_security_violations()
-                }
-
-            self.register("sys", "reload-status", _reload_status_handler)
-
-            # Auto-register D-Memory (M3-T4)
+        # Auto-register D-Memory routes via DomainRegistry (M3-T4)
+        memory_registrar = DomainRegistry.get_route_registrar("Memory")
+        if memory_registrar is not None:
             try:
-                memory_ctrl_module = importlib.import_module(
-                    "organs.D_Memory.organs.main_controller"
+                memory_registrar(self)
+            except Exception:
+                _log.warning(
+                    "⚠️ [URIRouter] D-Memory route registration failed"
                 )
-                memory_ctrl = memory_ctrl_module.ctrl
-                self.register("memory", "write", memory_ctrl.call)
-                self.register("memory", "query", memory_ctrl.call)
-                self.register("memory", "forget", memory_ctrl.call)
-                self.register("memory", "resolve", memory_ctrl.call)
-            except (ImportError, AttributeError):
-                _log.warning("⚠️ [URIRouter] D-Memory controller unavailable for auto-registration")
+        else:
+            _log.debug("[URIRouter] D-Memory registrar not in DomainRegistry, skipping")
 
-            _log.info("[*] D-Execution and D-Memory organs registered")
-
-        except ImportError as e:
-            _log.warning(f"⚠️ [URIRouter] Failed to auto-register organs: {e}")
+        if coordinator is not None:
+            _log.info("[*] D-Execution and D-Memory organs registered via DomainRegistry")
+        else:
+            _log.debug(
+                "[URIRouter] No execution handlers in DomainRegistry — "
+                "organs not yet loaded"
+            )
 
     # =========================================================================
     # Synchronous Methods

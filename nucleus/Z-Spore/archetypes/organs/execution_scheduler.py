@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Gemini-CLI'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
+
+Summary: 'Agent process lifecycle management with concurrency state machine and sandbox isolation'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Gemini-CLI'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] EXECUTION_SANDBOX_STRICT"
-Summary: 'Agent process lifecycle management with concurrency state machine and sandbox isolation'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # ⚙️ 执行调度器 (Execution Scheduler)
 # 职责: 执行《Agent 进程管理与沙盒执行协议 v1.0》。管理任务并发状态机与沙盒隔离。
-
 import json
 import logging
 import os

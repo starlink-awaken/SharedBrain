@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: ACTIVE
+
+Version: 1.1.0
+
+Owner: '@Claude-Code'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
+
+Summary: 'WM/LTM dual-store memory with Ebbinghaus decay GC and consolidation protocol'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 1.1.0
-Owner: '@Claude-Code'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] HOLO_MEMORY_DUAL_STORE"
-Summary: 'WM/LTM dual-store memory with Ebbinghaus decay GC and consolidation protocol'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🧠 多模态记忆聚合与遗忘模型 (Holo-Memory)
 # 职责: 执行《Holo-Memory Protocol v1.0》的 WM/LTM 分级存储与 GC 遗忘机制。
-
 import collections
 import json
 import logging

@@ -22,15 +22,25 @@ Authority: bin/AGENTS.md
 
 
 
-import sys
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 def ensure_project_root_on_sys_path() -> Path:
-    """Insert the repository root once so daemon shims can use package imports."""
-    project_root_str = str(PROJECT_ROOT)
-    if project_root_str not in sys.path:
-        sys.path.insert(0, project_root_str)
+    """Return the project root so callers can resolve paths relative to it.
+
+    .. deprecated::
+        This function previously injected the project root into ``sys.path``
+        so that ``bin/*.py`` scripts could use package imports without an
+        editable install.  That behaviour is now removed because ``sys.path``
+        manipulation is unsafe and fragile.
+
+        Install the project in development mode instead::
+
+            pip install -e /path/to/SharedBrain
+
+        After that, ``nucleus``, ``organs``, ``bin``, and ``config`` are
+        importable from anywhere without manual path hacks.
+    """
     return PROJECT_ROOT

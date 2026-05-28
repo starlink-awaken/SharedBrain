@@ -48,6 +48,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 
 from nucleus.Z_Core.L0_Genome.path_resolver import PathResolver
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 from nucleus.Z_Microkernel.syscall import DurableMessageBridge
 
 from .metrics import get_metrics_collector
@@ -276,16 +277,19 @@ _SSE_POLL_INTERVAL: float = 0.1  # non-blocking poll interval
 
 
 def _register_rate_limiter() -> None:
-    """Wire the D-Immunity PersistentRateLimiter into the nucleus registry (TD-023).
+    """Wire the D-Immunity PersistentRateLimiter via DomainRegistry (TD-023).
 
-    Uses dynamic import to avoid a nucleus → organs layer violation.
-    If the organ is unavailable the daemon continues without rate limiting.
+    If the organ has not registered the rate limiter the daemon continues
+    without rate limiting.
     """
     try:
-        mod = importlib.import_module("organs.D_Immunity.organs.persistent_rate_limiter")
+        limiter = DomainRegistry.get_symbol("PersistentRateLimiter")
+        if limiter is None:
+            _log.warning("⚠️ [Daemon] Rate limiter not registered in DomainRegistry.")
+            return
         from nucleus.Z_Spore.interfaces.rate_limiter import register_rate_limiter  # noqa: PLC0415
 
-        register_rate_limiter(mod.PersistentRateLimiter())
+        register_rate_limiter(limiter())
         _log.info("✅ [Daemon] Rate limiter registered (PersistentRateLimiter).")
     except Exception:  # noqa: BLE001
         _log.warning("⚠️ [Daemon] Rate limiter unavailable, running without rate limiting.")
@@ -294,14 +298,16 @@ def _register_rate_limiter() -> None:
 def _start_local_worker() -> Any:
     """Start the local task worker if D-Execution is available.
 
-    Uses dynamic import to avoid a nucleus → organs layer violation.
-    If the organ is unavailable the daemon continues without the worker.
+    Resolves via DomainRegistry. If the organ has not registered
+    the worker the daemon continues without it.
     """
     global _local_worker  # noqa: PLW0603
     try:
-        mod = importlib.import_module("organs.D_Execution.organs.engine.local_worker")
-        LocalWorker = mod.LocalWorker  # noqa: N806
-        LocalWorkerConfig = mod.LocalWorkerConfig  # noqa: N806
+        LocalWorker = DomainRegistry.get_symbol("LocalWorker")  # noqa: N806
+        LocalWorkerConfig = DomainRegistry.get_symbol("LocalWorkerConfig")  # noqa: N806
+        if LocalWorker is None or LocalWorkerConfig is None:
+            _log.warning("⚠️ [Daemon] LocalWorker not registered in DomainRegistry.")
+            return None
 
         # Resolve the canonical execution DB path via PathResolver,
         # falling back to os.environ / default for edge cases.
@@ -351,10 +357,16 @@ def _start_hatcher() -> None:
     Also starts the SwarmWatchdog background thread for auto-heal.
     """
     try:
-        module = importlib.import_module("organs.D_Execution.organs.engine.hatcher")
-        Hatcher = module.Hatcher
+        Hatcher = DomainRegistry.get_symbol("Hatcher")
 
-        hatcher = Hatcher()
+        if Hatcher is None:
+            _log.warning("⚠️ [Daemon] Hatcher not registered in DomainRegistry.")
+            return
+        try:
+            hatcher = Hatcher()
+        except Exception:  # noqa: BLE001 — Hatcher constructor may fail for env reasons
+            _log.warning("⚠️ [Daemon] Hatcher failed to instantiate.")
+            return
         _hatcher_ref["instance"] = hatcher
         _log.info(
             "🧬 [Phase 3] Hatcher initialised — ready for on-demand swarm hatching."
@@ -389,9 +401,12 @@ def _start_llm_worker() -> None:
     multi-provider fallback (Anthropic → OpenAI → Gemini → Mock).
     """
     try:
-        llm_mod = importlib.import_module("organs.D_Execution.organs.engine.internal_llm_worker")
+        InternalLlmWorker = DomainRegistry.get_symbol("InternalLlmWorker")
+        if InternalLlmWorker is None:
+            _log.warning("⚠️ [Daemon] InternalLlmWorker not registered in DomainRegistry.")
+            return
 
-        worker = llm_mod.InternalLlmWorker(
+        worker = InternalLlmWorker(
             agent_id="internal_llm_01",
             persona="BOS internal LLM assistant with multi-provider fallback.",
             capabilities=["llm.*", "text.process", "code.review", "analysis.*"],

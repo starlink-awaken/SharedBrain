@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Interface
+
+Status: ACTIVE
+
+Version: 2.0.0
+
+Owner: '@Gemini-CLI'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] URI_ROUTER_INTERFACE_ONLY"
+
+Summary: 'IURIRouter re-exported from D-Execution canonical location'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,26 +31,20 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Interface
-Status: ACTIVE
-Version: 2.0.0
-Owner: '@Gemini-CLI'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] URI_ROUTER_INTERFACE_ONLY"
-Summary: 'IURIRouter re-exported from D-Execution canonical location'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🗺️ URI 路由接口 (URI Router Interface)
 # 职责: 负责 `bos://` 协议的逻辑寻址，实现从 [语义路径] 到 [物理实例] 的映射。
 #
 # IURIRouter is defined canonically in organs.D_Execution.organs.uri_router.
 # This module re-exports it so Z-Spore archetypes can depend on the interface
 # without introducing a circular dependency on the full D-Execution domain.
-
 import importlib
 import logging
 

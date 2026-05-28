@@ -1,20 +1,31 @@
-from __future__ import annotations
-
 """
+
 ---
+
 Type: Gene
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sisyphus'
-Layer: L0
-Constraint: '[!!] AUTO_ADDED_METADATA'
-Summary: 'Auto-generated metadata for law_skill_test_skill_1772604283.py'
-Tags:
-- auto-metadata
-Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
----
-"""
 
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Sisyphus'
+
+Layer: L0
+
+Constraint: '[!!] AUTO_ADDED_METADATA'
+
+Summary: 'Auto-generated metadata for law_skill_test_skill_1772604283.py'
+
+Tags:
+
+- auto-metadata
+
+Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
+
+---
+
+"""
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

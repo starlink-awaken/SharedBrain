@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Interface
@@ -9,6 +7,8 @@ Summary: IPossession — Abstract contract for agent possession lifecycle manage
 Authority: nucleus/Z-Microkernel/AGENTS.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -17,7 +17,6 @@ Authority: nucleus/Z-Microkernel/AGENTS.md
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IPossessionManager)}
 # 功能 ⊢ {Enter_Possession, Exit_Possession, Evict_Possession, Heartbeat}
 # =============================================================================
-
 import time
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field

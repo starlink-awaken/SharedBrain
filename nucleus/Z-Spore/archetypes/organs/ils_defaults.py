@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Infrastructure
@@ -11,6 +9,8 @@ Layer: L0-L2
 Summary: 'ILS archetype default plugin implementations.'
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,9 +19,6 @@ Summary: 'ILS archetype default plugin implementations.'
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IlsDefaults)}
 # 功能 ⊢ {Ils_Defaults, Init_Ils, Validate_Defaults}
 # =============================================================================
-
-
-
 from .ils_plugins import AuthorizerPlugin, EventLoggerPlugin, HealthCheckerPlugin
 from .ils_types import ActionIntent, Event
 

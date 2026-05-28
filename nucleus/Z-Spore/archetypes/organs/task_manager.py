@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Infrastructure
@@ -11,6 +9,8 @@ Layer: L4
 Summary: 'Thin archetype shim for the canonical Z-Spore task manager'
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,8 +19,6 @@ Summary: 'Thin archetype shim for the canonical Z-Spore task manager'
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, TaskManager)}
 # 功能 ⊢ {Task_Manager, Init_Task, Validate_Manager}
 # =============================================================================
-
-
 from nucleus.Z_Spore.engine.task_manager import TM, TaskManager
 
 __all__ = ["TaskManager", "TM"]

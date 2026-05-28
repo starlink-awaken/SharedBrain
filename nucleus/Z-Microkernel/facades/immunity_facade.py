@@ -34,14 +34,17 @@ Version: 1.0.0
 Summary: Immunity facade — lazy re-exports permission guard types from D-Immunity
 ---
 
-Provides PermissionGuard, PermissionContext, and PermissionResult to L1
-callers without a direct top-level import from organs/D-Immunity.
-Uses importlib so the AST-level layer-isolation validator stays clean.
+Resolves D-Immunity symbols via DomainRegistry.
+D-Immunity organ must register at startup:
+  DomainRegistry.register_symbol("PermissionGuard", PermissionGuard)
+  DomainRegistry.register_symbol("PermissionContext", PermissionContext)
+  DomainRegistry.register_symbol("PermissionResult", PermissionResult)
 """
 
-import importlib
 import logging
 from typing import Any
+
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 
 _log = logging.getLogger(__name__)
 
@@ -56,13 +59,11 @@ def _resolve() -> None:
     if _resolved:
         return
     _resolved = True
-    try:
-        mod = importlib.import_module("organs.D_Immunity.organs.permission_guard")
-        _PermissionGuard = getattr(mod, "PermissionGuard", None)
-        _PermissionContext = getattr(mod, "PermissionContext", None)
-        _PermissionResult = getattr(mod, "PermissionResult", None)
-    except (ImportError, AttributeError):
-        _log.warning("D-Immunity permission_guard not available")
+    _PermissionGuard = DomainRegistry.get_symbol("PermissionGuard")
+    _PermissionContext = DomainRegistry.get_symbol("PermissionContext")
+    _PermissionResult = DomainRegistry.get_symbol("PermissionResult")
+    if _PermissionGuard is None:
+        _log.debug("D-Immunity permission_guard symbols not registered in DomainRegistry")
 
 
 def __getattr__(name: str) -> Any:

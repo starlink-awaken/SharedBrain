@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Infrastructure
@@ -14,7 +12,7 @@ Tags:
 - auto-metadata
 ---
 """
-
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

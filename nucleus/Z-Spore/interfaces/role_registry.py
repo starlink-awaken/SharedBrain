@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: interface
@@ -16,7 +14,7 @@ Tags:
   - m5-extensibility
 ---
 """
-
+from __future__ import annotations
 
 # =============================================================================
 # 0. 形式化摘要 ≝

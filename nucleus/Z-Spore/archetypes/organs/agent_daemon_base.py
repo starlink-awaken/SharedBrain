@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Framework
@@ -11,6 +9,8 @@ Layer: L2
 Summary: 'Thin archetype shim for the canonical Z-Spore agent daemon base'
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,8 +19,6 @@ Summary: 'Thin archetype shim for the canonical Z-Spore agent daemon base'
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, AgentDaemonBase)}
 # 功能 ⊢ {Agent_Daemon, Daemon_Base, Base_Init}
 # =============================================================================
-
-
 from nucleus.Z_Spore.engine.agent_daemon_base import AgentDaemonBase
 
 __all__ = ["AgentDaemonBase"]

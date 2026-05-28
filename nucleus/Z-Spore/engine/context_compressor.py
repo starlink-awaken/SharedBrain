@@ -1,3 +1,28 @@
+"""
+
+---
+
+Type: Engine
+
+Status: ALPHA
+
+Version: 2.0.0
+
+Owner: '@Architect'
+
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
+
+Layer: L3
+
+Constraint: "[!!] CONTEXT_COMPRESSION_STRICT"
+
+Summary: '上下文压缩器 (ContextCompressor)：负责将大型全息图谱压缩为极简的语义上下文，
+
+  并实现基于Token预算的语义压缩。'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,20 +33,14 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Engine
-Status: ALPHA
-Version: 2.0.0
-Owner: '@Architect'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
-Layer: L3
-Constraint: "[!!] CONTEXT_COMPRESSION_STRICT"
-Summary: '上下文压缩器 (ContextCompressor)：负责将大型全息图谱压缩为极简的语义上下文，
-  并实现基于Token预算的语义压缩。'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 import json
 import logging
 from typing import Any

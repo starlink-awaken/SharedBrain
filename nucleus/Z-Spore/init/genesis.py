@@ -1,3 +1,22 @@
+"""
+
+---
+
+Type: Infrastructure
+
+Status: ACTIVE
+
+Version: 1.0.0
+
+Owner: '@Sage'
+
+Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
+
+Layer: L4
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,20 +27,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Infrastructure
-Status: ACTIVE
-Version: 1.0.0
-Owner: '@Sage'
-Authority: nucleus/Z-Spore/dna/R0-ACT-SYS-GN01-02_genesis.md
-Layer: L4
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🌍 系统初始化脚本 (Genesis)
 # 目的: 实现角色-Worker 解耦系统的启动和初始化，配置角色、Worker、权限和记忆
-
 import importlib
 import json
 import logging

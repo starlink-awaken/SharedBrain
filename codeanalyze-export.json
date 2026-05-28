@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "project": "SharedBrain",
+    "mode": "summary",
+    "total_entities": 9811,
+    "total_relations": 38870,
+    "source_files": 8479
+  },
+  "entity_types": {
+    "SourceFile": 8479,
+    "Document": 923,
+    "Policy": 408,
+    "Domain": 1
+  },
+  "relation_count": 38870
+}

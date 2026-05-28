@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Archetype
@@ -12,6 +10,8 @@ Summary: 'Metrics collection for LLM Intent Classifier.'
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.md
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -20,9 +20,6 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, IntentClassifierMetrics)}
 # 功能 ⊢ {Intent_Classifier, Classifier_Metrics, Metrics_Init}
 # =============================================================================
-
-
-
 import logging
 import time
 from dataclasses import dataclass

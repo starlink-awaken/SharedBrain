@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Module
@@ -9,6 +7,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-GN01-01_differentiation_protocol.
 Layer: L3
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================

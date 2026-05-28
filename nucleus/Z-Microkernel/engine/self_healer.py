@@ -22,8 +22,9 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-05_microkernel_fractal_axiom
 
 
 
-import importlib
 import logging
+
+from nucleus.Z_Microkernel.interfaces.domain_registry import DomainRegistry
 
 from .health_trigger import HealthThresholdTrigger
 
@@ -31,30 +32,18 @@ _log = logging.getLogger(__name__)
 
 
 def _load_global_forge() -> object | None:
-    """Resolve the optional D-Genesis forge lazily."""
-    try:
-        module = importlib.import_module("organs.D_Genesis.organs.evolution_forge")
-    except ImportError:
-        return None
-    return getattr(module, "global_forge", None)
+    """Resolve the optional D-Genesis forge via DomainRegistry."""
+    return DomainRegistry.get_symbol("global_forge")
 
 
 def _load_fact_graph_class() -> object | None:
-    """Resolve the optional D-Memory fact graph class lazily."""
-    try:
-        module = importlib.import_module("organs.D_Memory.organs.fact_graph")
-    except ImportError:
-        return None
-    return getattr(module, "Graph", None)
+    """Resolve the optional D-Memory fact graph class via DomainRegistry."""
+    return DomainRegistry.get_symbol("Graph")
 
 
 def _load_auto_fix_engine_class() -> object | None:
-    """Resolve the optional D-Logos metadata fixer lazily."""
-    try:
-        module = importlib.import_module("organs.D_Logos.organs.auto_fix_engine")
-    except ImportError:
-        return None
-    return getattr(module, "AutoFixEngine", None)
+    """Resolve the optional D-Logos metadata fixer via DomainRegistry."""
+    return DomainRegistry.get_symbol("AutoFixEngine")
 
 
 class SelfHealer:

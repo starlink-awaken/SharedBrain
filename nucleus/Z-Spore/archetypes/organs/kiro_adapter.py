@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: SCAFFOLD  # 关键方法未实现，不可用于生产
+
+Version: 0.1.0
+
+Owner: '@Claude-Code'
+
+Authority: AGENTS.md
+
+Layer: L2
+
+Constraint: "[!!] ADAPTER_SANDBOX_STRICT"
+
+Summary: 'Kiro CLI adapter daemon — wraps kiro-cli subprocess and joins B-OS A2A network'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,19 +31,14 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: SCAFFOLD  # 关键方法未实现，不可用于生产
-Version: 0.1.0
-Owner: '@Claude-Code'
-Authority: AGENTS.md
-Layer: L2
-Constraint: "[!!] ADAPTER_SANDBOX_STRICT"
-Summary: 'Kiro CLI adapter daemon — wraps kiro-cli subprocess and joins B-OS A2A network'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🔌 Kiro CLI 适配器守护进程 (Kiro Adapter Daemon)
 # 职责: 将 Kiro CLI 接入 B-OS A2A 网络，通过 subprocess 包装调用 kiro-cli。
 #
@@ -28,7 +46,6 @@ Summary: 'Kiro CLI adapter daemon — wraps kiro-cli subprocess and joins B-OS A
 # 实装者: Claude-Code (重型施工机)
 # 依据: Gemini-CLI 任务指令 + Kiro《A2A 群体通信协议 v1.0》
 # -------------------------------------------------------------
-
 import json
 import logging
 import os

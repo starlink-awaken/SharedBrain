@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 """
 ---
 Type: Infrastructure
@@ -11,6 +9,8 @@ Layer: L3
 Summary: "LifecycleMixin — extracted from BaseMembrane god class (decomposition step 1)"
 ---
 """
+from __future__ import annotations
+
 # =============================================================================
 # 0. 形式化摘要 ≝
 # =============================================================================
@@ -19,12 +19,9 @@ Summary: "LifecycleMixin — extracted from BaseMembrane god class (decompositio
 # 外延 ≝ {e | e ∈ Nucleus ∧ implements(e, LifecycleMixin)}
 # 功能 ⊢ {Lifecycle_Mixin, Init_Lifecycle, Validate_Mixin}
 # =============================================================================
-
 # 🧱 B-OS Lifecycle Mixin
 # 目的: 提供器官的生命周期管理 (initialize / shutdown) 及安全网关发现。
 # 从 BaseMembrane 提取以分离关注点。
-
-
 import logging
 from typing import Any
 

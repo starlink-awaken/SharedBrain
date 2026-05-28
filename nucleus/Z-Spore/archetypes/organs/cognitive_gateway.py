@@ -1,3 +1,26 @@
+"""
+
+---
+
+Type: Organ
+
+Status: ACTIVE
+
+Version: 2.2.0
+
+Owner: '@Gemini-CLI'
+
+Authority: AGENTS.md
+
+Layer: L3
+
+Constraint: "[!!] HRAM_THREE_LAYER_MAPPING"
+
+Summary: 'HRAM v2.0 cognitive gateway — Synapse → Provider → Model three-layer arbitrage'
+
+---
+
+"""
 from __future__ import annotations
 
 # =============================================================================
@@ -8,22 +31,16 @@ from __future__ import annotations
 # 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
 # 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
 # =============================================================================
-
-"""
----
-Type: Organ
-Status: ACTIVE
-Version: 2.2.0
-Owner: '@Gemini-CLI'
-Authority: AGENTS.md
-Layer: L3
-Constraint: "[!!] HRAM_THREE_LAYER_MAPPING"
-Summary: 'HRAM v2.0 cognitive gateway — Synapse → Provider → Model three-layer arbitrage'
----
-"""
+# =============================================================================
+# 0. 形式化摘要 ≝
+# =============================================================================
+# Z_Spore_Component ≡ System_Core
+# 内涵 ≝ {Bootstrap, Genesis, DNA_Management}
+# 外延 ≝ {c | c ∈ Z-Spore ∧ essential(c, System)}
+# 功能 ⊢ {InitializeSystem, ManageDNA, BootstrapArchitecture}
+# =============================================================================
 # 🧠 认知网关 (Cognitive Gateway v2.2.0 - Leviathan Edition)
 # 职责: 执行 HRAM v2.0 协议，实现 [Synapse -> Provider -> Model] 三层映射与动态套利。
-
 import json
 import logging
 import os
