@@ -54,9 +54,10 @@ def test_bos_cli_has_daemon_command():
     assert "status" in output
 
 
-def test_bos_daemon_mcp_runner_uses_canonical_imports():
-    """MCP runner bootstrap should rely on PYTHONPATH, not inline sys.path hacks."""
+def test_bos_daemon_runtime_core_does_not_embed_mcp_bootstrap():
+    """Daemon startup should keep MCP as an explicit growth surface, not a bundled core process."""
     daemon_command = Path(__file__).parent.parent.parent.parent / "bin" / "bos_cli" / "daemon_cmd.py"
     content = daemon_command.read_text()
-    assert "from organs.D_Gateway.organs.mcp_server import MCPServerManager" in content
-    assert "sys.path.insert(0, {str(bos_root)!r})" not in content
+    assert "from organs.D_Gateway.organs.mcp_server import MCPServerManager" not in content
+    assert "_build_mcp_runner" not in content
+    assert "Optional growth surface: bos mcp start" in content

@@ -473,20 +473,21 @@ tasks. Budget exhaustion triggers a graceful pause until replenished.
 | `BOS_DAEMON_URL` | `http://127.0.0.1:7420` | Daemon address for all CLI commands |
 | `BOS_GATEWAY_URL` | `http://127.0.0.1:8080` | Gateway address for `swarm nodes` |
 | `BOS_DEBUG` | *(unset)* | Set to `1` to print full stack traces on errors |
-## MCP Server (Model Context Protocol)
+## Builder first win: MCP bridge
 
 Use MCP only after you **discover capability** and confirm that you really need the bounded bridge.
 The canonical discovery projection lives in
 `docs/99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml`.
 
-B-OS also exposes an MCP server for IDE integrations and bounded ecosystem bridge use:
+B-OS exposes MCP as the first builder growth path for IDE integrations and bounded ecosystem bridge
+use.
 
 ```bash
-# Check whether the bridge is already available
-bos mcp status
-
 # Start the MCP server
 bos mcp start
+
+# Confirm the bridge is live before attaching a client
+bos mcp status
 
 # Stop the MCP server when you are done
 bos mcp stop
@@ -496,7 +497,8 @@ MCP remains an **ecosystem growth surface**, not the runtime core default path. 
 not healthy or not appropriate for the task, fall back to the CLI/API/core call path.
 
 Configure your IDE or MCP client to point at the running server for bounded tool-call access once
-`bos mcp status` confirms the bridge is available.
+`bos mcp status` confirms the bridge is available. Then continue with
+`docs/02-developers/03-api/66-mcp-resources-and-prompts.md`.
 ## bos doctor
 
 Run automated self-diagnosis to verify system health before deploying or debugging.

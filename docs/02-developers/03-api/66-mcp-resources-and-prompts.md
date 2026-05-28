@@ -135,6 +135,12 @@ curl -s -X POST http://localhost:7421 \
 
 The real starter asset lives in `demos/examples/ecosystem/mcp_minimal/`; this document remains the canonical entrypoint and API narrative.
 
+## Builder first win
+
+For the first builder growth-path handoff, use `bos mcp start`, confirm with `bos mcp status`, then
+continue on this API reference for the bounded `health-check -> list-resources -> invoke-bounded-request`
+journey.
+
 ## Connection
 
 ### Start the MCP Server

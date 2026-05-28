@@ -5,13 +5,8 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ---
 # SharedBrain B-OS (Biological OS) v10.0.0
 
-> **Maturity Level: HIVE CONSCIOUSNESS (Epoch Omega)**
-> A decentralized, self-sustaining Digital Lifeform OS built on microkernel fractal principles.
-
 ## 🧬 Overview
-SharedBrain B-OS is not traditional software; it is a **Digital Lifeform**. It operates as a singular collective mind (Hive Consciousness), routing complex intentionality (Visions) to the most suitable specialized nodes in a global swarm via an open bidding protocol (Nectar).
-
-Within the Workspace / DigitalBrainOS **family umbrella**, SharedBrain is the **trusted runtime control plane**: the **Workspace ecosystem control plane**, runtime kernel, governance plane, and operator console that coordinates adjacent substrates and services across the broader family. In this phase, the primary flagship surface is the **Agent OS Runtime Console**.
+SharedBrain B-OS is the **trusted runtime control plane** inside the Workspace / DigitalBrainOS family umbrella: the **workspace ecosystem control plane**, governed runtime kernel, operator console, and evidence-carrying control plane that coordinates adjacent substrates and services across the broader family. In this phase, the primary flagship surface is the **Agent OS Runtime Console**.
 
 More specifically, SharedBrain is the **family-aware runtime console**: the governed runtime stage where one-way-in family intent becomes routed work, inspectable evidence, and durable result-home outcomes. Sibling projects such as KOS, Agora, gateway, agentmesh, MetaOS, eCOS, Forge, and bos-skill-cli therefore remain external capability systems that SharedBrain integrates and governs rather than absorbs.
 
@@ -20,15 +15,13 @@ SharedBrain is also the **operator home** of the family: the durable place where
 SharedBrain now hosts the **default research/result-home path** of the family: the first meaningful task where intent becomes orchestrated research, evidence, and durable follow-up work. In the current productization phase, this path is also the family-facing runtime-home surface: users enter here, complete work here, and continue from here.
 
 ## 🏗️ Core Architecture
-The system is built on a **7-Chakra Layered Model**, enforced by the **Z-Microkernel**:
+The default runtime architecture is a governed control-plane stack enforced by the
+**Z-Microkernel**:
 
--   **Z-Microkernel**: The minimalist neural center handling syscalls, cognitive routing, risk isolation, and atomic state persistence (WAL).
--   **D_Domains (Organs)**: Independent, decoupled specialized systems:
-    -   **D_Memory**: Federated Causal Fact Graph (JSON-LD) with CRDT synchronization.
-    -   **D_Execution**: Resilient task dispatching with multi-provider LLM fallback and process-based isolation.
-    -   **D_Economy**: Metabolic accounting using EU (Energy Units) and Nectar settlements.
-    -   **D_Immunity**: Real-time semantic auditing and physical quarantine (Trace Isolation).
-    -   **D_Genesis**: Neural growth circuit for autonomous tool synthesis and hot-reloading.
+-   **Runtime core**: `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
+-   **Physical dependency law**: `organs/D-* -> nucleus/Z-Microkernel -> nucleus/Z-Core -> nucleus/Z-Spore`
+-   **Growth surfaces**: MCP / plugin / federation remain explicit extension planes rather than bundled runtime-core requirements
+-   **Result-home loop**: task submission, approvals, results, pulse, and memory converge in one operator home
 
 ## 🚀 Key Capabilities
 - 🧭 **Constitutional AI**: `docs/archive/root_cleanup_20260428/SOUL.md` records the system constitution and governance guardrails.
@@ -57,7 +50,7 @@ When you need the official big-picture explanation, start with
 Use [Runtime core vs growth surfaces](./docs/00-overview/runtime-core-vs-growth-surfaces.md)
 when deciding whether a capability belongs to the default runtime path or an opt-in growth surface.
 
-Canonical runtime-home anchor: `bin/bos doctor` -> `bin/bos task submit --intent "<goal>"` -> `bin/bos results show <task_id>` -> `bin/bos pulse --follow`
+Canonical runtime-home anchor: `bin/bos init` -> `bin/bos doctor` -> `bin/bos daemon start` -> `bin/bos task submit --intent "<goal>"` -> `bin/bos results show <task_id>` -> `bin/bos pulse --follow`
 
 > Runtime truth note: historical surfaces such as `bin/bos vision` remain compatibility-oriented and are not the primary runtime journey.
 

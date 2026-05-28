@@ -167,20 +167,10 @@ def _health_server_check(timeout_s: float = 2.0) -> bool:
         return False
 
 
-def _mcp_check(timeout_s: float = 2.0) -> bool:
-    """Return True when the MCP server responds on BOS_MCP_PORT."""
-    url = f"http://127.0.0.1:{BOS_MCP_PORT}/health"
-    try:
-        with urllib.request.urlopen(url, timeout=timeout_s):
-            return True
-    except (OSError, ValueError):
-        return False
-
-
 def _wait_for_health(
     max_wait_s: int = 15, interval_s: float = 0.5, *, api_port: int | None = None
 ) -> bool:
-    """Poll until RPC, standalone health, and MCP endpoints all respond."""
+    """Poll until RPC and standalone health endpoints both respond."""
     import itertools
     import threading
 
@@ -201,36 +191,13 @@ def _wait_for_health(
     try:
         deadline = time.monotonic() + max_wait_s
         while time.monotonic() < deadline:
-            if _health_check(port=api_port) and _health_server_check() and _mcp_check():
+            if _health_check(port=api_port) and _health_server_check():
                 return True
             time.sleep(interval_s)
         return False
     finally:
         stop_evt.set()
         spinner.join(timeout=1.0)
-
-
-def _build_mcp_runner() -> str:
-    """Return the inline Python program used to host the MCP server process."""
-    return "\n".join(
-        [
-            "import os",
-            "import signal",
-            "import sys",
-            "import threading",
-            f"os.environ['BOS_ROOT'] = {str(_BOS_ROOT)!r}",
-            "from organs.D_Gateway.organs.mcp_server import MCPServerManager",
-            "mgr = MCPServerManager()",
-            f"mgr.start(port={BOS_MCP_PORT})",
-            "_stop = threading.Event()",
-            "def _shutdown(*_args):",
-            "    mgr.stop()",
-            "    _stop.set()",
-            "signal.signal(signal.SIGTERM, _shutdown)",
-            "signal.signal(signal.SIGINT, _shutdown)",
-            "_stop.wait()",
-        ]
-    )
 
 
 def _ensure_cli_logging() -> None:
@@ -295,18 +262,6 @@ def daemon_start(args: argparse.Namespace) -> None:
         _log.error("Health port %d is already in use by another process.", BOS_HEALTH_PORT)
         _log.error("   Set BOS_HEALTH_PORT=<other_port> to use a different port.")
         return
-    if _is_port_in_use(BOS_MCP_PORT):
-        if getattr(args, "json", False):
-            print(
-                json.dumps(
-                    {"status": "error", "message": f"MCP port {BOS_MCP_PORT} is already in use."}
-                )
-            )
-            return
-        _log.error("MCP port %d is already in use by another process.", BOS_MCP_PORT)
-        _log.error("   Set BOS_MCP_PORT=<other_port> to use a different port.")
-        return
-
     # 3. Build PYTHONPATH
     extra_paths = [str(_CODE_ROOT), str(_INFRA_PATH)]
     env = os.environ.copy()
@@ -317,7 +272,7 @@ def daemon_start(args: argparse.Namespace) -> None:
     # 4. Ensure log directory exists
     BOS_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
 
-    # 5. Launch API + standalone health server + MCP server in the background
+    # 5. Launch API + standalone health server in the background
     log_fh = open(BOS_LOG_FILE, "a")
     try:
         api_proc = subprocess.Popen(
@@ -349,17 +304,6 @@ def daemon_start(args: argparse.Namespace) -> None:
             stderr=log_fh,
             start_new_session=True,
         )
-        mcp_proc = subprocess.Popen(
-            [
-                sys.executable,
-                "-c",
-                _build_mcp_runner(),
-            ],
-            env=env,
-            stdout=log_fh,
-            stderr=log_fh,
-            start_new_session=True,
-        )
     except FileNotFoundError:
         log_fh.close()
         if getattr(args, "json", False):
@@ -374,19 +318,16 @@ def daemon_start(args: argparse.Namespace) -> None:
             {
                 "api_pid": api_proc.pid,
                 "health_pid": health_proc.pid,
-                "mcp_pid": mcp_proc.pid,
             }
         )
     )
     if not getattr(args, "json", False):
         _log.info(
-            "Starting B-OS daemon (API PID %d, Health PID %d, MCP PID %d) on ports %d/%d/%d",
+            "Starting B-OS daemon (API PID %d, Health PID %d) on ports %d/%d",
             api_proc.pid,
             health_proc.pid,
-            mcp_proc.pid,
             api_port,
             BOS_HEALTH_PORT,
-            BOS_MCP_PORT,
         )
 
     # 7. Wait for health
@@ -399,15 +340,14 @@ def daemon_start(args: argparse.Namespace) -> None:
                         "status": "success",
                         "api_pid": api_proc.pid,
                         "health_pid": health_proc.pid,
-                        "mcp_pid": mcp_proc.pid,
                         "api_port": api_port,
-                        "mcp_port": BOS_MCP_PORT,
                     }
                 )
             )
         else:
             _log.info("Daemon started on port %d", api_port)
             _log.info("   Next: bos task submit --intent \"<goal>\"")
+            _log.info("   Optional growth surface: bos mcp start (port %d)", BOS_MCP_PORT)
     else:
         # Try to read tail of log for diagnostics
         log_fh.flush()

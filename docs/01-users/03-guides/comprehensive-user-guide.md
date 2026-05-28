@@ -20,6 +20,11 @@ Tags:
 
 > 本文是“可落地操作”的用户手册。若与零散历史文档冲突，以当前规范文档为准：  
 > [CLI Guide](./cli-guide.md) · [Installation](../01-getting-started/01-installation.md) · [Quick Start](../01-getting-started/02-quick-start.md) · [First Task](../01-getting-started/03-first-task.md)
+>
+> 当前产品真相：SharedBrain 是 **trusted runtime control plane / operator home**。默认路径先走
+> runtime core（`init -> doctor -> daemon start -> task/results/pulse`），MCP / plugin /
+> federation 等增长面只在明确需要时显式进入。
+> 也就是说，日常默认路径先跑 runtime core；`growth surfaces` 只在 runtime core 稳定后按需展开。
 
 ## 目录
 
@@ -122,15 +127,18 @@ bos daemon start
 # 3) 提交任务
 bos task submit --intent "echo Hello, SharedBrain!" --yes
 
-# 4) 查看任务列表
-bos task list
-
-# 5) 查看单任务状态（替换 task_id）
+# 4) 查看单任务状态（替换 task_id）
 bos task status task_xxx
+
+# 5) 查看结果
+bos results show <task_id>
 
 # 6) 观察实时 pulse
 bos pulse --follow
 ```
+
+`bos task list`、`bos memory query`、`bos approval *` 等都属于 runtime core 周边的 follow-up
+surface；先跑通上面这条 daemon-backed first-success 主链，再扩展到其他能力。
 
 若命令返回 `approval required`，转到审批面：
 
@@ -190,14 +198,14 @@ bos approval show <proposal_id>
 bos approval submit <proposal_id> --approver you --reason "looks good"
 ```
 
-### 6) Swarm Radar / Nodes
+### 6) 条件能力：Swarm Radar / Nodes
 
 ```bash
 bos swarm radar
 bos swarm nodes
 ```
 
-### 7) call 基础用法（直接 BOS-URI）
+### 7) 条件能力：call 基础用法（直接 BOS-URI）
 
 ```bash
 # 查询经济账本余额
@@ -225,6 +233,9 @@ bos call bos://memory/fact_graph/query \
 | `bos call` | ❌ | ✅ |
 
 > 详细边界请以 [CLI Guide - Command Availability Matrix](./cli-guide.md#command-availability-matrix) 为准。
+>
+> 其中 `swarm`、`call`、MCP / plugin / federation 等都不属于 newcomer 默认 first-success；
+> 它们是进入 runtime core 之后才按需展开的能力面。
 
 ## 常见故障与恢复步骤
 
@@ -277,11 +288,11 @@ bos task list
 
 ## 最佳实践与安全边界
 
-1. **以 Canonical 文档为准**：优先使用 [CLI Guide](./cli-guide.md) 与 [Getting Started](../01-getting-started/02-quick-start.md)。  
+1. **先认准 operator home 主链**：优先使用 [CLI Guide](./cli-guide.md) 与 [Getting Started](../01-getting-started/02-quick-start.md)，先跑通 `init -> doctor -> daemon start -> task/results/pulse`。  
 2. **避免历史/实验文档过度假设**：看到 `archive`、`legacy`、实验命令时，先在 CLI Guide 复核。  
 3. **先健康检查再执行重任务**：执行前跑 `bos health` / `bos doctor`。  
 4. **先小任务验证，再放大规模**：先提交小意图，确认链路稳定后再批量提交。  
-5. **最小权限与最小影响**：对 `bos call` 仅调用已知 URI，避免对未知端点做生产写操作。  
+5. **增长面按需进入**：MCP / plugin / federation / `bos call` 只在确认 runtime core 已稳定后再进入。  
 6. **问题排查遵循“先观测后操作”**：先看 `status/health/pulse`，再做 `restart/kill`。
 
 ---

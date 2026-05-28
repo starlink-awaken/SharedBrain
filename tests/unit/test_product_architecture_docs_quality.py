@@ -25,3 +25,13 @@ def test_product_architecture_preserves_runtime_truth_sections() -> None:
     assert "### runtime core default path" in content
     assert "### Memory default wiring" in content
     assert "### BOS-URI `_control_plane` / fallback matrix" in content
+
+
+def test_product_architecture_stays_on_runtime_control_plane_truth() -> None:
+    content = PRODUCT_ARCHITECTURE.read_text(encoding="utf-8").lower()
+
+    assert "workspace ecosystem control plane" in content
+    assert "operator home" in content
+    assert "bos mcp start" in content
+    assert "growth surfaces" in content
+    assert "7-chakra 架构" not in content

@@ -4,66 +4,98 @@ Status: ACTIVE
 Decision: architecture-semantic-layer-contract-v1
 Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axiom.md
 ---
-# B-OS: Product Architecture
+# SharedBrain Runtime Architecture
 
-This architecture packet routes through the current semantic/physical mapping matrix:
+This page is the top-level runtime architecture companion. For the unified product view, start with
+[`docs/00-overview/product-architecture-overview.md`](docs/00-overview/product-architecture-overview.md).
+For the boundary contract, pair this page with
+[`docs/00-overview/runtime-core-vs-growth-surfaces.md`](docs/00-overview/runtime-core-vs-growth-surfaces.md).
+The semantic/physical routing matrix lives at
 [`docs/20-architecture/42-semantic-physical-mapping-matrix.md`](docs/20-architecture/42-semantic-physical-mapping-matrix.md).
 
-## 1. The 7-Chakra Fractal Model
-B-OS architecture is structured as a vertical stack of cognitive and physical layers, inspired by biological consciousness:
+## Runtime thesis
 
-| Layer | Name | Function | Component |
-|---|---|---|---|
-| **L7** | Consciousness | Swarm Intelligence & Collective Intent | Hive Mind |
-| **L6** | Intuition | Strategic Planning & Vision Decomposition | ArterialOrchestrator |
-| **L5** | Communication | P2P RPC, Gossip & Message Routing | D_Gateway |
-| **L4** | Metabolism | Resource Accounting (EU) & Economy | D_Economy |
-| **L3** | Execution | Task Processing & Tool Synthesis | D_Execution / D_Genesis |
-| **L2** | Immunity | Semantic Auditing & Risk Isolation | D_Immunity |
-| **L1** | Grounding | Persistent Memory & Fact Graph | D_Memory |
+SharedBrain is the runtime control plane of the Workspace / DigitalBrainOS family: the governed
+operator home where intent becomes routed execution, inspectable evidence, and durable result-home
+artifacts.
 
----
+## Runtime core
 
-## 2. Microkernel & Domain Isolation
-The **Z-Microkernel** acts as the singular source of truth for the system state. All domains (D_*) are physically decoupled and interact strictly via:
-1.  **BOS-URI**: A location-transparent resource addressing scheme (`bos://domain/resource`).
-2.  **BaseMembrane**: Every domain boundary enforces access control and data sanitization.
-3.  **Holographic Traceability**: Every syscall and inter-domain call is recorded for real-time audit by D_Immunity.
+The runtime core is the default path every newcomer and operator should understand first:
 
----
+- `CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers`
+- `task submit -> task status -> results show -> pulse --follow`
+- governance, approvals, and observability needed to operate that loop safely
 
-## 3. Core System Topology
-```mermaid
-graph TD
-    subgraph Nucleus
-        Z_Microkernel[Z-Microkernel]
-        Z_Spore[Z-Spore: Registry & Paths]
-    end
+`bos daemon start` runs the runtime core alongside the standalone health server. It does **not**
+start MCP; the default runtime remains useful without any ecosystem surface enabled.
 
-    subgraph Organs
-        D_Memory[D_Memory: Fact Graph]
-        D_Execution[D_Execution: Worker Pool]
-        D_Economy[D_Economy: EU Ledger]
-        D_Immunity[D_Immunity: Intent Shield]
-        D_Genesis[D_Genesis: Tool Forge]
-    end
+## Growth surfaces
 
-    Z_Microkernel --> D_Memory
-    Z_Microkernel --> D_Execution
-    D_Execution --> D_Genesis
-    D_Memory --> D_Economy
-    D_Immunity -.-> Z_Microkernel
+Growth surfaces are explicit extension planes layered on top of the runtime core:
+
+- MCP for bounded external tool / IDE bridge use
+- plugin / extension packaging for local lifecycle-managed integrations
+- federation for trust-domain and topology growth
+
+`bos mcp start` is the explicit MCP entrypoint. Growth surfaces depend on the runtime core and must
+never silently redefine it.
+
+## Layered physical architecture
+
+SharedBrain keeps a strict one-way dependency law:
+
+```text
+organs/D-* -> nucleus/Z-Microkernel -> nucleus/Z-Core -> nucleus/Z-Spore
 ```
 
----
+- `organs/D-*` host business/domain behavior
+- `nucleus/Z-Microkernel` hosts routing, transport, and daemon/control-plane seams
+- `nucleus/Z-Core` hosts law, contracts, and canonical invariants
+- `nucleus/Z-Spore` hosts genome/registry/base substrate
 
-## 4. Key Subsystems
+No reverse imports are allowed across that arrow.
 
-### D_Memory: Federated Knowledge
-Uses **JSON-LD** to represent facts as triples (Subject-Predicate-Object). Supports **Lamport Clocks** and **Reputation-based Conflict Resolution** for distributed synchronization.
+## Runtime topology
 
-### D_Execution: Resilient Loop
-Features a **Process-based Worker Pool** with dynamic scaling (Backlog-aware). Implements **Dead-Letter Queues (DLQ)** for fault isolation.
+```mermaid
+graph TD
+    CLI[CLI / bin/bos]
+    Daemon[Daemon / control plane]
+    Health[Health server]
+    Router[BOS-URI routing]
+    Exec[D-Execution]
+    Memory[D-Memory]
+    Governance[D-Governance / approvals]
+    Results[Result-home / pulse / results]
+    MCP[MCP growth surface]
+    Plugin[Plugin growth surface]
+    Federation[Federation growth surface]
 
-### D_Genesis: Autonomous Growth
-A self-healing circuit that monitors execution failures due to missing capabilities, synthesizes the required Python code, and hot-reloads it without daemon restart.
+    CLI --> Daemon
+    Daemon --> Health
+    Daemon --> Router
+    Router --> Exec
+    Router --> Memory
+    Router --> Governance
+    Exec --> Results
+    Router -. optional .-> MCP
+    Router -. optional .-> Plugin
+    Router -. optional .-> Federation
+```
+
+## Operator and builder boundary
+
+1. **Newcomer / operator** starts on the runtime core: `bos init`, `bos doctor`, `bos daemon start`,
+   then the task/results/pulse loop.
+2. **Builder / integrator** enters growth surfaces explicitly after the runtime core is working:
+   `bos mcp start` is the first bounded bridge path.
+3. **Governance / release** validates when a growth surface may be promoted without replacing the
+   core fallback path.
+
+## Source-of-truth surfaces
+
+- Product overview: `docs/00-overview/product-architecture-overview.md`
+- Runtime boundary: `docs/00-overview/runtime-core-vs-growth-surfaces.md`
+- User first-success path: `QUICKSTART.md`
+- Builder MCP handoff: `docs/02-developers/03-api/66-mcp-resources-and-prompts.md`

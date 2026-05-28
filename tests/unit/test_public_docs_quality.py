@@ -367,6 +367,23 @@ def test_guided_entry_commands_are_visible_in_help_and_docs() -> None:
     assert "bos federation doctor" in federation_profile
 
 
+def test_longform_guides_follow_runtime_control_plane_truth() -> None:
+    comprehensive_guide = (
+        PROJECT_ROOT / "docs/01-users/03-guides/comprehensive-user-guide.md"
+    ).read_text(encoding="utf-8").lower()
+    product_solution = (
+        PROJECT_ROOT / "docs/01-users/02-core-concepts/comprehensive-product-solution.md"
+    ).read_text(encoding="utf-8").lower()
+
+    assert "trusted runtime control plane" in comprehensive_guide
+    assert "operator home" in comprehensive_guide
+    assert "growth" in comprehensive_guide
+    assert "bos mcp start" in product_solution
+    assert "workspace ecosystem control plane" in product_solution
+    assert "operator home" in product_solution
+    assert "growth surfaces" in product_solution
+
+
 def test_first_task_tutorial_uses_the_approval_guide_doctor_handoff() -> None:
     first_task = (
         PROJECT_ROOT / "docs/01-users/01-getting-started/03-first-task.md"
@@ -435,12 +452,12 @@ def test_onboarding_docs_keep_first_success_path_consistent_with_cli_contract() 
     assert "bin/bos task status <task_id>" in getting_started_quickstart
     assert "bin/bos approval pending --limit 10" in getting_started_quickstart
 
-    assert "bos task submit --intent \"echo Hello, SharedBrain!\" --yes" in first_task
-    assert "bos task list" in first_task
-    assert "bos task status <task_id>" in first_task
-    assert "bos results show <task_id>" in first_task
-    assert "bos pulse --follow" in first_task
-    assert "bos approval submit <proposal_id> --approver you --reason \"looks good\"" in first_task
+    assert "bin/bos task submit --intent \"echo Hello, SharedBrain!\" --yes" in first_task
+    assert "bin/bos task list" in first_task
+    assert "bin/bos task status <task_id>" in first_task
+    assert "bin/bos results show <task_id>" in first_task
+    assert "bin/bos pulse --follow" in first_task
+    assert "bin/bos approval submit <proposal_id> --approver you --reason \"looks good\"" in first_task
 
     assert "bos task submit --intent \"echo Hello, SharedBrain!\" --yes" in comprehensive
     assert "bos approval pending/show/submit" in comprehensive
@@ -518,8 +535,8 @@ def test_representative_runtime_truth_pages_keep_structured_first_success_path()
         "## Step 5: Handle approval only if prompted",
         "## Step 6: Explore Memory",
     )
-    assert "bos approval guide" in first_task
-    assert "bos approval doctor" in first_task
+    assert "bin/bos approval guide" in first_task
+    assert "bin/bos approval doctor" in first_task
 
 
 def test_installation_guide_matches_leaf_context_contract() -> None:

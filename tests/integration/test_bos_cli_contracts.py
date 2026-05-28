@@ -367,10 +367,13 @@ class TestBosCliLiveDaemonLifecycle(CLITestBase):
             assert pid_file.exists(), "bos daemon start should create a PID bundle"
             assert log_file.exists(), "bos daemon start should create a daemon log"
             assert "bos task submit --intent" in start_output
+            assert "bos mcp start" in start_output
 
+            pid_bundle = json.loads(pid_file.read_text(encoding="utf-8"))
+            assert set(pid_bundle) == {"api_pid", "health_pid"}
             _wait_for_health(api_url)
             _wait_for_health(health_url)
-            _wait_for_health(mcp_url)
+            _wait_for_unavailable(mcp_url)
 
             status_result = self.run_cli_with_env(env, "daemon", "status", cwd=repo_root)
             status_output = status_result.stdout + status_result.stderr
@@ -393,6 +396,54 @@ class TestBosCliLiveDaemonLifecycle(CLITestBase):
             assert "OFFLINE" in combined
         finally:
             self.run_cli_with_env(env, "daemon", "stop", cwd=repo_root)
+
+    def test_daemon_start_ignores_busy_mcp_port(
+        self,
+        tmp_path: Path,
+        unused_tcp_port_factory,
+    ) -> None:
+        repo_root = Path(__file__).resolve().parents[2]
+        bos_root = tmp_path / "daemon-root-mcp-busy"
+        bos_root.mkdir()
+
+        api_port = unused_tcp_port_factory()
+        health_port = unused_tcp_port_factory()
+        mcp_port = unused_tcp_port_factory()
+        env = os.environ.copy()
+        env.update(
+            {
+                "BOS_ROOT": str(bos_root),
+                "BOS_API_PORT": str(api_port),
+                "BOS_HEALTH_PORT": str(health_port),
+                "BOS_MCP_PORT": str(mcp_port),
+                "BOS_DAEMON_URL": f"http://127.0.0.1:{api_port}",
+                "TERM": "dumb",
+                "PYTHONPATH": str(repo_root),
+            }
+        )
+
+        blocker = subprocess.Popen(
+            [sys.executable, "-m", "http.server", str(mcp_port), "--bind", "127.0.0.1"],
+            cwd=str(bos_root),
+            env=env,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+
+        api_url = f"http://127.0.0.1:{api_port}"
+        health_url = f"http://127.0.0.1:{health_port}"
+
+        try:
+            time.sleep(0.5)
+            start_result = self.run_cli_with_env(env, "daemon", "start", cwd=repo_root)
+            start_output = start_result.stdout + start_result.stderr
+            assert start_result.returncode == 0, start_output
+            _wait_for_health(api_url)
+            _wait_for_health(health_url)
+        finally:
+            self.run_cli_with_env(env, "daemon", "stop", cwd=repo_root)
+            _stop_process(blocker)
 
 
 class TestBosCliLiveResultsFlow(CLITestBase):

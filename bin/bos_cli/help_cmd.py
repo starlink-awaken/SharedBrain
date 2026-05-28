@@ -97,13 +97,17 @@ COMMAND_GROUPS = {
 
 QUICK_START_COMMANDS = [
     ("bos init --wizard", "Guided step-by-step setup (first time only)"),
+    ("bos doctor", "Check the local environment before entering the runtime path"),
+    ("bos daemon start", "Start the runtime core control plane"),
     (
         'bos task submit --intent "Summarise the current repository status" --yes',
         "Submit work into the main task journey",
     ),
-    ("bos mcp status", "Discover capability readiness before using the MCP bridge"),
     ("bos task status <task_id>", "Check the latest task state and see the next follow-up command"),
     ("bos results show <task_id>", "Read the final or failed output once the task finishes"),
+    ("bos pulse --follow", "Watch the live runtime event stream while work is executing"),
+    ("bos mcp start", "Open the first builder growth path with the MCP bridge"),
+    ("bos mcp status", "Confirm the MCP bridge is healthy before attaching clients"),
     ("bos ecosystem list", "Compare plugin, MCP, and federation onboarding paths"),
     ("bos federation guide", "Learn the single-node federation default path before promotion"),
     ("bos federation doctor", "Check federation readiness and the next safe command"),
@@ -111,7 +115,6 @@ QUICK_START_COMMANDS = [
     ("bos approval doctor", "Check approval readiness and the next review command"),
     ("bos knowledge guide --goal find-facts", "Route to the right memory or knowledge first hop"),
     ("bos knowledge doctor --goal find-facts", "Check knowledge readiness before the first query"),
-    ("bos daemon start", "Start the cognitive engine"),
     ("bos status", "Monitor system health (offline, no daemon needed)"),
     ("bos help", "This guide — full command reference"),
 ]

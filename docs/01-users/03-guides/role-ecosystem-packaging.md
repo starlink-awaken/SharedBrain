@@ -148,6 +148,16 @@ Use `docs/04-releases/_truth/ecosystem-readiness-policy.json` as the enforceable
 
 ## Choosing the right ecosystem path
 
+## First builder win
+
+If you want one explicit builder growth path after the runtime core first-success chain, start with
+MCP:
+
+`bos mcp start` -> `bos mcp status` -> `docs/02-developers/03-api/66-mcp-resources-and-prompts.md`
+
+This keeps the first builder win bounded: open the bridge, confirm health, then switch to the
+developer-facing MCP API reference instead of widening directly into plugin or federation rollout.
+
 ### When should I choose Plugin?
 
 Choose Plugin when the extension should live inside the local package lifecycle, expose explicit install/activate/deactivate control, and remain easy to fail closed back to the core task/call route.

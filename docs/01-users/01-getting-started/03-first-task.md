@@ -72,9 +72,9 @@ flowchart LR
 Start with the offline-safe setup commands, then cross into the daemon-backed task path.
 
 ```bash
-bos init
-bos doctor
-bos health
+bin/bos init
+bin/bos doctor
+bin/bos health
 ```
 
 The B-OS daemon manages task orchestration, approvals, and live observability.
@@ -82,12 +82,12 @@ The B-OS daemon manages task orchestration, approvals, and live observability.
 ### Start the daemon
 
 ```bash
-bos daemon start
-bos health
+bin/bos daemon start
+bin/bos health
 ```
 
-> 💡 **Tip**: `bos daemon start` launches the daemon process and returns. Logs are written to
-> `analysis/logs/bos_daemon.log`, and `bos health` confirms reachability.
+> 💡 **Tip**: `bin/bos daemon start` launches the daemon process and returns. Logs are written to
+> `analysis/logs/bos_daemon.log`, and `bin/bos health` confirms reachability.
 
 ---
 
@@ -99,7 +99,7 @@ Use the same terminal or open a new one with the same virtual environment activa
 
 ```bash
 # Submit a simple task and skip the confirmation prompt
-bos task submit --intent "echo Hello, SharedBrain!" --yes
+bin/bos task submit --intent "echo Hello, SharedBrain!" --yes
 ```
 
 Expected result: the CLI accepts the intent and returns a `Task ID` you will reuse below.
@@ -110,12 +110,12 @@ Expected result: the CLI accepts the intent and returns a `Task ID` you will reu
 ### Understanding the Command
 
 ```bash
-bos task submit \
+bin/bos task submit \
   --intent "echo Hello, SharedBrain!" \
   --yes
 ```
 
-- `bos task submit` - The CLI command
+- `bin/bos task submit` - The CLI command
 - `--intent` - What you want to accomplish
 - `"echo Hello, SharedBrain!"` - A simple shell command
 - `--yes` - Skip the confirmation prompt for copy/paste onboarding
@@ -128,7 +128,7 @@ bos task submit \
 
 ```bash
 # Replace <task_id> with your actual Task ID
-bos task status <task_id>
+bin/bos task status <task_id>
 ```
 
 You'll see the task progress through these states:
@@ -145,7 +145,7 @@ You'll see the task progress through these states:
 
 ```bash
 # See all recent tasks
-bos task list
+bin/bos task list
 ```
 
 ---
@@ -158,39 +158,39 @@ Once status shows `COMPLETED`:
 
 ```bash
 # Re-check the latest task details
-bos task status <task_id>
+bin/bos task status <task_id>
 
 # Show the final aggregated result payload
-bos results show <task_id>
+bin/bos results show <task_id>
 ```
 
 ### Inspect the live pulse stream
 
 ```bash
 # Recent events
-bos pulse --limit 20
+bin/bos pulse --limit 20
 
 # Live follow mode
-bos pulse --follow
+bin/bos pulse --follow
 ```
 
 ---
 
 ## Step 5: Handle approval only if prompted
 
-If `bos task submit` or `bos task status <task_id>` reports `approval required`, stay on the
+If `bin/bos task submit` or `bin/bos task status <task_id>` reports `approval required`, stay on the
 dedicated approval journey instead of retrying the task blindly. This is the canonical
 task → approval handoff for the runtime core path:
 
 ```bash
-bos approval guide
-bos approval doctor
-bos approval pending --limit 10
-bos approval show <proposal_id>
-bos approval submit <proposal_id> --approver you --reason "looks good"
+bin/bos approval guide
+bin/bos approval doctor
+bin/bos approval pending --limit 10
+bin/bos approval show <proposal_id>
+bin/bos approval submit <proposal_id> --approver you --reason "looks good"
 ```
 
-`bos approval guide` explains the control-plane path, and `bos approval doctor` tells you the
+`bin/bos approval guide` explains the control-plane path, and `bin/bos approval doctor` tells you the
 next safe review command before you inspect or submit a decision.
 
 ---
@@ -203,7 +203,7 @@ B-OS automatically stores task results in its knowledge graph.
 
 ```bash
 # Search for your task in memory
-bos memory query "Hello SharedBrain"
+bin/bos memory query "Hello SharedBrain"
 ```
 
 You should see your task result indexed and available for future queries.

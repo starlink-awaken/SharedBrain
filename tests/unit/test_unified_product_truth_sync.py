@@ -24,6 +24,7 @@ def _read(relative_path: str) -> str:
 def test_overview_hub_and_boundary_companion_define_runtime_core_and_growth_surfaces() -> None:
     overview = _read("docs/00-overview/product-architecture-overview.md")
     boundary = _read("docs/00-overview/runtime-core-vs-growth-surfaces.md")
+    architecture = _read("ARCHITECTURE.md")
 
     assert "# SharedBrain B-OS - Unified Product Architecture and Core Journeys" in overview
     assert "## Runtime core vs growth surfaces" in overview
@@ -38,6 +39,15 @@ def test_overview_hub_and_boundary_companion_define_runtime_core_and_growth_surf
     assert "## Growth surfaces" in boundary
     assert "MCP / plugin / federation" in boundary
     assert "## Common misreads" in boundary
+    assert "`bos daemon start` runs the runtime core" in boundary
+    assert "`bos mcp start` is explicit" in boundary
+
+    assert "# SharedBrain Runtime Architecture" in architecture
+    assert "## Runtime core" in architecture
+    assert "CLI -> daemon / control plane -> BOS-URI routing -> execution / swarm / workers" in architecture
+    assert "## Growth surfaces" in architecture
+    assert "bos mcp start" in architecture
+    assert "7-Chakra" not in architecture
 
 
 def test_root_and_user_entry_surfaces_route_readers_to_the_new_truth_stack() -> None:
