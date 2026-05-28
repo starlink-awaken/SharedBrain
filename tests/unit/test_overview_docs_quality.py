@@ -38,6 +38,8 @@ OVERVIEW_DOCS = [
     "docs/00-overview/06-roadmap.md",
     "docs/00-overview/08-repository-boundaries.md",
     "docs/00-overview/feature-maturity.md",
+    "docs/00-overview/product-architecture-overview.md",
+    "docs/00-overview/runtime-core-vs-growth-surfaces.md",
 ]
 
 
