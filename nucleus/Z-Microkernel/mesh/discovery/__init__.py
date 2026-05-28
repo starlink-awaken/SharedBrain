@@ -35,9 +35,9 @@ Service Discovery Module
 提供分布式服务发现、节点注册和能力注册。
 """
 
-from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
 from nucleus.Z_Microkernel.mesh.discovery.distributed_discovery import DistributedDiscovery
 from nucleus.Z_Microkernel.mesh.discovery.node_registry import NodeRegistry
+from nucleus.Z_Microkernel.organs.capability_registry import CapabilityRegistry
 
 __all__ = [
     "NodeRegistry",

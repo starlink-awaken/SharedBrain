@@ -11,10 +11,9 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import os
 import pathlib
 import shutil
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastmcp import FastMCP
 
@@ -120,7 +119,7 @@ def brain_status() -> dict:
             "used_pct": round(usage.used / usage.total * 100, 1),
         },
         "brain_root": str(BRAIN_ROOT),
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
 
 
