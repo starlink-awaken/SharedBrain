@@ -32,7 +32,10 @@ jobs:
 
       - name: Run Authority Audit
         run: |
-          python3 bin/devtools/authority_audit.py --conflicts --constraints --format json > audit_result.json
+          set -o pipefail
+          python3 bin/devtools/governance/auditors/authority_auditor.py --conflicts --constraints --format json \
+            | python3 -c 'import sys; text = sys.stdin.read(); start = text.find("{"); end = text.rfind("}"); assert start != -1 and end != -1 and end >= start, "No JSON object found in authority audit output"; print(text[start:end + 1])' \
+            > audit_result.json
 
       - name: Upload audit results
         if: always()
@@ -43,7 +46,7 @@ jobs:
 
       - name: Check for critical issues
         run: |
-          python3 bin/devtools/authority_audit.py --conflicts --constraints
+          python3 bin/devtools/governance/auditors/authority_auditor.py --conflicts --constraints
           EXIT_CODE=$?
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::warning::Authority audit found issues. Please review the results."
@@ -51,7 +54,7 @@ jobs:
           exit $EXIT_CODE
 
       - name: Comment on PR with audit results
-        if: github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |
