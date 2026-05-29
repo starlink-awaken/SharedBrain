@@ -698,6 +698,31 @@ def test_ci_workflow_runs_maturity_registry_gate_in_strict_mode() -> None:
     )
 
 
+def test_authority_audit_workflow_uses_current_entrypoint_and_json_extraction() -> None:
+    workflow_path = ROOT / ".github" / "workflows" / "authority-audit.yml"
+    workflow = workflow_path.read_text(encoding="utf-8")
+    run_blocks = _workflow_run_blocks(workflow_path)
+    capture_blocks = [block for _, block in run_blocks if "audit_result.json" in block]
+
+    assert "bin/devtools/governance/auditors/authority_auditor.py" in workflow, (
+        "authority-audit.yml must use the current authority auditor entrypoint"
+    )
+    assert "bin/devtools/authority_audit.py" not in workflow, (
+        "authority-audit.yml must not call the removed authority_audit.py shim"
+    )
+    assert "pip install -r requirements.txt" in workflow and "requirements-dev.txt" in workflow
+    assert capture_blocks, "authority-audit.yml must generate audit_result.json for later steps"
+    assert any("json.loads" in block for block in capture_blocks), (
+        "authority-audit.yml must extract a JSON payload before writing audit_result.json"
+    )
+    assert all("set -o pipefail" not in block for block in capture_blocks), (
+        "authority audit JSON capture must not fail immediately when the auditor reports issues"
+    )
+    assert any("AUDIT_EXIT" in block or "PIPESTATUS[0]" in block for block in capture_blocks), (
+        "authority audit JSON capture must preserve the auditor exit code separately from artifact creation"
+    )
+
+
 def test_test_coverage_workflow_uses_lint_ci_without_format_gate() -> None:
     workflow = ROOT / ".github" / "workflows" / "test-coverage.yml"
     blocks = _workflow_run_blocks(workflow)

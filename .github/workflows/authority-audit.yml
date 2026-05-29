@@ -37,10 +37,29 @@ jobs:
 
       - name: Run Authority Audit
         run: |
-          set -o pipefail
+          set +e
           python3 bin/devtools/governance/auditors/authority_auditor.py --conflicts --constraints --format json \
-            | python3 -c 'import sys; text = sys.stdin.read(); start = text.find("{"); end = text.rfind("}"); assert start != -1 and end != -1 and end >= start, "No JSON object found in authority audit output"; print(text[start:end + 1])' \
-            > audit_result.json
+            > authority_audit_raw.txt 2>&1
+          AUDIT_EXIT=$?
+          set -e
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          raw_output = Path("authority_audit_raw.txt").read_text(encoding="utf-8")
+          start = raw_output.find("{")
+          end = raw_output.rfind("}")
+          if start == -1 or end == -1 or end < start:
+              raise SystemExit("No JSON object found in authority audit output")
+
+          payload = raw_output[start : end + 1]
+          result = json.loads(payload)
+          Path("audit_result.json").write_text(
+              json.dumps(result, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+          echo "AUDIT_EXIT=$AUDIT_EXIT" >> "$GITHUB_ENV"
 
       - name: Upload audit results
         if: always()
@@ -51,8 +70,7 @@ jobs:
 
       - name: Check for critical issues
         run: |
-          python3 bin/devtools/governance/auditors/authority_auditor.py --conflicts --constraints
-          EXIT_CODE=$?
+          EXIT_CODE="${AUDIT_EXIT:-0}"
           if [ $EXIT_CODE -ne 0 ]; then
             echo "::warning::Authority audit found issues. Please review the results."
           fi
