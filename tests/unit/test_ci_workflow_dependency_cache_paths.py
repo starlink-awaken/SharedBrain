@@ -101,3 +101,25 @@ def test_architecture_governance_repo_cli_jobs_install_repo_requirements() -> No
 
     assert "pip install -r requirements.txt -r requirements-dev.txt" in technical_debt_runs
     assert "pip install -r requirements.txt -r requirements-dev.txt" in adr_validation_runs
+
+
+def test_authority_audit_workflow_uses_current_auditor_entrypoint() -> None:
+    workflow_text = (WORKFLOW_DIR / "authority-audit.yml").read_text(encoding="utf-8")
+
+    assert "bin/devtools/authority_audit.py" not in workflow_text
+    assert "bin/devtools/governance/auditors/authority_auditor.py" in workflow_text
+    assert "--format json > audit_result.json" not in workflow_text
+
+
+def test_docs_quality_gate_uses_supported_upload_artifact_action() -> None:
+    workflow_text = (WORKFLOW_DIR / "docs-quality-gate.yml").read_text(encoding="utf-8")
+
+    assert "actions/upload-artifact@v3" not in workflow_text
+    assert "actions/upload-artifact@v4" in workflow_text
+
+
+def test_docs_deploy_skips_pages_deploy_when_repository_has_no_pages() -> None:
+    workflow = _load_workflow("docs-deploy.yml")
+    deploy_job = workflow["jobs"]["deploy"]
+
+    assert deploy_job.get("if") == "${{ github.event.repository.has_pages == true }}"
