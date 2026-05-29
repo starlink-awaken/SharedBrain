@@ -57,9 +57,30 @@ def _has_module_scope_bos_root_mutation(source: str) -> bool:
     return False
 
 
+def _explicit_imports(source: str) -> set[str]:
+    tree = ast.parse(source)
+    imports: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                imports.add(alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imports.add(node.module)
+    return imports
+
+
 def test_no_module_scope_bos_root_mutation() -> None:
     source = Path(__file__).read_text(encoding="utf-8")
     assert not _has_module_scope_bos_root_mutation(source)
+
+
+def test_daemon_api_avoids_explicit_internal_llm_worker_import() -> None:
+    source = (Path(__file__).resolve().parents[5] / "nucleus/Z-Microkernel/infrastructure/bos_daemon/api.py").read_text(
+        encoding="utf-8"
+    )
+
+    assert "organs.D_Execution.organs.engine.internal_llm_worker" not in _explicit_imports(source)
+    assert 'importlib.import_module("organs.D_Execution.organs.engine.internal_llm_worker")' in source
 
 
 class TestStartLocalWorker:
