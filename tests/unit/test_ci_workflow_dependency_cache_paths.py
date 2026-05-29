@@ -107,6 +107,12 @@ def test_architecture_governance_repo_cli_jobs_install_repo_requirements() -> No
     assert "pip install -r requirements.txt -r requirements-dev.txt" in governance_summary_runs
 
 
+def test_authority_audit_job_installs_repo_requirements() -> None:
+    authority_audit_runs = "\n".join(_job_run_commands("authority-audit.yml", "authority-audit"))
+
+    assert "pip install -r requirements.txt -r requirements-dev.txt" in authority_audit_runs
+
+
 def test_authority_audit_workflow_uses_current_auditor_entrypoint() -> None:
     workflow_text = (WORKFLOW_DIR / "authority-audit.yml").read_text(encoding="utf-8")
 
