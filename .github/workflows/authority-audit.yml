@@ -30,6 +30,11 @@ jobs:
         with:
           python-version: '3.13'
 
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt -r requirements-dev.txt
+
       - name: Run Authority Audit
         run: |
           set -o pipefail
