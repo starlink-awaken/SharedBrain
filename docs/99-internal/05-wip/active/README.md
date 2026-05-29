@@ -25,6 +25,7 @@ Summary: Router for the current active packet centered on the ecosystem control-
 | `20260524-ecosystem-control-plane-program.md` | 当前 active program | 查看当前 phase goals、operator journey 与 vocabulary |
 | `20260524-ecosystem-capability-map.yaml` | capability map SSOT | 查看 sibling capabilities 的结构化分类与接入形态 |
 | `20260528-workspace-portfolio-registry.yaml` | workspace portfolio registry SSOT | 查看 family-level project cards、journey role 与 capability references |
+| `20260529-flagship-research-journey.yaml` | flagship journey contract SSOT | 查看 activation chain、primary backplanes 与 result-home fields |
 | `20260524-ecosystem-integration-model.yaml` | integration model SSOT | 查看 capability 的接入方式、信任边界、读写路径与降级姿态 |
 | `20260524-ecosystem-discovery-surface.yaml` | discovery surface SSOT | 查看 discover capability 阶段的统一入口、首跳命令与主 surface |
 | `20260524-ecosystem-control-plane-verbs.yaml` | control-plane verbs taxonomy | 查看 operator verbs 的统一语义、daemon 需求与治理姿态 |
@@ -40,7 +41,7 @@ Summary: Router for the current active packet centered on the ecosystem control-
 ## ✍️ 操作规范
 
 - 新增 current-state active docs 时，优先挂到本 router，而不是把入口散落到架构页。
-- 当前 active packet 变更时，优先同步 `20260524-ecosystem-control-plane-program.md`、`20260524-ecosystem-capability-map.yaml`、`20260528-workspace-portfolio-registry.yaml`、`20260524-ecosystem-integration-model.yaml`、`20260524-ecosystem-discovery-surface.yaml`、`20260524-ecosystem-control-plane-verbs.yaml`、`20260524-ecosystem-operator-journey.yaml`、`release-readiness-checklist.md` 与 `glossary.md`。
+- 当前 active packet 变更时，优先同步 `20260524-ecosystem-control-plane-program.md`、`20260524-ecosystem-capability-map.yaml`、`20260528-workspace-portfolio-registry.yaml`、`20260529-flagship-research-journey.yaml`、`20260524-ecosystem-integration-model.yaml`、`20260524-ecosystem-discovery-surface.yaml`、`20260524-ecosystem-control-plane-verbs.yaml`、`20260524-ecosystem-operator-journey.yaml`、`release-readiness-checklist.md` 与 `glossary.md`。
 - 历史计划可保留引用，但必须明确标注为 historical / supporting context。
 
 ## 🔗 依赖关系
@@ -49,6 +50,7 @@ Summary: Router for the current active packet centered on the ecosystem control-
 - 当前 active program：`20260524-ecosystem-control-plane-program.md`
 - capability map SSOT：`20260524-ecosystem-capability-map.yaml`
 - workspace portfolio registry：`20260528-workspace-portfolio-registry.yaml`
+- flagship journey contract：`20260529-flagship-research-journey.yaml`
 - integration model SSOT：`20260524-ecosystem-integration-model.yaml`
 - discovery surface SSOT：`20260524-ecosystem-discovery-surface.yaml`
 - control-plane verbs taxonomy：`20260524-ecosystem-control-plane-verbs.yaml`
@@ -68,6 +70,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/99-internal/05
 - 当前 active program：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-program.md`
 - capability map SSOT：`docs/99-internal/05-wip/active/20260524-ecosystem-capability-map.yaml`
 - workspace portfolio registry：`docs/99-internal/05-wip/active/20260528-workspace-portfolio-registry.yaml`
+- flagship journey contract：`docs/99-internal/05-wip/active/20260529-flagship-research-journey.yaml`
 - integration model SSOT：`docs/99-internal/05-wip/active/20260524-ecosystem-integration-model.yaml`
 - discovery surface SSOT：`docs/99-internal/05-wip/active/20260524-ecosystem-discovery-surface.yaml`
 - control-plane verbs taxonomy：`docs/99-internal/05-wip/active/20260524-ecosystem-control-plane-verbs.yaml`
