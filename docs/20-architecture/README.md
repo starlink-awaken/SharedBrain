@@ -3,7 +3,7 @@ Type: DomainNavigator
 Layer: L1
 Domain: docs/architecture
 Status: ACTIVE
-Updated: 2026-05-25
+Updated: 2026-05-28
 Authority: docs/AGENTS.md
 Keywords: [architecture, design, blueprint, system, structure]
 Summary: Active architecture navigator for system views, blueprints, protocols, and RFCs.
@@ -32,7 +32,9 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 | `49-workspace-product-line-blueprint.md` | workspace product-line companion | 查看 DigitalBrainOS / SharedBrain / capability substrate hierarchy truth |
 | `50-family-aware-runtime-console-blueprint.md` | family-aware runtime console companion | 查看 family handoff、one-way-in handoff 与 runtime-stage first hop |
 | `51-operator-home-blueprint.md` | operator-home companion | 查看 result-home object、completion point 与 continue/recall/review loop |
-| `52-flagship-research-result-home-journey.md` | flagship journey companion | 查看 first meaningful family task、journey host 与 journey backplanes |
+| `52-flagship-research-result-home-journey.md` | flagship journey companion | 查看 activation boundary、journey host 与 primary/supporting surfaces |
+| `53-workspace-portfolio-registry.md` | workspace portfolio registry companion | 查看 family-level project cards、maturity ladder 与 capability references |
+| `55-flagship-research-journey-contract.md` | flagship journey contract companion | 查看 machine-readable journey contract、result-home fields 与 validation boundary |
 | `54-sharedbrain-architecture-journey-scenario-analysis.md` | mixed analysis companion | 查看 current-state / target-state / journey / scenario synthesis |
 | `44-ecosystem-capability-map.md` | capability map companion | 查看 ecosystem capability entry、分类与接入形态 SSOT |
 | `47-ecosystem-integration-model.md` | integration model companion | 查看 capability 接入方式、trust boundary 与 read/write path SSOT |
@@ -66,7 +68,9 @@ Summary: Active architecture navigator for system views, blueprints, protocols, 
 - umbrella / workspace / substrate hierarchy truth 收敛到 `49-workspace-product-line-blueprint.md`
 - family-aware runtime-stage handoff 收敛到 `50-family-aware-runtime-console-blueprint.md`
 - operator-home truth 与 result-home object model 收敛到 `51-operator-home-blueprint.md`
-- flagship family journey 与 journey backplanes 收敛到 `52-flagship-research-result-home-journey.md`
+- flagship family journey 与 activation boundary 收敛到 `52-flagship-research-result-home-journey.md`
+- workspace portfolio project-card truth 收敛到 `53-workspace-portfolio-registry.md`
+- flagship journey machine-readable contract 收敛到 `55-flagship-research-journey-contract.md`
 - mixed-audience architecture / journey / scenario analysis 收敛到 `54-sharedbrain-architecture-journey-scenario-analysis.md`
 - ecosystem capability entry 与 integration shape 收敛到 `44-ecosystem-capability-map.md`
 - ecosystem integration truth 与 trust/read-write posture 收敛到 `47-ecosystem-integration-model.md`
@@ -93,6 +97,7 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/50-family-aware-runtime-console-blueprint.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/51-operator-home-blueprint.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/52-flagship-research-result-home-journey.md
+python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/53-workspace-portfolio-registry.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/54-sharedbrain-architecture-journey-scenario-analysis.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/44-ecosystem-capability-map.md
 python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/47-ecosystem-integration-model.md
@@ -111,6 +116,8 @@ python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architectur
 - [50-family-aware-runtime-console-blueprint.md](50-family-aware-runtime-console-blueprint.md) — one-way-in handoff / family-aware journey / result-home companion
 - [51-operator-home-blueprint.md](51-operator-home-blueprint.md) — operator home / result object / continue-recall-review companion
 - [52-flagship-research-result-home-journey.md](52-flagship-research-result-home-journey.md) — flagship research/result-home journey companion
+- [53-workspace-portfolio-registry.md](53-workspace-portfolio-registry.md) — workspace portfolio project-card registry companion
+- [55-flagship-research-journey-contract.md](55-flagship-research-journey-contract.md) — flagship machine-readable journey contract companion
 - [54-sharedbrain-architecture-journey-scenario-analysis.md](54-sharedbrain-architecture-journey-scenario-analysis.md) — mixed analysis companion
 - [44-ecosystem-capability-map.md](44-ecosystem-capability-map.md) — ecosystem capability entry companion
 - [47-ecosystem-integration-model.md](47-ecosystem-integration-model.md) — ecosystem integration truth companion

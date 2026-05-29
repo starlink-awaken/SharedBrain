@@ -3,7 +3,7 @@ Type: LeafNavigator
 Status: ACTIVE
 Version: 1.0.0
 Owner: '@Copilot'
-Updated: '2026-05-24'
+Updated: '2026-05-28'
 Authority: docs/superpowers/specs/2026-05-24-sharedbrain-ecosystem-control-plane-design.md
 Layer: L2
 Domain: docs
@@ -28,6 +28,7 @@ Tags:
 - 产品架构：`../../../../PRODUCT_ARCHITECTURE.md`
 - product companion：`../../../../docs/20-architecture/43-ecosystem-control-plane-model.md`
 - capability map SSOT：`20260524-ecosystem-capability-map.yaml`
+- workspace portfolio registry：`20260528-workspace-portfolio-registry.yaml`
 - integration model SSOT：`20260524-ecosystem-integration-model.yaml`
 - discovery surface SSOT：`20260524-ecosystem-discovery-surface.yaml`
 - control-plane verbs taxonomy：`20260524-ecosystem-control-plane-verbs.yaml`
@@ -81,6 +82,7 @@ python3 -m pytest tests/unit/test_ecosystem_control_plane_positioning.py -q --ov
 1. **Unified capability map**
    - 用 SharedBrain 视角统一编目 KOS、Agora、gateway、agentmesh、MetaOS、eCOS、Forge、bos-skill-cli。
    - 第一份 machine-readable SSOT：`20260524-ecosystem-capability-map.yaml`
+   - project cards 通过 `20260528-workspace-portfolio-registry.yaml` 冻结 family-level role map、journey role 与 capability references。
 
 2. **Unified control-plane verbs**
    - 统一 `submit / observe / inspect / approve / route / register / sync / govern` 这组 operator 语言。
@@ -118,9 +120,10 @@ python3 -m pytest tests/unit/test_ecosystem_control_plane_positioning.py -q --ov
 
 9. **Flagship family journey**
    - 以 `52-flagship-research-result-home-journey.md` 作为 flagship journey truth 的架构 companion。
-   - 明确 **flagship family journey**：research/result-home journey 成为 family default path。
-   - 明确 **research/result-home journey**：SharedBrain 承接 first meaningful task，回收结果并提供继续路径。
-   - 明确 **journey backplanes**：`pallas` / `minerva` / `ontoderive` / `Agora` / `KOS` 是执行与知识 backplanes，而不是 default first hop。
+   - 明确 **flagship research journey**：research/result-home journey 是 runtime-home activation chain 之后的第一条 family-complete scenario。
+   - 明确 **activation boundary**：SharedBrain 先承接 `bin/bos init -> doctor -> daemon start -> task submit`，再回收结果并提供继续路径。
+   - 明确 primary chain：`minerva + sophia + kronos + SSOT`。
+   - 明确 `Agora` / `gateway` / MCP / plugin / federation` 是 supporting routing or growth surfaces。
 
 10. **Workspace root truth sync**
    - 把 `~/Workspace` 根级 family narrative 与 SharedBrain host truth 对齐。

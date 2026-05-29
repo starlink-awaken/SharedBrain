@@ -159,6 +159,8 @@ class _ExecutionResultRecord:
     controller_node_id: str
     governance_status: str
     governance_history: list[dict[str, object]]
+    journey_id: str
+    journey_display_name: str
     timestamp_display: str
 
 
@@ -192,6 +194,8 @@ def _normalize_result_record(value: object) -> _ExecutionResultRecord:
         controller_node_id=_as_str(record.get("controller_node_id"), ""),
         governance_status=_as_str(record.get("governance_status"), ""),
         governance_history=_as_object_dict_list(record.get("governance_history")),
+        journey_id=_as_str(record.get("journey_id"), ""),
+        journey_display_name=_as_str(record.get("journey_display_name"), ""),
         timestamp_display=_as_str(
             record.get("timestamp", record.get("created_at", record.get("eu_consumed", "—"))),
             "—",
@@ -1339,6 +1343,23 @@ def handle_results_show(args: argparse.Namespace) -> None:
     task_id = args.task_id
     raw_results: list[_ExecutionResultRecord] = []
 
+    def _result_home_continue_hint(journey_id: str) -> str:
+        if journey_id == "flagship_research":
+            return "Review evidence, lineage, and suggested next actions."
+        return "Review execution lineage and decide the next operator action."
+
+    def _project_result_home(
+        records: list[_ExecutionResultRecord],
+    ) -> dict[str, str] | None:
+        for record in records:
+            if record.journey_id or record.journey_display_name:
+                return {
+                    "journey_id": record.journey_id or "default",
+                    "journey_display_name": record.journey_display_name or record.journey_id,
+                    "continue_hint": _result_home_continue_hint(record.journey_id),
+                }
+        return None
+
     def _project_orchestration_metadata(
         records: list[_ExecutionResultRecord],
     ) -> dict[str, dict[str, str]]:
@@ -1417,6 +1438,18 @@ def handle_results_show(args: argparse.Namespace) -> None:
                     metadata.get("control_plane", "passive"),
                 )
             console.print(audit_table)
+        result_home = _project_result_home(matches)
+        if result_home:
+            result_home_table = create_table(
+                "Result Home",
+                ["Journey ID", "Journey", "Continue"],
+            )
+            result_home_table.add_row(
+                result_home["journey_id"],
+                result_home["journey_display_name"],
+                result_home["continue_hint"],
+            )
+            console.print(result_home_table)
         # Also print markdown for copy-pasteable output when verbose
         if getattr(args, "verbose", False):
             console.print("\n" + report.markdown_report)

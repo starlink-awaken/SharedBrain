@@ -1,0 +1,48 @@
+journey_id: flagship_research
+display_name: Flagship research result-home journey
+activation_anchor:
+  - bin/bos init
+  - bin/bos doctor
+  - bin/bos daemon start
+  - 'bin/bos task submit --intent "<research goal>"'
+primary_backplanes:
+  - project_id: minerva
+    capability_ref: minerva.research
+    role: deep_research_engine
+  - project_id: sophia
+    capability_ref: sophia.symbolic_reasoning
+    role: symbolic_reasoning_backplane
+  - project_id: kronos
+    capability_ref: kronos.ingestion
+    role: ingestion_edge
+  - project_id: SSOT
+    capability_ref: ssot.truth_source
+    role: truth_sink
+supporting_projects:
+  - project_id: Agora
+    capability_ref: agora.service_convergence
+    role: routing_surface
+  - project_id: gateway
+    capability_ref: gateway.ingress_routing
+    role: ingress_wrapper
+supporting_growth_surfaces:
+  - mcp
+  - plugin
+  - federation
+result_home_fields:
+  - intent_summary
+  - research_result_summary
+  - evidence_citations
+  - execution_lineage
+  - approval_context
+  - knowledge_sink_refs
+  - suggested_next_actions
+  - recall_review_handles
+failure_modes:
+  - backplane_unavailable
+  - approval_blocked
+  - partial_result
+out_of_scope_projects:
+  - pallas
+  - ontoderive
+  - eidos

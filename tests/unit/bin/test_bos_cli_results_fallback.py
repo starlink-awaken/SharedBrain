@@ -303,3 +303,69 @@ def test_handle_results_show_projects_orchestration_metadata_from_raw_results(
     assert "payload-2" in printed
     assert len(tables) == 1
     assert tables[0].rows == [("worker-d", "orch-654", "agent_cli:review", "cockpit")]
+
+
+def test_handle_results_show_renders_result_home_journey_table(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    printed: list[object] = []
+    tables: list[_FakeTable] = []
+    _install_result_bus(
+        monkeypatch,
+        [
+            {
+                "task_id": "task-5",
+                "worker_id": "worker-e",
+                "status": "success",
+                "output": "flagship payload",
+                "quality_score": 0.93,
+                "journey_id": "flagship_research",
+                "journey_display_name": "Flagship research result-home journey",
+            }
+        ],
+    )
+    monkeypatch.setattr(cli_main, "bos_call", _raise_daemon_error)
+    monkeypatch.setattr(cli_main.console, "print", lambda obj: printed.append(obj))
+
+    def _fake_create_table(*_args, **_kwargs) -> _FakeTable:
+        table = _FakeTable()
+        tables.append(table)
+        return table
+
+    monkeypatch.setattr(cli_main, "create_table", _fake_create_table)
+
+    aggregator_module = types.ModuleType("result_aggregator")
+
+    class ResultAggregator:
+        def aggregate(self, task_results, task_id: str):
+            assert task_id == "task-5"
+            assert len(task_results) == 1
+            assert task_results[0].journey_id == "flagship_research"
+            return SimpleNamespace(
+                combined_output="flagship payload",
+                markdown_report="# report",
+                orchestration_metadata={},
+            )
+
+        def to_rich_panel(self, report):
+            return {"panel": report.markdown_report}
+
+    aggregator_module.ResultAggregator = ResultAggregator
+    monkeypatch.setitem(
+        sys.modules,
+        "organs.D_Execution.organs.result_aggregator",
+        aggregator_module,
+    )
+
+    cli_main.handle_results_show(SimpleNamespace(task_id="task-5", verbose=False))
+
+    assert {"panel": "# report"} in printed
+    assert "flagship payload" in printed
+    assert len(tables) == 1
+    assert tables[0].rows == [
+        (
+            "flagship_research",
+            "Flagship research result-home journey",
+            "Review evidence, lineage, and suggested next actions.",
+        )
+    ]

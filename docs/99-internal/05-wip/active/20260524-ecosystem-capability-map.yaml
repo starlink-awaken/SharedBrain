@@ -96,3 +96,47 @@
   status: partial
   primary_surface: runtime_console
   governance_notes: bos-skill-cli remains an operator tool in the ecosystem and should be called through explicit packaging workflows.
+
+- capability_id: minerva.research
+  display_name: Minerva Research
+  project: minerva
+  classification: method_engine
+  owner_view: external deep-research engine
+  integration_shape: service_adapter
+  operator_visibility: actionable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: Minerva powers the flagship research chain but remains an external engine governed through SharedBrain.
+
+- capability_id: sophia.symbolic_reasoning
+  display_name: Sophia Symbolic Reasoning
+  project: sophia
+  classification: method_engine
+  owner_view: external symbolic research engine
+  integration_shape: cli
+  operator_visibility: inspectable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: Sophia supplies symbolic research semantics and should remain an external reasoning backplane.
+
+- capability_id: kronos.ingestion
+  display_name: Kronos Ingestion
+  project: kronos
+  classification: service
+  owner_view: external knowledge-ingestion pipeline
+  integration_shape: service_adapter
+  operator_visibility: inspectable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: Kronos remains the content-ingestion edge and should be integrated through explicit ingestion adapters.
+
+- capability_id: ssot.truth_source
+  display_name: SSOT Truth Source
+  project: SSOT
+  classification: registry
+  owner_view: external source of truth for verified facts and state
+  integration_shape: cli
+  operator_visibility: inspectable
+  status: planned
+  primary_surface: runtime_console
+  governance_notes: SSOT remains an external truth source whose verified outputs are consumed by SharedBrain.

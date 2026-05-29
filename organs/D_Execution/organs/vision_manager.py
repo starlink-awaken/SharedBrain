@@ -47,12 +47,16 @@ class VisionManager:
 
         os.makedirs(os.path.dirname(self.db_path), exist_ok=True)
 
-    def receive_vision(self, content: str) -> str:
+    def receive_vision(self, content: str, metadata: dict[str, Any] | None = None) -> str:
         from organs.D_Execution.organs.engine.task_store import TaskRecord, TaskState
 
         vision_id = f"VIS-{uuid.uuid4().hex[:8].upper()}"
         record = TaskRecord(
-            task_id=vision_id, intent=content, state=TaskState.pending, task_type="vision"
+            task_id=vision_id,
+            intent=content,
+            state=TaskState.pending,
+            task_type="vision",
+            metadata=dict(metadata or {}),
         )
         self._store.save(record)
         _log.info(f"🎭 [Orchestrator] 已接纳新愿景: {vision_id}")
