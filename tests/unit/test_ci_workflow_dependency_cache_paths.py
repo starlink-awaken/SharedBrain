@@ -13,6 +13,21 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW_DIR = REPO_ROOT / ".github" / "workflows"
 
 
+def _load_workflow(workflow_name: str) -> dict[str, object]:
+    return yaml.safe_load((WORKFLOW_DIR / workflow_name).read_text(encoding="utf-8")) or {}
+
+
+def _job_run_commands(workflow_name: str, job_name: str) -> list[str]:
+    workflow = _load_workflow(workflow_name)
+    jobs = workflow.get("jobs", {})
+    job = jobs[job_name]
+    return [
+        step["run"]
+        for step in job.get("steps", [])
+        if isinstance(step, dict) and isinstance(step.get("run"), str)
+    ]
+
+
 def _iter_pip_cached_setup_steps() -> list[tuple[str, str, str, dict[str, object]]]:
     steps: list[tuple[str, str, str, dict[str, object]]] = []
     for workflow_path in sorted(WORKFLOW_DIR.glob("*.yml")):
@@ -59,3 +74,29 @@ def test_regression_workflow_cache_key_avoids_recursive_hashfiles() -> None:
 def test_regression_workflow_avoids_root_editable_install() -> None:
     regression_workflow = (WORKFLOW_DIR / "regression.yml").read_text(encoding="utf-8")
     assert "pip install -e ." not in regression_workflow
+
+
+def test_doc_alignment_workflows_install_repo_requirements() -> None:
+    doc_sync_runs = "\n".join(_job_run_commands("doc-sync.yml", "doc-sync-check"))
+    doc_alignment_runs = "\n".join(
+        _job_run_commands("doc-alignment-verify.yml", "verify-doc-alignment")
+    )
+
+    assert "pip install -r requirements.txt -r requirements-dev.txt" in doc_sync_runs
+    assert "pip install -r requirements.txt -r requirements-dev.txt" in doc_alignment_runs
+
+
+def test_doc_alignment_verify_workflow_uses_real_docs_alignment_cli() -> None:
+    workflow_text = (WORKFLOW_DIR / "doc-alignment-verify.yml").read_text(encoding="utf-8")
+    assert "python -m docs.tools.cli" not in workflow_text
+    assert "python -m bin.devtools.docs_alignment.cli" in workflow_text
+
+
+def test_architecture_governance_repo_cli_jobs_install_repo_requirements() -> None:
+    technical_debt_runs = "\n".join(
+        _job_run_commands("architecture-governance.yml", "technical-debt-report")
+    )
+    adr_validation_runs = "\n".join(_job_run_commands("architecture-governance.yml", "adr-validation"))
+
+    assert "pip install -r requirements.txt -r requirements-dev.txt" in technical_debt_runs
+    assert "pip install -r requirements.txt -r requirements-dev.txt" in adr_validation_runs
