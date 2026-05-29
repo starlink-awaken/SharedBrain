@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import importlib
+import json
 import sqlite3
 from collections.abc import Callable
 from typing import Any
@@ -104,6 +105,10 @@ class ExecutionCompatHelper:
                     "progress": self._progress_for_status(status),
                     "assigned_worker": record.worker_id or "Unassigned",
                     "status_text": status,
+                    "journey_id": str(record.metadata.get("journey_id", "") or ""),
+                    "journey_display_name": str(
+                        record.metadata.get("journey_display_name", "") or ""
+                    ),
                 },
             }
         return {"status": "error", "message": f"Task '{task_id}' not found"}
@@ -119,22 +124,12 @@ class ExecutionCompatHelper:
                     "duration_s, quality_score, error FROM task_results "
                     "ORDER BY created_at DESC, id DESC LIMIT 50"
                 ).fetchall()
+                task_ids = [str(row["task_id"]) for row in rows if row["task_id"]]
+                metadata_by_task = self._load_task_metadata(conn, task_ids)
                 conn.close()
                 return {
                     "status": "success",
-                    "data": [
-                        {
-                            "task_id": row["task_id"],
-                            "worker_id": row["worker_id"],
-                            "success": bool(row["success"]),
-                            "output": row["output"],
-                            "eu_consumed": float(row["eu_consumed"]),
-                            "duration_s": float(row["duration_s"]),
-                            "quality_score": float(row["quality_score"]),
-                            "error": row["error"],
-                        }
-                        for row in rows
-                    ],
+                    "data": [self._result_row_with_metadata(row, metadata_by_task) for row in rows],
                 }
             except (sqlite3.Error, KeyError, AttributeError, OSError):
                 pass
@@ -145,6 +140,48 @@ class ExecutionCompatHelper:
         except (ImportError, AttributeError, TypeError, ValueError):
             results = []
         return {"status": "success", "data": results}
+
+    def _load_task_metadata(
+        self, conn: sqlite3.Connection, task_ids: list[str]
+    ) -> dict[str, dict[str, Any]]:
+        if not task_ids:
+            return {}
+        placeholders = ",".join("?" for _ in task_ids)
+        rows = conn.execute(
+            f"SELECT task_id, metadata FROM task_records WHERE task_id IN ({placeholders})",
+            tuple(task_ids),
+        ).fetchall()
+        metadata_by_task: dict[str, dict[str, Any]] = {}
+        for row in rows:
+            try:
+                metadata_by_task[str(row["task_id"])] = json.loads(row["metadata"] or "{}")
+            except (TypeError, ValueError, json.JSONDecodeError):
+                metadata_by_task[str(row["task_id"])] = {}
+        return metadata_by_task
+
+    def _result_row_with_metadata(
+        self,
+        row: sqlite3.Row,
+        metadata_by_task: dict[str, dict[str, Any]],
+    ) -> dict[str, Any]:
+        result = {
+            "task_id": row["task_id"],
+            "worker_id": row["worker_id"],
+            "success": bool(row["success"]),
+            "output": row["output"],
+            "eu_consumed": float(row["eu_consumed"]),
+            "duration_s": float(row["duration_s"]),
+            "quality_score": float(row["quality_score"]),
+            "error": row["error"],
+        }
+        metadata = metadata_by_task.get(str(row["task_id"]), {})
+        journey_id = str(metadata.get("journey_id", "") or "")
+        journey_display_name = str(metadata.get("journey_display_name", "") or "")
+        if journey_id:
+            result["journey_id"] = journey_id
+        if journey_display_name:
+            result["journey_display_name"] = journey_display_name
+        return result
 
     def swarm_radar(self) -> dict[str, Any]:
         data: list[dict[str, Any]] = []

@@ -159,6 +159,8 @@ class _ExecutionResultRecord:
     controller_node_id: str
     governance_status: str
     governance_history: list[dict[str, object]]
+    journey_id: str
+    journey_display_name: str
     timestamp_display: str
 
 
@@ -192,6 +194,8 @@ def _normalize_result_record(value: object) -> _ExecutionResultRecord:
         controller_node_id=_as_str(record.get("controller_node_id"), ""),
         governance_status=_as_str(record.get("governance_status"), ""),
         governance_history=_as_object_dict_list(record.get("governance_history")),
+        journey_id=_as_str(record.get("journey_id"), ""),
+        journey_display_name=_as_str(record.get("journey_display_name"), ""),
         timestamp_display=_as_str(
             record.get("timestamp", record.get("created_at", record.get("eu_consumed", "—"))),
             "—",
@@ -1339,6 +1343,23 @@ def handle_results_show(args: argparse.Namespace) -> None:
     task_id = args.task_id
     raw_results: list[_ExecutionResultRecord] = []
 
+    def _result_home_continue_hint(journey_id: str) -> str:
+        if journey_id == "flagship_research":
+            return "Review evidence, lineage, and suggested next actions."
+        return "Review execution lineage and decide the next operator action."
+
+    def _project_result_home(
+        records: list[_ExecutionResultRecord],
+    ) -> dict[str, str] | None:
+        for record in records:
+            if record.journey_id or record.journey_display_name:
+                return {
+                    "journey_id": record.journey_id or "default",
+                    "journey_display_name": record.journey_display_name or record.journey_id,
+                    "continue_hint": _result_home_continue_hint(record.journey_id),
+                }
+        return None
+
     def _project_orchestration_metadata(
         records: list[_ExecutionResultRecord],
     ) -> dict[str, dict[str, str]]:
@@ -1417,6 +1438,18 @@ def handle_results_show(args: argparse.Namespace) -> None:
                     metadata.get("control_plane", "passive"),
                 )
             console.print(audit_table)
+        result_home = _project_result_home(matches)
+        if result_home:
+            result_home_table = create_table(
+                "Result Home",
+                ["Journey ID", "Journey", "Continue"],
+            )
+            result_home_table.add_row(
+                result_home["journey_id"],
+                result_home["journey_display_name"],
+                result_home["continue_hint"],
+            )
+            console.print(result_home_table)
         # Also print markdown for copy-pasteable output when verbose
         if getattr(args, "verbose", False):
             console.print("\n" + report.markdown_report)
@@ -1427,6 +1460,97 @@ def handle_results_show(args: argparse.Namespace) -> None:
         console.print(f"[yellow]⚠ ResultAggregator unavailable ({_exc}), showing raw output[/]")
         for r in matches:
             console.print(Panel(r.output_text, title=f"📋 Result: {task_id}", border_style="cyan"))
+
+
+# =============================================================================
+# A3.5 — bos research list / bos research open
+# =============================================================================
+
+_WKSP_DB_PATH = os.path.expanduser("~/.workspace/data.db")
+
+
+def handle_research_list(args: argparse.Namespace) -> None:
+    """列出 workspace CLI 中的所有研究对象。"""
+    import sqlite3
+
+    if not os.path.isfile(_WKSP_DB_PATH):
+        print_info("workspace CLI 未安装或尚未使用。")
+        print_info("请先运行: workspace research \"你的主题\"")
+        return
+
+    conn = sqlite3.connect(_WKSP_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute(
+        "SELECT id, topic, summary, created_at, source_count, follow_ups FROM research WHERE quarantined_at IS NULL AND archived_at IS NULL ORDER BY created_at DESC LIMIT 50"
+    ).fetchall()
+    conn.close()
+
+    if not rows:
+        print_info("暂无研究对象。")
+        print_info("试试: workspace research \"一个主题\"  或   bos research list --all")
+        return
+
+    table = create_table(
+        "研究对象列表（来自 workspace）",
+        ["ID", "主题", "来源", "追问", "时间"],
+    )
+    for r in rows:
+        fups = len(json.loads(r["follow_ups"] or "[]"))
+        ts = time.strftime("%m-%d %H:%M", time.localtime(float(r["created_at"])))
+        table.add_row(
+            str(r["id"]),
+            r["topic"][:48],
+            str(r["source_count"] or 0),
+            str(fups),
+            ts,
+        )
+    console.print(table)
+    print_info("提示: 使用 bos research open <ID> 查看详情")
+
+
+def handle_research_open(args: argparse.Namespace) -> None:
+    """查看研究详情。"""
+    import sqlite3
+
+    if not os.path.isfile(_WKSP_DB_PATH):
+        print_error("workspace CLI 数据库不存在。请先运行 workspace research 创建。")
+        return
+
+    conn = sqlite3.connect(_WKSP_DB_PATH)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute(
+        "SELECT id, topic, summary, full_text, created_at, source_count, follow_ups, tags FROM research WHERE id = ?",
+        (args.research_id,),
+    ).fetchone()
+    conn.close()
+
+    if row is None:
+        print_error(f"未找到 ID={args.research_id} 的研究。试试: bos research list")
+        return
+
+    from rich.panel import Panel
+
+    ts = time.strftime("%Y-%m-%d %H:%M", time.localtime(float(row["created_at"])))
+    header = f"[bold]{row['topic']}[/bold]    [dim]ID: {row['id']} · {ts} · {row['source_count']} 来源[/dim]"
+    console.print(Panel(header, border_style="cyan"))
+
+    if args.full:
+        full_text = row["full_text"] or "（无全文）"
+        console.print(Panel(full_text[:2000], title="全文", border_style="green"))
+    else:
+        summary = row["summary"] or "（无摘要）"
+        console.print(Panel(summary[:500], title="摘要", border_style="green"))
+
+    follow_ups = json.loads(row["follow_ups"] or "[]")
+    if follow_ups:
+        fup_table = create_table("追问记录", ["时间", "问题", "答复"])
+        for item in follow_ups[-5:]:
+            q_ts = time.strftime("%m-%d %H:%M", time.localtime(float(item.get("timestamp", 0))))
+            fup_table.add_row(q_ts, str(item.get("question", ""))[:40], str(item.get("answer", ""))[:60])
+        console.print(fup_table)
+
+    print_info(f"在 workspace 中访问: workspace research --open {row['id']}")
+    print_info(f"追问: workspace research --ask {row['id']} \"你的问题\"")
 
 
 # =============================================================================
@@ -1622,6 +1746,11 @@ def main() -> None:
             handle_results_list(args)
         elif args.results_cmd == "show":
             handle_results_show(args)
+    elif args.command == "research":
+        if args.research_cmd == "list":
+            handle_research_list(args)
+        elif args.research_cmd == "open":
+            handle_research_open(args)
     elif args.command == "mcp":
         from .mcp_cmd import handle_mcp
 
