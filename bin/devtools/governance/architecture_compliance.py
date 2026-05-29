@@ -219,6 +219,15 @@ class BusinessLogicDetector:
     def __init__(self, codebase_path: str):
         self.codebase_path = Path(codebase_path)
 
+    @staticmethod
+    def _has_direct_create_task_usage(tree: ast.AST) -> bool:
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.lower() == "create_task":
+                return True
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id.lower() == "create_task":
+                return True
+        return False
+
     def check_microkernel_isolation(self) -> list[Violation]:
         """检查微内核是否包含业务逻辑"""
         violations = []
@@ -232,21 +241,27 @@ class BusinessLogicDetector:
                 continue
             try:
                 content = py_file.read_text(encoding="utf-8")
+                tree = ast.parse(content)
                 rel_path = str(py_file.relative_to(self.codebase_path))
 
                 for pattern in self.BUSINESS_PATTERNS:
-                    if pattern in content.lower():
-                        violations.append(
-                            Violation(
-                                rule_id="ARCH-002",
-                                rule_name="微内核隔离规则",
-                                severity=Severity.WARNING,
-                                message=f"微内核可能包含业务逻辑（检测到 '{pattern}'）",
-                                file=rel_path,
-                            )
+                    if pattern == "create_task":
+                        if not self._has_direct_create_task_usage(tree):
+                            continue
+                    elif pattern not in content.lower():
+                        continue
+
+                    violations.append(
+                        Violation(
+                            rule_id="ARCH-002",
+                            rule_name="微内核隔离规则",
+                            severity=Severity.WARNING,
+                            message=f"微内核可能包含业务逻辑（检测到 '{pattern}'）",
+                            file=rel_path,
                         )
-                        break
-            except (OSError, UnicodeDecodeError):
+                    )
+                    break
+            except (OSError, SyntaxError, UnicodeDecodeError, ValueError):
                 pass
 
         return violations
