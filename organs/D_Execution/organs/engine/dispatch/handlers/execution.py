@@ -43,7 +43,7 @@ if TYPE_CHECKING:
 
 
 class _AgentOrchestratorProtocol(Protocol):
-    def receive_vision(self, goal: str) -> str: ...
+    def receive_vision(self, goal: str, metadata: dict[str, Any] | None = None) -> str: ...
     async def _handle_spawn(self, params: dict[str, Any]) -> dict[str, Any]: ...
     async def _handle_rollback(self, params: dict[str, Any]) -> dict[str, Any]: ...
     def get_status(self) -> dict[str, Any]: ...
@@ -76,8 +76,16 @@ class _IntentDigestCommand(Command):
         goal = str(payload.get("goal") or payload.get("intent") or "").strip()
         if not goal:
             return {"status": "error", "message": "Intent goal is required"}
+        journey_metadata = {
+            "journey_id": str(payload.get("journey_id") or "").strip(),
+            "journey_display_name": str(payload.get("journey_display_name") or "").strip(),
+        }
+        journey_metadata = {key: value for key, value in journey_metadata.items() if value}
         try:
-            task_id = self._orchestrator.receive_vision(goal)
+            if journey_metadata:
+                task_id = self._orchestrator.receive_vision(goal, metadata=journey_metadata)
+            else:
+                task_id = self._orchestrator.receive_vision(goal)
         except (AttributeError, OSError, ValueError, RuntimeError) as exc:
             return {"status": "error", "message": f"Intent digest failed: {exc}"}
         return {
@@ -87,6 +95,7 @@ class _IntentDigestCommand(Command):
                 "intent": goal,
                 "phase": "Anchoring",
                 "progress": 0,
+                **journey_metadata,
             },
         }
 

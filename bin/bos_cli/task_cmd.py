@@ -78,6 +78,23 @@ def _task_status_next_step(task_id: str, data: dict[str, Any]) -> str:
     return f"Next: rerun bos task status {task_id} or use bos task list to inspect the queue."
 
 
+def _resolve_flagship_journey_payload(intent_text: str) -> dict[str, str]:
+    try:
+        from nucleus.Z_Microkernel.organs.flagship_research_journey import (
+            FlagshipResearchJourneyRegistry,
+        )
+
+        contract = FlagshipResearchJourneyRegistry().match_goal(intent_text)
+    except (ImportError, AttributeError, OSError, ValueError):
+        return {}
+    if contract is None:
+        return {}
+    return {
+        "journey_id": contract.journey_id,
+        "journey_display_name": contract.display_name,
+    }
+
+
 def _emit_task_approval_required(
     result: dict[str, Any],
     *,
@@ -269,6 +286,9 @@ def handle_task_submit(args: argparse.Namespace) -> None:
         if not is_json:
             print_warning(f"IntentClassifier unavailable (non-fatal): {_clf_err}")
 
+    for key, value in _resolve_flagship_journey_payload(intent_text).items():
+        intent_data.setdefault(key, value)
+
     if not is_json:
         console.print(
             f"📄 [bold cyan]Intent Payload:[/bold cyan]\n{yaml.dump(intent_data, default_flow_style=False)}"
@@ -442,6 +462,8 @@ def handle_task_status(args: argparse.Namespace) -> None:
 
             console.rule(f"[bold magenta]Task Status: {args.task_id}")
             console.print(f"**Intent**: {data.get('intent', 'N/A')}")
+            if data.get("journey_display_name"):
+                console.print(f"**Journey**: {data.get('journey_display_name')}")
             console.print(f"**Phase**: {data.get('phase', 'N/A')}")
             console.print(f"**Worker**: {data.get('assigned_worker', 'Unassigned')}")
 

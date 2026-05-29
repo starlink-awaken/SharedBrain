@@ -157,6 +157,36 @@ class TestHybridUXTask:
         assert "bos approval pending --limit 10" in output
         assert "bos approval show <proposal_id>" in output
 
+    def test_task_submit_stamps_flagship_journey_for_research_intent(self):
+        args = MagicMock(
+            json=False,
+            headless=False,
+            file=None,
+            intent="Run research via Minerva and Sophia, then store truth in SSOT",
+            yes=True,
+            param=[],
+        )
+        captured_payloads: list[dict] = []
+
+        def _fake_bos_call(_uri, payload):
+            captured_payloads.append(payload)
+            return {"status": "success", "data": {"task_id": "VIS-9000"}}
+
+        with (
+            patch("bin.bos_cli.task_cmd.bos_call", side_effect=_fake_bos_call),
+            patch("bin.bos_cli.task_cmd.print_success"),
+            patch("bin.bos_cli.task_cmd.print_info"),
+            patch("rich.live.Live"),
+            patch("rich.spinner.Spinner"),
+        ):
+            handle_task_submit(args)
+
+        assert captured_payloads[0]["journey_id"] == "flagship_research"
+        assert (
+            captured_payloads[0]["journey_display_name"]
+            == "Flagship research result-home journey"
+        )
+
     def test_task_status_approval_required_hands_off_to_approval_journey(self, capsys):
         args = MagicMock(json=False, task_id="VIS-789")
         mock_res = {

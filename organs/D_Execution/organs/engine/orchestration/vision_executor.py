@@ -34,8 +34,8 @@ class VisionExecutor:
     def __init__(self, store: object, db_path: str) -> None:
         self._manager = VisionManager(store, db_path)
 
-    def receive(self, content: str) -> str:
-        return self._manager.receive_vision(content)
+    def receive(self, content: str, metadata: dict[str, object] | None = None) -> str:
+        return self._manager.receive_vision(content, metadata=metadata)
 
     def checkpoint(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
         self._manager.checkpoint_vision(vision_id, phase, context)

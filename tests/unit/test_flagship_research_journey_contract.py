@@ -86,3 +86,15 @@ def test_flagship_research_journey_loader_validates_project_and_capability_refs(
         "ssot.truth_source",
     )
     assert tuple(contract.out_of_scope_projects) == ("pallas", "ontoderive", "eidos")
+
+
+def test_flagship_research_journey_registry_matches_primary_chain_research_intent() -> None:
+    module = import_module("nucleus.Z_Microkernel.organs.flagship_research_journey")
+    registry = module.FlagshipResearchJourneyRegistry()
+
+    matched = registry.match_goal("Run research via Minerva and Sophia, then store truth in SSOT")
+    not_matched = registry.match_goal("Show MCP server status")
+
+    assert matched is not None
+    assert matched.journey_id == "flagship_research"
+    assert not_matched is None

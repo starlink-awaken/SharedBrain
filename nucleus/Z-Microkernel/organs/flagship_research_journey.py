@@ -67,6 +67,22 @@ class FlagshipResearchJourneyRegistry:
             out_of_scope_projects=self._load_project_ids(data["out_of_scope_projects"]),
         )
 
+    def match_goal(self, goal: str) -> FlagshipResearchJourneyContract | None:
+        goal_norm = goal.casefold().strip()
+        if not goal_norm:
+            return None
+        contract = self.load()
+        primary_hits = sum(
+            1 for ref in contract.primary_backplanes if ref.project_id.casefold() in goal_norm
+        )
+        has_research_marker = any(
+            marker in goal_norm
+            for marker in ("research", "evidence", "citation", "citations", "truth")
+        )
+        if primary_hits >= 2 or (primary_hits >= 1 and has_research_marker):
+            return contract
+        return None
+
     def _load_project_refs(self, entries: list[dict[str, object]]) -> tuple[JourneyProjectRef, ...]:
         refs: list[JourneyProjectRef] = []
         for entry in entries:
