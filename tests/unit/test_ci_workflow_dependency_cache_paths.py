@@ -54,3 +54,8 @@ def test_regression_workflow_cache_key_avoids_recursive_hashfiles() -> None:
     regression_workflow = (WORKFLOW_DIR / "regression.yml").read_text(encoding="utf-8")
     assert "**/requirements*.txt" not in regression_workflow
     assert "**/pyproject.toml" not in regression_workflow
+
+
+def test_regression_workflow_avoids_root_editable_install() -> None:
+    regression_workflow = (WORKFLOW_DIR / "regression.yml").read_text(encoding="utf-8")
+    assert "pip install -e ." not in regression_workflow
