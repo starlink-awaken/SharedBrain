@@ -38,7 +38,6 @@ import importlib
 import json
 import logging
 import os
-import signal
 import socket
 import threading
 import time
@@ -346,7 +345,7 @@ def _start_llm_worker() -> None:
     multi-provider fallback (Anthropic → OpenAI → Gemini → Mock).
     """
     try:
-        import organs.D_Execution.organs.engine.internal_llm_worker as llm_mod
+        llm_mod = importlib.import_module("organs.D_Execution.organs.engine.internal_llm_worker")
 
         worker = llm_mod.InternalLlmWorker(
             agent_id="internal_llm_01",
@@ -361,7 +360,7 @@ def _start_llm_worker() -> None:
                 worker.run()
             except (KeyboardInterrupt, SystemExit):
                 pass
-            except Exception:
+            except Exception:  # noqa: BLE001 - worker thread must stay fail-soft at daemon boundary
                 _log.exception("InternalLlmWorker thread exited")
 
         t = threading.Thread(target=_run_llm_loop, name="bos-llm-worker", daemon=True)
@@ -374,7 +373,7 @@ def _start_llm_worker() -> None:
         )
     except ImportError as exc:
         _log.warning("InternalLlmWorker unavailable: %s", exc)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - daemon startup keeps optional worker fail-soft
         _log.error("Failed to start InternalLlmWorker: %s", exc)
 
 
