@@ -133,8 +133,8 @@ Examples:
 
 def run_scan(args):
     """运行扫描"""
-    from doc_extractor import DocStatementExtractor
-    from impl_scanner import ImplementationScanner
+    from .doc_extractor import DocStatementExtractor
+    from .impl_scanner import ImplementationScanner
 
     docs_dir = Path(args.docs)
     code_dir = Path(args.code)
@@ -165,7 +165,7 @@ def run_scan(args):
 
 def run_diff(args):
     """运行差异分析"""
-    from diff_analyzer import DiffAnalyzer
+    from .diff_analyzer import DiffAnalyzer
 
     doc_ast = Path(args.doc_ast) if args.doc_ast else Path("output/doc-ast.json")
     impl_manifest = (
@@ -276,9 +276,9 @@ def run_fix(args):
 
 def run_verify(args):
     """CI 验证模式"""
-    from diff_analyzer import DiffAnalyzer
-    from doc_extractor import DocStatementExtractor
-    from impl_scanner import ImplementationScanner
+    from .diff_analyzer import DiffAnalyzer
+    from .doc_extractor import DocStatementExtractor
+    from .impl_scanner import ImplementationScanner
 
     # 如果提供了输入文件，直接使用
     if args.input and Path(args.input).exists():

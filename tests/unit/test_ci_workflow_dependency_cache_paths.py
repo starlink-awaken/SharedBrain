@@ -90,6 +90,7 @@ def test_doc_alignment_verify_workflow_uses_real_docs_alignment_cli() -> None:
     workflow_text = (WORKFLOW_DIR / "doc-alignment-verify.yml").read_text(encoding="utf-8")
     assert "python -m docs.tools.cli" not in workflow_text
     assert "python -m bin.devtools.docs_alignment.cli" in workflow_text
+    assert "--skip-tests" not in workflow_text
 
 
 def test_architecture_governance_repo_cli_jobs_install_repo_requirements() -> None:
