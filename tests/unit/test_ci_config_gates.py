@@ -698,6 +698,19 @@ def test_ci_workflow_runs_maturity_registry_gate_in_strict_mode() -> None:
     )
 
 
+def test_test_coverage_workflow_uses_lint_ci_without_format_gate() -> None:
+    workflow = ROOT / ".github" / "workflows" / "test-coverage.yml"
+    blocks = _workflow_run_blocks(workflow)
+    lint_blocks = [block for _, block in blocks if "ruff" in block or "make lint-ci" in block]
+
+    assert any("make lint-ci" in block for block in lint_blocks), (
+        "test-coverage.yml lint gate must reuse the Makefile lint-ci contract"
+    )
+    assert not any("ruff format --check" in block for block in blocks), (
+        "test-coverage.yml must not enforce a repo-wide ruff format baseline"
+    )
+
+
 def test_docs_quality_workflow_yaml_parses_cleanly() -> None:
     workflow = ROOT / ".github" / "workflows" / "docs-quality-gate.yml"
     yaml.safe_load(workflow.read_text(encoding="utf-8"))
