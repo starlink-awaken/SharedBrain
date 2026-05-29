@@ -47,10 +47,8 @@ COPY pyproject.toml ./pyproject.toml
 # Install all runtime dependencies (pinned, reproducible)
 RUN pip install --no-cache-dir -r requirements/core.txt
 
-# Install project in editable mode (development) or production install
+# Copy the source tree without reinstalling the repository root package
 COPY . .
-RUN pip install --no-cache-dir --no-deps -e . \
-    || pip install --no-cache-dir --no-deps .
 
 # Generate bytecode now (avoids cold-start penalty inside container)
 RUN venv_python="/build/venv/bin/python" && \
