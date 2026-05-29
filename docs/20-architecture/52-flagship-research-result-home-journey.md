@@ -20,7 +20,7 @@ Tags:
 
 ## 🗺️ 位置与职责
 
-本文件把 SharedBrain 定义为第一条 default family product path 的 host。它回答的问题是：哪条 journey 应该成为用户默认 first meaningful family task，以及 SharedBrain 和 sibling backplanes 在这条 canonical path 里分别扮演什么角色。
+本文件把 SharedBrain 定义为第一条 default family product path 的 host。它回答的问题是：在 **runtime-home activation chain** 之后，哪条 journey 应该成为 family 的第一条完整高价值场景，以及 SharedBrain 和 sibling systems 在这条 canonical path 里分别扮演什么角色。
 
 ## 📁 路由表
 
@@ -42,25 +42,33 @@ Tags:
 - 依赖 `PRODUCT_ARCHITECTURE.md`
 - 依赖 `docs/superpowers/specs/2026-05-24-flagship-research-journey-design.md`
 
-## 1. First meaningful task
+## 1. Flagship scenario after activation
 
-The first meaningful family task is the **research/result-home journey**. It best satisfies the Workspace product constitution: one way in, no dead ends, every output has a home, and stateful follow-up work.
+The flagship research/result-home journey begins **after** the runtime-home activation chain:
+`bin/bos init -> bin/bos doctor -> bin/bos daemon start -> bin/bos task submit`.
+
+That activation chain gets the operator into SharedBrain. The flagship journey is the first family-complete scenario that starts from that activated runtime home and returns to a durable result-home.
 
 ## 2. Journey host
 
 SharedBrain is the host of this canonical path. It receives the first research-oriented intent, explains the journey, routes work, exposes evidence, and becomes the durable home where the result returns.
 
-## 3. Journey backplanes
+## 3. Primary and supporting systems
 
-The research/result-home journey uses sibling systems as **journey backplanes**:
+The primary flagship chain is:
 
-- `pallas` as match and pipeline facade
 - `minerva` as deep research engine
-- `ontoderive` as derivation backplane
-- `Agora` as routing and service mesh
-- `KOS` as knowledge backplane
+- `sophia` as symbolic reasoning backplane
+- `kronos` as ingestion edge
+- `SSOT` as truth sink and durable knowledge home
 
-These systems are essential, but they are not the default first hop of the family story.
+Supporting but non-primary surfaces include:
+
+- `Agora` as routing and service-access surface
+- `gateway` as ingress wrapper
+- MCP / plugin / federation as opt-in growth surfaces
+
+These systems are important, but they are not the story-defining primary chain of the flagship journey.
 
 Runtime-stage handoff is defined in `50-family-aware-runtime-console-blueprint.md`, and the durable home that receives this journey is defined in `51-operator-home-blueprint.md`.
 
@@ -71,7 +79,7 @@ The journey does not end when a report is produced. It completes only when the r
 ## ✅ 验证与测试
 
 ```bash
-python3 organs/D-Logos/organs/context_compiler.py --validate docs/20-architecture/52-flagship-research-result-home-journey.md
+python3 organs/D_Logos/organs/context_compiler.py --validate docs/20-architecture/52-flagship-research-result-home-journey.md
 python3 -m pytest tests/unit/test_flagship_research_journey_blueprint.py -q --override-ini="addopts="
 ```
 

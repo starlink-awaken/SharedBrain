@@ -120,9 +120,10 @@ python3 -m pytest tests/unit/test_ecosystem_control_plane_positioning.py -q --ov
 
 9. **Flagship family journey**
    - 以 `52-flagship-research-result-home-journey.md` 作为 flagship journey truth 的架构 companion。
-   - 明确 **flagship family journey**：research/result-home journey 成为 family default path。
-   - 明确 **research/result-home journey**：SharedBrain 承接 first meaningful task，回收结果并提供继续路径。
-   - 明确 **journey backplanes**：`pallas` / `minerva` / `ontoderive` / `Agora` / `KOS` 是执行与知识 backplanes，而不是 default first hop。
+   - 明确 **flagship research journey**：research/result-home journey 是 runtime-home activation chain 之后的第一条 family-complete scenario。
+   - 明确 **activation boundary**：SharedBrain 先承接 `bin/bos init -> doctor -> daemon start -> task submit`，再回收结果并提供继续路径。
+   - 明确 primary chain：`minerva + sophia + kronos + SSOT`。
+   - 明确 `Agora` / `gateway` / MCP / plugin / federation` 是 supporting routing or growth surfaces。
 
 10. **Workspace root truth sync**
    - 把 `~/Workspace` 根级 family narrative 与 SharedBrain host truth 对齐。

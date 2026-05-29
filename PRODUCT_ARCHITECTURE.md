@@ -27,7 +27,7 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 再下一阶段，SharedBrain 需要明确成为 family 的 **operator home**。这意味着它不仅负责 runtime-stage truth，还必须定义 **result-home object** truth：当一次研究、执行、审批或观察结束后，结果、evidence、approval、memory、review 需要附着在一个可回顾对象上，而不是散落在不同工具边界。这个 operator home 还必须支持 **continue / recall / review loop**，让用户能回来继续工作、回顾历史、解释证据，而不是每次都从工具入口重新开始。
 
-在此之上，SharedBrain 还需要定义 family 的 **first meaningful task**。当前默认 first-success 不再是抽象的 research-first 叙事，而是可执行的 runtime core path：用户从 `bin/bos init` / `bin/bos doctor` 进入，跨过 `bin/bos daemon start`，然后进入 task / results / pulse 主链。research、memory、approval、MCP 等能力都应围绕这个 operator-home 主链收束；当 family-level research/result-home journey 展开时，`pallas`、`minerva`、`Agora`、`KOS` 等 sibling systems 仍可作为 **journey backplanes**，但不再抢占 default first hop。
+在此之上，SharedBrain 当前的 **flagship research journey** 不是替换 runtime-core first-success 的 activation chain，而是 activation 之后的第一条 **family-complete scenario**。用户仍然先通过 `bin/bos init` / `bin/bos doctor` / `bin/bos daemon start` / `bin/bos task submit` 进入 runtime-home；随后 research、memory、approval 与 result-home 才在这条旗舰旅程里收束成正式主链。当前批准的 primary chain 是 `minerva + sophia + kronos + SSOT`，而 `Agora` / `gateway` / MCP / plugin / federation` 保持为 supporting routing or growth surfaces。
 
 | 项目 | 生态角色 |
 |------|----------|
