@@ -233,6 +233,11 @@ class DocStatementExtractor:
                 match = re.match(pattern, line.strip())
                 if match:
                     class_name = match.group(1)
+                    if _source_type == "heading":
+                        if not self._looks_like_component_heading(class_name):
+                            continue
+                        if not self._has_component_context(lines, i, class_name):
+                            continue
                     decl = Declaration(
                         id=class_name,
                         type=DeclarationType.COMPONENT,
@@ -250,6 +255,21 @@ class DocStatementExtractor:
 
         return declarations
 
+    def _looks_like_component_heading(self, heading: str) -> bool:
+        """组件标题应更接近代码实体命名，而不是普通章节标题。"""
+        return bool(re.search(r"[a-z][A-Z]|_[A-Za-z]|[A-Z]{2,}[a-z]", heading))
+
+    def _has_component_context(
+        self, lines: list[str], current_line: int, class_name: str, window: int = 8
+    ) -> bool:
+        """组件标题附近应有文件或类定义等支撑证据。"""
+        trailing_context = "\n".join(lines[current_line + 1 : current_line + 1 + window])
+        return (
+            "**File:**" in trailing_context
+            or f"class {class_name}" in trailing_context
+            or "```python" in trailing_context
+        )
+
     def _extract_interface_declarations(
         self, content: str, lines: list[str], source_file: Path
     ) -> list[Declaration]:
@@ -258,7 +278,7 @@ class DocStatementExtractor:
 
         # 匹配方法签名模式
         # - method_name(param1: type, param2: type) -> return_type
-        pattern = r"[-*]\s*`?([a-z_][a-z0-9_]*)\s*\(([^)]*)\)\s*(?:->\s*([^\n]+))?`?"
+        pattern = r"^\s*[-*]\s*`?([a-z_][a-z0-9_]*)\s*\(([^)]*)\)\s*(?:->\s*([^\n]+))?`?"
 
         for i, line in enumerate(lines):
             matches = re.finditer(pattern, line)
@@ -266,6 +286,8 @@ class DocStatementExtractor:
                 method_name = match.group(1)
                 params_str = match.group(2)
                 return_type = match.group(3)
+                if not self._looks_like_interface_signature(line, params_str, return_type):
+                    continue
 
                 # 解析参数
                 parameters = self._parse_parameters(params_str)
@@ -285,6 +307,13 @@ class DocStatementExtractor:
                 declarations.append(decl)
 
         return declarations
+
+    def _looks_like_interface_signature(
+        self, line: str, params_str: str, return_type: str | None
+    ) -> bool:
+        """接口声明需要有明确的代码签名特征。"""
+        stripped = line.strip()
+        return "`" in stripped or return_type is not None or ":" in params_str
 
     def _extract_protocol_declarations(
         self, content: str, lines: list[str], source_file: Path

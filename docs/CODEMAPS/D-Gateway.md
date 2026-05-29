@@ -28,7 +28,7 @@ organs/D_Gateway/
 ├── AGENTS.md
 ├── organs/
 │   ├── __init__.py
-│   ├── p2p_manager.py            # P2P network management
+│   ├── p2p_discovery.py          # P2P peer discovery
 │   ├── node_identity.py          # Node identity management
 │   ├── federation_router.py      # Federation routing
 │   ├── api_server.py             # HTTP API server
@@ -48,18 +48,18 @@ organs/D_Gateway/
 
 ## Key Classes
 
-### P2PManager
+### P2PDiscovery
 
-Manages peer-to-peer network connections.
+Discovers peers and coordinates bootstrap/broadcast flows for the P2P mesh.
 
-**File:** `organs/p2p_manager.py`
+**File:** `organs/p2p_discovery.py`
 
 ```python
-class P2PManager(BaseMembrane):
-    async def discover_peers(self) -> List[Peer]
-    async def connect_peer(self, peer_id: str) -> Connection
-    async def broadcast(self, message: Message) -> BroadcastResult
-    async def send_direct(self, peer_id: str, message: Message) -> bool
+class P2PDiscovery(BaseMembrane):
+    def set_bootstrap_nodes(self, nodes: list[str]) -> None
+    async def start_async(self) -> None
+    async def stop_async(self) -> None
+    def get_discovered_nodes(self) -> dict[str, dict]
 ```
 
 ### NodeIdentity
