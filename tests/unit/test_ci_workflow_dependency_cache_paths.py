@@ -98,9 +98,13 @@ def test_architecture_governance_repo_cli_jobs_install_repo_requirements() -> No
         _job_run_commands("architecture-governance.yml", "technical-debt-report")
     )
     adr_validation_runs = "\n".join(_job_run_commands("architecture-governance.yml", "adr-validation"))
+    governance_summary_runs = "\n".join(
+        _job_run_commands("architecture-governance.yml", "governance-summary")
+    )
 
     assert "pip install -r requirements.txt -r requirements-dev.txt" in technical_debt_runs
     assert "pip install -r requirements.txt -r requirements-dev.txt" in adr_validation_runs
+    assert "pip install -r requirements.txt -r requirements-dev.txt" in governance_summary_runs
 
 
 def test_authority_audit_workflow_uses_current_auditor_entrypoint() -> None:
