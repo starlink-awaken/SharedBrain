@@ -122,11 +122,7 @@ jobs:
 
       - name: Run ruff lint
         run: |
-          ruff check organs/ nucleus/ bin/ tests/
-
-      - name: Run ruff format check
-        run: |
-          ruff format --check organs/ nucleus/ bin/ tests/
+          make lint-ci
 
       - name: Run mypy type check
         run: |
