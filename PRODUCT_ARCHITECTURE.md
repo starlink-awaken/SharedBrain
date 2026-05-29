@@ -18,7 +18,38 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 ## 📋 产品定位
 
 ### 一句话定义
-**SharedBrain B-OS** 是一个分布式的、器官式 AI 操作系统，让自主智能体群能够协作、学习和进化。
+**SharedBrain B-OS** 是 Workspace / DigitalBrainOS family umbrella 内的 **trusted runtime control plane**：承接默认任务入口、治理执行路径、result-home 与 operator-facing evidence loop。
+
+### 生态定位（当前主定义）
+**SharedBrain** 当前的产品角色不是“吞并一切的超级应用”，而是 **Workspace ecosystem control plane + Agent OS Runtime Console**：在 Workspace / **DigitalBrainOS family umbrella** 中承担 **trusted runtime control plane** 的职责，负责运行时内核、治理控制面与 operator-facing runtime console。它负责 family hierarchy truth、承接 family → SharedBrain 的 **one way in** narrative handoff，并收束 operator 默认入口上的 **result-home** 与 evidence loop，而不是替代所有外部能力系统。
+
+在下一阶段，SharedBrain 进一步被定义为 **family-aware runtime console**：它不是 family umbrella，也不是任一 substrate 本身，而是把 family narrative 落到可执行 runtime path 的受治理阶段。换句话说，SharedBrain 负责 **one-way-in handoff**，让用户从 family entry 落到 runtime console，再把工作路由给 agentmesh / Agora / KOS / MetaOS / eCOS / Forge / bos-skill-cli 等 sibling systems，并把结果带回 **result-home and evidence loop**，而不是停在 stdout 或 subsystem 边界。
+
+再下一阶段，SharedBrain 需要明确成为 family 的 **operator home**。这意味着它不仅负责 runtime-stage truth，还必须定义 **result-home object** truth：当一次研究、执行、审批或观察结束后，结果、evidence、approval、memory、review 需要附着在一个可回顾对象上，而不是散落在不同工具边界。这个 operator home 还必须支持 **continue / recall / review loop**，让用户能回来继续工作、回顾历史、解释证据，而不是每次都从工具入口重新开始。
+
+在此之上，SharedBrain 当前的 **flagship research journey** 不是替换 runtime-core first-success 的 activation chain，而是 activation 之后的第一条 **family-complete scenario**。用户仍然先通过 `bin/bos init` / `bin/bos doctor` / `bin/bos daemon start` / `bin/bos task submit` 进入 runtime-home；随后 research、memory、approval 与 result-home 才在这条旗舰旅程里收束成正式主链。当前批准的 primary chain 是 `minerva + sophia + kronos + SSOT`，而 `Agora` / `gateway` / MCP / plugin / federation` 保持为 supporting routing or growth surfaces。
+
+| 项目 | 生态角色 |
+|------|----------|
+| **DigitalBrainOS** | 战略母体 / family umbrella |
+| **SharedBrain** | trusted runtime control plane |
+| **KOS** | knowledge substrate |
+| **Agora** | service convergence layer |
+| **gateway** | ingress / connectivity surface |
+| **agentmesh** | agent scheduling substrate |
+| **MetaOS** | cognitive-method system |
+| **eCOS** | environment / execution method system |
+| **Forge** | tool foundry / asset system |
+| **bos-skill-cli** | skill packaging and distribution surface |
+
+当前阶段唯一主旗舰 surface 是 **Agent OS Runtime Console**。这意味着 SharedBrain 先聚焦统一 capability map、control-plane verbs、operator journey 与治理入口，并明确 **runtime core** 与 **growth surfaces** 的边界，而不是并行孵化多个产品入口。
+
+下一轮主旗舰 journey 不再只是解释“有哪些能力”，而是定义 family-aware operator journey：
+
+1. family entry 给出总叙事
+2. SharedBrain runtime console 以 CLI / daemon / BOS-URI / task-results-pulse 主链承接默认 first hop
+3. MCP / plugin / federation 作为 explicit growth surfaces 按需接入，sibling systems 执行各自的 substrate / service / method 工作
+4. SharedBrain 回收 evidence、approval、memory 与 review，闭合 **result-home and evidence loop**
 
 ### 核心价值主张
 | 传统 AI 系统 | B-OS |
@@ -32,32 +63,31 @@ Authority: nucleus/Z-Core/L0-Genome/R0-ACT-SYS-AX01-10_holographic_metadata_axio
 
 ---
 
-## 🏗️ 整体架构 (7-Chakra 模型)
+## 🏗️ 整体架构（runtime control-plane topology）
 
 ```mermaid
 flowchart TB
-    subgraph "SharedBrain B-OS"
-        L7[Layer 7: Consciousness<br/>集体意识 / Hive]
-        L6[Layer 6: Intuition<br/>预测 / Vision]
-        L5[Layer 5: Expression<br/>表达 / Gateway]
-        L4[Layer 4: Love<br/>协调 / Swarm]
-        L3[Layer 3: Power<br/>力量 / Microkernel]
-        L2[Layer 2: Emotion<br/>情感 / Core]
-        L1[Layer 1: Root<br/>根 / Spore]
-        
-        L1 --> L2 --> L3 --> L4 --> L5 --> L6 --> L7
-    end
+    CLI[CLI / bin-bos]
+    Daemon[Daemon / control plane]
+    Router[BOS-URI routing]
+    Execution[Execution / swarm / workers]
+    Results[Result-home / results / pulse]
+    Growth[MCP / plugin / federation]
+
+    CLI --> Daemon --> Router --> Execution --> Results
+    Router -. opt-in .-> Growth
 ```
 
 ### 层次职责
 
 | 层级 | 名称 | 职责 | 对应代码 |
 |------|------|------|----------|
-| L1 | Z-Spore (种子) | DNA 公理、原型库、引擎 | `nucleus/Z-Spore/` |
-| L2 | Z-Core (核心) | 治理法律、战略意图 | `nucleus/Z-Core/` |
-| L3 | Z-Microkernel (微内核) | 路由、协调、消息总线 | `nucleus/Z-Microkernel/` |
-| L4+ | D-Domains (器官) | 业务功能子系统 | `organs/D-*/` |
-| L7 | Hive (蜂巢) | 联邦网络、集体智能 | P2P 网络层 |
+| Runtime core | CLI / daemon / results loop | 默认 first-success 与 operator journey | `bin/`, `nucleus/Z-Microkernel/` |
+| Routing substrate | Z-Microkernel | 路由、协调、消息总线 | `nucleus/Z-Microkernel/` |
+| Governance / law | Z-Core | 治理法律、战略意图 | `nucleus/Z-Core/` |
+| Genome / seed | Z-Spore | DNA 公理、原型库、引擎 | `nucleus/Z-Spore/` |
+| Capability domains | D-Domains (器官) | 业务功能子系统 | `organs/D-*/` |
+| Growth surfaces | MCP / plugin / federation | 对外扩展与生态接入，非 runtime core | `bin/bos_cli/mcp_cmd.py`, `docs/01-users/03-guides/role-ecosystem-packaging.md` |
 
 ---
 
@@ -308,11 +338,11 @@ flowchart LR
 
 ---
 
-## 🌐 联邦架构 (Hive)
+## 🌐 联邦与增长面边界
 
 ```mermaid
 flowchart TB
-    subgraph "Hive - B-OS 联邦"
+    subgraph "Federation growth surface"
         Node1[Node A<br/>本地存储<br/>本地 Worker]
         Node2[Node B<br/>本地存储<br/>本地 Worker]
         Node3[Node C<br/>本地存储<br/>本地 Worker]
@@ -334,7 +364,7 @@ flowchart TB
 ```
 
 ### 联邦特性
-- **无中心化**: 没有单点故障
+- **增长面而非默认主链**: federation 不定义 runtime core first-success
 - **知识共享**: 节点间共享知识图谱
 - **任务分发**: 跨节点分发任务
 - **EU 流通**: 跨节点的经济系统
@@ -411,43 +441,30 @@ flowchart TB
 
 ## 🎯 用户场景
 
-### 场景 1: 个人开发者
+### 场景 1: 新用户 / operator first-success
 ```bash
-# 安装 B-OS
-pip install bos
-
-# 启动守护进程
-bos daemon start
-
-# 提交任务
-bos task submit --intent "分析 sales.csv 并生成图表"
-
-# 查询结果
-bos memory query "sales analysis"
+bin/bos init
+bin/bos doctor
+bin/bos daemon start
+bin/bos task submit --intent "分析 sales.csv 并生成图表" --yes
+bin/bos results show <task_id>
+bin/bos pulse --follow
 ```
 
-### 场景 2: DevOps 工程师
+### 场景 2: 平台 / 审批治理操作者
 ```bash
-# 部署到 K8s
-helm install bos sharedbrain/bos
-
-# 监控集群
-bos swarm radar
-
-# 自动化工作流
-bos task submit --intent "每天备份数据库"
+bin/bos approval guide
+bin/bos approval doctor
+bin/bos approval pending --limit 10
+bin/bos approval show <proposal_id>
+bin/bos approval submit <proposal_id> --approver you --reason "looks good"
 ```
 
-### 场景 3: AI 研究员
+### 场景 3: builder first-MCP 增长面
 ```bash
-# 创建自定义角色
-bos role register data-scientist.yaml
-
-# 提交实验任务
-bos task submit --intent "训练神经网络" --role @DataScientist
-
-# 共享知识
-bos memory share "experiment-results"
+bos mcp start
+bos mcp status
+# handoff: docs/02-developers/03-api/66-mcp-resources-and-prompts.md
 ```
 
 ---
@@ -468,9 +485,10 @@ bos memory share "experiment-results"
 ## 🚀 演进路线图
 
 ### 当前产品基线 (v10.x runtime mainline)
-- ✅ 7-Chakra 架构
+- ✅ runtime core default path
 - ✅ 15+ D-Domains
-- ✅ P2P 联邦
+- ✅ result-home / evidence loop
+- ✅ explicit growth-surface boundary（MCP / plugin / federation）
 - ✅ EU 经济系统
 
 ### 近期 (v11.x)

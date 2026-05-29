@@ -82,11 +82,22 @@ from organs.D_Execution.organs.ils_types import (
 )
 
 # ─── Intent Classification ────────────────────────────────────────────────────
-from organs.D_Execution.organs.intent_classifier import (
-    ClassificationResult,
-    ComplexityLevel,
-    IntentClassifier,
-)
+try:
+    from organs.D_Execution.organs.intent_classifier import (
+        ClassificationResult,
+        ComplexityLevel,
+        IntentClassifier,
+    )
+except ImportError:  # optional intelligence dependency chain may be absent in unit env
+    ClassificationResult = None
+    ComplexityLevel = None
+
+    class IntentClassifier:  # type: ignore[no-redef]
+        def __init__(self, *_args, **_kwargs) -> None:
+            raise ImportError(
+                "organs.D_Execution.organs.intent_classifier is unavailable because optional "
+                "intelligence dependencies are not installed"
+            )
 
 # =============================================================================
 # 0. 形式化摘要 ≝

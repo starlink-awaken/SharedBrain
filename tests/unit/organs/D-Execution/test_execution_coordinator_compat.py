@@ -59,9 +59,16 @@ class _OrchestratorStub:
     def get_status(self):
         return {"status": "ACTIVE", "recent_tasks": [], "active_visions": [], "agents": []}
 
-    def receive_vision(self, content: str) -> str:
+    def receive_vision(self, content: str, metadata: dict[str, object] | None = None) -> str:
         task_id = "VIS-TEST-1"
-        self._store.save(TaskRecord(task_id=task_id, intent=content, state=TaskState.pending))
+        self._store.save(
+            TaskRecord(
+                task_id=task_id,
+                intent=content,
+                state=TaskState.pending,
+                metadata=dict(metadata or {}),
+            )
+        )
         conn = sqlite3.connect(self.db_path)
         conn.execute("DELETE FROM visions")
         conn.execute(
@@ -194,6 +201,45 @@ async def test_compat_task_status_returns_task_payload(coordinator):
     assert result["data"]["task_id"] == task_id
     assert "phase" in result["data"]
     assert "progress" in result["data"]
+
+
+@pytest.mark.asyncio
+async def test_compat_projects_flagship_journey_from_task_metadata(coordinator):
+    created = await coordinator.call(
+        "bos://execution/intent/digest",
+        {
+            "goal": "Run research via Minerva and Sophia, then store truth in SSOT",
+            "journey_id": "flagship_research",
+            "journey_display_name": "Flagship research result-home journey",
+        },
+    )
+    task_id = created["data"]["task_id"]
+
+    status_result = await coordinator.call("bos://execution/task/status", {"task_id": task_id})
+    ResultBus.reset_instance()
+    ResultBus.get_instance().post_result(
+        TaskResult(
+            task_id=task_id,
+            worker_id="worker-journey",
+            success=True,
+            output="research done",
+            eu_consumed=1.5,
+            duration_s=0.75,
+            quality_score=0.95,
+        )
+    )
+    results_result = await coordinator.call("bos://execution/results/list")
+
+    assert created["data"]["journey_id"] == "flagship_research"
+    assert created["data"]["journey_display_name"] == "Flagship research result-home journey"
+    assert status_result["data"]["journey_id"] == "flagship_research"
+    assert status_result["data"]["journey_display_name"] == "Flagship research result-home journey"
+    assert any(
+        row["task_id"] == task_id
+        and row["journey_id"] == "flagship_research"
+        and row["journey_display_name"] == "Flagship research result-home journey"
+        for row in results_result["data"]
+    )
 
 
 @pytest.mark.asyncio

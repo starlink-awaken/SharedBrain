@@ -38,7 +38,15 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 
-from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+try:
+    from nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle import InferenceOracle
+except (ImportError, ModuleNotFoundError):
+    class InferenceOracle:  # type: ignore[no-redef]
+        @classmethod
+        def get_instance(cls) -> "InferenceOracle":
+            raise ImportError(
+                "nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle is unavailable"
+            )
 
 try:
     from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane

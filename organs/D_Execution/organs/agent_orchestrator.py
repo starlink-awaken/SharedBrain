@@ -200,8 +200,8 @@ class ArterialOrchestrator(BaseMembrane):
             self.__dict__["_legacy_swarm_manager"] = manager
 
     # ─── Delegation: VisionExecutor ──────────────────────────────────────
-    def receive_vision(self, content: str) -> str:
-        return self._vision_executor.receive(content)
+    def receive_vision(self, content: str, metadata: dict[str, object] | None = None) -> str:
+        return self._vision_executor.receive(content, metadata=metadata)
 
     def checkpoint_vision(self, vision_id: str, phase: str, context: dict[str, Any]) -> None:
         self._vision_executor.checkpoint(vision_id, phase, context)
