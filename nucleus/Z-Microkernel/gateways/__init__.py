@@ -31,11 +31,24 @@ Summary: Gateway layer for external interfaces
 Gateway layer providing external interfaces to the microkernel.
 """
 
-from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
-from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
+# These adapters are symlink-backed and may be absent in trimmed runtimes.
+try:
+    from nucleus.Z_Microkernel.gateways.cognitive_gateway import CognitiveGateway
+except ImportError:
+    CognitiveGateway = None  # type: ignore
+
+try:
+    from nucleus.Z_Microkernel.gateways.membrane_gateway import MembraneGateway
+except ImportError:
+    MembraneGateway = None  # type: ignore
+
 from nucleus.Z_Microkernel.gateways.spore_gateway import SporeGateway, get_spore_gateway
-from nucleus.Z_Microkernel.gateways.uri_router import URIRouter
 from nucleus.Z_Microkernel.organs.base_membrane import BaseMembrane
+
+try:
+    from nucleus.Z_Microkernel.gateways.uri_router import URIRouter
+except ImportError:
+    URIRouter = None  # type: ignore
 
 __all__ = [
     "BaseMembrane",
