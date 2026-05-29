@@ -43,7 +43,7 @@ try:
 except (ImportError, ModuleNotFoundError):
     class InferenceOracle:  # type: ignore[no-redef]
         @classmethod
-        def get_instance(cls) -> "InferenceOracle":
+        def get_instance(cls) -> InferenceOracle:
             raise ImportError(
                 "nucleus.Z_Microkernel.infrastructure.oracle.inference_oracle is unavailable"
             )
