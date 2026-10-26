@@ -17,7 +17,8 @@ on:
 
 jobs:
   doc-sync-check:
-    runs-on: macos-latest
+    # CR-CI-RUNNER-COST: 纯 Python 文档对齐检查, 无 darwin 依赖; macOS 10x 单价在私有仓上纯浪费
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
